@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { courses } from '../../data/courses.js'
-import { filterCourses } from '../../utils/courseSearch.js'
+import { searchCourses } from '../../utils/courseSearch.js'
 
 const props = defineProps({ keyword: { type: String, default: '' } })
 const emit = defineEmits(['submit'])
@@ -14,12 +14,10 @@ const active = ref(-1)
 watch(() => props.keyword, (v) => { text.value = v })
 watch(text, () => { active.value = -1 })
 
-/* 課名相符的排前面，其餘為說明或標籤相符 */
 const suggestions = computed(() => {
   const kw = text.value.trim().toLowerCase()
   if (!kw || !focused.value || kw === props.keyword.toLowerCase()) return []
-  const inTitle = (c) => (c.title.toLowerCase().includes(kw) ? 0 : 1)
-  return filterCourses(courses, { keyword: kw }).sort((a, b) => inTitle(a) - inTitle(b)).slice(0, 5)
+  return searchCourses(courses, kw).items.slice(0, 5)
 })
 
 function openCourse(id) {
