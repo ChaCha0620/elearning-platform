@@ -2,6 +2,9 @@ import { defineStore } from 'pinia'
 import { getCourse } from '../data/courses.js'
 import { getLessons } from '../data/curriculum.js'
 import { createDemoLearning } from '../data/demoLearning.js'
+import { getQuiz } from '../data/courseQuizzes.js'
+import { mondayOf, toDateKey } from '../utils/week.js'
+import { DEMO_ID } from './auth.js'
 
 const DAY = 86400000
 
@@ -20,13 +23,17 @@ function activeDays(completions) {
 }
 
 export const useLearningStore = defineStore('learning', {
-  persist: true,
-  state: () => createDemoLearning(),
+  persist: 'user',
   /*
    * enrolledIds: number[]                             已擁有的課程
    * completions: { [courseId]: { [lessonNo]: ISO } }  完成的章節與時間
    * 進度、狀態、連續天數、能力分數全部由這兩項推算，不另外存。
+   * positions:   { '課程-章節': 秒 }                   上次看到哪裡
+   * quizzes:     { [courseId]: { score, total, passedAt } }  測驗最佳成績
+   * assignments: { '課程-單元': { text, link, submittedAt } }
    */
+  state: () => ({ enrolledIds: [], completions: {}, positions: {}, quizzes: {}, assignments: {} }),
+  seed: (userId) => (userId === DEMO_ID ? createDemoLearning() : null),
   getters: {
     isOwned: (state) => (id) => state.enrolledIds.includes(Number(id)),
 
@@ -95,6 +102,52 @@ export const useLearningStore = defineStore('learning', {
           const d = new Date(at)
           return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()
         }).length
+    },
+
+    /** 每天完成的章節數：{ 'YYYY-MM-DD': n } */
+    dailyCounts: (state) => {
+      const counts = {}
+      for (const lessons of Object.values(state.completions)) {
+        for (const at of Object.values(lessons)) {
+          const key = toDateKey(new Date(at))
+          counts[key] = (counts[key] || 0) + 1
+        }
+      }
+      return counts
+    },
+
+    /** 本週（週一起）完成章節的總時數 */
+    hoursThisWeek: (state) => {
+      const start = mondayOf(new Date())
+      let seconds = 0
+      for (const id of state.enrolledIds) {
+        for (const l of getLessons(id)) {
+          const at = state.completions[id]?.[l.no]
+          if (at && new Date(at) >= start) seconds += l.seconds
+        }
+      }
+      return seconds / 3600
+    },
+
+    /** 最近一次有完成章節、而且還沒上完的課程 */
+    recentCourse() {
+      const lastAt = (c) => Object.values(this.completions[c.id] || {}).sort().at(-1) || ''
+      return this.enrolledCourses
+        .filter((c) => c.status !== 'completed')
+        .sort((a, b) => lastAt(b).localeCompare(lastAt(a)))[0] || null
+    },
+
+    /** 完課證書：上完全部章節；有結業測驗的課還要通過測驗 */
+    certificate() {
+      return (id) => {
+        const course = this.enrolledCourse(id)
+        if (!course || course.status !== 'completed') return null
+        const finishedAt = Object.values(this.completions[id]).sort().at(-1)
+        const passedAt = this.quizzes[id]?.passedAt
+        if (getQuiz(id) && !passedAt) return null
+        const issuedAt = passedAt && passedAt > finishedAt ? passedAt : finishedAt
+        return { course, issuedAt, no: `XYD-${String(id).padStart(3, '0')}-${issuedAt.slice(0, 10).replaceAll('-', '')}` }
+      }
     }
   },
   actions: {
@@ -110,6 +163,29 @@ export const useLearningStore = defineStore('learning', {
       if (!getLessons(id).some((l) => l.no === no)) return false
       this.completions[id] = { ...this.completions[id], [no]: new Date().toISOString() }
       return true
+    },
+    savePosition(courseId, no, seconds) {
+      const key = `${courseId}-${no}`
+      if (seconds > 0) this.positions[key] = Math.floor(seconds)
+      else delete this.positions[key]
+    },
+    submitAssignment(courseId, moduleIndex, { text, link }) {
+      if (!this.isOwned(courseId)) return
+      this.assignments[`${courseId}-${moduleIndex}`] = {
+        text: text.trim(), link: link.trim(), submittedAt: new Date().toISOString()
+      }
+    },
+    withdrawAssignment(courseId, moduleIndex) {
+      delete this.assignments[`${courseId}-${moduleIndex}`]
+    },
+    /** 只保留最佳成績；通過時間記第一次通過 */
+    saveQuizResult(courseId, score, total, passed) {
+      const prev = this.quizzes[courseId]
+      this.quizzes[courseId] = {
+        score: Math.max(score, prev?.score ?? 0),
+        total,
+        passedAt: prev?.passedAt || (passed ? new Date().toISOString() : null)
+      }
     }
   }
 })

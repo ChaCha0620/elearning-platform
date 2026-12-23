@@ -7,14 +7,10 @@ const router = useRouter()
 const { cartCourses, cartCount, removeFromCart } = useCart()
 const showDetail = ref(false)
 
-const totalPrice = computed(() => {
-  let sum = 0
-  for (const c of cartCourses.value) {
-    const num = parseInt(String(c.price).replace(/[^\d]/g, ''), 10)
-    if (!isNaN(num)) sum += num
-  }
-  return sum.toLocaleString()
-})
+const totalPrice = computed(() => cartCourses.value.reduce((sum, c) => sum + c.priceValue, 0).toLocaleString())
+
+/* 只在選課的頁面出現；結帳、上課、測驗時不擋畫面 */
+const visible = computed(() => cartCount.value > 0 && ['home', 'search', 'courseDetail'].includes(router.currentRoute.value.name))
 
 function toggleDetail() {
   showDetail.value = !showDetail.value
@@ -26,7 +22,7 @@ function toggleDetail() {
     <Transition enter-active-class="transition duration-400 ease-out" enter-from-class="opacity-0 translate-y-6"
       enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-250 ease-in"
       leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-6">
-      <div v-if="cartCount > 0" class="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+      <div v-if="visible" class="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-50 flex flex-col items-end gap-3">
         <!-- 展開的課程清單 -->
         <Transition enter-active-class="transition duration-250 ease-out"
           enter-from-class="opacity-0 translate-y-2 scale-95" enter-to-class="opacity-100 translate-y-0 scale-100"
@@ -69,26 +65,26 @@ function toggleDetail() {
                 {{ cartCount }}
               </span>
             </div>
-            <span class="text-[12px] font-medium text-white/50 whitespace-nowrap">已選擇 {{ cartCount }} 個模組</span>
+            <span class="text-[12px] font-medium text-white/70 whitespace-nowrap max-sm:hidden">已選擇 {{ cartCount }} 門課程</span>
             <i class="fa-solid fa-chevron-down text-[10px] text-white/30 transition-transform duration-200"
               :class="showDetail ? 'rotate-180' : ''"></i>
           </button>
 
           <!-- 分隔線 -->
-          <div class="mx-4 h-8 w-px bg-white/10"></div>
+          <div class="mx-2 h-8 w-px md:mx-4 bg-white/10"></div>
 
           <!-- 總計 -->
           <div class="flex items-baseline gap-1.5 whitespace-nowrap">
-            <span class="text-[12px] text-white/40">總計</span>
-            <span class="text-[22px] font-black leading-none tracking-tight text-white">NT${{ totalPrice }}</span>
+            <span class="text-[12px] text-white/70 max-sm:hidden">總計</span>
+            <span class="text-[18px] md:text-[22px] font-black leading-none tracking-tight text-white">NT${{ totalPrice }}</span>
           </div>
 
           <!-- 分隔線 -->
-          <div class="mx-4 h-8 w-px bg-white/10"></div>
+          <div class="mx-2 h-8 w-px md:mx-4 bg-white/10"></div>
 
           <!-- 前往結帳 -->
           <button @click="router.push({ name: 'checkout' })"
-            class="mr-2 flex items-center gap-2 rounded-[9px] bg-white px-5 py-2.5 text-[14px] font-extrabold text-[#111] transition-all duration-150 hover:bg-[#F3F4F6] active:scale-[0.97]">
+            class="mr-2 flex items-center gap-2 rounded-[9px] bg-white px-4 py-2.5 text-[14px] md:px-5 font-extrabold text-[#111] transition-all duration-150 hover:bg-[#F3F4F6] active:scale-[0.97]">
             前往結帳
             <i class="fa-solid fa-chevron-right text-[12px]"></i>
           </button>

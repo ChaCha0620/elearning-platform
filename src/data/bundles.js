@@ -80,4 +80,14 @@ export const bundles = [
     color: "#E11D48",
     courseIds: [70, 71, 73, 76],
   }),
+  makeBundle({
+    id: "graphic",
+    name: "平面設計師養成路線",
+    subtitle: "從排版到品牌",
+    description: "從排版原理、向量繪圖到品牌視覺，完成一套品牌識別作品。",
+    tagline: "適合：想接設計案 ／ 想補視覺基礎",
+    icon: "fa-solid fa-palette",
+    color: "#EC4899",
+    courseIds: [61, 62, 64, 67],
+  }),
 ];

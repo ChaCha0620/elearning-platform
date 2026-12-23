@@ -8,10 +8,11 @@ const props = defineProps({
   meta: { type: String, default: '' },
   status: { type: String, default: 'locked' },
   lessons: { type: Array, default: () => [] },
-  defaultOpen: { type: Boolean, default: false }
+  defaultOpen: { type: Boolean, default: false },
+  owned: { type: Boolean, default: true }
 })
 
-const emit = defineEmits(['select'])
+const emit = defineEmits(['select', 'assignment'])
 
 const isOpen = ref(props.defaultOpen)
 watch(() => props.defaultOpen, (open) => { isOpen.value = open })
@@ -49,7 +50,7 @@ const borderClass = {
   <div class="overflow-hidden rounded-[14px] border bg-white transition-shadow duration-200"
     :class="borderClass[status]">
     <!-- Header button -->
-    <button @click="toggle"
+    <button :aria-expanded="isOpen" @click="toggle"
       class="flex w-full items-center gap-[14px] px-5 py-4 text-left transition-colors duration-150 hover:bg-[#FAFBFC]">
       <!-- Module icon circle -->
       <div class="grid size-8 shrink-0 place-items-center rounded-full" :class="iconColors[status]">
@@ -69,7 +70,7 @@ const borderClass = {
 
       <!-- Badge + chevron -->
       <div class="flex shrink-0 items-center gap-[10px]">
-        <span class="rounded-[6px] px-[10px] py-[2px] text-[11px]" :class="badgeStyles[status]">
+        <span v-if="owned" class="rounded-[6px] px-[10px] py-[2px] text-[11px]" :class="badgeStyles[status]">
           {{ badgeText[status] }}
         </span>
         <i class="fa-solid fa-chevron-down text-[11px] text-[#888] transition-transform duration-200"
@@ -80,7 +81,8 @@ const borderClass = {
     <!-- Lessons (collapsible) -->
     <div v-show="isOpen" class="border-t border-[#F0F2F5] px-5 pb-3 pt-3">
       <div class="flex flex-col gap-1">
-        <LessonRow v-for="(lesson, i) in lessons" :key="i" v-bind="lesson" @select="emit('select', $event)" />
+        <LessonRow v-for="(lesson, i) in lessons" :key="i" v-bind="lesson" @select="emit('select', $event)"
+          @assignment="emit('assignment', $event)" />
       </div>
 
       <!-- Completed banner -->

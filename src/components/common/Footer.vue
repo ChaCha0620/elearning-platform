@@ -9,47 +9,39 @@
               學易點<span class="text-[#1B3A5C]">.</span>
             </h2>
           </div>
-          <p class="max-w-[260px] text-[13px] leading-[22px] text-[#999999]">
+          <p class="max-w-[260px] text-[13px] leading-[22px] text-[#777777]">
               資訊與設計人才的進修與轉職導航平台。精準、專屬、高效。
             </p>
-          <div class="flex items-center gap-3 pt-2">
-            <a href="#"
-              class="grid size-9 place-items-center rounded-lg border border-[#E4E6EA] text-xs text-[#555555] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">X</a>
-            <a href="#"
-              class="grid size-9 place-items-center rounded-lg border border-[#E4E6EA] text-xs text-[#555555] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">in</a>
-            <a href="#"
-              class="grid size-9 place-items-center rounded-lg border border-[#E4E6EA] text-xs text-[#555555] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">ig</a>
-          </div>
+          <a href="https://github.com/ChaCha0620/elearning-platform" target="_blank" rel="noopener"
+            class="inline-flex items-center gap-2 rounded-lg border border-[#E4E6EA] px-3 py-2 text-xs text-[#555555] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+            <i class="fa-brands fa-github text-[16px]"></i> 原始碼
+          </a>
         </section>
 
         <section>
-          <h3 class="mb-5 text-[11px] font-semibold uppercase tracking-[1.32px] text-[#999999]">平台</h3>
+          <h3 class="mb-5 text-[11px] font-semibold uppercase tracking-[1.32px] text-[#777777]">平台</h3>
           <ul class="space-y-2.5 text-sm text-[#555555]">
-            <li><a href="#" class="transition-colors hover:text-[#1B3A5C]">探索課程</a></li>
-            <li><a href="#" class="transition-colors hover:text-[#1B3A5C]">測驗入口</a></li>
-            <li><a href="#" class="transition-colors hover:text-[#1B3A5C]">學習路徑</a></li>
-            <li><a href="#" class="transition-colors hover:text-[#1B3A5C]">完課獎勵</a></li>
+            <li><router-link :to="{ name: 'search' }" class="transition-colors hover:text-[#1B3A5C]">探索課程</router-link></li>
+            <li><router-link :to="{ name: 'home', query: { quiz: 1 } }" class="transition-colors hover:text-[#1B3A5C]">測驗入口</router-link></li>
+            <li><router-link :to="{ name: 'search', query: { domain: '前端開發 (Front-end)' } }" class="transition-colors hover:text-[#1B3A5C]">學習路徑</router-link></li>
+            <li><router-link :to="{ name: 'achievements' }" class="transition-colors hover:text-[#1B3A5C]">完課獎勵</router-link></li>
           </ul>
         </section>
 
         <section>
-          <h3 class="mb-5 text-[11px] font-semibold uppercase tracking-[1.32px] text-[#999999]">公司</h3>
+          <h3 class="mb-5 text-[11px] font-semibold uppercase tracking-[1.32px] text-[#777777]">說明</h3>
           <ul class="space-y-2.5 text-sm text-[#555555]">
-            <li><a href="#" class="transition-colors hover:text-[#1B3A5C]">關於我們</a></li>
-            <li><a href="#" class="transition-colors hover:text-[#1B3A5C]">合作夥伴</a></li>
-            <li><a href="#" class="transition-colors hover:text-[#1B3A5C]">聯絡我們</a></li>
-            <li><a href="#" class="transition-colors hover:text-[#1B3A5C]">隱私政策</a></li>
+            <li><router-link :to="{ name: 'info', params: { slug: 'about' } }" class="transition-colors hover:text-[#1B3A5C]">關於專案</router-link></li>
+            <li><router-link :to="{ name: 'info', params: { slug: 'guide' } }" class="transition-colors hover:text-[#1B3A5C]">使用指南</router-link></li>
+            <li><router-link :to="{ name: 'info', params: { slug: 'terms' } }" class="transition-colors hover:text-[#1B3A5C]">使用條款</router-link></li>
+            <li><router-link :to="{ name: 'info', params: { slug: 'privacy' } }" class="transition-colors hover:text-[#1B3A5C]">隱私說明</router-link></li>
           </ul>
         </section>
       </div>
 
-      <div class="flex flex-col gap-4 pt-7 text-xs text-[#999999] md:flex-row md:items-center md:justify-between">
+      <div class="flex flex-col gap-4 pt-7 text-xs text-[#777777] md:flex-row md:items-center md:justify-between">
         <p>© 2026   學易點. All rights reserved.</p>
-        <div class="flex items-center gap-6">
-          <a href="#" class="transition-colors hover:text-[#555555]">使用條款</a>
-          <a href="#" class="transition-colors hover:text-[#555555]">隱私權政策</a>
-          <a href="#" class="transition-colors hover:text-[#555555]">Cookie 偏好設定</a>
-        </div>
+        <p>作品展示用途，課程與金額皆為示範資料</p>
       </div>
     </div>
   </footer>

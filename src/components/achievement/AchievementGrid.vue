@@ -4,8 +4,10 @@ import AchievementBadgeCard from './AchievementBadgeCard.vue'
 
 const props = defineProps({
   badges: { type: Array, default: () => [] },
-  totalCount: { type: Number, default: 24 }
+  coupons: { type: Array, default: () => [] }
 })
+
+const couponOf = (name) => props.coupons.find((c) => c.name === name) || null
 
 const unlocked = computed(() => props.badges.filter(b => b.status === 'unlocked'))
 const locked = computed(() => props.badges.filter(b => b.status === 'locked'))
@@ -24,9 +26,8 @@ const locked = computed(() => props.badges.filter(b => b.status === 'locked'))
         <div class="h-px flex-1 bg-[#E4E6EA]"></div>
       </div>
       <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4">
-        <AchievementBadgeCard v-for="badge in unlocked" :key="badge.name" :status="badge.status" :name="badge.name"
-          :description="badge.description" :symbol="badge.symbol" :progress="badge.progress"
-          :remainText="badge.remainText" :rewardLabel="badge.rewardLabel" :rewardNote="badge.rewardNote" />
+        <AchievementBadgeCard v-for="badge in unlocked" :key="badge.name" v-bind="badge" :unlockedAt="badge.unlockedAt || ''"
+          :coupon="couponOf(badge.name)" />
       </div>
     </div>
 
@@ -41,23 +42,9 @@ const locked = computed(() => props.badges.filter(b => b.status === 'locked'))
         <div class="h-px flex-1 bg-[#E4E6EA]"></div>
       </div>
       <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4">
-        <AchievementBadgeCard v-for="badge in locked" :key="badge.name" :status="badge.status" :name="badge.name"
-          :description="badge.description" :symbol="badge.symbol" :progress="badge.progress"
-          :remainText="badge.remainText" :rewardLabel="badge.rewardLabel" :rewardNote="badge.rewardNote" />
+        <AchievementBadgeCard v-for="badge in locked" :key="badge.name" v-bind="badge" :unlockedAt="badge.unlockedAt || ''"
+          :coupon="couponOf(badge.name)" />
 
-        <!-- Explore more CTA card -->
-        <div
-          class="flex flex-col items-center justify-center gap-[10px] rounded-2xl border border-dashed border-[#E5E7EB] bg-white p-6 transition-colors duration-200 hover:border-[#3672B5]/40 hover:bg-[#EEF2F7]/50 cursor-pointer">
-          <div class="grid size-12 place-items-center rounded-full bg-[#EEF2F7]">
-            <i class="fa-solid fa-plus text-[16px] text-[#1B3A5C]"></i>
-          </div>
-          <span class="text-[13px] font-semibold leading-[19.5px] text-[#1B3A5C]">
-            探索更多成就
-          </span>
-          <span class="text-center text-[11px] leading-[16.5px] text-[#BBB]">
-            共 {{ totalCount }} 個成就等你解鎖
-          </span>
-        </div>
       </div>
     </div>
   </div>

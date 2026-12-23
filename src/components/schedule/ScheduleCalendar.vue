@@ -1,5 +1,4 @@
 <script setup>
-import { ref } from 'vue'
 import ScheduleCourseBlock from './ScheduleCourseBlock.vue'
 
 const props = defineProps({
@@ -30,12 +29,14 @@ const props = defineProps({
   totalWeeks: {
     type: Number,
     default: 1
+  },
+  thisWeekOffset: {
+    type: Number,
+    default: 0
   }
 })
 
-const emit = defineEmits(['prev-week', 'next-week'])
-
-const activeNav = ref('本週')
+const emit = defineEmits(['prev-week', 'next-week', 'this-week', 'open'])
 </script>
 
 <template>
@@ -65,9 +66,9 @@ const activeNav = ref('本週')
             :disabled="currentWeekOffset === 0" @click="emit('prev-week')">
             ‹ 上週
           </button>
-          <button class="rounded-lg px-3 py-[7px] text-[12px] font-semibold transition-colors duration-150"
-            :class="currentWeekOffset === 0 ? 'bg-[#1B3A5C] text-white hover:bg-[#16324E]' : 'bg-[#1B3A5C] text-white hover:bg-[#16324E]'">
-            第 {{ currentWeekOffset + 1 }} 週
+          <button class="mx-1 rounded-lg bg-[#1B3A5C] px-3 py-[7px] text-[12px] font-semibold text-white transition-colors duration-150 hover:bg-[#16324E]"
+            title="回到本週" @click="emit('this-week')">
+            {{ currentWeekOffset === thisWeekOffset ? '本週' : `第 ${currentWeekOffset + 1} 週` }}
           </button>
           <button
             class="rounded-lg border border-[#E5E7EB] px-3 py-[7px] text-[12px] text-[#444] transition-colors duration-150 hover:bg-[#F8F9FA] disabled:opacity-30"
@@ -118,7 +119,7 @@ const activeNav = ref('本週')
 
           <!-- Course blocks (absolutely positioned) -->
           <ScheduleCourseBlock v-for="block in courseBlocks" :key="block.id" :title="block.title"
-            :chapter="block.chapter" :timeRange="block.timeRange" :color="block.color" :done="block.done" :style="{
+            :chapter="block.chapter" :timeRange="block.timeRange" :color="block.color" :done="block.done" @click="emit('open', block.block)" :style="{
               top: (block.startSlotIndex * 72 + block.offsetPx) + 'px',
               left: `calc(56px + ${block.dayIndex} * ((100% - 56px) / 7))`,
               width: `calc((100% - 56px) / 7)`,

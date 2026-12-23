@@ -1,192 +1,149 @@
 <script setup>
-import { ref, computed } from 'vue'
-import PlayerNotes from './PlayerNotes.vue'
+import { computed, ref } from 'vue'
+import NoteItem from '../common/NoteItem.vue'
+import QuestionPanel from '../common/QuestionPanel.vue'
+import { useToast } from '../../composables/useToast.js'
+import { formatDuration } from '../../data/curriculum.js'
+import { getHandout } from '../../data/lessonHandouts.js'
+import { NOTE_MAX, useNotesStore } from '../../stores/notes.js'
+import { downloadFile } from '../../utils/format.js'
+import { notesToMarkdown } from '../../utils/notesExport.js'
 
 const props = defineProps({
-  tabs: {
-    type: Array,
-    default: () => ['課堂筆記', '討論Q&A', '本章附件']
-  },
-  notes: { type: Array, default: () => [] },
-  qaItems: { type: Array, default: () => [] },
-  attachments: { type: Array, default: () => [] }
+  course: { type: Object, required: true },
+  modules: { type: Array, required: true },
+  lesson: { type: Object, required: true },
+  owned: { type: Boolean, default: false },
+  /** 目前播放秒數 */
+  currentTime: { type: Number, default: 0 }
 })
+const emit = defineEmits(['jump'])
+const store = useNotesStore()
+const { toast } = useToast()
 
-const activeIndex = ref(0)
+const handout = computed(() => getHandout(props.course.id, props.lesson.no))
+const tabs = computed(() => [
+  { value: 'handout', label: '重點講義' },
+  { value: 'notes', label: `筆記 ${courseNotes.value.length || ''}` },
+  { value: 'qa', label: '討論區' },
+  { value: 'files', label: '下載' }
+])
+const active = ref(handout.value ? 'handout' : 'notes')
 
-// ── QA state ──
-const qaSearch = ref('')
-const qaSortDesc = ref(true)
-const qaPage = ref(0)
-const qaPageSize = 5
+/* ── 筆記 ── */
+const draft = ref('')
+const scope = ref('lesson')
+const courseNotes = computed(() => store.forCourse(props.course.id))
+const notes = computed(() => (scope.value === 'lesson' ? courseNotes.value.filter((n) => n.lessonNo === props.lesson.no) : courseNotes.value))
+const lessons = computed(() => props.modules.flatMap((m) => m.lessons))
+const labelOf = (no) => lessons.value.find((l) => l.no === no)?.label
 
-const filteredQA = computed(() => {
-  let items = [...props.qaItems]
-  if (qaSearch.value.trim()) {
-    const q = qaSearch.value.trim().toLowerCase()
-    items = items.filter(i => i.question.toLowerCase().includes(q) || i.author.toLowerCase().includes(q))
-  }
-  items.sort((a, b) => qaSortDesc.value ? b.sortOrder - a.sortOrder : a.sortOrder - b.sortOrder)
-  return items
-})
-
-const qaTotalPages = computed(() => Math.max(1, Math.ceil(filteredQA.value.length / qaPageSize)))
-const pagedQA = computed(() => {
-  const start = qaPage.value * qaPageSize
-  return filteredQA.value.slice(start, start + qaPageSize)
-})
-
-function onQASearchOrSort() {
-  qaPage.value = 0
+/* 時間點取開始輸入的那一刻，打字期間影片繼續播也不會跑掉 */
+const stamp = ref(null)
+const noteTime = computed(() => stamp.value ?? props.currentTime)
+function onInput() {
+  if (!draft.value) stamp.value = null
+  else if (stamp.value === null) stamp.value = props.currentTime
+}
+function addNote() {
+  if (!store.add({ courseId: props.course.id, lessonNo: props.lesson.no, seconds: noteTime.value, text: draft.value })) return
+  draft.value = ''
+  stamp.value = null
+  toast('筆記已儲存')
 }
 
-function fileIcon(type) {
-  if (type === 'pdf') return '📄'
-  if (type === 'zip') return '📦'
-  if (type === 'image') return '🖼️'
-  return '📎'
+/* ── 下載：都由目前的資料即時產生 ── */
+function handoutMarkdown(l, h) {
+  return [`## ${l.label} ${l.title}`, h.points.map((p) => `- ${p}`).join('\n'), h.code && '```js\n' + h.code + '\n```', `**練習**：${h.practice}`].filter(Boolean).join('\n\n')
 }
+const files = computed(() => {
+  const { id, title } = props.course
+  const written = lessons.value.map((l) => [l, getHandout(id, l.no)]).filter(([, h]) => h)
+  return [
+    {
+      name: '課程大綱.md', desc: `${props.modules.length} 個單元、${lessons.value.length} 個章節`,
+      build: () => `# ${title}\n\n` + props.modules.map((m) => `## 單元 ${m.index}：${m.title}\n\n` + m.lessons.map((l) => `- [${l.status === 'done' ? 'x' : ' '}] ${l.label} ${l.title}（${l.duration}）`).join('\n')).join('\n\n') + '\n'
+    },
+    written.length && {
+      name: '完整講義.md', desc: `${written.length} 章重點、範例程式與練習`,
+      build: () => `# ${title} 講義\n\n` + written.map(([l, h]) => handoutMarkdown(l, h)).join('\n\n') + '\n'
+    },
+    courseNotes.value.length && {
+      name: '我的筆記.md', desc: `${courseNotes.value.length} 則筆記`,
+      build: () => notesToMarkdown([{
+        title, chapters: [...new Set(courseNotes.value.map((n) => n.lessonNo))].map((no) => {
+          const l = lessons.value.find((x) => x.no === no)
+          return { name: `${l.label} ${l.title}`, notes: courseNotes.value.filter((n) => n.lessonNo === no) }
+        })
+      }])
+    }
+  ].filter(Boolean)
+})
+function download(file) {
+  downloadFile(`${props.course.title.replace(/[\\/:*?"<>|]/g, '-')}-${file.name}`, file.build())
+  toast(`已下載${file.name}`)
+}
+
+defineExpose({ show: (tab) => { active.value = tab } })
 </script>
 
 <template>
   <div>
-    <!-- Tab bar -->
-    <div class="border-b border-[#E5E7EB]">
-      <nav class="flex gap-0">
-        <button v-for="(tab, i) in tabs" :key="i"
-          class="relative px-5 py-[10px] text-[13px] font-medium transition-colors duration-150" :class="activeIndex === i
-            ? 'font-bold text-[#1B3A5C]'
-            : 'text-[#888] hover:text-[#555]'" @click="activeIndex = i">
-          {{ tab }}
-          <span v-if="activeIndex === i" class="absolute inset-x-0 bottom-0 h-[2px] bg-[#1B3A5C]" />
-        </button>
-      </nav>
+    <div role="tablist" class="flex gap-1 overflow-x-auto border-b border-[#E5E7EB]">
+      <button v-for="t in tabs" :key="t.value" role="tab" :aria-selected="active === t.value"
+        class="relative shrink-0 px-4 py-3 text-[14px] transition-colors duration-150"
+        :class="active === t.value ? 'font-bold text-[#1B3A5C]' : 'font-medium text-[#666] hover:text-[#222]'" @click="active = t.value">
+        {{ t.label }}
+        <span v-if="active === t.value" class="absolute inset-x-0 bottom-0 h-[2px] bg-[#1B3A5C]"></span>
+      </button>
     </div>
 
-    <!-- Tab content -->
-    <!-- 我的筆記 -->
-    <div v-if="activeIndex === 0">
-      <PlayerNotes :notes="notes" />
-    </div>
-
-    <!-- 討論Q&A -->
-    <div v-else-if="activeIndex === 1" class="flex flex-col gap-4 py-4">
-      <!-- Ask question -->
-      <div class="flex flex-col gap-[6px]">
-        <textarea rows="2" placeholder="輸入你的問題…"
-          class="w-full resize-none rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-4 py-3 text-[13px] text-[#333] placeholder-[#BBB] outline-none transition-colors duration-150 focus:border-[#1B3A5C]/40 focus:bg-white" />
-        <div class="flex justify-end">
-          <button
-            class="rounded-[6px] bg-[#1B3A5C] px-4 py-[5px] text-[12px] font-semibold text-white transition-colors duration-150 hover:bg-[#16324E]">
-            發表問題
-          </button>
-        </div>
+    <Transition name="page" mode="out-in">
+      <!-- 重點講義 -->
+      <div v-if="active === 'handout'" key="handout" class="py-5">
+        <template v-if="handout">
+          <h3 class="text-[15px] font-bold text-[#111]">這一章的重點</h3>
+          <ul class="mt-3 flex flex-col gap-2 text-[14px] leading-6 text-[#333]">
+            <li v-for="p in handout.points" :key="p" class="flex gap-2"><i class="fa-solid fa-check mt-1.5 text-[11px] text-[#1A5C3A]"></i>{{ p }}</li>
+          </ul>
+          <pre v-if="handout.code" class="mt-4 overflow-x-auto rounded-xl bg-[#0D2238] p-4 text-[12px] leading-5 text-[#DCE7F3]"><code>{{ handout.code }}</code></pre>
+          <p class="mt-4 rounded-xl bg-[#EEF2F7] px-4 py-3 text-[13px] leading-5 text-[#1B3A5C]"><b>動手練習：</b>{{ handout.practice }}</p>
+        </template>
+        <p v-else class="py-6 text-center text-[13px] text-[#666]">這門課還沒有文字講義，可以先用筆記整理重點。</p>
       </div>
 
-      <!-- Search + Sort -->
-      <div class="flex items-center gap-3">
-        <div class="relative flex-1">
-          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-[#BBB]"></i>
-          <input v-model="qaSearch" @input="onQASearchOrSort" type="text" placeholder="搜尋問題…"
-            class="w-full rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] py-[7px] pl-8 pr-3 text-[12px] text-[#333] placeholder-[#BBB] outline-none transition-colors duration-150 focus:border-[#1B3A5C]/40 focus:bg-white" />
-        </div>
-        <div class="relative shrink-0">
-          <select v-model="qaSortDesc" @change="onQASearchOrSort"
-            class="appearance-none rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] py-[7px] pl-3 pr-7 text-[12px] font-medium text-[#555] outline-none transition-colors duration-150 focus:border-[#1B3A5C]/40">
-            <option :value="true">新到舊</option>
-            <option :value="false">舊到新</option>
-          </select>
-          <i
-            class="fa-solid fa-chevron-down pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[9px] text-[#999]"></i>
-        </div>
-      </div>
-
-      <!-- QA list -->
-      <div class="flex flex-col gap-3">
-        <div v-for="item in pagedQA" :key="item.id"
-          class="rounded-lg border border-[#F0F0F0] bg-[#FAFAFA] p-4 transition-colors duration-150 hover:border-[#E5E7EB]">
-          <!-- Question -->
-          <div class="flex items-start gap-3">
-            <div
-              class="grid size-8 shrink-0 place-items-center rounded-full bg-[#EEF2F7] text-[12px] font-bold text-[#1B3A5C]">
-              {{ item.avatar }}
-            </div>
-            <div class="min-w-0 flex-1">
-              <div class="mb-1 flex items-center gap-2">
-                <span class="text-[13px] font-semibold text-[#333]">{{ item.author }}</span>
-                <span class="text-[11px] text-[#BBB]">{{ item.time }}</span>
-              </div>
-              <p class="text-[13px] leading-[20px] text-[#333]">{{ item.question }}</p>
-              <!-- Pending badge -->
-              <div v-if="!item.replies || !item.replies.length" class="mt-2">
-                <span
-                  class="inline-flex items-center gap-1 rounded-full bg-[#FFF3E0] px-[10px] py-[3px] text-[11px] font-semibold text-[#E67E22]">
-                  <i class="fa-solid fa-circle-exclamation text-[10px]"></i>
-                  待講師回答
-                </span>
-              </div>
-            </div>
+      <!-- 筆記 -->
+      <div v-else-if="active === 'notes'" key="notes" class="flex flex-col gap-4 py-5">
+        <form v-if="owned" @submit.prevent="addNote">
+          <textarea v-model="draft" rows="3" :maxlength="NOTE_MAX" aria-label="輸入筆記" placeholder="記下這一刻的重點" class="field"
+            @input="onInput" @keydown.ctrl.enter="addNote" @keydown.meta.enter="addNote"></textarea>
+          <div class="mt-2 flex items-center justify-between gap-3">
+            <span class="text-[12px] text-[#666]">記在 <b class="font-mono text-[#1B3A5C]">{{ formatDuration(noteTime) }}</b> · Ctrl / ⌘ + Enter 儲存</span>
+            <button class="btn !py-2" :disabled="!draft.trim()">儲存筆記</button>
           </div>
-
-          <!-- Replies -->
-          <div v-if="item.replies && item.replies.length"
-            class="mt-3 flex flex-col gap-3 border-t border-[#F0F0F0] pt-3 pl-11">
-            <div v-for="reply in item.replies" :key="reply.id" class="flex items-start gap-3">
-              <div class="grid size-7 shrink-0 place-items-center rounded-full text-[11px] font-bold"
-                :class="reply.isInstructor ? 'bg-[#1B3A5C] text-white' : 'bg-[#EEF2F7] text-[#1B3A5C]'">
-                {{ reply.avatar }}
-              </div>
-              <div class="min-w-0 flex-1">
-                <div class="mb-1 flex items-center gap-2">
-                  <span class="text-[12px] font-semibold text-[#333]">{{ reply.author }}</span>
-                  <span v-if="reply.isInstructor"
-                    class="rounded bg-[#EEF2F7] px-[6px] py-[1px] text-[10px] font-semibold text-[#1B3A5C]">講師</span>
-                  <span class="text-[11px] text-[#BBB]">{{ reply.time }}</span>
-                </div>
-                <p class="text-[12px] leading-[18px] text-[#555]">{{ reply.text }}</p>
-              </div>
-            </div>
-          </div>
+        </form>
+        <p v-else class="rounded-xl bg-[#F8F9FA] px-4 py-3 text-[13px] text-[#555]">購買課程後即可記筆記。</p>
+        <div v-if="courseNotes.length" class="flex gap-2 text-[12px]">
+          <button v-for="s in [{ v: 'lesson', l: '這一章' }, { v: 'course', l: '整門課' }]" :key="s.v" :aria-pressed="scope === s.v"
+            class="rounded-full px-3 py-1 font-semibold" :class="scope === s.v ? 'bg-[#1B3A5C] text-white' : 'bg-[#EEF2F7] text-[#555]'" @click="scope = s.v">{{ s.l }}</button>
         </div>
+        <TransitionGroup name="list" tag="div" class="relative flex flex-col gap-2">
+          <NoteItem v-for="n in notes" :key="n.id" :note="n" inPlayer :caption="scope === 'course' ? `章節 ${labelOf(n.lessonNo)}` : ''" @jump="emit('jump', $event)" />
+        </TransitionGroup>
+        <p v-if="owned && !notes.length" class="py-4 text-center text-[13px] text-[#666]">這一章還沒有筆記</p>
       </div>
 
-      <!-- Empty -->
-      <p v-if="!filteredQA.length && qaSearch.trim()" class="py-6 text-center text-[13px] text-[#BBB]">
-        找不到符合「{{ qaSearch }}」的問題
-      </p>
-      <p v-if="!qaItems.length" class="py-8 text-center text-[13px] text-[#BBB]">目前還沒有討論，成為第一個發問的人吧！</p>
-
-      <!-- Pagination -->
-      <div v-if="qaTotalPages > 1" class="flex items-center justify-between border-t border-[#F0F2F5] pt-3">
-        <button @click="qaPage--" :disabled="qaPage === 0"
-          class="rounded-md px-3 py-[5px] text-[12px] font-medium transition-colors duration-150"
-          :class="qaPage === 0 ? 'text-[#CCC] cursor-not-allowed' : 'text-[#1B3A5C] hover:bg-[#EEF2F7]'">
-          ← 上一頁
-        </button>
-        <span class="text-[11px] text-[#888]">{{ qaPage + 1 }} / {{ qaTotalPages }}</span>
-        <button @click="qaPage++" :disabled="qaPage >= qaTotalPages - 1"
-          class="rounded-md px-3 py-[5px] text-[12px] font-medium transition-colors duration-150"
-          :class="qaPage >= qaTotalPages - 1 ? 'text-[#CCC] cursor-not-allowed' : 'text-[#1B3A5C] hover:bg-[#EEF2F7]'">
-          下一頁 →
-        </button>
+      <div v-else-if="active === 'qa'" key="qa" class="py-5">
+        <QuestionPanel :courseId="course.id" :lessonNo="lesson.no" :canAsk="owned" />
       </div>
-    </div>
 
-    <!-- 本章附件 -->
-    <div v-else-if="activeIndex === 2" class="flex flex-col gap-3 py-4">
-      <div v-for="att in attachments" :key="att.id"
-        class="group flex items-center gap-3 rounded-lg border border-[#F0F0F0] bg-[#FAFAFA] px-4 py-3 transition-colors duration-150 hover:border-[#E5E7EB]">
-        <span class="text-[18px]">{{ fileIcon(att.type) }}</span>
-        <div class="flex-1">
-          <p class="text-[13px] font-medium text-[#333]">{{ att.name }}</p>
-          <p class="text-[11px] text-[#BBB]">{{ att.size }}</p>
-        </div>
-        <button
-          class="rounded-[6px] border border-[#E5E7EB] bg-white px-3 py-[4px] text-[11px] font-semibold text-[#1B3A5C] opacity-0 transition-all duration-150 hover:bg-[#EEF2F7] group-hover:opacity-100">
-          下載
-        </button>
-      </div>
-      <p v-if="!attachments.length" class="py-8 text-center text-[13px] text-[#BBB]">本章節暫無附件</p>
-    </div>
+      <ul v-else key="files" class="flex flex-col gap-3 py-5">
+        <li v-for="f in files" :key="f.name" class="flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-white px-4 py-3">
+          <i class="fa-regular fa-file-lines text-[18px] text-[#3672B5]"></i>
+          <span class="min-w-0 flex-1"><b class="block text-[13px] text-[#222]">{{ f.name }}</b><span class="text-[12px] text-[#666]">{{ f.desc }}</span></span>
+          <button class="btn btn-ghost !py-2" @click="download(f)">下載</button>
+        </li>
+      </ul>
+    </Transition>
   </div>
 </template>

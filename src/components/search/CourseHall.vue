@@ -63,8 +63,8 @@ const totals = {
       <div class="flex items-start gap-3 rounded-xl border border-[#E4E6EA] bg-white p-5">
         <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#EEF2F7] text-sm text-[#3672B5]"><i class="fa-solid fa-certificate"></i></span>
         <div>
-          <h3 class="text-[13px] font-bold text-[#111]">官方認證</h3>
-          <p class="mt-1 text-[12px] leading-[17px] text-[#888]">完成路徑可獲得專業認證徽章</p>
+          <h3 class="text-[13px] font-bold text-[#111]">完課證書</h3>
+          <p class="mt-1 text-[12px] leading-[17px] text-[#888]">上完課並通過測驗即可領取</p>
         </div>
       </div>
       <div class="flex items-start gap-3 rounded-xl border border-[#E4E6EA] bg-white p-5">

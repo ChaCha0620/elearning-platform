@@ -18,9 +18,12 @@ body {
   color: #111111;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+/* 放在 base 層，工具類別才蓋得過 */
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 #app {
@@ -30,4 +33,161 @@ a {
 /* Makes placeholder course image text less intrusive on the card thumbnails. */
 img[src*="placehold.co"] {
   font-size: 0;
+}
+
+/* 換頁 */
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.page-leave-to {
+  opacity: 0;
+}
+
+/* 清單新增、刪除 */
+.list-enter-active,
+.list-leave-active,
+.list-move {
+  transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.list-enter-from,
+.list-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.list-leave-active {
+  position: absolute;
+  width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid #3672b5;
+  outline-offset: 2px;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 學習中心各頁共用 */
+@layer components {
+  .page-title {
+    font-size: 26px;
+    line-height: 36px;
+    font-weight: 900;
+    letter-spacing: -0.64px;
+    color: #111;
+  }
+
+  .page-desc {
+    margin-top: 4px;
+    font-size: 14px;
+    color: #555;
+  }
+
+  .panel {
+    border: 1px solid #e4e6ea;
+    border-radius: 16px;
+    background: #fff;
+    padding: 20px;
+  }
+
+  .panel-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #111;
+  }
+
+  .field {
+    width: 100%;
+    border: 1px solid #d9dde4;
+    border-radius: 10px;
+    background: #fff;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #222;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .field:focus {
+    border-color: #3672b5;
+  }
+
+  .btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    white-space: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 10px;
+    background: #1b3a5c;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    transition: background-color 0.15s, transform 0.15s;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: #14304d;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    background: #e4e6ea;
+    color: #888;
+  }
+
+  .btn-ghost {
+    background: #fff;
+    color: #444;
+    box-shadow: inset 0 0 0 1px #d9dde4;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: #f3f5f8;
+  }
+}
+
+@media (min-width: 768px) {
+  .page-title {
+    font-size: 32px;
+    line-height: 42px;
+  }
+
+  .panel {
+    padding: 24px;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
 }

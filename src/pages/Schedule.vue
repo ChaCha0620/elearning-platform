@@ -1,19 +1,23 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
-import HeaderLoggedIn from '../components/common/HeaderLoggedIn.vue'
-import Footer from '../components/common/Footer.vue'
-import ScheduleSidebar from '../components/schedule/ScheduleSidebar.vue'
+import { useRouter } from 'vue-router'
+import ConfirmDialog from '../components/common/ConfirmDialog.vue'
 import ScheduleHero from '../components/schedule/ScheduleHero.vue'
 import ScheduleCalendar from '../components/schedule/ScheduleCalendar.vue'
 import SchedulePlanDialog from '../components/schedule/SchedulePlanDialog.vue'
 import { useScheduleStore } from '../stores/schedule.js'
 import { useLearningStore } from '../stores/learning.js'
+import { useToast } from '../composables/useToast.js'
+import { blockLesson, blockStart, toICS } from '../utils/agenda.js'
+import { downloadFile } from '../utils/format.js'
 import { addDays, isoWeek, mondayOf, parseDateKey, toDateKey, weeksBetween } from '../utils/week.js'
 
 /* ── Plan dialog ── */
 const isPlanDialogOpen = ref(false)
 const schedule = useScheduleStore()
 const learning = useLearningStore()
+const router = useRouter()
+const { toast } = useToast()
 const planResult = computed(() => schedule.currentPlan)
 
 const hasSchedule = computed(() => planResult.value != null)
@@ -74,7 +78,7 @@ const calendarTotalWeeks = computed(() => {
 const missedCount = computed(() => {
   const now = new Date()
   return (planResult.value?.blocks || []).filter(b => {
-    const end = addDays(planStart.value, b.weekOffset * 7 + b.dayIdx)
+    const end = blockStart(planResult.value, b)
     end.setHours(b.startHour + b.span)
     return end < now && !b.lessonNos.every(no => learning.isLessonDone(b.courseId, no))
   }).length
@@ -115,6 +119,7 @@ function buildCalendarFromBlocks(allBlocks, weekOff) {
   timeSlots.value = slots
   courseBlocks.value = blocks.map((b, i) => ({
     id: i + 1,
+    block: b,
     dayIndex: b.dayIdx,
     startSlotIndex: b.startHour - minH,
     offsetPx: 0,
@@ -138,6 +143,25 @@ function onPlanCompleted(result) {
   schedule.savePlan(result)
   isPlanDialogOpen.value = false
   calendarWeekOffset.value = result.blocks[0]?.weekOffset ?? 0
+  toast(`課表已建立，共 ${result.blocks.length} 個時段`)
+}
+
+/* 點課表方塊直接上那一格的課 */
+function openBlock(b) {
+  router.push({ name: 'coursePlayer', params: { id: b.courseId }, query: { lesson: blockLesson(b, learning) } })
+}
+
+function exportICS() {
+  downloadFile('學易點課表.ics', toICS(planResult.value), 'text/calendar;charset=utf-8')
+  toast('已下載行事曆檔，可匯入 Google 日曆或 Apple 行事曆')
+}
+
+const confirmingClear = ref(false)
+function clearPlan() {
+  confirmingClear.value = false
+  schedule.clearPlan()
+  calendarWeekOffset.value = 0
+  toast('課表已清除')
 }
 
 function calendarPrevWeek() {
@@ -152,9 +176,6 @@ function calendarNextWeek() {
   }
 }
 
-/* ── Tip banner ── */
-const showTip = ref(true)
-
 // Default: time slots starting from 07:00
 const defaultSlots = Array.from({ length: 17 }, (_, i) => String(i + 7).padStart(2, '0') + ':00')
 const timeSlots = ref([...defaultSlots])
@@ -165,82 +186,50 @@ const courseBlocks = ref([])
 const legends = ref([])
 
 /* 進頁面時還原儲存的課表；換週或重新排課時重畫 */
-watch([planResult, calendarWeekOffset], () => {
+watch([planResult, calendarWeekOffset, () => learning.completions], () => {
   buildCalendarFromBlocks(planResult.value?.blocks || [], calendarWeekOffset.value)
-}, { immediate: true })
+}, { immediate: true, deep: true })
 
 
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#F8F9FA]">
-    <!-- Header -->
-    <HeaderLoggedIn userName="小凌" />
+  <div class="flex flex-col gap-5">
+    <!-- Hero -->
+    <ScheduleHero :weekLabel="weekLabel" title="你的本週學習排程" :description="heroDescription"
+      :studyHours="heroStudyHours" :studyGoal="heroStudyGoal" :completedUnits="learning.completedThisMonth" unitsNote="本月累計"
+      :streakDays="learning.currentStreak" :hasSchedule="hasSchedule" @plan="openDialog" />
 
-    <!-- Body: sidebar + content -->
-    <div class="flex pt-20">
-      <!-- Sidebar -->
-      <ScheduleSidebar userName="小凌" activeItem="我的課表" />
-
-      <!-- Main content -->
-      <main class="min-w-0 flex-1 px-4 pb-9 pt-20 md:px-8 lg:ml-[260px] lg:px-16 lg:py-5">
-        <div class="mx-auto flex max-w-[1120px] flex-col gap-5">
-          <!-- Hero -->
-          <ScheduleHero :weekLabel="weekLabel" title="你的本週學習排程" :description="heroDescription"
-            :studyHours="heroStudyHours" :studyGoal="heroStudyGoal" :completedUnits="learning.completedThisMonth" unitsNote="本月累計"
-            :streakDays="learning.currentStreak" :hasSchedule="hasSchedule" @plan="openDialog" />
-
-          <!-- 進度落後提醒 -->
-          <div v-if="missedCount" role="status"
-            class="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#FCA5A5] bg-[#FEF2F2] px-[17px] py-[11px]">
-            <p class="text-[13px] text-[#991B1B]">
-              <span class="font-bold">有 {{ missedCount }} 個時段已過、章節還沒完成。</span>重新排課會從現在開始安排剩下的章節。
-            </p>
-            <button class="shrink-0 rounded-lg bg-[#991B1B] px-3 py-1.5 text-[12px] font-semibold text-white" @click="openDialog">
-              重新排課
-            </button>
-          </div>
-
-          <!-- Tip banner -->
-          <div v-if="showTip && hasSchedule"
-            class="flex items-center justify-between rounded-[10px] border border-[#F5D87A] bg-[#FFFBEC] px-[17px] py-[11px]">
-            <p class="text-[13px] text-[#7A5500]">
-              <span class="font-bold">提示：</span>如果想要重新編輯行事曆，請按上方的「編輯安排學習時間」按鈕，即可調整課程與時段。
-            </p>
-            <button
-              class="shrink-0 text-[12px] font-medium text-[#B07A20] transition-colors duration-150 hover:text-[#7A5500]"
-              @click="showTip = false">
-              知道了 ×
-            </button>
-          </div>
-
-          <!-- Calendar -->
-          <ScheduleCalendar :days="days" :timeSlots="timeSlots" :courseBlocks="courseBlocks" :legends="legends"
-            :currentWeekOffset="calendarWeekOffset" :totalWeeks="calendarTotalWeeks" @prev-week="calendarPrevWeek"
-            @next-week="calendarNextWeek" />
-        </div>
-      </main>
+    <!-- 進度落後提醒 -->
+    <div v-if="missedCount" role="status"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#FCA5A5] bg-[#FEF2F2] px-[17px] py-[11px]">
+      <p class="text-[13px] text-[#991B1B]">
+        <span class="font-bold">有 {{ missedCount }} 個時段已過、章節還沒完成。</span>重新排課會從現在開始安排剩下的章節。
+      </p>
+      <button class="shrink-0 rounded-lg bg-[#991B1B] px-3 py-1.5 text-[12px] font-semibold text-white" @click="openDialog">
+        重新排課
+      </button>
     </div>
 
-    <!-- Plan Dialog -->
-    <SchedulePlanDialog v-if="isPlanDialogOpen" :startStep="dialogStartStep" :savedPlan="planResult"
-      @close="isPlanDialogOpen = false" @completed="onPlanCompleted" />
+    <!-- Calendar -->
+    <ScheduleCalendar :days="days" :timeSlots="timeSlots" :courseBlocks="courseBlocks" :legends="legends"
+      :currentWeekOffset="calendarWeekOffset" :totalWeeks="calendarTotalWeeks" @prev-week="calendarPrevWeek"
+      @next-week="calendarNextWeek" @this-week="calendarWeekOffset = thisWeekOffset" @open="openBlock"
+      :thisWeekOffset="thisWeekOffset" />
 
-    <!-- Plan result banner -->
-    <div v-if="planResult" class="px-4 md:px-8 lg:ml-[260px] lg:px-16">
-      <div class="mx-auto mb-4 max-w-[1120px] rounded-xl border border-[#D4EFDF] bg-[#EAFAF1] px-5 py-4">
-        <div class="flex items-center gap-2">
-          <span class="flex size-6 items-center justify-center rounded-full bg-[#1A5C3A] text-xs text-white">✓</span>
-          <p class="text-[13px] font-bold text-[#1A5C3A]">學習計畫已建立！</p>
-        </div>
-        <p class="mt-2 text-[12px] text-[#555]">每週排入 {{ planResult.weeklyHours }} 小時，共 {{ planResult.courses.length }}
-          門課程。課表已同步至行事曆。</p>
+    <div v-if="hasSchedule" class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D4EFDF] bg-[#EAFAF1] px-5 py-4">
+      <p class="text-[13px] text-[#1A5C3A]">
+        <b>每週 {{ planResult.weeklyHours }} 小時 · {{ planResult.courses.length }} 門課程 · 共 {{ calendarTotalWeeks }} 週。</b>點方塊可以直接上那一格的課。
+      </p>
+      <div class="flex gap-2">
+        <button class="btn btn-ghost !py-2" @click="exportICS"><i class="fa-regular fa-calendar-plus"></i>匯出行事曆</button>
+        <button class="btn btn-ghost !py-2 !text-[#C0392B]" @click="confirmingClear = true">清除課表</button>
       </div>
     </div>
 
-    <!-- Footer -->
-    <div class="lg:ml-[260px]">
-      <Footer />
-    </div>
+    <SchedulePlanDialog v-if="isPlanDialogOpen" :startStep="dialogStartStep" :savedPlan="planResult"
+      @close="isPlanDialogOpen = false" @completed="onPlanCompleted" />
+    <ConfirmDialog v-if="confirmingClear" title="清除整份課表？" body="學習進度不會受影響，之後可以重新安排。" action="清除課表"
+      @confirm="clearPlan" @cancel="confirmingClear = false" />
   </div>
 </template>

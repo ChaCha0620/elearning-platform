@@ -10,8 +10,8 @@ defineProps({
 </script>
 
 <template>
-  <div
-    class="absolute inset-x-1 cursor-pointer overflow-hidden rounded-lg shadow-[0_2px_8px_rgba(27,58,92,0.15)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+  <button type="button" :aria-label="`${timeRange} ${title} ${chapter}`"
+    class="absolute inset-x-1 text-left cursor-pointer overflow-hidden rounded-lg shadow-[0_2px_8px_rgba(27,58,92,0.15)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
     :class="{ 'opacity-60': done }" :style="{ backgroundColor: color }">
     <!-- Left accent bar -->
     <div class="absolute inset-y-0 left-0 w-[3px] rounded-l-lg bg-white/35" />
@@ -24,5 +24,5 @@ defineProps({
       </div>
       <span class="text-[10px] text-white/55">{{ timeRange }}</span>
     </div>
-  </div>
+  </button>
 </template>

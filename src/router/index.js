@@ -1,41 +1,56 @@
-import { createRouter, createWebHashHistory } from "vue-router";
-import Home from "../pages/Home.vue";
-import SearchCourses from "../pages/SearchCourses.vue";
-import CourseDetail from "../pages/CourseDetail.vue";
-import CoursePlayer from "../pages/CoursePlayer.vue";
-import Dashboard from "../pages/Dashboard.vue";
-import Schedule from "../pages/Schedule.vue";
-import Achievements from "../pages/Achievements.vue";
-import MyCourses from "../pages/MyCourses.vue";
-import SkillMetrics from "../pages/dashboard/SkillMetrics.vue";
-import AllNotes from "../pages/AllNotes.vue";
-import Checkout from "../pages/Checkout.vue";
+import { createRouter, createWebHashHistory } from 'vue-router'
+import Home from '../pages/Home.vue'
+import { useLogin } from '../composables/useLogin.js'
+import { useAuthStore } from '../stores/auth.js'
+
+const requiresAuth = true
 
 const routes = [
-  { path: "/", name: "home", component: Home },
-  { path: "/search", name: "search", component: SearchCourses },
-  { path: "/course/:id", name: "courseDetail", component: CourseDetail },
-  { path: "/course/:id/player", name: "coursePlayer", component: CoursePlayer },
+  { path: '/', name: 'home', component: Home },
+  { path: '/search', name: 'search', component: () => import('../pages/SearchCourses.vue'), meta: { title: '探索課程' } },
+  { path: '/course/:id', name: 'courseDetail', component: () => import('../pages/CourseDetail.vue'), meta: { title: '課程內容' } },
+  { path: '/course/:id/player', name: 'coursePlayer', component: () => import('../pages/CoursePlayer.vue'), meta: { title: '上課' } },
+  { path: '/course/:id/quiz', name: 'courseQuiz', component: () => import('../pages/CourseQuiz.vue'), meta: { title: '結業測驗', requiresAuth } },
+  { path: '/course/:id/certificate', name: 'certificate', component: () => import('../pages/Certificate.vue'), meta: { title: '完課證書', requiresAuth } },
+  { path: '/checkout', name: 'checkout', component: () => import('../pages/Checkout.vue'), meta: { title: '結帳' } },
   {
-    path: "/dashboard",
-    component: Dashboard,
+    path: '/dashboard',
+    component: () => import('../pages/Dashboard.vue'),
+    meta: { requiresAuth },
     children: [
-      { path: "schedule", name: "schedule", component: Schedule },
-      { path: "achievements", name: "achievements", component: Achievements },
-      { path: "my-courses", name: "myCourses", component: MyCourses },
-      { path: "skills", name: "skillMetrics", component: SkillMetrics },
-    ],
+      { path: '', name: 'overview', component: () => import('../pages/dashboard/Overview.vue'), meta: { title: '學習總覽' } },
+      { path: 'schedule', name: 'schedule', component: () => import('../pages/Schedule.vue'), meta: { title: '我的課表' } },
+      { path: 'my-courses', name: 'myCourses', component: () => import('../pages/MyCourses.vue'), meta: { title: '我的課程' } },
+      { path: '/all-notes', name: 'allNotes', component: () => import('../pages/AllNotes.vue'), meta: { title: '筆記總覽' } },
+      { path: 'skills', name: 'skillMetrics', component: () => import('../pages/dashboard/SkillMetrics.vue'), meta: { title: '能力指標' } },
+      { path: 'achievements', name: 'achievements', component: () => import('../pages/Achievements.vue'), meta: { title: '成就背包' } },
+      { path: 'settings', name: 'settings', component: () => import('../pages/dashboard/Settings.vue'), meta: { title: '帳號設定' } }
+    ]
   },
-  { path: "/all-notes", name: "allNotes", component: AllNotes },
-  { path: "/checkout", name: "checkout", component: Checkout },
-];
+  { path: '/info/:slug', name: 'info', component: () => import('../pages/Info.vue'), meta: { title: '說明' } },
+  { path: '/:path(.*)*', name: 'notFound', component: () => import('../pages/NotFound.vue'), meta: { title: '找不到頁面' } }
+]
 
 const router = createRouter({
   history: createWebHashHistory(),
   routes,
-  scrollBehavior() {
-    return { top: 0 };
-  },
-});
+  scrollBehavior(to, from, saved) {
+    if (saved) return saved
+    /* 同一頁只換網址參數（分頁、篩選）時不捲動 */
+    if (to.path === from.path && to.name !== 'coursePlayer') return false
+    return { top: 0 }
+  }
+})
 
-export default router;
+/* 需要登入的頁面：先開登入視窗，登入後自動前往原本的目的地 */
+router.beforeEach((to, from) => {
+  if (!to.meta.requiresAuth || useAuthStore().isLoggedIn) return true
+  useLogin().openLogin({ message: `登入後即可使用「${to.meta.title}」`, onSuccess: () => router.push(to.fullPath) })
+  return from.matched.length ? false : { name: 'home' }
+})
+
+router.afterEach((to) => {
+  document.title = to.meta.title ? `${to.meta.title}｜學易點` : '學易點｜找出你下一步該學什麼'
+})
+
+export default router

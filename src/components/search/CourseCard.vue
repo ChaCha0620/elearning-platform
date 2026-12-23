@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import BaseButton from '../common/BaseButton.vue'
+import FavoriteButton from '../common/FavoriteButton.vue'
 import { useCart } from '../../composables/useCart.js'
 
 const props = defineProps({
@@ -105,12 +106,13 @@ function handleClick() {
             :class="s <= Math.round(course.rating) ? 'fa-solid fa-star text-[#F59E0B]' : 'fa-solid fa-star text-[#E5E7EB]'"></i>
           <span class="ml-0.5 text-[11px] font-semibold text-[#555]">{{ course.rating }}</span>
         </div>
-        <span v-if="course.students" class="text-[10px] text-[#999]">{{ course.students.toLocaleString() }} 位學生</span>
+        <span v-if="course.students" class="text-[10px] text-[#666]">{{ course.students.toLocaleString() }} 位學生</span>
       </div>
-      <p class="text-[11px] leading-[16.5px] text-[#999999]">{{ course.meta }} · {{ course.provider }}</p>
+      <p class="text-[11px] leading-[16.5px] text-[#666]">{{ course.meta }} · {{ course.provider }}</p>
 
       <div class="flex items-center justify-between pt-1">
-        <p class="text-[30px] font-black leading-[1] tracking-[-0.6px] text-[#111111]">{{ course.price }}</p>
+        <p class="mr-auto text-[24px] font-black leading-[1] tracking-[-0.6px] text-[#111111]">{{ course.price }}</p>
+        <FavoriteButton :course-id="course.id" class="mr-2" />
         <router-link v-if="owned" :to="{ name: 'courseDetail', params: { id: course.id } }"
           class="inline-flex h-9 items-center rounded-[8px] border border-[#E5E7EB] px-4 text-xs font-semibold text-[#555] transition-colors hover:bg-[#F8F9FA]">
           已購買，去上課

@@ -4,7 +4,7 @@ import { defineStore } from 'pinia'
 const LEGACY_START = '2026-03-30'
 
 export const useScheduleStore = defineStore('schedule', {
-  persist: true,
+  persist: 'user',
   /*
    * plan：排課視窗儲存的結果（課程、時段、封鎖格、優先順序、排好的課表）
    * startDate 是第一週的週一（YYYY-MM-DD），block.weekOffset 由它起算
@@ -16,6 +16,9 @@ export const useScheduleStore = defineStore('schedule', {
   actions: {
     savePlan(plan) {
       this.plan = plan
+    },
+    clearPlan() {
+      this.plan = null
     }
   }
 })

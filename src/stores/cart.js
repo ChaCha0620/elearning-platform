@@ -5,7 +5,7 @@ import { useLearningStore } from './learning.js'
 const toNumber = (price) => Number(String(price).replace(/[^\d]/g, ''))
 
 export const useCartStore = defineStore('cart', {
-  persist: true,
+  persist: 'user',
   /* 只存 id；price 只有套用組合優惠時才有值，其餘沿用課程目錄的定價 */
   state: () => ({ items: [] }),
   getters: {
@@ -20,6 +20,7 @@ export const useCartStore = defineStore('cart', {
           provider: course.provider,
           image: course.image,
           price: formatPrice(price ?? course.priceValue),
+          priceValue: price ?? course.priceValue,
           originalPrice: course.price
         }
       })

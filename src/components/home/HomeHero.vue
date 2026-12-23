@@ -1,6 +1,10 @@
 <script setup>
 import { useRouter } from 'vue-router'
 import { ref, onMounted } from 'vue'
+import { courses } from '../../data/courses.js'
+import { learningPaths } from '../../data/learningPaths.js'
+
+const emit = defineEmits(['open-quiz'])
 
 const router = useRouter()
 const heroVisible = ref(false)
@@ -9,16 +13,12 @@ onMounted(() => {
   setTimeout(() => { heroVisible.value = true }, 100)
 })
 
+/* 數字直接取自課程資料 */
 const stats = [
-  { value: '2,800+', label: '活躍學員' },
-  { value: '120+', label: '精選課程' },
-  { value: '94%', label: '完課率' }
+  { value: courses.length, label: '門課程' },
+  { value: Object.keys(learningPaths).length, label: '個職涯方向' },
+  { value: courses.reduce((s, c) => s + c.lessonCount, 0), label: '個章節' }
 ]
-
-function scrollToFeatures() {
-  const el = document.getElementById('home-features')
-  if (el) el.scrollIntoView({ behavior: 'smooth' })
-}
 
 function scrollToHowItWorks() {
   const el = document.getElementById('home-how-it-works')
@@ -52,7 +52,7 @@ function scrollToHowItWorks() {
         <p class="text-sm font-medium leading-[21px] tracking-[0.14px] text-[#555] transition-all duration-700 ease-out"
           :class="heroVisible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'"
           :style="{ transitionDelay: '240ms' }">
-          專為資訊與設計人才打造的進修與轉職導航平台。 透過精準測驗，找到屬於你的學習藍圖。
+          專為資訊與設計人才打造的進修與轉職導航平台。 透過職涯測驗，找到屬於你的學習藍圖。
         </p>
 
         <!-- CTAs -->
@@ -61,7 +61,7 @@ function scrollToHowItWorks() {
           :style="{ transitionDelay: '360ms' }">
           <button
             class="rounded-lg bg-[#3672B5] px-[22px] py-[10px] text-sm font-medium leading-[21px] tracking-[0.14px] text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#2d5f97] hover:shadow-lg active:translate-y-0"
-            @click="scrollToFeatures">
+            @click="emit('open-quiz')">
             立即開始測驗
           </button>
           <button
@@ -78,7 +78,7 @@ function scrollToHowItWorks() {
           <div v-for="stat in stats" :key="stat.label" class="flex flex-col items-start gap-[2px]">
             <span class="text-[22px] font-extrabold leading-[33px] tracking-[-0.66px] text-black">{{ stat.value
             }}</span>
-            <span class="text-xs font-normal leading-[18px] text-[#999]">{{ stat.label }}</span>
+            <span class="text-xs font-normal leading-[18px] text-[#666]">{{ stat.label }}</span>
           </div>
         </div>
       </div>

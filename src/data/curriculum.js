@@ -140,6 +140,8 @@ function buildOutline(course) {
   const extra = course.lessonCount % titles.length
   return titles.map((title, i) => ({
     title,
+    /* 實戰課的最後一個單元要交專案成果 */
+    assignment: course.module === '實戰' && i === titles.length - 1 ? `專案成果：${course.title.replace(/^實戰：/, '')}` : '',
     lessons: pickPatterns(base + (i < extra ? 1 : 0)).map((p) => `${title}：${p}`)
   }))
 }

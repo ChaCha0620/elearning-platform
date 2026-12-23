@@ -1,0 +1,239 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createApp, nextTick } from 'vue'
+import { createPinia, setActivePinia } from 'pinia'
+import { getQuiz, passScore, quizCourseIds } from '../src/data/courseQuizzes.js'
+import { getCourse } from '../src/data/courses.js'
+import { getLessons } from '../src/data/curriculum.js'
+import { getHandout } from '../src/data/lessonHandouts.js'
+import { DEMO_ID, useAuthStore } from '../src/stores/auth.js'
+import { useCartStore } from '../src/stores/cart.js'
+import { useCommunityStore } from '../src/stores/community.js'
+import { useLearningStore } from '../src/stores/learning.js'
+import { useNotesStore } from '../src/stores/notes.js'
+import { useOrdersStore } from '../src/stores/orders.js'
+import { persistPlugin } from '../src/stores/persist.js'
+import { useProfileStore } from '../src/stores/profile.js'
+import { useRewardsStore } from '../src/stores/rewards.js'
+import { deleteAccount, enterAccount, leaveAccount } from '../src/stores/session.js'
+import { getAgenda, toICS } from '../src/utils/agenda.js'
+import { isQuizComplete, quizQuestions, rankCareers } from '../src/utils/careerQuiz.js'
+import { notesToMarkdown } from '../src/utils/notesExport.js'
+import { calculateTotals, couponProblem } from '../src/utils/pricing.js'
+
+function openPage() {
+  const pinia = createPinia().use(persistPlugin)
+  createApp({}).use(pinia)
+  setActivePinia(pinia)
+}
+const password = 'password-1'
+async function signUp(email) {
+  const id = await useAuthStore().register({ name: email[0], email, password })
+  enterAccount(id)
+  return id
+}
+const finish = (id) => getLessons(id).forEach((l) => useLearningStore().completeLesson(id, l.no))
+
+beforeEach(() => {
+  localStorage.clear()
+  openPage()
+})
+
+describe('帳號', () => {
+  it('訪客沒有任何示範資料；示範帳號有', () => {
+    expect(useLearningStore().enrolledIds).toEqual([])
+    expect(useNotesStore().items).toEqual([])
+    enterAccount(DEMO_ID)
+    expect(useLearningStore().enrolledIds.length).toBeGreaterThan(0)
+    expect(useNotesStore().items.length).toBeGreaterThan(0)
+  })
+
+  it('不存明碼、檢查格式與重複，密碼錯誤不能登入', async () => {
+    const id = await signUp('amy@example.com')
+    await nextTick()
+    expect(JSON.stringify(localStorage)).not.toContain(password)
+    const auth = useAuthStore()
+    await expect(auth.register({ name: 'x', email: 'AMY@example.com', password })).rejects.toThrow('已經註冊')
+    await expect(auth.register({ name: 'x', email: 'bad', password })).rejects.toThrow('格式')
+    await expect(auth.register({ name: 'x', email: 'a@b.co', password: '1234' })).rejects.toThrow('8')
+    expect(await auth.verify('amy@example.com', 'wrong-pass')).toBeNull()
+    expect(await auth.verify('Amy@Example.com ', password)).toBe(id)
+    await expect(auth.changePassword('nope', 'password-2')).rejects.toThrow('不正確')
+    await auth.changePassword(password, 'password-2')
+    expect(await auth.verify('amy@example.com', 'password-2')).toBe(id)
+  })
+
+  it('兩個帳號的資料互不影響，重新整理後仍在；刪除帳號會清掉資料', async () => {
+    const a = await signUp('a@example.com')
+    useLearningStore().enroll([3])
+    await nextTick()
+    await signUp('b@example.com')
+    expect(useLearningStore().enrolledIds).toEqual([])
+    enterAccount(a)
+    expect(useLearningStore().enrolledIds).toEqual([3])
+    await nextTick()
+    openPage()
+    expect(useAuthStore().userId).toBe(a)
+    expect(useLearningStore().enrolledIds).toEqual([3])
+    deleteAccount()
+    await nextTick()
+    expect(useAuthStore().isLoggedIn).toBe(false)
+    expect(Object.keys(localStorage).some((k) => k.endsWith(a))).toBe(false)
+  })
+
+  it('訪客的購物車、收藏與測驗會帶進帳號，登出後不留給下一位訪客', async () => {
+    useCartStore().addToCart(3)
+    useProfileStore().toggleFavorite(8)
+    useProfileStore().quiz = { answers: { 0: 'tech' }, done: false }
+    await signUp('a@example.com')
+    expect(useCartStore().items.map((i) => i.id)).toEqual([3])
+    expect(useProfileStore().favorites).toEqual([8])
+    expect(useProfileStore().quiz.answers[0]).toBe('tech')
+    await nextTick()
+    leaveAccount()
+    expect(useCartStore().items).toEqual([])
+    expect(useProfileStore().favorites).toEqual([])
+  })
+
+  it('還原：示範帳號回到示範資料，其他帳號清空', async () => {
+    enterAccount(DEMO_ID)
+    const seeded = useLearningStore().enrolledIds.length
+    useLearningStore().enrolledIds = []
+    useLearningStore().$restore()
+    expect(useLearningStore().enrolledIds).toHaveLength(seeded)
+    await signUp('a@example.com')
+    useLearningStore().enroll([3])
+    useLearningStore().$restore()
+    expect(useLearningStore().enrolledIds).toEqual([])
+  })
+})
+
+describe('金額', () => {
+  it('依序套用平台優惠與折價券，不會低於 0', () => {
+    expect(calculateTotals([1000, 1000])).toMatchObject({ subtotal: 2000, platformDiscount: 100, couponDiscount: 0, total: 1900 })
+    expect(calculateTotals([2000], { status: 'usable', type: 'percent', value: 20 }).total).toBe(1520)
+    expect(calculateTotals([50], { status: 'usable', type: 'amount', value: 100 }).total).toBe(0)
+  })
+  it('用過、過期、未達門檻的折價券不折抵', () => {
+    const c = { status: 'usable', type: 'amount', value: 100, minSpend: 500 }
+    expect(couponProblem(c, 499)).toContain('500')
+    expect(couponProblem(c, 500)).toBe('')
+    for (const status of ['used', 'expired']) expect(calculateTotals([1000], { ...c, status }).couponDiscount).toBe(0)
+  })
+})
+
+it('註冊 → 購買 → 上課 → 測驗 → 證書 → 折價券折抵下一筆訂單', async () => {
+  await signUp('a@example.com')
+  const learning = useLearningStore()
+  const rewards = useRewardsStore()
+  const cart = useCartStore()
+  cart.addToCart(4)
+  const first = useOrdersStore().checkout()
+  expect(first.total).toBe(calculateTotals([getCourse(4).priceValue]).total)
+  expect(cart.items).toEqual([])
+  expect(useOrdersStore().checkout()).toBeNull()
+
+  finish(4)
+  expect(learning.certificate(4)).toBeNull()
+  const total = getQuiz(4).length
+  learning.saveQuizResult(4, passScore(total) - 1, total, false)
+  expect(learning.certificate(4)).toBeNull()
+  learning.saveQuizResult(4, total, total, true)
+  learning.saveQuizResult(4, 0, total, false)
+  expect(learning.quizzes[4].score).toBe(total)
+  expect(learning.certificate(4).no).toMatch(/^XYD-004-\d{8}$/)
+
+  expect(rewards.sync()).toEqual(['CSS 魔法師'])
+  expect(rewards.sync()).toEqual([])
+  const coupon = rewards.coupons[0]
+  cart.addToCart(5)
+  const second = useOrdersStore().checkout({ coupon })
+  expect(second.couponDiscount).toBe(100)
+  expect(rewards.coupons[0].status).toBe('used')
+  expect(second.id).not.toBe(first.id)
+})
+
+it('筆記：新增、編輯、刪除後復原、匯出', async () => {
+  await signUp('a@example.com')
+  const notes = useNotesStore()
+  expect(notes.add({ courseId: 3, lessonNo: 1, seconds: 5, text: '   ' })).toBeNull()
+  notes.add({ courseId: 3, lessonNo: 2, seconds: 1, text: '後' })
+  const n = notes.add({ courseId: '3', lessonNo: 1, seconds: 65.9, text: ' 先 ' })
+  expect(notes.forCourse(3).map((x) => x.text)).toEqual(['先', '後'])
+  notes.update(n.id, '改')
+  notes.restore(notes.remove(n.id))
+  expect(notes.forCourse(3)[0].text).toBe('改')
+  expect(notesToMarkdown([{ title: '課', chapters: [{ name: '章', notes: [notes.forCourse(3)[0]] }] }])).toContain('- **01:05** 改')
+})
+
+it('討論區：同一瀏覽器的帳號看得到彼此；只能刪自己的；每人一票', async () => {
+  const community = useCommunityStore()
+  expect(community.ask({ courseId: 3, text: '訪客' })).toBeNull()
+  await signUp('a@example.com')
+  const q = community.ask({ courseId: 3, lessonNo: 1, text: '為什麼？' })
+  await signUp('b@example.com')
+  community.toggleVote(q.id)
+  community.reply(q.id, '因為')
+  community.removeQuestion(q.id)
+  const seen = community.questionsFor(3).find((x) => x.id === q.id)
+  expect(seen).toMatchObject({ helpful: 1, voted: true, mine: false })
+  expect(seen.replies).toHaveLength(1)
+  community.toggleVote(q.id)
+  expect(community.questionsFor(3).find((x) => x.id === q.id).helpful).toBe(0)
+  community.saveReview(3, 4, '好')
+  community.saveReview(3, 5, '更好')
+  expect(community.reviewsFor(3)).toHaveLength(1)
+})
+
+describe('課表', () => {
+  const plan = {
+    startDate: '2026-06-01', courses: [{ id: 3, title: 'React, 入門' }],
+    blocks: [
+      { courseId: 3, weekOffset: 0, dayIdx: 0, startHour: 19, span: 1, lessonNos: [1, 2], title: 'R', chapter: '1' },
+      { courseId: 3, weekOffset: 0, dayIdx: 2, startHour: 19, span: 1, lessonNos: [3], title: 'R', chapter: '3' }
+    ]
+  }
+  it('今天有課顯示今天，否則顯示接下來未完成的', async () => {
+    await signUp('a@example.com')
+    const learning = useLearningStore()
+    learning.enroll([3])
+    learning.completeLesson(3, 1)
+    const monday = getAgenda(plan, learning, new Date(2026, 5, 1, 9))
+    expect(monday.isToday).toBe(true)
+    expect(monday.items[0]).toMatchObject({ lessonNo: 2, done: false })
+    const tuesday = getAgenda(plan, learning, new Date(2026, 5, 2, 9))
+    expect(tuesday).toMatchObject({ isToday: false, items: [{ dateLabel: '6/3', lessonNo: 3 }] })
+    expect(getAgenda(null, learning).items).toEqual([])
+  })
+  it('匯出 ics 的時間正確並跳脫逗號', () => {
+    const ics = toICS(plan)
+    expect(ics).toContain('DTSTART:20260601T190000\r\nDTEND:20260601T200000')
+    expect(ics).toContain('SUMMARY:React\\, 入門')
+    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(2)
+  })
+})
+
+describe('內容', () => {
+  it('每題都有四個不重複的選項、合法的正解與解析', () => {
+    for (const id of quizCourseIds) {
+      expect(getCourse(id)).toBeTruthy()
+      for (const q of getQuiz(id)) {
+        expect(new Set(q.options).size).toBe(4)
+        expect(q.options[q.answer]).toBeTruthy()
+        expect(q.explain).toBeTruthy()
+      }
+    }
+  })
+  it('課程 5 每一章都有講義', () => {
+    getLessons(5).forEach((l) => expect(getHandout(5, l.no).points.length).toBeGreaterThan(0))
+  })
+  it('職涯測驗依興趣給出不同方向，並附上原因', () => {
+    const base = Object.fromEntries(quizQuestions.map((q, i) => [i, q.type === 'multi' ? [q.options[0].value] : q.options[0].value]))
+    expect(isQuizComplete(base)).toBe(true)
+    expect(isQuizComplete({ ...base, 3: [] })).toBe(false)
+    const top = (value, skills) => rankCareers({ ...base, 3: skills, 4: value })[0]
+    expect(top('data', ['data', 'research']).key).toBe('dataScience')
+    expect(top('design', ['visual', 'creativity']).key).not.toBe('dataScience')
+    expect(top('data', ['data']).reasons.length).toBeGreaterThan(0)
+  })
+})

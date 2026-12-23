@@ -9,7 +9,7 @@ defineProps({
   modules: { type: Array, default: () => [] }
 })
 
-const emit = defineEmits(['select'])
+const emit = defineEmits(['select', 'assignment'])
 
 const allExpanded = ref(false)
 
@@ -37,7 +37,8 @@ function toggleAll() {
     <!-- Modules list -->
     <div class="flex flex-col gap-3">
       <ModuleAccordion v-for="(mod, i) in modules" :key="i" v-bind="mod"
-        :default-open="allExpanded || mod.defaultOpen" @select="emit('select', $event)" />
+        :default-open="allExpanded || mod.defaultOpen" @select="emit('select', $event)"
+        @assignment="emit('assignment', $event)" />
     </div>
 
 

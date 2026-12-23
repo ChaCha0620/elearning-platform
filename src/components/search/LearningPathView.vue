@@ -19,7 +19,7 @@ const statItems = computed(() => [
   { icon: '📊', label: `${stats.value.count} 堂課程` },
   { icon: '⏱', label: `約 ${stats.value.hours} 小時` },
   { icon: '👨‍🏫', label: `${stats.value.instructors} 位講師` },
-  { icon: '🎖', label: '官方認證' }
+  { icon: '🎖', label: '完課證書' }
 ])
 
 const pathCourses = computed(() => courses.filter((c) => c.category === props.domain))

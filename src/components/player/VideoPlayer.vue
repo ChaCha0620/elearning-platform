@@ -10,10 +10,13 @@ const props = defineProps({
   instructor: { type: String, default: '' },
   instructorTitle: { type: String, default: '' },
   autoplay: { type: Boolean, default: false },
-  hasNext: { type: Boolean, default: false }
+  hasNext: { type: Boolean, default: false },
+  /** 從第幾秒開始播 */
+  startAt: { type: Number, default: 0 },
+  speed: { type: Number, default: 1 }
 })
 
-const emit = defineEmits(['watched', 'next'])
+const emit = defineEmits(['watched', 'next', 'position', 'update:speed'])
 
 /* 實際播放過 90% 才算看完；直接把進度條拉到底不算 */
 const WATCHED_RATIO = 0.9
@@ -27,7 +30,6 @@ const isMuted = ref(false)
 const hasError = ref(false)
 const currentTime = ref(0)
 const duration = ref(0)
-const speed = ref(1)
 let reported = false
 
 const percent = computed(() => (duration.value ? (currentTime.value / duration.value) * 100 : 0))
@@ -42,6 +44,7 @@ function playedSeconds() {
 function onProgress() {
   if (!video.value) return
   currentTime.value = video.value.currentTime
+  emit('position', currentTime.value, duration.value)
   if (!reported && duration.value && playedSeconds() >= duration.value * WATCHED_RATIO) {
     reported = true
     emit('watched')
@@ -80,8 +83,15 @@ function toggleMute() {
 }
 
 function cycleSpeed() {
-  speed.value = speeds[(speeds.indexOf(speed.value) + 1) % speeds.length]
-  video.value.playbackRate = speed.value
+  const next = speeds[(speeds.indexOf(props.speed) + 1) % speeds.length]
+  video.value.playbackRate = next
+  emit('update:speed', next)
+}
+
+function onLoaded() {
+  duration.value = video.value.duration
+  video.value.playbackRate = props.speed
+  if (props.startAt > 0 && props.startAt < duration.value) seekTo(props.startAt)
 }
 
 function toggleFullscreen() {
@@ -94,17 +104,35 @@ function onSourceError(index) {
   if (index === props.sources.length - 1) hasError.value = true
 }
 
+/* 鍵盤快捷鍵；正在輸入文字或操作按鈕時不攔截 */
+function onKey(e) {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, textarea, select, button, a, [role=dialog]')) return
+  const action = {
+    ' ': togglePlay, k: togglePlay, f: toggleFullscreen, m: toggleMute,
+    ArrowLeft: () => seekTo(currentTime.value - 5), ArrowRight: () => seekTo(currentTime.value + 5)
+  }[e.key]
+  if (!action) return
+  e.preventDefault()
+  action()
+}
+
 onMounted(() => {
+  document.addEventListener('keydown', onKey)
   if (props.autoplay) togglePlay()
 })
-onBeforeUnmount(() => video.value?.pause())
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', onKey)
+  video.value?.pause()
+})
+
+defineExpose({ seekTo, getTime: () => currentTime.value })
 </script>
 
 <template>
   <div ref="root" class="relative w-full overflow-hidden rounded bg-black">
     <div class="relative aspect-video h-full w-full">
       <video ref="video" class="absolute inset-0 h-full w-full object-contain" playsinline preload="metadata"
-        @click="togglePlay" @loadedmetadata="duration = video.duration" @timeupdate="onProgress" @play="onPlay"
+        @click="togglePlay" @loadedmetadata="onLoaded" @timeupdate="onProgress" @play="onPlay"
         @pause="isPlaying = false" @ended="onEnded">
         <source v-for="(src, i) in sources" :key="src" :src="src" @error="onSourceError(i)" />
       </video>
@@ -187,7 +215,7 @@ onBeforeUnmount(() => video.value?.pause())
           <button @click="cycleSpeed" class="ctrl ml-auto min-w-8 px-1 text-[11px] font-bold" aria-label="播放速度">
             {{ speed }}×
           </button>
-          <button @click="toggleFullscreen" class="ctrl" aria-label="全螢幕">
+          <button @click="toggleFullscreen" class="ctrl" aria-label="全螢幕" title="快捷鍵：空白鍵播放、← → 跳 5 秒、M 靜音、F 全螢幕">
             <i class="fa-solid fa-expand text-[12px]"></i>
           </button>
         </div>

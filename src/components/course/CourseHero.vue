@@ -1,5 +1,8 @@
 <script setup>
+import FavoriteButton from '../common/FavoriteButton.vue'
+
 defineProps({
+  courseId: { type: Number, required: true },
   status: { type: String, default: '進行中' },
   title: { type: String, default: '' },
   instructor: { type: String, default: '' },
@@ -20,7 +23,7 @@ defineProps({
   }
 })
 
-const emit = defineEmits(['play', 'buy'])
+const emit = defineEmits(['play', 'buy', 'preview'])
 </script>
 
 <template>
@@ -48,7 +51,7 @@ const emit = defineEmits(['play', 'buy'])
         </h1>
 
         <!-- Meta -->
-        <p class="text-[13px] text-white/45">
+        <p class="text-[13px] text-white/75">
           講師：{{ instructor }} · 共 {{ totalChapters }} 章 · 約 {{ totalHours }} 小時
         </p>
 
@@ -57,7 +60,7 @@ const emit = defineEmits(['play', 'buy'])
         <!-- Progress stats -->
         <div v-if="owned" class="flex flex-wrap items-center gap-8">
           <span class="text-[13px] font-semibold text-white/85">已完成 {{ progressPercent }}%</span>
-          <span class="text-[13px] text-white/40">{{ completedChapters }} / {{ totalChapters }} 章</span>
+          <span class="text-[13px] text-white/70">{{ completedChapters }} / {{ totalChapters }} 章</span>
           <span class="text-[12px] font-semibold text-[#4ADE80]">還剩 {{ remainingChapters }} 章</span>
         </div>
 
@@ -81,19 +84,19 @@ const emit = defineEmits(['play', 'buy'])
                 'border-white/30 bg-white/15': sec.status === 'locked'
               }" />
               <!-- Chapter info below dot -->
-              <div class="absolute top-[14px] flex flex-col items-center whitespace-nowrap">
+              <div class="absolute top-[14px] hidden flex-col items-center whitespace-nowrap md:flex">
                 <span class="text-[10px] transition-all duration-200" :class="{
                   'font-semibold text-[#4ADE80]': sec.status === 'done',
                   'font-semibold text-[#93C5FD]': sec.status === 'current',
-                  'text-white/35': sec.status === 'locked'
+                  'text-white/65': sec.status === 'locked'
                 }">
                   {{ sec.label }}
                 </span>
-                <span v-if="sec.chapters" class="text-[9px] text-white/30">{{ sec.chapters }}</span>
+                <span v-if="sec.chapters" class="text-[9px] text-white/65">{{ sec.chapters }}</span>
                 <span class="text-[9px]" :class="{
                   'text-[#4ADE80]/70': sec.status === 'done',
                   'text-[#93C5FD]/70': sec.status === 'current',
-                  'text-white/25': sec.status === 'locked'
+                  'text-white/65': sec.status === 'locked'
                 }">
                   {{ sec.status === 'done' ? '已完成' : sec.percent + '%' }}
                 </span>
@@ -102,7 +105,7 @@ const emit = defineEmits(['play', 'buy'])
           </div>
 
           <!-- Spacer for chapter labels below dots -->
-          <div class="h-10" />
+          <div class="hidden h-10 md:block" />
         </div>
       </div>
 
@@ -131,11 +134,17 @@ const emit = defineEmits(['play', 'buy'])
             class="cursor-pointer rounded-[14px] bg-[#2563EB] px-6 py-4 text-[15px] font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5">
             <i class="fa-solid fa-cart-plus mr-1 text-[13px]"></i> 加入購物車
           </button>
+          <div class="flex items-center gap-3">
+            <button @click="emit('preview')" class="text-[13px] font-semibold text-white underline-offset-4 hover:underline">
+              <i class="fa-solid fa-circle-play mr-1"></i>免費試看第一章
+            </button>
+            <FavoriteButton :course-id="courseId" />
+          </div>
         </template>
 
         <!-- Estimated time -->
         <div class="w-full rounded-[10px] border border-white/10 bg-white/[0.07] p-4 text-center">
-          <p class="text-[10px] uppercase tracking-[0.6px] text-white/40">{{ owned ? '剩餘時數' : '課程時數' }}</p>
+          <p class="text-[10px] uppercase tracking-[0.6px] text-white/70">{{ owned ? '剩餘時數' : '課程時數' }}</p>
           <p class="text-[18px] font-black tracking-[-0.54px] text-white">{{ estimatedHours }} 小時</p>
         </div>
       </div>

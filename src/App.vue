@@ -1,8 +1,48 @@
 <script setup>
+import { nextTick, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import FloatingCart from './components/common/FloatingCart.vue'
+import LoginModal from './components/common/LoginModal.vue'
+import ToastHost from './components/common/ToastHost.vue'
+import { useAuth } from './composables/useAuth.js'
+import { useLogin } from './composables/useLogin.js'
+import { useToast } from './composables/useToast.js'
+import { useRewardsStore } from './stores/rewards.js'
+
+const router = useRouter()
+const { isLoggedIn, userId } = useAuth()
+const { loginRequest } = useLogin()
+const { toast } = useToast()
+const rewards = useRewardsStore()
+
+/* 解鎖新成就時開始計算折價券效期並通知；剛登入時補記的不通知 */
+watch([userId, () => rewards.unlockedNames.join()], async ([id], [prevId]) => {
+  if (!isLoggedIn.value) return
+  const names = rewards.sync()
+  if (id !== prevId || !names.length) return
+  await nextTick()
+  toast(`解鎖成就：${names.join('、')}`, {
+    type: 'award', action: '查看獎勵', onAction: () => router.push({ name: 'achievements' })
+  })
+}, { immediate: true })
+
+/* 在需要登入的頁面登出（包含從其他分頁登出）時，回到首頁 */
+watch(isLoggedIn, (on) => {
+  if (!on && router.currentRoute.value.meta.requiresAuth) router.push({ name: 'home' })
+})
 </script>
 
 <template>
-  <router-view />
+  <router-view v-slot="{ Component, route }">
+    <Transition name="page" mode="out-in">
+      <component :is="Component" :key="route.matched[0]?.path" />
+    </Transition>
+  </router-view>
   <FloatingCart />
+  <ToastHost />
+  <Teleport to="body">
+    <Transition name="page">
+      <LoginModal v-if="loginRequest" />
+    </Transition>
+  </Teleport>
 </template>

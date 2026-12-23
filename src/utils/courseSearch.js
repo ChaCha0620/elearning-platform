@@ -38,3 +38,18 @@ export function sortByMatch(courses, items) {
   }
   return [...courses].sort((a, b) => rank(b) - rank(a))
 }
+
+export const sortOptions = [
+  { value: 'rating', label: '評分高到低' },
+  { value: 'students', label: '學生數多到少' },
+  { value: 'priceAsc', label: '價格低到高' },
+  { value: 'priceDesc', label: '價格高到低' }
+]
+
+const sorters = {
+  rating: (a, b) => b.rating - a.rating,
+  students: (a, b) => b.students - a.students,
+  priceAsc: (a, b) => a.priceValue - b.priceValue,
+  priceDesc: (a, b) => b.priceValue - a.priceValue
+}
+export const sortCourses = (courses, by) => [...courses].sort(sorters[by])

@@ -33,14 +33,14 @@ defineProps({
           <!-- Lock -->
           <div
             class="absolute -bottom-[4px] -right-[2px] grid size-5 place-items-center rounded-[10px] border-2 border-white bg-white">
-            <i class="fa-solid fa-lock text-[10px] text-[#888]"></i>
+            <i class="fa-solid fa-lock text-[10px] text-[#666]"></i>
           </div>
         </div>
 
         <!-- Text -->
         <div class="flex flex-col gap-1">
           <h3 class="text-[14px] font-bold text-[#111]">{{ badge }}</h3>
-          <p class="text-[12px] leading-[19.2px] text-[#888]">
+          <p class="text-[12px] leading-[19.2px] text-[#666]">
             {{ description }}，即可解鎖此徽章並獲得
           </p>
           <span class="inline-block w-fit rounded px-[5px] bg-[#FFF9EC] text-[12px] font-bold text-[#92600A]">
@@ -52,7 +52,7 @@ defineProps({
       <!-- Progress -->
       <div class="mt-5 flex flex-col gap-[6px]">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] text-[#888]">解鎖進度</span>
+          <span class="text-[11px] text-[#666]">解鎖進度</span>
           <span class="text-[11px] font-bold text-[#1B3A5C]">{{ progress }}%</span>
         </div>
         <div class="relative">
@@ -61,7 +61,7 @@ defineProps({
               :style="{ width: progress + '%' }" />
           </div>
         </div>
-        <p class="text-[10px] text-[#BBB]">{{ hint }}</p>
+        <p class="text-[10px] text-[#666]">{{ hint }}</p>
       </div>
     </div>
   </div>

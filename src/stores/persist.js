@@ -1,7 +1,15 @@
 /**
- * Pinia 外掛：store 選項寫 persist: true，就會把 state 存進 localStorage，
- * 重新整理或開新分頁都讀得回來。之後接後端時，只要換掉這一層。
+ * Pinia 外掛：把 store 存進 localStorage，重新整理或開新分頁都讀得回來。
+ * 之後接後端時，只要換掉這一層。
+ *
+ *   persist: true    全站共用一份（帳號清單、問答區）
+ *   persist: 'user'  每個帳號各一份；切換帳號時自動換成該帳號的資料
+ *   seed(userId)     該帳號第一次使用時的初始資料（示範帳號用）
+ *   migrate(saved)   把舊格式轉成目前格式
  */
+import { watch } from 'vue'
+import { DEMO_ID, useAuthStore } from './auth.js'
+
 const PREFIX = 'xueyidian:'
 
 function read(key) {
@@ -21,26 +29,47 @@ function write(key, state) {
   }
 }
 
-export function persistPlugin({ store, options }) {
-  if (!options.persist) return
-  const key = PREFIX + store.$id
+/* 示範帳號沿用沒有後綴的 key，多帳號功能上線前的紀錄才接得上 */
+function userKey(storeId, userId) {
+  return PREFIX + storeId + (userId === DEMO_ID ? '' : `:${userId}`)
+}
 
-  const apply = (saved) => {
-    for (const k of Object.keys(store.$state)) {
-      if (k in saved) store.$state[k] = saved[k]
-    }
+/** 刪除帳號時清掉它的所有資料 */
+export function removeUserData(userId) {
+  if (userId === DEMO_ID) return
+  Object.keys(localStorage)
+    .filter((k) => k.startsWith(PREFIX) && k.endsWith(`:${userId}`))
+    .forEach((k) => localStorage.removeItem(k))
+}
+
+export function persistPlugin({ store, options, pinia }) {
+  if (!options.persist) return
+  const auth = options.persist === 'user' ? useAuthStore(pinia) : null
+  const key = () => (auth ? userKey(store.$id, auth.userId) : PREFIX + store.$id)
+  let loading = false
+
+  const defaults = () => ({ ...options.state(), ...options.seed?.(auth?.userId) })
+
+  const load = () => {
+    const raw = read(key())
+    const saved = raw && options.migrate ? options.migrate(raw) : raw
+    const base = defaults()
+    loading = true
+    for (const k of Object.keys(base)) store.$state[k] = saved && k in saved ? saved[k] : base[k]
+    loading = false
+    if (!saved) write(key(), store.$state)
   }
 
-  const saved = read(key)
-  if (saved) apply(saved)
-  else write(key, store.$state)
+  load()
+  if (auth) watch(() => auth.userId, load, { flush: 'sync' })
 
-  store.$subscribe((_, state) => write(key, state), { detached: true, flush: 'sync' })
+  store.$subscribe((_, state) => { if (!loading) write(key(), state) }, { detached: true, flush: 'sync' })
 
   /* 其他分頁改了資料時同步過來，避免舊分頁把新進度蓋掉 */
   window.addEventListener('storage', (e) => {
-    if (e.key !== key || !e.newValue) return
-    const next = read(key)
-    if (next) apply(next)
+    if (e.key === key() && e.newValue) load()
   })
+
+  /* 還原成初始資料；示範帳號會重新產生示範紀錄 */
+  return { $restore: () => store.$patch((state) => { Object.assign(state, defaults()) }) }
 }

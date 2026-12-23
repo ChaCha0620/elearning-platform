@@ -32,23 +32,25 @@ function reachCount(target, unit, count) {
   }
 }
 
-const coupon = (label, days) => ({ rewardLabel: label, rewardNote: `可使用 · ${days} 天內有效` })
+/* days：從解鎖那天起算的有效天數 */
+const percentOff = (label, value, days) => ({ rewardLabel: label, discount: { type: 'percent', value, days } })
+const amountOff = (label, value, minSpend, days) => ({ rewardLabel: label, discount: { type: 'amount', value, minSpend, days } })
 
 const rules = [
   {
     name: '前端基石', symbol: '⬡', courseIds: [1, 2],
     description: '完成「HTML/CSS 與網頁切版」和「JavaScript 核心語法與非同步」',
-    evaluate: finishCourses([1, 2]), ...coupon('9折・折價券', 30)
+    evaluate: finishCourses([1, 2]), ...percentOff('9折・折價券', 10, 30)
   },
   {
     name: 'CSS 魔法師', symbol: '✦', courseIds: [4],
     description: '完成「CSS 進階：動畫、變數與架構設計」',
-    evaluate: finishCourses([4]), ...coupon('精選課程 NT$100 折扣', 60)
+    evaluate: finishCourses([4]), ...amountOff('NT$100 折價券', 100, 500, 60)
   },
   {
     name: '原型達人', symbol: '◈', courseIds: [14],
     description: '完成「互動原型與 Usability Testing」',
-    evaluate: finishCourses([14]), ...coupon('8折・折價券', 30)
+    evaluate: finishCourses([14]), ...percentOff('8折・折價券', 20, 30)
   },
   {
     name: '學習先鋒', symbol: '🏅', courseIds: [],
@@ -59,28 +61,28 @@ const rules = [
   {
     name: 'React 架構大師', symbol: '⚛', courseIds: [5],
     description: '完成「React 狀態管理與系統架構」',
-    evaluate: finishCourses([5]), ...coupon('8折・折價券', 30)
+    evaluate: finishCourses([5]), ...percentOff('8折・折價券', 20, 30)
   },
   {
     name: 'Figma 高手', symbol: '△', courseIds: [12],
     description: '完成「Figma 介面設計入門」',
-    evaluate: finishCourses([12]), ...coupon('9折・折價券', 30)
+    evaluate: finishCourses([12]), ...percentOff('9折・折價券', 10, 30)
   },
   {
     name: '設計系統師', symbol: '❖', courseIds: [15],
     description: '完成「設計系統建構與管理」',
-    evaluate: finishCourses([15]), ...coupon('9折・折價券', 30)
+    evaluate: finishCourses([15]), ...percentOff('9折・折價券', 10, 30)
   },
   {
     name: 'TypeScript 精通', symbol: 'TS', courseIds: [7],
     description: '完成「TypeScript 全面入門與實戰」',
-    evaluate: finishCourses([7]), ...coupon('9折・折價券', 30)
+    evaluate: finishCourses([7]), ...percentOff('9折・折價券', 10, 30)
   },
   {
     name: '設計新星', symbol: '◎', courseIds: uiuxBasics,
     description: '完成 3 堂 UI/UX 基礎課程',
     evaluate: reachCount(3, '堂', (l) => uiuxBasics.filter((id) => isDone(l, id)).length),
-    ...coupon('9折・折價券', 30)
+    ...percentOff('9折・折價券', 10, 30)
   },
   {
     name: '全端探索者', symbol: '⬢', courseIds: backend,
@@ -93,14 +95,14 @@ const rules = [
         ? { progress: best.progress, remainText: `「${best.title}」進度 ${best.progress}%` }
         : { progress: 0, remainText: '尚未購買後端課程' }
     },
-    ...coupon('9折・折價券', 30)
+    ...percentOff('9折・折價券', 10, 30)
   },
   {
     name: '跨域學習者', symbol: '🌐', courseIds: [],
     description: '在 3 個以上領域各完成至少 1 堂課',
     evaluate: reachCount(3, '個領域', (l) =>
       new Set(l.enrolledCourses.filter((c) => c.status === 'completed').map((c) => c.category)).size),
-    ...coupon('8折・折價券', 30)
+    ...percentOff('8折・折價券', 20, 30)
   },
   {
     name: '連續學習 7 天', symbol: '🔥', courseIds: [],

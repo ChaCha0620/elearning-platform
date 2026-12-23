@@ -40,7 +40,7 @@ const scenarios = [
     id: 'progress',
     tag: '已經在學了',
     tagColor: '#059669',
-    icon: 'fa-solid fa-chart-radar',
+    icon: 'fa-solid fa-chart-pie',
     emoji: '📊',
     title: '想知道學到哪了？看看你的技能雷達圖。',
     subtitle: '追蹤前端、後端、UI/UX、資料科學等 6 大技能維度的掌握度，對比目標分數找出能力缺口，精準安排下一步要補什麼。',
