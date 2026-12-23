@@ -22,7 +22,7 @@ const locked = computed(() => props.badges.filter(b => b.status === 'locked'))
           <i class="fa-solid fa-trophy text-[#F5C842]"></i>
           已解鎖
         </span>
-        <span class="rounded-full bg-[#1B3A5C] px-2 py-0.5 text-[10px] font-bold text-white">{{ unlocked.length }}</span>
+        <span class="rounded-full bg-[#1B3A5C] px-2 py-0.5 text-[11px] font-bold text-white">{{ unlocked.length }}</span>
         <div class="h-px flex-1 bg-[#E4E6EA]"></div>
       </div>
       <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4">
@@ -34,11 +34,11 @@ const locked = computed(() => props.badges.filter(b => b.status === 'locked'))
     <!-- 待達成成就 -->
     <div v-if="locked.length">
       <div class="mb-4 flex items-center gap-3">
-        <span class="flex items-center gap-1.5 text-sm font-bold text-[#888]">
-          <i class="fa-solid fa-lock text-[11px] text-[#BBB]"></i>
+        <span class="flex items-center gap-1.5 text-sm font-bold text-[#5F6673]">
+          <i class="fa-solid fa-lock text-[11px] text-[#5F6673]"></i>
           待達成
         </span>
-        <span class="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-bold text-[#888]">{{ locked.length }}</span>
+        <span class="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[11px] font-bold text-[#5F6673]">{{ locked.length }}</span>
         <div class="h-px flex-1 bg-[#E4E6EA]"></div>
       </div>
       <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4">

@@ -1,13 +1,16 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Header from '../components/common/Header.vue'
 import Footer from '../components/common/Footer.vue'
-import UserScenarioCarousel from '../components/home/UserScenarioCarousel.vue'
+import HomeContinue from '../components/home/HomeContinue.vue'
+import HomeFaq from '../components/home/HomeFaq.vue'
 import HomeHero from '../components/home/HomeHero.vue'
-import HomeFeatures from '../components/home/HomeFeatures.vue'
-import HomeHowItWorks from '../components/home/HomeHowItWorks.vue'
-import SideHustleQuiz from '../components/home/SideHustleQuiz.vue'
+import HomePaths from '../components/home/HomePaths.vue'
+import HomeShowcase from '../components/home/HomeShowcase.vue'
+import HomeStarts from '../components/home/HomeStarts.vue'
+
+const CareerQuiz = defineAsyncComponent(() => import('../components/home/CareerQuiz.vue'))
 
 const route = useRoute()
 const router = useRouter()
@@ -19,16 +22,18 @@ const closeQuiz = () => router.replace({ name: 'home' })
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col bg-[#F8F9FA]">
+  <div class="flex min-h-screen flex-col bg-[#F4F6F9]">
     <Header />
     <main class="flex-1 pt-20">
-      <UserScenarioCarousel @open-quiz="openQuiz" />
+      <HomeContinue />
       <HomeHero @open-quiz="openQuiz" />
-      <HomeFeatures @open-quiz="openQuiz" />
-      <HomeHowItWorks />
+      <HomeStarts @open-quiz="openQuiz" />
+      <HomeShowcase />
+      <HomePaths />
+      <HomeFaq @open-quiz="openQuiz" />
     </main>
     <Footer />
     <!-- 頁面只能有一個根節點，換頁動畫才能結束 -->
-    <SideHustleQuiz v-if="showQuiz" @close="closeQuiz" />
+    <CareerQuiz v-if="showQuiz" @close="closeQuiz" />
   </div>
 </template>

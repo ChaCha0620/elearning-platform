@@ -33,7 +33,7 @@ function onFocusOut(e) {
       @click="open = !open">
       <UserAvatar />
       <span class="hidden max-w-[100px] truncate text-sm font-medium text-[#333] md:inline">{{ userName }}</span>
-      <i class="fa-solid fa-chevron-down text-[11px] text-[#999] transition-transform duration-200"
+      <i class="fa-solid fa-chevron-down text-[11px] text-[#5F6673] transition-transform duration-200"
         :class="{ 'rotate-180': open }"></i>
     </button>
 
@@ -45,7 +45,7 @@ function onFocusOut(e) {
           <div class="flex items-center gap-3">
             <UserAvatar :size="44" />
             <div class="min-w-0">
-              <p class="text-[13px] text-[#888]">Hi,</p>
+              <p class="text-[13px] text-[#5F6673]">Hi,</p>
               <p class="truncate text-[16px] font-bold tracking-[-0.32px] text-[#111]">{{ userName }}</p>
             </div>
           </div>

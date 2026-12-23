@@ -50,7 +50,7 @@ describe('建議', () => {
   })
 
   it('沒有相關課程時建議從基礎開始，有進行中課程時點名該課', () => {
-    expect(getGapAdvice('frontendDev', framework([]), [])).toContain('尚未購買')
+    expect(getGapAdvice('frontendDev', framework([]), [])).toContain('還沒有相關課程')
     const list = [enrolled(5, 50)]
     expect(getGapAdvice('frontendDev', framework(list), list)).toContain('課程5')
   })

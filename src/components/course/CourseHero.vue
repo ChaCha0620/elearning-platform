@@ -1,9 +1,9 @@
 <script setup>
+import CourseCover from '../common/CourseCover.vue'
 import FavoriteButton from '../common/FavoriteButton.vue'
 
 defineProps({
   courseId: { type: Number, required: true },
-  status: { type: String, default: '進行中' },
   title: { type: String, default: '' },
   instructor: { type: String, default: '' },
   totalChapters: { type: Number, default: 28 },
@@ -17,6 +17,10 @@ defineProps({
   inCart: { type: Boolean, default: false },
   price: { type: String, default: '' },
   description: { type: String, default: '' },
+  rating: { type: Number, default: 0 },
+  students: { type: Number, default: 0 },
+  /** 完成後會提升的技能：[{ label, value }] */
+  gains: { type: Array, default: () => [] },
   sections: {
     type: Array,
     default: () => []
@@ -35,27 +39,29 @@ const emit = defineEmits(['play', 'buy', 'preview'])
     </div>
 
     <div
-      class="relative z-10 flex flex-col gap-6 px-6 py-10 md:flex-row md:items-start md:justify-between md:px-11 md:py-10">
+      class="relative z-10 flex flex-col gap-8 p-6 md:flex-row md:items-start md:justify-between md:gap-14 md:p-10">
       <!-- Left content -->
       <div class="flex flex-1 flex-col gap-[15px]">
-        <!-- Status badge -->
-        <span
-          class="inline-flex w-fit items-center gap-[6px] rounded-full border border-white/[0.12] bg-white/[0.1] px-3 py-[4px] text-[11px] font-semibold uppercase tracking-[0.66px] text-white/70">
-          <span class="size-[6px] rounded-full bg-[#4ADE80]" />
-          {{ status }}
-        </span>
-
         <!-- Title -->
-        <h1 class="text-[28px] font-black leading-[33.6px] tracking-[-0.98px] text-white">
+        <h1 class="text-[28px] font-black leading-[1.3] tracking-[-0.02em] text-white md:text-[36px]">
           {{ title }}
         </h1>
 
         <!-- Meta -->
-        <p class="text-[13px] text-white/75">
-          講師：{{ instructor }} · 共 {{ totalChapters }} 章 · 約 {{ totalHours }} 小時
+        <p class="text-[14px] text-white/80">
+          {{ instructor }}・{{ totalChapters }} 章・約 {{ totalHours }} 小時<template v-if="!owned && rating">・<i class="fa-solid fa-star text-[12px] text-[#F5C842]"></i> {{ rating }}（{{ students.toLocaleString() }} 位學生）</template>
         </p>
 
-        <p v-if="!owned" class="text-[14px] leading-[22px] text-white/70">{{ description }}</p>
+        <p v-if="!owned" class="max-w-[36em] text-[16px] leading-[1.8] text-white/85">{{ description }}</p>
+        <div v-if="!owned && gains.length" class="mt-2">
+          <h2 class="text-[14px] font-bold text-white">學完會提升</h2>
+          <ul class="mt-3 grid max-w-[520px] gap-x-8 gap-y-3 sm:grid-cols-2">
+            <li v-for="g in gains" :key="g.label" class="text-[13px] text-white/85">
+              <span class="flex justify-between"><span>{{ g.label }}</span><b class="text-white">+{{ g.value }}</b></span>
+              <span class="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-white/15"><span class="block h-full rounded-full bg-[#F5C842]" :style="{ width: g.value + '%' }"></span></span>
+            </li>
+          </ul>
+        </div>
 
         <!-- Progress stats -->
         <div v-if="owned" class="flex flex-wrap items-center gap-8">
@@ -85,15 +91,15 @@ const emit = defineEmits(['play', 'buy', 'preview'])
               }" />
               <!-- Chapter info below dot -->
               <div class="absolute top-[14px] hidden flex-col items-center whitespace-nowrap md:flex">
-                <span class="text-[10px] transition-all duration-200" :class="{
+                <span class="text-[11px] transition-all duration-200" :class="{
                   'font-semibold text-[#4ADE80]': sec.status === 'done',
                   'font-semibold text-[#93C5FD]': sec.status === 'current',
                   'text-white/65': sec.status === 'locked'
                 }">
                   {{ sec.label }}
                 </span>
-                <span v-if="sec.chapters" class="text-[9px] text-white/65">{{ sec.chapters }}</span>
-                <span class="text-[9px]" :class="{
+                <span v-if="sec.chapters" class="text-[11px] text-white/65">{{ sec.chapters }}</span>
+                <span class="text-[11px]" :class="{
                   'text-[#4ADE80]/70': sec.status === 'done',
                   'text-[#93C5FD]/70': sec.status === 'current',
                   'text-white/65': sec.status === 'locked'
@@ -109,43 +115,26 @@ const emit = defineEmits(['play', 'buy', 'preview'])
         </div>
       </div>
 
-      <!-- Right side: CTA + estimated time -->
-      <div class="flex flex-col items-center gap-[14px] pt-1 md:min-w-[140px]">
-        <!-- Continue button -->
-        <button v-if="owned" @click="emit('play')"
-          class="flex items-center gap-[10px] rounded-[14px] bg-[#2563EB] p-4 shadow-[0_8px_28px_rgba(37,99,235,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(37,99,235,0.45)] active:translate-y-0 cursor-pointer">
-          <span class="grid size-9 place-items-center rounded-full bg-white/15">
-            <i class="fa-solid fa-play text-[12px] text-white"></i>
-          </span>
-          <span class="flex flex-col items-start">
-            <span class="text-[15px] font-extrabold leading-[22.5px] tracking-[-0.3px] text-white">{{ !nextLabel ? '複習課程' : completedChapters ? '繼續播放' : '開始上課' }}</span>
-            <span class="text-[11px] font-medium text-white/65">{{ nextLabel ? `從 ${nextLabel} 開始` : '已完成全部章節' }}</span>
+      <!-- 右側：一個主要動作 -->
+      <div class="w-full shrink-0 md:w-[280px]">
+        <button v-if="owned" @click="emit('play')" class="flex w-full items-center gap-3.5 rounded-[14px] bg-[#3672B5] p-4 text-left transition-colors hover:bg-[#4A86C8]">
+          <span class="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[13px] text-[#1B3A5C]"><i class="fa-solid fa-play"></i></span>
+          <span class="min-w-0">
+            <span class="block text-[16px] font-extrabold text-white">{{ !nextLabel ? '複習課程' : completedChapters ? '繼續上課' : '開始上課' }}</span>
+            <span class="block text-[13px] text-white">{{ nextLabel ? `從 ${nextLabel} 開始，剩 ${estimatedHours} 小時` : '已完成全部章節' }}</span>
           </span>
         </button>
-
-        <!-- Not purchased yet -->
-        <template v-else>
-          <p class="text-[28px] font-black tracking-[-0.8px] text-white">{{ price }}</p>
-          <router-link v-if="inCart" :to="{ name: 'checkout' }"
-            class="rounded-[14px] bg-[#4A7C59] px-6 py-4 text-[15px] font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5">
-            ✓ 已加入，前往結帳
-          </router-link>
-          <button v-else @click="emit('buy')"
-            class="cursor-pointer rounded-[14px] bg-[#2563EB] px-6 py-4 text-[15px] font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5">
-            <i class="fa-solid fa-cart-plus mr-1 text-[13px]"></i> 加入購物車
-          </button>
-          <div class="flex items-center gap-3">
-            <button @click="emit('preview')" class="text-[13px] font-semibold text-white underline-offset-4 hover:underline">
-              <i class="fa-solid fa-circle-play mr-1"></i>免費試看第一章
-            </button>
-            <FavoriteButton :course-id="courseId" />
+        <div v-else class="overflow-hidden rounded-[16px] bg-white">
+          <CourseCover :course-id="courseId" class="h-[120px] max-md:hidden" />
+          <div class="p-5">
+            <div class="flex items-center justify-between">
+              <p class="text-[28px] font-black tracking-[-0.03em] text-[#111]">{{ price }}</p>
+              <FavoriteButton :course-id="courseId" />
+            </div>
+            <router-link v-if="inCart" :to="{ name: 'checkout' }" class="btn mt-3 w-full max-md:hidden !bg-[#1A5C3A] !py-3 !text-[14px]">已加入，前往結帳</router-link>
+            <button v-else @click="emit('buy')" class="btn mt-3 w-full max-md:hidden !py-3 !text-[14px]">加入購物車</button>
+            <button @click="emit('preview')" class="btn btn-ghost mt-2 w-full !py-3 !text-[14px]"><i class="fa-solid fa-circle-play"></i>免費試看第一章</button>
           </div>
-        </template>
-
-        <!-- Estimated time -->
-        <div class="w-full rounded-[10px] border border-white/10 bg-white/[0.07] p-4 text-center">
-          <p class="text-[10px] uppercase tracking-[0.6px] text-white/70">{{ owned ? '剩餘時數' : '課程時數' }}</p>
-          <p class="text-[18px] font-black tracking-[-0.54px] text-white">{{ estimatedHours }} 小時</p>
         </div>
       </div>
     </div>

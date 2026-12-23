@@ -145,7 +145,7 @@ defineExpose({ seekTo, getTime: () => currentTime.value })
       </div>
 
       <div v-if="isSample"
-        class="pointer-events-none absolute right-4 top-4 rounded-[6px] border border-white/[0.08] bg-black/55 px-[9px] py-[6px] text-[10px] font-bold text-white/70">
+        class="pointer-events-none absolute right-4 top-4 rounded-[6px] border border-white/[0.08] bg-black/55 px-[9px] py-[6px] text-[11px] font-bold text-white/70">
         示範影片
       </div>
 
@@ -161,7 +161,7 @@ defineExpose({ seekTo, getTime: () => currentTime.value })
           <i class="fa-solid fa-rotate-left mr-1 text-[11px]"></i> 重看一次
         </button>
         <button v-if="hasNext" @click="emit('next')"
-          class="rounded-[10px] bg-[#3B82F6] px-5 py-[10px] text-[13px] font-bold text-white transition-colors hover:bg-[#2563EB]">
+          class="rounded-[10px] bg-[#3B82F6] px-5 py-[10px] text-[13px] font-bold text-white transition-colors hover:bg-[#3672B5]">
           下一章節 <i class="fa-solid fa-chevron-right ml-1 text-[11px]"></i>
         </button>
       </div>
@@ -181,7 +181,7 @@ defineExpose({ seekTo, getTime: () => currentTime.value })
         </div>
         <div class="flex flex-col">
           <span class="text-[12px] font-semibold text-white">{{ instructor }}</span>
-          <span class="text-[10px] text-white/50">{{ instructorTitle }}</span>
+          <span class="text-[11px] text-white/50">{{ instructorTitle }}</span>
         </div>
       </div>
 

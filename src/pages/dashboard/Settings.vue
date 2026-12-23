@@ -125,7 +125,7 @@ function onConfirm() {
         <li v-for="o in orders.list" :key="o.id" class="py-3">
           <button class="flex w-full flex-wrap items-center justify-between gap-2 text-left" :aria-expanded="openOrder === o.id" @click="openOrder = openOrder === o.id ? null : o.id">
             <span><b class="text-[14px] text-[#111]">{{ o.id }}</b><span class="ml-3 text-[12px] text-[#666]">{{ formatDate(o.createdAt) }} · {{ o.items.length }} 門課程 · {{ paymentLabel(o.payment) }}</span></span>
-            <span class="text-[14px] font-bold text-[#111]">{{ money(o.total) }} <i class="fa-solid fa-chevron-down ml-1 text-[11px] text-[#777] transition-transform" :class="{ 'rotate-180': openOrder === o.id }"></i></span>
+            <span class="text-[14px] font-bold text-[#111]">{{ money(o.total) }} <i class="fa-solid fa-chevron-down ml-1 text-[11px] text-[#5F6673] transition-transform" :class="{ 'rotate-180': openOrder === o.id }"></i></span>
           </button>
           <div v-if="openOrder === o.id" class="mt-3 rounded-xl bg-[#F8F9FA] p-4 text-[13px] text-[#444]">
             <p v-for="i in o.items" :key="i.id" class="flex justify-between py-1">

@@ -12,14 +12,14 @@ export const quizQuestions = [
     subtitle: '選擇最接近的選項即可，這將幫助我們理解你的起點。',
     tag: '基本資料',
     options: [
-      { value: 'tech', label: '科技業', en: 'Technology' },
-      { value: 'finance', label: '金融業', en: 'Finance' },
-      { value: 'marketing', label: '行銷廣告', en: 'Marketing' },
-      { value: 'education', label: '教育業', en: 'Education' },
-      { value: 'design', label: '設計創意', en: 'Design' },
-      { value: 'medical', label: '醫療業', en: 'Healthcare' },
-      { value: 'student', label: '學生', en: 'Student' },
-      { value: 'other', label: '其他領域', en: 'Other' }
+      { value: 'tech', label: '科技業' },
+      { value: 'finance', label: '金融業' },
+      { value: 'marketing', label: '行銷廣告' },
+      { value: 'education', label: '教育業' },
+      { value: 'design', label: '設計創意' },
+      { value: 'medical', label: '醫療業' },
+      { value: 'student', label: '學生' },
+      { value: 'other', label: '其他領域' }
     ]
   },
   {
@@ -83,10 +83,10 @@ export const quizQuestions = [
     subtitle: '沒有對錯，選擇最接近你真實感受的答案即可。',
     tag: '人格特質',
     options: [
-      { value: 'strongly-agree', label: '非常同意', en: 'Strongly Agree', dots: 4 },
-      { value: 'slightly-agree', label: '稍微同意', en: 'Slightly Agree', dots: 3 },
-      { value: 'slightly-disagree', label: '不太同意', en: 'Slightly Disagree', dots: 2 },
-      { value: 'strongly-disagree', label: '完全不同意', en: 'Strongly Disagree', dots: 1 }
+      { value: 'strongly-agree', label: '非常同意', dots: 4 },
+      { value: 'slightly-agree', label: '稍微同意', dots: 3 },
+      { value: 'slightly-disagree', label: '不太同意', dots: 2 },
+      { value: 'strongly-disagree', label: '完全不同意', dots: 1 }
     ]
   },
   {
@@ -95,10 +95,10 @@ export const quizQuestions = [
     subtitle: '沒有對錯，選擇最接近你真實感受的答案即可。',
     tag: '情境題',
     options: [
-      { value: 'strongly-agree', label: '非常同意', en: 'Strongly Agree', dots: 4 },
-      { value: 'slightly-agree', label: '稍微同意', en: 'Slightly Agree', dots: 3 },
-      { value: 'slightly-disagree', label: '不太同意', en: 'Slightly Disagree', dots: 2 },
-      { value: 'strongly-disagree', label: '完全不同意', en: 'Strongly Disagree', dots: 1 }
+      { value: 'strongly-agree', label: '非常同意', dots: 4 },
+      { value: 'slightly-agree', label: '稍微同意', dots: 3 },
+      { value: 'slightly-disagree', label: '不太同意', dots: 2 },
+      { value: 'strongly-disagree', label: '完全不同意', dots: 1 }
     ]
   },
   {
@@ -212,6 +212,9 @@ const careers = [
   }
 ]
 
+/** 六個方向的基本資料，給首頁的路線試算用 */
+export const careerOptions = careers.map(({ key, title, icon, domain, bundleId }) => ({ key, title, icon, domain, bundleId }))
+
 /* 每週投入 5 小時換算週數 */
 const HOURS_PER_WEEK = 5
 
@@ -254,7 +257,7 @@ function buildPath(career, answers) {
       title: `${best.label}型${career.title}`,
       subtitle: career.desc,
       analysis: reasons.length
-        ? `這個方向的適配度主要來自：${reasons.slice(0, 3).map((r) => r.text).join('；')}。六個方向都用同一套規則計分，所以可以直接互相比較。`
+        ? '以上是加分最多的答案。六個方向都用同一套規則計分，所以可以直接互相比較。'
         : '你的答案和這個方向的關聯較少，可以先從入門課試試看，再決定是否投入。',
       direction: `為了${goal}，建議從「${courses[0].title}」開始，先完成一門基礎課確認自己是否喜歡，再依序往下走，最後用「${courses.at(-1).title}」產出第一個作品。`
     },
@@ -266,7 +269,7 @@ function buildPath(career, answers) {
       name: bundle.name, subtitle: `${courses.length} 堂課程 · ${bundle.subtitle}`,
       discountPercent: bundle.discountPercent, originalTotal: bundle.totalOriginalPrice,
       courses: courses.map((c) => ({
-        id: c.id, title: c.title, desc: c.description, image: c.image, price: c.priceValue,
+        id: c.id, title: c.title, desc: c.description, price: c.priceValue,
         discounted: Math.round(c.priceValue * (1 - bundle.discountPercent / 100))
       }))
     }

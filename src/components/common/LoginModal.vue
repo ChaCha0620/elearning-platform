@@ -52,7 +52,7 @@ function switchMode(next) {
 
 onMounted(() => firstField.value?.focus())
 
-const inputClass = 'w-full rounded-lg border border-[#D9DDE4] bg-white px-4 py-2.5 text-sm text-[#111] outline-none transition-all placeholder:text-[#999] focus:border-[#3672B5] focus:ring-2 focus:ring-[#3672B5]/20'
+const inputClass = 'w-full rounded-lg border border-[#D9DDE4] bg-white px-4 py-2.5 text-sm text-[#111] outline-none transition-all placeholder:text-[#8A919C] focus:border-[#3672B5] focus:ring-2 focus:ring-[#3672B5]/20'
 </script>
 
 <template>
@@ -61,7 +61,7 @@ const inputClass = 'w-full rounded-lg border border-[#D9DDE4] bg-white px-4 py-2
     <div role="dialog" aria-modal="true" aria-label="登入或註冊"
       class="relative m-auto w-full max-w-[420px] rounded-2xl bg-white p-6 shadow-2xl md:p-8">
       <button aria-label="關閉"
-        class="absolute right-4 top-4 flex size-8 items-center justify-center rounded-full text-[#777] transition-colors hover:bg-[#F3F4F6] hover:text-[#333]"
+        class="absolute right-4 top-4 flex size-8 items-center justify-center rounded-full text-[#5F6673] transition-colors hover:bg-[#F3F4F6] hover:text-[#333]"
         @click="closeLogin">
         <i class="fa-solid fa-xmark text-[18px]"></i>
       </button>
@@ -95,7 +95,7 @@ const inputClass = 'w-full rounded-lg border border-[#D9DDE4] bg-white px-4 py-2
               :autocomplete="isRegister ? 'new-password' : 'current-password'"
               :placeholder="isRegister ? '至少 8 個字元' : '請輸入密碼'" :class="inputClass" />
             <button type="button" :aria-label="showPassword ? '隱藏密碼' : '顯示密碼'"
-              class="absolute inset-y-0 right-0 grid w-11 place-items-center text-[#777]"
+              class="absolute inset-y-0 right-0 grid w-11 place-items-center text-[#5F6673]"
               @click="showPassword = !showPassword">
               <i class="fa-regular" :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
             </button>
@@ -116,7 +116,7 @@ const inputClass = 'w-full rounded-lg border border-[#D9DDE4] bg-white px-4 py-2
         </button>
       </form>
 
-      <div class="my-5 flex items-center gap-3 text-[12px] text-[#888]">
+      <div class="my-5 flex items-center gap-3 text-[12px] text-[#5F6673]">
         <span class="h-px flex-1 bg-[#E4E6EA]"></span>或<span class="h-px flex-1 bg-[#E4E6EA]"></span>
       </div>
       <button
@@ -124,7 +124,7 @@ const inputClass = 'w-full rounded-lg border border-[#D9DDE4] bg-white px-4 py-2
         @click="finish(DEMO_ID, '已用示範帳號登入')">
         使用示範帳號（已有學習紀錄）
       </button>
-      <p class="mt-4 text-center text-[12px] leading-[18px] text-[#777]">
+      <p class="mt-4 text-center text-[12px] leading-[18px] text-[#5F6673]">
         帳號與學習紀錄只存在這個瀏覽器，不會上傳。請勿使用你在其他網站的密碼。
       </p>
     </div>

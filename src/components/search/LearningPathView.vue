@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import CourseList from './CourseList.vue'
 import { courses } from '../../data/courses.js'
-import { learningPaths, getPathStats, pathPrice } from '../../data/learningPaths.js'
+import { getDomain, learningPaths, getPathStats, pathPrice } from '../../data/learningPaths.js'
 import { useCart } from '../../composables/useCart.js'
 
 const props = defineProps({
@@ -10,17 +10,12 @@ const props = defineProps({
   domain: { type: String, required: true }
 })
 
-const emit = defineEmits(['back', 'toggle', 'prereq'])
+const emit = defineEmits(['toggle', 'prereq'])
 const { addToCart, isInCart, isOwned } = useCart()
 
 const path = computed(() => learningPaths[props.domain])
 const stats = computed(() => getPathStats(props.domain))
-const statItems = computed(() => [
-  { icon: '📊', label: `${stats.value.count} 堂課程` },
-  { icon: '⏱', label: `約 ${stats.value.hours} 小時` },
-  { icon: '👨‍🏫', label: `${stats.value.instructors} 位講師` },
-  { icon: '🎖', label: '完課證書' }
-])
+const domainInfo = computed(() => getDomain(props.domain))
 
 const pathCourses = computed(() => courses.filter((c) => c.category === props.domain))
 const moduleGroups = computed(() =>
@@ -28,6 +23,10 @@ const moduleGroups = computed(() =>
     .map((name) => ({ name, courses: pathCourses.value.filter((c) => c.module === name) }))
     .filter((g) => g.courses.length)
 )
+
+/* 路線上的項目如果就是一門課，直接連過去 */
+const courseByTitle = new Map(courses.map((c) => [c.title, c.id]))
+const plain = (text) => text.replace(/^[^\p{L}\p{N}]+/u, '')
 
 const remaining = computed(() => pathCourses.value.filter((c) => !isOwned(c.id) && !isInCart(c.id)))
 
@@ -37,102 +36,56 @@ function addPath() {
 </script>
 
 <template>
-  <div class="space-y-5">
-    <!-- Back -->
-    <button type="button"
-      class="inline-flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-[13px] py-[6px] text-xs font-medium text-[#666] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F8F9FA] hover:shadow-sm active:translate-y-0"
-      @click="emit('back')">
-      <i class="fa-solid fa-chevron-left text-[14px]"></i>
-      返回課程大廳
-    </button>
-
-    <!-- Breadcrumb -->
-    <nav class="flex items-center gap-1.5 text-sm text-[#999]">
-      <span v-for="(crumb, i) in path.breadcrumb" :key="i" class="flex items-center gap-1.5">
-        <span :class="i === path.breadcrumb.length - 1 ? 'font-bold text-[#111]' : ''">{{ crumb }}</span>
-        <span v-if="i < path.breadcrumb.length - 1" class="text-[#CCC]">›</span>
-      </span>
-    </nav>
-
-    <!-- Path Hero -->
-    <div class="space-y-5">
-      <h1 class="whitespace-pre-line text-[26px] font-black leading-[36px] md:text-[32px] md:leading-[42px] tracking-[-0.64px] text-[#111]">{{
-        path.title }}</h1>
-      <p class="max-w-[600px] text-sm leading-[21px] text-[#555]">{{ path.description }}</p>
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <span v-for="stat in statItems" :key="stat.label"
-          class="flex items-center gap-1.5 text-sm text-[#555]">
-          <span>{{ stat.icon }}</span>
-          <span>{{ stat.label }}</span>
-        </span>
-      </div>
-    </div>
-
-    <!-- Bundle pricing card -->
-    <div class="rounded-xl border border-[#E4E6EA] bg-white p-5 md:p-7">
-      <p class="text-xs font-medium text-[#888]">完整學習路徑</p>
-      <div class="mt-2 flex items-baseline gap-2">
-        <span class="text-[40px] font-black leading-[1] tracking-[-1px] text-[#111]">{{ stats.bundlePrice }}</span>
-      </div>
-      <p class="mt-1 text-xs text-[#999]">含 {{ stats.count }} 堂 · 省 {{ stats.bundleSave }}
-      </p>
-      <button v-if="remaining.length" @click="addPath"
-        class="mt-5 w-full max-w-[280px] rounded-lg bg-[#1B3A5C] py-3 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#17314d] hover:shadow-lg active:translate-y-0">
-        {{ remaining.length < stats.count ? `將其餘 ${remaining.length} 堂加入購物車` : '整條路徑加入購物車' }} →
-      </button>
-      <p v-else class="mt-5 text-sm font-semibold text-[#1A5C3A]">✓ 這條路徑的課程都已擁有或在購物車中</p>
-      <p class="mt-2 text-xs text-[#999]">已擁有的課程不會重複計費</p>
-    </div>
-
-    <!-- 學習路線介紹 -->
-    <div v-if="path.roadmap" class="rounded-2xl border border-[#E4E6EA] bg-white p-5 md:p-7">
-      <div class="mb-6 flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-bold text-[#111]">學習路線介紹</h2>
-          <p class="mt-1 text-sm text-[#777]">跟著系統化的階段規劃，循序漸進達成學習目標</p>
-        </div>
-        <span class="rounded-full bg-[#EEF2F7] px-3 py-1 text-xs font-semibold text-[#3672B5]">
-          共 {{ path.roadmap.length }} 個階段
-        </span>
+  <div class="space-y-10">
+    <header class="grid items-start gap-6 lg:grid-cols-[1fr_300px]">
+      <div>
+        <nav aria-label="所在位置" class="text-[13px] text-[#555]">
+          <router-link :to="{ name: 'search' }" class="hover:underline">課程大廳</router-link>
+          <span class="mx-1.5 text-[#5F6673]">/</span>{{ path.breadcrumb[0] }}
+        </nav>
+        <h1 class="mt-3 whitespace-pre-line text-[28px] font-black leading-[1.3] tracking-[-0.02em] text-[#111] md:text-[36px]">{{ path.title }}</h1>
+        <p class="mt-4 max-w-[38em] text-[15px] leading-[1.8] text-[#555]">{{ path.description }}</p>
+        <p class="mt-4 text-[14px] font-semibold text-[#333]">{{ stats.count }} 門課・約 {{ stats.hours }} 小時・{{ stats.instructors }} 位講師・完課可領證書</p>
       </div>
 
-      <div class="relative">
-        <!-- 連接線 -->
-        <div class="absolute left-[19px] top-5 bottom-5 w-0.5 rounded-full bg-gradient-to-b from-[#E4E6EA] to-[#E4E6EA]/30"></div>
+      <section class="rounded-[16px] border border-[#E4E6EA] bg-white p-5">
+        <h2 class="text-[13px] font-semibold text-[#555]">整條路徑一起買</h2>
+        <p class="mt-1 text-[30px] font-black leading-tight tracking-[-0.03em] text-[#111]">{{ stats.bundlePrice }}</p>
+        <p class="text-[13px] font-semibold text-[#1A5C3A]">比單買省 {{ stats.bundleSave }}</p>
+        <button v-if="remaining.length" class="btn mt-4 w-full !py-3" @click="addPath">
+          {{ remaining.length < stats.count ? `把其餘 ${remaining.length} 門加入購物車` : '整條加入購物車' }}
+        </button>
+        <p v-else class="mt-4 text-[13px] font-semibold text-[#1A5C3A]">✓ 這條路徑的課都已擁有或在購物車中</p>
+        <p class="mt-2 text-[12px] text-[#5F6673]">也可以在下面一門一門挑。</p>
+      </section>
+    </header>
 
-        <div v-for="(step, idx) in path.roadmap" :key="idx" class="relative flex gap-5 pb-7 last:pb-0">
-          <!-- 節點圖示 -->
-          <div class="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white shadow-sm"
-            :style="{ backgroundColor: step.color }">
-            <i :class="step.icon" class="text-sm"></i>
+    <section v-if="path.roadmap">
+      <h2 class="text-[20px] font-black tracking-[-0.02em] text-[#111]">怎麼學：{{ path.roadmap.length }} 個階段</h2>
+      <ol class="mt-5">
+        <li v-for="(step, idx) in path.roadmap" :key="idx" class="relative flex gap-4 pb-7 last:pb-0">
+          <span v-if="idx < path.roadmap.length - 1" class="absolute bottom-0 left-[13px] top-7 w-[3px]" :style="{ background: domainInfo.color }"></span>
+          <span class="relative mt-0.5 grid size-[29px] shrink-0 place-items-center rounded-full text-[13px] font-extrabold text-white" :style="{ background: domainInfo.color }">{{ idx + 1 }}</span>
+          <div class="min-w-0">
+            <h3 class="text-[16px] font-extrabold text-[#111]">{{ step.title }}</h3>
+            <p class="mt-1 max-w-[46em] text-[14px] leading-[1.7] text-[#555]">{{ step.desc }}</p>
+            <p class="mt-2.5 flex flex-wrap gap-x-2 gap-y-2">
+              <component :is="courseByTitle.has(skill) ? 'router-link' : 'span'" v-for="skill in step.skills" :key="skill"
+                v-bind="courseByTitle.has(skill) ? { to: { name: 'courseDetail', params: { id: courseByTitle.get(skill) } } } : {}"
+                class="rounded-full px-3 py-1.5 text-[13px] font-medium"
+                :class="courseByTitle.has(skill) ? 'bg-white text-[#2D5F97] ring-1 ring-inset ring-[#C9D6E4] transition-colors hover:bg-[#3672B5] hover:text-white' : 'bg-[#EDF0F4] text-[#444]'">{{ plain(skill) }}</component>
+            </p>
           </div>
-          <!-- 內容 -->
-          <div class="flex-1 rounded-xl border border-[#E4E6EA] bg-[#FAFBFC] p-5 transition-all duration-200 hover:border-transparent hover:shadow-md"
-            :style="{ '--hover-border': step.color + '50' }">
-            <div class="flex items-center gap-2.5">
-              <span class="rounded-md px-2 py-0.5 text-[11px] font-semibold text-white"
-                :style="{ backgroundColor: step.color }">{{ step.stage }}</span>
-              <h3 class="text-[15px] font-bold text-[#111]">{{ step.title }}</h3>
-            </div>
-            <p class="mt-2 text-[13px] leading-[21px] text-[#666]">{{ step.desc }}</p>
-            <div class="mt-3 flex flex-wrap gap-1.5">
-              <span v-for="skill in step.skills" :key="skill"
-                class="rounded-full border px-2.5 py-1 text-[11px] font-medium"
-                :style="{ color: step.color, borderColor: step.color + '30', backgroundColor: step.color + '08' }">
-                {{ skill }}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+        </li>
+      </ol>
+    </section>
 
     <!-- Module groups -->
     <div v-for="group in moduleGroups" :key="group.name" class="space-y-4">
       <div class="flex items-center gap-3">
-        <h2 class="text-lg font-bold text-[#111]">{{ group.name }}課程</h2>
-        <span class="rounded-md bg-[#EEF2F7] px-2 py-0.5 text-xs font-medium text-[#3672B5]">{{
-          group.courses.length }} 堂</span>
+        <h2 class="text-[20px] font-black tracking-[-0.02em] text-[#111]">{{ group.name }}課程</h2>
+        <span class="text-[14px] font-semibold text-[#555]">{{
+          group.courses.length }} 門</span>
       </div>
       <CourseList :courses="group.courses" @toggle="emit('toggle', $event)" @prereq="emit('prereq', $event)" />
     </div>

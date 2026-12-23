@@ -107,7 +107,7 @@ function startReply(id) {
         <ul v-if="q.replies.length" class="mt-3 flex flex-col gap-3 border-t border-[#EBEDF1] pl-11 pt-3">
           <li v-for="r in q.replies" :key="r.id">
             <p class="text-[12px] text-[#666]"><b class="text-[#222]">{{ r.author }}</b>
-              <span v-if="r.isInstructor" class="ml-1 rounded bg-[#1B3A5C] px-1.5 py-px text-[10px] font-semibold text-white">講師</span> · {{ timeAgo(r.createdAt) }}</p>
+              <span v-if="r.isInstructor" class="ml-1 rounded bg-[#1B3A5C] px-1.5 py-px text-[11px] font-semibold text-white">講師</span> · {{ timeAgo(r.createdAt) }}</p>
             <p class="mt-0.5 whitespace-pre-line break-words text-[13px] leading-5 text-[#444]">{{ r.text }}</p>
           </li>
         </ul>

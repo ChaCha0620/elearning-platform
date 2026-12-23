@@ -49,14 +49,14 @@ function onFocusOut(e) {
 <template>
   <div role="search" class="relative" @focusin="focused = true" @focusout="onFocusOut">
     <div
-      class="flex h-[41px] w-full items-center rounded-[8px] border border-[#999999] bg-white px-3 transition-colors duration-200 focus-within:border-[#3672B5]">
-      <input v-model="text" type="text" placeholder="搜尋課程" aria-label="搜尋課程" role="combobox"
+      class="flex h-[41px] w-full items-center rounded-[8px] border border-[#C9CED6] bg-white px-3 transition-colors duration-200 focus-within:border-[#3672B5]">
+      <input v-model="text" type="text" placeholder="搜尋課程或技能" aria-label="搜尋課程" role="combobox"
         :aria-expanded="suggestions.length > 0" aria-controls="search-suggestions" autocomplete="off"
-        class="h-full min-w-0 flex-1 border-none bg-transparent text-sm font-medium text-[#444] outline-none placeholder:text-[#888]"
+        class="h-full min-w-0 flex-1 border-none bg-transparent text-sm font-medium text-[#444] outline-none placeholder:text-[#8A919C]"
         @focus="focused = true" @input="focused = true" @keydown.enter="submit" @keydown.down.prevent="move(1)"
         @keydown.up.prevent="move(-1)" @keydown.esc="focused = false" />
       <button type="button" aria-label="搜尋"
-        class="grid size-6 place-items-center text-[#777] transition-transform duration-200 hover:scale-110 hover:text-[#3672B5]"
+        class="grid size-6 place-items-center text-[#5F6673] transition-transform duration-200 hover:scale-110 hover:text-[#3672B5]"
         @click="submit">
         <i class="fa-solid fa-magnifying-glass text-[16px]"></i>
       </button>
@@ -68,7 +68,7 @@ function onFocusOut(e) {
           <button type="button" class="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-[13px]"
             :class="i === active ? 'bg-[#EEF2F7]' : 'hover:bg-[#F8F9FA]'" @click="openCourse(c.id)">
             <span class="truncate font-medium text-[#222]">{{ c.title }}</span>
-            <span class="shrink-0 text-[11px] text-[#777]">{{ c.categoryLabel }} · {{ c.level }}</span>
+            <span class="shrink-0 text-[11px] text-[#5F6673]">{{ c.categoryLabel }} · {{ c.level }}</span>
           </button>
         </li>
       </ul>

@@ -53,6 +53,7 @@ watch(() => [route.params.id, route.query.lesson, route.query.t, owned.value], (
 
 const lesson = computed(() => lessons.value.find((l) => l.no === lessonNo.value))
 const following = computed(() => lessons.value.find((l) => l.no === lessonNo.value + 1))
+const lockHint = computed(() => (following.value?.status !== 'locked' ? '' : owned.value ? '看完這一章，下一章就會解鎖。' : '購買課程後可以接著看下一章。'))
 const previous = computed(() => lessons.value.find((l) => l.no === lessonNo.value - 1))
 const video = computed(() => getLessonVideo(course.value.id, lessonNo.value))
 
@@ -108,7 +109,7 @@ function askHere() {
         <router-link :to="{ name: 'courseDetail', params: { id: course.id } }" class="font-medium transition-colors hover:text-[#1B3A5C]">
           <i class="fa-solid fa-chevron-left mr-1 text-[11px]"></i>{{ course.title }}
         </router-link>
-        <span class="text-[#999]">/</span>
+        <span class="text-[#5F6673]">/</span>
         <span class="truncate font-semibold text-[#1B3A5C]">{{ lesson.label }}</span>
       </nav>
 
@@ -141,14 +142,17 @@ function askHere() {
                 <h1 class="text-[20px] font-extrabold leading-7 text-[#111]">{{ lesson.label }} {{ lesson.title }}</h1>
                 <p class="mt-1 text-[13px] text-[#666]">{{ course.instructor }} · {{ lesson.duration }}
                   <span v-if="lesson.status === 'done'" class="ml-1 font-semibold text-[#1A5C3A]">✓ 已完成</span></p>
-                <p v-if="video.isSample" class="mt-1 text-[12px] text-[#666]">目前播放的是 20 秒示範影片{{ owned ? '，看完即計為完成本章' : '' }}。</p>
+                <p v-if="video.isSample" class="mt-1 text-[12px] text-[#666]">目前播放的是 20 秒示範影片。</p>
               </div>
               <div class="flex gap-2">
                 <button class="btn btn-ghost !px-3" :disabled="!previous || previous.status === 'locked'" @click="openLesson(previous.no)">上一章</button>
-                <button class="btn btn-ghost !px-3" :disabled="!following || following.status === 'locked'" @click="openLesson(following.no)">下一章</button>
+                <button v-if="following" class="btn !px-4" :disabled="following.status === 'locked'" :title="lockHint" @click="openLesson(following.no)">
+                  <i v-if="following.status === 'locked'" class="fa-solid fa-lock text-[11px]"></i>下一章</button>
                 <button v-if="owned" class="btn btn-ghost !px-3" @click="askHere">在這章提問</button>
               </div>
             </div>
+
+            <p v-if="lockHint" class="-mt-2 mb-4 text-[13px] text-[#555]">{{ lockHint }}</p>
 
             <PlayerTabs :key="`${course.id}`" ref="tabs" :course="course" :modules="modules" :lesson="lesson" :owned="owned" :currentTime="currentTime" @jump="jumpTo" />
           </div>

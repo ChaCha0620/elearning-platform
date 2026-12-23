@@ -59,7 +59,7 @@ function jump() {
           <span v-if="caption" class="mt-0.5 block text-[11px] text-[#666]">{{ caption }}</span>
         </span>
       </button>
-      <span class="flex shrink-0 text-[12px] text-[#777]">
+      <span class="flex shrink-0 text-[12px] text-[#5F6673]">
         <button aria-label="編輯筆記" class="grid size-7 place-items-center rounded hover:bg-[#E9EDF2] hover:text-[#1B3A5C]" @click="edit"><i class="fa-solid fa-pen"></i></button>
         <button aria-label="刪除筆記" class="grid size-7 place-items-center rounded hover:bg-[#FEE2E2] hover:text-[#C0392B]" @click="remove"><i class="fa-solid fa-trash"></i></button>
       </span>

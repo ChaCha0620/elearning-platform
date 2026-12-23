@@ -30,11 +30,6 @@ body {
   min-height: 100vh;
 }
 
-/* Makes placeholder course image text less intrusive on the card thumbnails. */
-img[src*="placehold.co"] {
-  font-size: 0;
-}
-
 /* 換頁 */
 .page-enter-active,
 .page-leave-active {
@@ -112,6 +107,31 @@ button:not(:disabled) {
     padding: 20px;
   }
 
+  .home-title {
+    font-size: clamp(28px, 3.4vw, 44px);
+    line-height: 1.25;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    color: #111;
+    text-wrap: balance;
+  }
+
+  .home-sub {
+    font-size: clamp(21px, 2vw, 26px);
+    line-height: 1.4;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #111;
+  }
+
+  .home-text {
+    margin-top: 12px;
+    max-width: 32em;
+    font-size: 15px;
+    line-height: 1.9;
+    color: #555;
+  }
+
   .panel-title {
     font-size: 16px;
     font-weight: 800;
@@ -142,7 +162,7 @@ button:not(:disabled) {
     justify-content: center;
     gap: 6px;
     border-radius: 10px;
-    background: #1b3a5c;
+    background: #3672b5;
     padding: 9px 18px;
     font-size: 13px;
     font-weight: 700;
@@ -151,7 +171,7 @@ button:not(:disabled) {
   }
 
   .btn:hover:not(:disabled) {
-    background: #14304d;
+    background: #2d5f97;
   }
 
   .btn:active:not(:disabled) {
@@ -161,7 +181,7 @@ button:not(:disabled) {
   .btn:disabled {
     cursor: not-allowed;
     background: #e4e6ea;
-    color: #888;
+    color: #6b7280;
   }
 
   .btn-ghost {

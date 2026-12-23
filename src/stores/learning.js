@@ -53,7 +53,6 @@ export const useLearningStore = defineStore('learning', {
           instructor: c.instructor,
           category: c.categoryLabel,
           level: c.level,
-          thumb: c.image,
           totalHours: c.hours,
           doneHours: doneSeconds / 3600,
           totalChapters: c.lessonCount,

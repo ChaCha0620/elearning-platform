@@ -25,7 +25,7 @@ const emit = defineEmits(['select', 'assignment'])
       <span class="block text-[11px] text-[#666]">{{ duration }}</span>
     </span>
     <span class="shrink-0 text-[12px] font-bold" :class="status === 'done' ? 'text-[#1A5C3A]' : 'text-[#1B3A5C]'">
-      {{ status === 'done' ? '✓ 已繳交' : '繳交作業' }} <i class="fa-solid fa-chevron-right text-[9px]"></i>
+      {{ status === 'done' ? '✓ 已繳交' : '繳交作業' }} <i class="fa-solid fa-chevron-right text-[11px]"></i>
     </span>
   </button>
 
@@ -35,7 +35,7 @@ const emit = defineEmits(['select', 'assignment'])
       'bg-[#EEF2F7]': isCurrent,
       'hover:bg-[#F5F6F8]': !isCurrent && status !== 'locked',
       'cursor-pointer': status !== 'locked',
-      'cursor-not-allowed opacity-70': status === 'locked'
+      'cursor-not-allowed': status === 'locked'
     }">
     <!-- Icon -->
     <div class="grid size-7 shrink-0 place-items-center rounded-[7px]" :class="{
@@ -44,27 +44,27 @@ const emit = defineEmits(['select', 'assignment'])
       'bg-[#F0F2F5]': status === 'locked'
     }">
       <i v-if="type === 'video'" class="fa-solid fa-play text-[11px]"
-        :class="{ 'text-[#1A5C3A]': status === 'done', 'text-[#1B3A5C]': status === 'current', 'text-[#BBB]': status === 'locked', 'text-[#2563EB]': status === 'preview' }"></i>
+        :class="{ 'text-[#1A5C3A]': status === 'done', 'text-[#1B3A5C]': status === 'current', 'text-[#5F6673]': status === 'locked', 'text-[#3672B5]': status === 'preview' }"></i>
       <i v-else class="fa-solid fa-circle-question text-[12px]"
-        :class="{ 'text-[#1A5C3A]': status === 'done', 'text-[#1B3A5C]': status === 'current', 'text-[#BBB]': status === 'locked' }"></i>
+        :class="{ 'text-[#1A5C3A]': status === 'done', 'text-[#1B3A5C]': status === 'current', 'text-[#5F6673]': status === 'locked' }"></i>
     </div>
 
     <!-- Content -->
     <div class="flex min-w-0 flex-1 flex-col gap-0.5">
       <div class="flex items-center gap-2">
-        <p class="text-[13px]" :class="{
+        <p class="text-[14px]" :class="{
           'text-[#111]': status !== 'locked' && !isCurrent,
           'font-semibold text-[#1B3A5C]': isCurrent,
-          'text-[#777]': status === 'locked'
+          'text-[#5F6673]': status === 'locked'
         }">
           {{ title }}
         </p>
         <span v-if="isCurrent"
-          class="rounded px-[6px] py-[1px] bg-[#1B3A5C] text-[9px] font-bold uppercase tracking-[0.36px] text-white">
-          目前進度
+          class="shrink-0 rounded-[5px] bg-[#1B3A5C] px-[6px] py-[1px] text-[11px] font-bold text-white">
+          上到這
         </span>
       </div>
-      <p class="text-[11px] text-[#666]">{{ duration }}</p>
+      <p class="text-[12px] text-[#666]">{{ duration }}</p>
     </div>
 
     <!-- Status icon -->
@@ -72,15 +72,12 @@ const emit = defineEmits(['select', 'assignment'])
       <div v-if="status === 'done'" class="grid size-5 place-items-center rounded-[10px] bg-[#1A5C3A]">
         <i class="fa-solid fa-check text-[8px] text-white"></i>
       </div>
-      <span v-else-if="status === 'preview'" class="rounded-full bg-[#2563EB] px-2.5 py-1 text-[11px] font-bold text-white">免費試看</span>
+      <span v-else-if="status === 'preview'" class="rounded-full bg-[#3672B5] px-2.5 py-1 text-[11px] font-bold text-white">免費試看</span>
       <div v-else-if="isCurrent"
         class="grid size-5 place-items-center rounded-[10px] bg-[#1B3A5C] shadow-[0_0_0_0_rgba(27,58,92,0.15)]">
         <i class="fa-solid fa-play text-[7px] text-white"></i>
       </div>
-      <!-- Locked -->
-      <div v-else class="grid size-5 place-items-center rounded-[10px] border border-[#E5E7EB] bg-[#F0F2F5]">
-        <span class="size-[5px] rounded-full bg-[#BBB]" />
-      </div>
+      <i v-else class="fa-solid fa-lock text-[12px] text-[#8A919C]" aria-label="尚未解鎖"></i>
     </div>
   </button>
 </template>

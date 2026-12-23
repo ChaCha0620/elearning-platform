@@ -1,4 +1,5 @@
 <script setup>
+import CourseCover from '../components/common/CourseCover.vue'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Header from '../components/common/Header.vue'
@@ -55,9 +56,9 @@ function confirmCheckout() {
 
     <main class="mx-auto max-w-[960px] px-4 py-8 md:px-6 md:py-12">
       <!-- Breadcrumb -->
-      <nav class="mb-8 flex items-center gap-2 text-sm text-[#666]">
+      <nav class="mb-4 flex items-center gap-2 text-sm text-[#666]">
         <router-link :to="{ name: 'home' }" class="transition-colors hover:text-[#3672B5]">首頁</router-link>
-        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <i class="fa-solid fa-chevron-right text-[11px]"></i>
         <span class="text-[#555]">結帳</span>
       </nav>
 
@@ -74,10 +75,10 @@ function confirmCheckout() {
         </div>
         <ul class="mt-6 divide-y divide-[#F0F2F5]">
           <li v-for="course in purchased" :key="course.id" class="flex items-center gap-4 py-3">
-            <img :src="course.image" :alt="course.title" class="h-12 w-20 rounded-lg object-cover" />
+            <CourseCover :course-id="course.id" compact class="h-12 w-20 rounded-lg" />
             <p class="min-w-0 flex-1 truncate text-sm font-bold text-[#111]">{{ course.title }}</p>
-            <router-link :to="{ name: 'courseDetail', params: { id: course.id } }"
-              class="shrink-0 text-sm font-semibold text-[#3672B5] hover:underline">開始學習 →</router-link>
+            <router-link :to="{ name: 'coursePlayer', params: { id: course.id } }"
+              class="shrink-0 text-sm font-semibold text-[#3672B5] hover:underline">開始上課</router-link>
           </li>
         </ul>
         <div class="mt-6 flex flex-wrap gap-3">
@@ -88,8 +89,7 @@ function confirmCheckout() {
       </section>
 
       <template v-else>
-      <h1 class="text-[32px] font-black tracking-[-0.64px] text-[#111]">確認訂單</h1>
-      <p class="mt-1 text-sm text-[#666]">請確認以下課程內容，確認無誤後即可完成結帳</p>
+      <h1 class="page-title">結帳</h1>
 
       <!-- Empty state -->
       <div v-if="cartCount === 0" class="mt-16 flex flex-col items-center gap-4 text-center">
@@ -115,23 +115,18 @@ function confirmCheckout() {
             <div class="divide-y divide-[#F0F2F5]">
               <div v-for="course in cartCourses" :key="course.id" class="flex items-center gap-4 px-4 py-4 md:px-6">
                 <!-- Thumbnail -->
-                <div class="size-16 shrink-0 overflow-hidden rounded-lg bg-[#F0F2F5]">
-                  <img v-if="course.image" :src="course.image" :alt="course.title" class="size-full object-cover" />
-                  <div v-else class="flex size-full items-center justify-center">
-                    <i class="fa-solid fa-book text-[#CCC]"></i>
-                  </div>
-                </div>
+                <CourseCover :course-id="course.id" compact class="size-16 shrink-0 rounded-lg" />
                 <!-- Info -->
                 <div class="flex-1 min-w-0">
                   <p class="truncate text-sm font-bold text-[#111]">{{ course.title }}</p>
-                  <p class="mt-0.5 text-xs text-[#666]">{{ course.provider || '學易點 官方' }}</p>
+                  <p class="mt-0.5 text-[13px] text-[#666]">{{ getCourse(course.id).level }}・{{ getCourse(course.id).hours }} 小時</p>
                 </div>
                 <p class="shrink-0 text-right text-sm font-extrabold text-[#111]">{{ money(course.priceValue) }}
-                  <s v-if="course.priceValue < getCourse(course.id).priceValue" class="block text-[11px] font-normal text-[#777]">{{ money(getCourse(course.id).priceValue) }}</s>
+                  <s v-if="course.priceValue < getCourse(course.id).priceValue" class="block text-[11px] font-normal text-[#5F6673]">{{ money(getCourse(course.id).priceValue) }}</s>
                 </p>
                 <!-- Remove -->
                 <button @click="remove(course)" :aria-label="`移除 ${course.title}`"
-                  class="flex size-8 shrink-0 items-center justify-center rounded-full text-[#CCC] transition-colors hover:bg-[#FEE2E2] hover:text-[#EF4444]">
+                  class="flex size-8 shrink-0 items-center justify-center rounded-full text-[#5F6673] transition-colors hover:bg-[#FEE2E2] hover:text-[#EF4444]">
                   <i class="fa-solid fa-xmark text-[12px]"></i>
                 </button>
               </div>
@@ -144,7 +139,7 @@ function confirmCheckout() {
             <p v-else-if="!coupons.length" class="mt-2 text-[13px] text-[#666]">目前沒有可用的折價券，<router-link :to="{ name: 'achievements' }" class="font-semibold text-[#3672B5] hover:underline">解鎖成就</router-link>就能獲得。</p>
             <div v-else class="mt-3 flex flex-col gap-2">
               <label v-for="c in [{ name: '', label: '不使用' }, ...coupons]" :key="c.name" class="flex items-center gap-3 rounded-lg border px-4 py-2.5 text-[13px]"
-                :class="[(coupon?.name || '') === c.name ? 'border-[#3672B5] bg-[#EEF5FC]' : 'border-[#E4E6EA]', c.problem ? 'text-[#777]' : 'cursor-pointer text-[#222]']">
+                :class="[(coupon?.name || '') === c.name ? 'border-[#3672B5] bg-[#EEF5FC]' : 'border-[#E4E6EA]', c.problem ? 'text-[#5F6673]' : 'cursor-pointer text-[#222]']">
                 <input type="radio" name="coupon" :checked="(coupon?.name || '') === c.name" :disabled="Boolean(c.problem)" class="accent-[#3672B5]" @change="couponName = c.name" />
                 <b>{{ c.label }}</b>
                 <span v-if="c.name" class="ml-auto text-right text-[12px]">{{ c.problem || `${formatDate(c.expiresAt)} 前有效` }}</span>
@@ -194,7 +189,7 @@ function confirmCheckout() {
                 {{ isLoggedIn ? '確認結帳' : '登入並結帳' }}
               </button>
 
-              <p class="mt-3 text-center text-[11px] text-[#666]">
+              <p class="mt-3 text-center text-[13px] text-[#666]">
                 <i class="fa-solid fa-circle-info mr-1"></i>
                 示範環境，不會實際扣款
               </p>
@@ -202,7 +197,7 @@ function confirmCheckout() {
 
             <button @click="router.push({ name: 'search' })"
               class="w-full text-center text-sm font-medium text-[#3672B5] transition-colors hover:text-[#2d5f97]">
-              ← 繼續選課
+              繼續選課
             </button>
           </div>
         </div>

@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import BaseButton from '../common/BaseButton.vue'
+import CourseCover from '../common/CourseCover.vue'
 import FavoriteButton from '../common/FavoriteButton.vue'
 import { useCart } from '../../composables/useCart.js'
 
@@ -21,23 +21,17 @@ const { isInCart, isOwned } = useCart()
 
 const owned = computed(() => isOwned(props.course.id))
 const added = computed(() => isInCart(props.course.id))
-const actionVariant = computed(() => (added.value ? 'green' : 'navy'))
 
-const frameworkStyles = {
-  'React': 'border-[#B5E5F5] bg-[#E8F7FD] text-[#0A7EA4]',
-  'Vue': 'border-[#A8E6C8] bg-[#E8F8F0] text-[#34805A]',
-  'Tailwind': 'border-[#A5F3FC] bg-[#E5F6FA] text-[#0E7490]',
-  'Bootstrap': 'border-[#DDD6FE] bg-[#F0E8F8] text-[#6D28D9]',
-  'TypeScript': 'border-[#BFDBFE] bg-[#E8EFF8] text-[#2563EB]',
-  'Next.js': 'border-[#D4D4D4] bg-[#F0F0F0] text-[#111]',
-  'Nuxt': 'border-[#6EE7B7] bg-[#E5FAF0] text-[#059669]',
-  'JavaScript': 'border-[#FDE68A] bg-[#FEF9E7] text-[#92600A]',
-  'Figma': 'border-[#DDD6FE] bg-[#F3E8FF] text-[#7C3AED]',
-  'Node.js': 'border-[#BBF7D0] bg-[#F0FDF4] text-[#166534]'
-}
+const link = computed(() => ({ name: 'courseDetail', params: { id: props.course.id } }))
 
-const frameworkClass = computed(() => {
-  return 'border ' + (frameworkStyles[props.course.framework] || 'border-[#E4E6EA] bg-[#F8F9FA] text-[#666]')
+/* 封面只放一個標籤：有診斷結果時看符合度，沒有才看熱門與新課 */
+const badge = computed(() => {
+  const m = props.matchInfo
+  if (m?.isTop) return { text: `最推薦 ${m.matchPercent}%`, class: 'bg-[#F5C842] text-[#111]' }
+  if (m) return m.matchPercent >= 20 ? { text: `符合度 ${m.matchPercent}%`, class: 'bg-white text-[#1B3A5C]' } : null
+  if (props.course.isHot) return { text: '熱門', class: 'bg-white text-[#B42318]' }
+  if (props.course.isNew) return { text: '新課', class: 'bg-white text-[#1A5C3A]' }
+  return null
 })
 
 function handleClick() {
@@ -51,73 +45,31 @@ function handleClick() {
 
 <template>
   <article
-    class="group overflow-hidden rounded-[14px] border border-[#E4E6EA] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-lg">
-    <router-link :to="{ name: 'courseDetail', params: { id: course.id } }" class="relative block h-40 overflow-hidden">
-      <img :src="course.image" :alt="course.title"
-        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
-      <div class="absolute left-3 top-3 flex flex-wrap gap-1.5">
-        <span class="rounded border bg-white px-2 py-1 text-[10px] font-bold"
-          :class="course.level === '實戰' ? 'border-[rgba(180,83,9,0.25)] text-[#B45309]' : course.level === '進階' ? 'border-[rgba(27,58,92,0.19)] text-[#1B3A5C]' : 'border-[rgba(74,124,89,0.19)] text-[#4A7C59]'">
-          {{ course.level }}
-        </span>
-        <span v-if="course.framework" class="rounded px-2 py-1 text-[10px] font-bold" :class="frameworkClass">
-          {{ course.framework }}
-        </span>
-      </div>
-      <div v-if="matchInfo && matchInfo.isTop" class="absolute right-3 top-3">
-        <span class="rounded bg-[#1B3A5C] px-2 py-1 text-[10px] font-bold text-white shadow-sm">⭐ 最推薦 {{ matchInfo.matchPercent }}%</span>
-      </div>
-      <div v-else-if="matchInfo && matchInfo.matchPercent >= 60" class="absolute right-3 top-3">
-        <span class="rounded bg-[#3672B5] px-2 py-1 text-[10px] font-bold text-white shadow-sm">符合度 {{
-          matchInfo.matchPercent }}%</span>
-      </div>
-      <div v-else-if="matchInfo && matchInfo.matchPercent >= 20" class="absolute right-3 top-3">
-        <span class="rounded bg-[#94A3B8] px-2 py-1 text-[10px] font-bold text-white shadow-sm">符合度 {{
-          matchInfo.matchPercent }}%</span>
-      </div>
-      <div v-else-if="course.isHot" class="absolute right-3 top-3">
-        <span class="rounded bg-[#EF4444] px-2 py-1 text-[10px] font-bold text-white shadow-sm">🔥 熱門</span>
-      </div>
-      <div v-else-if="course.isNew" class="absolute right-3 top-3">
-        <span class="rounded bg-[#10B981] px-2 py-1 text-[10px] font-bold text-white shadow-sm">✨ 新課</span>
-      </div>
+    class="group relative flex flex-col overflow-hidden rounded-[14px] border border-[#E4E6EA] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-lg">
+    <router-link :to="link" class="relative block h-36 overflow-hidden" tabindex="-1" aria-hidden="true">
+      <CourseCover :course-id="course.id" class="size-full transition-transform duration-300 group-hover:scale-105" />
+      <span v-if="badge" class="absolute left-3 top-3 rounded-[6px] px-2 py-1 text-[12px] font-bold" :class="badge.class">{{ badge.text }}</span>
     </router-link>
+    <FavoriteButton :course-id="course.id" class="absolute right-3 top-3" />
 
-    <div class="space-y-3 px-[18px] pb-[18px] pt-[17px]">
-      <h4 class="line-clamp-1 text-[15px] font-extrabold leading-[19.5px] text-[#111111]">
-        <router-link :to="{ name: 'courseDetail', params: { id: course.id } }" class="hover:text-[#3672B5]">
-          {{ course.title }}
-        </router-link>
-      </h4>
-      <p class="line-clamp-1 text-xs leading-[18.6px] text-[#555555]">{{ course.description }}</p>
+    <div class="flex flex-1 flex-col px-[18px] pb-[18px] pt-4">
+      <p class="text-[12px] font-semibold text-[#555]">{{ course.level }}<template v-if="course.framework">・{{ course.framework }}</template>・{{ course.hours }} 小時</p>
+      <h3 class="mt-1 text-[16px] font-extrabold leading-[1.45] text-[#111]">
+        <router-link :to="link" class="hover:text-[#3672B5]">{{ course.title }}</router-link>
+      </h3>
+      <p class="mt-1.5 line-clamp-2 text-[13px] leading-[1.65] text-[#555]">{{ course.description }}</p>
       <p v-if="matchInfo?.reasons?.length && matchInfo.matchPercent >= 50"
-        class="rounded-md bg-[#EEF2F7] px-2.5 py-1.5 text-[11px] leading-[16px] text-[#1B3A5C]">
-        {{ matchInfo.reasons.join('・') }}
+        class="mt-2.5 rounded-[8px] bg-[#E8EFF7] px-3 py-2 text-[12px] leading-[1.6] text-[#1B3A5C]">{{ matchInfo.reasons.join('、') }}</p>
+      <p v-if="course.rating" class="mt-2.5 text-[12px] text-[#5F6673]">
+        <i class="fa-solid fa-star mr-1 text-[#D97706]"></i><b class="text-[#333]">{{ course.rating }}</b>（{{ course.students.toLocaleString() }} 位學生）
       </p>
-      <div v-if="course.tags && course.tags.length" class="flex flex-wrap gap-1.5">
-        <span v-for="tag in course.tags" :key="tag"
-          class="rounded border border-[#E4E6EA] bg-[#F8F9FA] px-2 py-0.5 text-[10px] font-medium text-[#666]">
-          {{ tag }}
-        </span>
-      </div>
-      <div class="flex items-center gap-2">
-        <div v-if="course.rating" class="flex items-center gap-0.5">
-          <i v-for="s in 5" :key="s" class="text-[10px]"
-            :class="s <= Math.round(course.rating) ? 'fa-solid fa-star text-[#F59E0B]' : 'fa-solid fa-star text-[#E5E7EB]'"></i>
-          <span class="ml-0.5 text-[11px] font-semibold text-[#555]">{{ course.rating }}</span>
-        </div>
-        <span v-if="course.students" class="text-[10px] text-[#666]">{{ course.students.toLocaleString() }} 位學生</span>
-      </div>
-      <p class="text-[11px] leading-[16.5px] text-[#666]">{{ course.meta }} · {{ course.provider }}</p>
 
-      <div class="flex items-center justify-between pt-1">
-        <p class="mr-auto text-[24px] font-black leading-[1] tracking-[-0.6px] text-[#111111]">{{ course.price }}</p>
-        <FavoriteButton :course-id="course.id" class="mr-2" />
-        <router-link v-if="owned" :to="{ name: 'courseDetail', params: { id: course.id } }"
-          class="inline-flex h-9 items-center rounded-[8px] border border-[#E5E7EB] px-4 text-xs font-semibold text-[#555] transition-colors hover:bg-[#F8F9FA]">
-          已購買，去上課
-        </router-link>
-        <BaseButton v-else :label="added ? '✓ 已加入' : '+ 加入'" :variant="actionVariant" size="sm" @click="handleClick" />
+      <div class="mt-auto flex items-center justify-between gap-3 pt-4">
+        <p v-if="owned" class="text-[13px] font-bold text-[#1A5C3A]"><i class="fa-solid fa-circle-check mr-1"></i>已擁有</p>
+        <p v-else class="text-[21px] font-black leading-none tracking-[-0.02em] text-[#111]">{{ course.price }}</p>
+        <router-link v-if="owned" :to="{ name: 'coursePlayer', params: { id: course.id } }" class="btn">去上課</router-link>
+        <button v-else type="button" class="btn" :class="added && '!bg-[#E3F1E8] !text-[#1A5C3A]'" :aria-pressed="added"
+          :title="added ? '再按一次可移除' : ''" @click="handleClick">{{ added ? '✓ 已加入' : '加入購物車' }}</button>
       </div>
     </div>
   </article>

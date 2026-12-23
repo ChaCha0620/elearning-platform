@@ -30,7 +30,7 @@ const iconColors = {
 const badgeStyles = {
   done: 'bg-[#D4EFE1] text-[#1A5C3A] font-bold',
   current: 'bg-[#EEF2F7] text-[#1B3A5C] font-bold',
-  locked: 'bg-[#F0F2F5] text-[#888] font-semibold'
+  locked: 'bg-[#F0F2F5] text-[#5F6673] font-semibold'
 }
 
 const badgeText = {
@@ -55,8 +55,8 @@ const borderClass = {
       <!-- Module icon circle -->
       <div class="grid size-8 shrink-0 place-items-center rounded-full" :class="iconColors[status]">
         <i v-if="status === 'done'" class="fa-solid fa-check text-[12px] text-white"></i>
-        <i v-else-if="status === 'current'" class="fa-solid fa-play text-[9px] text-white"></i>
-        <i v-else class="fa-solid fa-lock text-[10px] text-[#888]"></i>
+        <i v-else-if="status === 'current'" class="fa-solid fa-play text-[11px] text-white"></i>
+        <i v-else class="fa-solid fa-lock text-[11px] text-[#5F6673]"></i>
       </div>
 
       <!-- Title + meta -->
@@ -65,7 +65,7 @@ const borderClass = {
           :class="{ 'font-semibold': status === 'locked' }">
           {{ title }}
         </p>
-        <p class="text-[11px] font-medium text-[#888]">{{ meta }}</p>
+        <p class="text-[11px] font-medium text-[#5F6673]">{{ meta }}</p>
       </div>
 
       <!-- Badge + chevron -->
@@ -73,7 +73,7 @@ const borderClass = {
         <span v-if="owned" class="rounded-[6px] px-[10px] py-[2px] text-[11px]" :class="badgeStyles[status]">
           {{ badgeText[status] }}
         </span>
-        <i class="fa-solid fa-chevron-down text-[11px] text-[#888] transition-transform duration-200"
+        <i class="fa-solid fa-chevron-down text-[11px] text-[#5F6673] transition-transform duration-200"
           :class="{ 'rotate-180': isOpen }"></i>
       </div>
     </button>

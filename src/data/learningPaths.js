@@ -29,8 +29,8 @@ export const hallCategories = [
     description: '前端框架、後端伺服器與資料科學三大方向。',
     paths: [
       { label: '前端開發', domain: '前端開發 (Front-end)', icon: 'fa-solid fa-code', color: '#3672B5', detail: 'HTML/CSS → JavaScript → React/Vue → TypeScript → 實戰專案' },
-      { label: '後端開發', domain: '後端開發 (Back-end)', icon: 'fa-solid fa-server', color: '#1B3A5C', detail: 'Node.js → SQL/NoSQL → Docker → API → 微服務' },
-      { label: '資料科學', domain: '資料科學 (Data Science)', icon: 'fa-solid fa-chart-line', color: '#2563EB', detail: 'Python → Pandas → 統計 → 機器學習 → 深度學習' }
+      { label: '後端開發', domain: '後端開發 (Back-end)', icon: 'fa-solid fa-server', color: '#1A5C3A', detail: 'Node.js → SQL/NoSQL → Docker → API → 微服務' },
+      { label: '資料科學', domain: '資料科學 (Data Science)', icon: 'fa-solid fa-chart-line', color: '#0E7490', detail: 'Python → Pandas → 統計 → 機器學習 → 深度學習' }
     ]
   },
   {
@@ -43,11 +43,15 @@ export const hallCategories = [
     description: 'UI/UX、平面設計與產品策略三大領域。',
     paths: [
       { label: 'UI/UX 設計', domain: 'UI/UX 設計', icon: 'fa-solid fa-pen-ruler', color: '#7C3AED', detail: 'UX 研究 → Figma → 設計系統 → 原型測試 → 實戰專案' },
-      { label: '平面設計', domain: '平面設計 (Graphic Design)', icon: 'fa-solid fa-palette', color: '#EC4899', detail: '排版原理 → Illustrator/Photoshop → 品牌識別設計' },
-      { label: '產品策略', domain: '產品策略 (Product Strategy)', icon: 'fa-solid fa-rocket', color: '#F59E0B', detail: 'PM 入門 → 市場研究 → Agile → Growth → MVP' }
+      { label: '平面設計', domain: '平面設計 (Graphic Design)', icon: 'fa-solid fa-palette', color: '#BE185D', detail: '排版原理 → Illustrator/Photoshop → 品牌識別設計' },
+      { label: '產品策略', domain: '產品策略 (Product Strategy)', icon: 'fa-solid fa-rocket', color: '#B45309', detail: 'PM 入門 → 市場研究 → Agile → Growth → MVP' }
     ]
   }
 ]
+
+/** 六個領域的名稱、圖示與代表色；全站都從這裡取，同一領域永遠同一個顏色 */
+export const domains = hallCategories.flatMap((c) => c.paths)
+export const getDomain = (domain) => domains.find((d) => d.domain === domain)
 
 export const learningPaths = {
   '前端開發 (Front-end)': {

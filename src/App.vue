@@ -2,6 +2,7 @@
 import { nextTick, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import FloatingCart from './components/common/FloatingCart.vue'
+import MobileNav from './components/common/MobileNav.vue'
 import LoginModal from './components/common/LoginModal.vue'
 import ToastHost from './components/common/ToastHost.vue'
 import { useAuth } from './composables/useAuth.js'
@@ -38,6 +39,7 @@ watch(isLoggedIn, (on) => {
       <component :is="Component" :key="route.matched[0]?.path" />
     </Transition>
   </router-view>
+  <MobileNav />
   <FloatingCart />
   <ToastHost />
   <Teleport to="body">

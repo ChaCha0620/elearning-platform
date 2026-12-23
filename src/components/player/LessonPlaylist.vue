@@ -29,10 +29,6 @@ watch(() => props.activeNo, async () => {
   <aside class="flex w-full shrink-0 flex-col border-t border-[#E5E7EB] lg:w-[300px] lg:border-l lg:border-t-0 border-[#E5E7EB] bg-white">
     <!-- Header -->
     <div class="border-b border-[#E5E7EB] px-5 py-4">
-      <div class="mb-[6px] flex items-center gap-[6px]">
-        <span class="text-[11px] text-[#3B82F6]">✦</span>
-        <span class="text-[11px] font-semibold tracking-[0.5px] text-[#1B3A5C]/60">課程章節</span>
-      </div>
       <h3 class="text-[14px] font-bold text-[#111]">{{ courseTitle }}</h3>
       <!-- Progress bar -->
       <div class="mt-2 flex items-center gap-2">

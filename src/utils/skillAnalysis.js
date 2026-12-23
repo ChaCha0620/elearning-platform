@@ -6,11 +6,11 @@ import { skillRecommendations } from '../data/skillRecommendations.js'
 const impactOf = (courseId, path) => coursePathImpact[courseId]?.[path] || {}
 
 export function getSkillLevel(score) {
-  if (score >= 90) return { label: '大師', bg: 'bg-amber-50 text-amber-600' }
-  if (score >= 70) return { label: '精通', bg: 'bg-emerald-50 text-emerald-600' }
-  if (score >= 45) return { label: '熟練', bg: 'bg-blue-50 text-blue-600' }
-  if (score >= 20) return { label: '初學', bg: 'bg-purple-50 text-purple-600' }
-  return { label: '入門', bg: 'bg-slate-100 text-slate-500' }
+  if (score >= 90) return { label: '大師' }
+  if (score >= 70) return { label: '精通' }
+  if (score >= 45) return { label: '熟練' }
+  if (score >= 20) return { label: '初學' }
+  return { label: '入門' }
 }
 
 /** 路徑下各技能的目前分數（按課程完成度加權，封頂 100）、目標與缺口 */
@@ -48,20 +48,6 @@ export function getEstimatedGain(course, path, skillKey) {
   return Math.round(((impactOf(course.id, path)[skillKey] || 0) * (100 - course.progress)) / 100)
 }
 
-/** 與路徑相關的進行中課程，附上主要強化的技能 */
-export function getPathInProgress(path, enrolled) {
-  return enrolled
-    .filter((c) => c.status === 'in-progress' && Object.values(impactOf(c.id, path)).some((v) => v > 0))
-    .map((c) => {
-      const [topKey] = Object.entries(impactOf(c.id, path)).sort((a, b) => b[1] - a[1])[0]
-      return {
-        ...c,
-        remainHours: remainHours(c),
-        topSkillLabel: pathSkills[path].dimensions.find((d) => d.key === topKey)?.label ?? topKey
-      }
-    })
-}
-
 /** 對某項技能有明顯幫助的進行中課程（最多 2 門） */
 export function getHelpfulCourses(path, skillKey, enrolled) {
   return enrolled.filter((c) => c.status === 'in-progress' && (impactOf(c.id, path)[skillKey] || 0) >= 5).slice(0, 2)
@@ -73,8 +59,8 @@ export function getPathRecommendations(path, enrolled) {
   const available = (skillRecommendations[path] || [])
     .filter(({ id }) => !owned.has(id))
     .map(({ id, reason }) => {
-      const { title, level, price, image } = getCourse(id)
-      return { id, title, level, price, thumb: image, reason }
+      const { title, level, price } = getCourse(id)
+      return { id, title, level, price, reason }
     })
   const basicsDone = enrolled.filter(
     (c) => c.status === 'completed' && c.level === '基礎' && Object.values(impactOf(c.id, path)).some((v) => v >= 5)
@@ -120,17 +106,17 @@ export function getGapAdvice(path, dimension, enrolled) {
   })
 
   if (related.length === 0) {
-    return `你目前尚未購買與「${dimLabel}」直接相關的課程，缺口為 ${gap} 分。建議從基礎課程入手，預計可補足 15–25 分的基礎能力。`
+    return '還沒有相關課程，可以從下方推薦的課開始。'
   }
 
   if (inProgress.length > 0 && completedBasics.length === 0) {
-    const detail = gainDetails.map((d) => `「${d.title}」完成後預估 +${d.gain} 分（剩餘 ${d.remainHours} hr）`).join('；')
+    const detail = gainDetails.map((d) => `「${d.title}」完成後預估 +${d.gain} 分（剩餘 ${d.remainHours} 小時）`).join('；')
     return `目前缺口 ${gap} 分。${detail}。建議先完成進行中的課程，打好根基再進入進階內容。`
   }
 
   if (completedBasics.length > 0 && completedAdvanced.length === 0) {
     if (inProgress.length > 0) {
-      const detail = gainDetails.map((d) => `「${d.title}」→ 預估 +${d.gain} 分（剩 ${d.remainHours} hr）`).join('；')
+      const detail = gainDetails.map((d) => `「${d.title}」→ 預估 +${d.gain} 分（剩 ${d.remainHours} 小時）`).join('；')
       const afterGain = Math.min(current + potentialGain, 100)
       const remainGap = Math.max(target - afterGain, 0)
       return `你已完成 ${completedBasics.length} 門基礎課程。${detail}。完成後預估可達 ${afterGain} 分${remainGap > 0 ? `，仍差 ${remainGap} 分須透過進階課程補足` : '，即可達標'}。`
@@ -149,7 +135,7 @@ export function getGapAdvice(path, dimension, enrolled) {
   }
 
   if (inProgress.length > 0) {
-    const detail = gainDetails.map((d) => `「${d.title}」→ +${d.gain} 分（剩 ${d.remainHours} hr）`).join('；')
+    const detail = gainDetails.map((d) => `「${d.title}」→ +${d.gain} 分（剩 ${d.remainHours} 小時）`).join('；')
     const afterGain = Math.min(current + potentialGain, 100)
     return `目前 ${current} 分，缺口 ${gap} 分。${detail}。全數完成後預估可達 ${afterGain} 分。`
   }

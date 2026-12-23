@@ -1,4 +1,5 @@
 <script setup>
+import { nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import UserAvatar from './UserAvatar.vue'
 import { useAuth } from '../../composables/useAuth.js'
@@ -8,6 +9,13 @@ import { useLearningStore } from '../../stores/learning.js'
 const route = useRoute()
 const { userName } = useAuth()
 const learning = useLearningStore()
+
+/* 窄螢幕的選單比畫面寬，換頁後把目前這一項捲到中間 */
+const nav = ref(null)
+watch(() => route.name, () => nextTick(() => {
+  const el = nav.value?.querySelector('[aria-current]')
+  if (el) nav.value.scrollTo({ left: el.offsetLeft - (nav.value.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' })
+}), { immediate: true })
 </script>
 
 <template>
@@ -18,7 +26,7 @@ const learning = useLearningStore()
       <div class="flex items-center gap-4">
         <UserAvatar :size="44" />
         <div class="min-w-0">
-          <p class="text-[13px] text-[#888]">Hi,</p>
+          <p class="text-[13px] text-[#5F6673]">Hi,</p>
           <p class="truncate text-[16px] font-bold tracking-[-0.32px] text-[#111]">{{ userName }}</p>
         </div>
       </div>
@@ -28,11 +36,11 @@ const learning = useLearningStore()
       </p>
     </div>
 
-    <nav aria-label="學習中心" class="flex gap-[2px] overflow-x-auto px-2 py-1.5 lg:flex-col lg:px-4 lg:pb-0 lg:pt-1">
+    <nav ref="nav" aria-label="學習中心" class="relative flex gap-[2px] overflow-x-auto px-2 py-1.5 lg:flex-col lg:px-4 lg:pb-0 lg:pt-1">
       <router-link v-for="item in dashboardNav" :key="item.route" :to="{ name: item.route }"
         :aria-current="route.name === item.route ? 'page' : undefined"
         class="flex shrink-0 items-center gap-2 rounded-[10px] px-3 py-2 text-[13px] tracking-[-0.14px] transition-colors duration-150 lg:px-[14px] lg:py-[11px] lg:text-[14px]"
-        :class="route.name === item.route ? 'bg-[#EEF2F7] font-semibold text-[#3672B5]' : 'text-[#555] hover:bg-[#F8F9FA] hover:text-[#333]'">
+        :class="route.name === item.route ? 'bg-[#EEF2F7] font-semibold text-[#2D5F97]' : 'text-[#555] hover:bg-[#F8F9FA] hover:text-[#333]'">
         <i :class="item.icon" class="w-4 text-center text-[14px]"></i>
         {{ item.label }}
       </router-link>

@@ -33,7 +33,7 @@ const emit = defineEmits(['click'])
 const variantClass = computed(() => {
   const map = {
     primary: 'bg-[#3672B5] text-white hover:bg-[#2d5f97] active:bg-[#244d7a] shadow-[0_6px_14px_rgba(54,114,181,0.24)] hover:shadow-[0_10px_18px_rgba(54,114,181,0.28)]',
-    navy: 'bg-[#1B3A5C] text-white hover:bg-[#17314d] active:bg-[#11263d] shadow-[0_6px_14px_rgba(27,58,92,0.24)] hover:shadow-[0_10px_18px_rgba(27,58,92,0.28)]',
+    navy: 'bg-[#3672B5] text-white hover:bg-[#2D5F97] active:bg-[#11263d] shadow-[0_6px_14px_rgba(27,58,92,0.24)] hover:shadow-[0_10px_18px_rgba(27,58,92,0.28)]',
     green: 'bg-[#4A7C59] text-white hover:bg-[#3e684b] active:bg-[#32533c] shadow-[0_6px_14px_rgba(74,124,89,0.24)] hover:shadow-[0_10px_18px_rgba(74,124,89,0.28)]',
     ghost: 'bg-white text-[#555555] border border-[#E5E7EB] hover:bg-[#F8F9FA] active:bg-[#EEF2F7]'
   }

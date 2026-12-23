@@ -33,7 +33,7 @@ defineProps({
           <!-- Lock -->
           <div
             class="absolute -bottom-[4px] -right-[2px] grid size-5 place-items-center rounded-[10px] border-2 border-white bg-white">
-            <i class="fa-solid fa-lock text-[10px] text-[#666]"></i>
+            <i class="fa-solid fa-lock text-[11px] text-[#666]"></i>
           </div>
         </div>
 
@@ -61,7 +61,7 @@ defineProps({
               :style="{ width: progress + '%' }" />
           </div>
         </div>
-        <p class="text-[10px] text-[#666]">{{ hint }}</p>
+        <p class="text-[11px] text-[#666]">{{ hint }}</p>
       </div>
     </div>
   </div>

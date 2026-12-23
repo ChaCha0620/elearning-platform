@@ -20,7 +20,6 @@ const rawCourses = [
     rating: 4.8,
     students: 3420,
     isHot: true,
-    image: 'https://images.unsplash.com/photo-1621839673705-6617adf9e890?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 2,
@@ -36,7 +35,6 @@ const rawCourses = [
     rating: 4.9,
     students: 4180,
     isHot: true,
-    image: 'https://images.unsplash.com/photo-1627398242454-45a1465c2479?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 3,
@@ -51,7 +49,6 @@ const rawCourses = [
     framework: 'React',
     rating: 4.7,
     students: 2860,
-    image: 'https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 20,
@@ -67,7 +64,6 @@ const rawCourses = [
     rating: 4.8,
     students: 2540,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1614064641938-3bbee52942c7?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 21,
@@ -83,7 +79,6 @@ const rawCourses = [
     rating: 4.6,
     students: 1920,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1507721999472-8ed4421c4af2?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 22,
@@ -98,7 +93,6 @@ const rawCourses = [
     framework: 'Bootstrap',
     rating: 4.4,
     students: 1680,
-    image: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== 前端開發 — 進階 ========== */
   {
@@ -113,7 +107,6 @@ const rawCourses = [
     module: '進階',
     rating: 4.5,
     students: 1340,
-    image: 'https://images.unsplash.com/photo-1593720213428-28a5b9e94613?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 5,
@@ -129,7 +122,6 @@ const rawCourses = [
     rating: 4.8,
     students: 2210,
     isHot: true,
-    image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 6,
@@ -143,7 +135,6 @@ const rawCourses = [
     module: '進階',
     rating: 4.4,
     students: 980,
-    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 7,
@@ -158,7 +149,6 @@ const rawCourses = [
     framework: 'TypeScript',
     rating: 4.7,
     students: 1850,
-    image: 'https://images.unsplash.com/photo-1618477388954-7852f32655ec?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 23,
@@ -174,7 +164,6 @@ const rawCourses = [
     rating: 4.8,
     students: 1760,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1542831371-29b0f74f9713?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 24,
@@ -190,7 +179,6 @@ const rawCourses = [
     rating: 4.6,
     students: 1420,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1537432376769-00f5c2f4c8d2?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 25,
@@ -206,7 +194,6 @@ const rawCourses = [
     rating: 4.5,
     students: 1180,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== 前端開發 — 實戰 ========== */
   {
@@ -224,7 +211,6 @@ const rawCourses = [
     rating: 4.9,
     students: 3150,
     isHot: true,
-    image: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 9,
@@ -240,7 +226,6 @@ const rawCourses = [
     tags: ['React', 'Socket.io', 'Express', 'Redis'],
     rating: 4.7,
     students: 1890,
-    image: 'https://images.unsplash.com/photo-1611606063065-ee7946f0787a?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 10,
@@ -256,7 +241,6 @@ const rawCourses = [
     tags: ['React', 'TypeScript', 'DnD Kit', 'Supabase'],
     rating: 4.6,
     students: 1520,
-    image: 'https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 26,
@@ -273,7 +257,6 @@ const rawCourses = [
     rating: 4.8,
     students: 2080,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 27,
@@ -290,7 +273,6 @@ const rawCourses = [
     rating: 4.7,
     students: 1640,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1501504905252-473c47e087f8?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 28,
@@ -307,7 +289,6 @@ const rawCourses = [
     rating: 4.6,
     students: 1350,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 29,
@@ -324,7 +305,6 @@ const rawCourses = [
     rating: 4.5,
     students: 1120,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 30,
@@ -341,7 +321,6 @@ const rawCourses = [
     rating: 4.7,
     students: 1480,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1488998427799-e3362cec87c3?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== UI/UX 設計 — 基礎 ========== */
   {
@@ -357,7 +336,6 @@ const rawCourses = [
     rating: 4.7,
     students: 2680,
     isHot: true,
-    image: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 12,
@@ -373,7 +351,6 @@ const rawCourses = [
     rating: 4.8,
     students: 3240,
     isHot: true,
-    image: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 13,
@@ -387,7 +364,6 @@ const rawCourses = [
     module: '基礎',
     rating: 4.5,
     students: 1950,
-    image: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== UI/UX 設計 — 進階 ========== */
   {
@@ -403,7 +379,6 @@ const rawCourses = [
     framework: 'Figma',
     rating: 4.6,
     students: 1480,
-    image: 'https://images.unsplash.com/photo-1581287053822-fd7bf4f4bfec?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 15,
@@ -418,7 +393,6 @@ const rawCourses = [
     framework: 'Figma',
     rating: 4.7,
     students: 1320,
-    image: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 16,
@@ -433,7 +407,6 @@ const rawCourses = [
     framework: 'Figma',
     rating: 4.5,
     students: 1060,
-    image: 'https://images.unsplash.com/photo-1613909207039-6b173b755cc1?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== UI/UX 設計 — 實戰 ========== */
   {
@@ -450,7 +423,6 @@ const rawCourses = [
     tags: ['Figma', 'User Interview', 'Wireframe', 'Prototype'],
     rating: 4.8,
     students: 1870,
-    image: 'https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 18,
@@ -466,7 +438,6 @@ const rawCourses = [
     tags: ['Figma', 'Design System', 'Data Viz', 'Responsive'],
     rating: 4.6,
     students: 1340,
-    image: 'https://images.unsplash.com/photo-1576153192396-180ecef2a715?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 19,
@@ -482,7 +453,6 @@ const rawCourses = [
     tags: ['Figma', 'Branding', 'Typography', 'Motion'],
     rating: 4.5,
     students: 1150,
-    image: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== UI/UX 設計 — 基礎（新增） ========== */
   {
@@ -498,7 +468,6 @@ const rawCourses = [
     rating: 4.6,
     students: 1420,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 32,
@@ -513,7 +482,6 @@ const rawCourses = [
     rating: 4.7,
     students: 1860,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1559028012-481c04fa702d?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 33,
@@ -528,7 +496,6 @@ const rawCourses = [
     framework: 'Figma',
     rating: 4.5,
     students: 1590,
-    image: 'https://images.unsplash.com/photo-1586953208448-b95a79798f07?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== UI/UX 設計 — 進階（新增） ========== */
   {
@@ -546,7 +513,6 @@ const rawCourses = [
     rating: 4.7,
     students: 1280,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 35,
@@ -560,7 +526,6 @@ const rawCourses = [
     module: '進階',
     rating: 4.6,
     students: 980,
-    image: 'https://images.unsplash.com/photo-1573164713714-d95e436ab8d6?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 36,
@@ -574,7 +539,6 @@ const rawCourses = [
     module: '進階',
     rating: 4.5,
     students: 1120,
-    image: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 37,
@@ -591,7 +555,6 @@ const rawCourses = [
     rating: 4.6,
     students: 1350,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== UI/UX 設計 — 實戰（新增） ========== */
   {
@@ -609,7 +572,6 @@ const rawCourses = [
     rating: 4.7,
     students: 1540,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 39,
@@ -626,7 +588,6 @@ const rawCourses = [
     rating: 4.8,
     students: 1680,
     isHot: true,
-    image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 40,
@@ -642,7 +603,6 @@ const rawCourses = [
     tags: ['Figma', 'Healthcare', 'Accessibility', 'Form Design'],
     rating: 4.6,
     students: 920,
-    image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 41,
@@ -658,7 +618,6 @@ const rawCourses = [
     rating: 4.8,
     students: 2150,
     isHot: true,
-    image: 'https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 42,
@@ -676,7 +635,6 @@ const rawCourses = [
     students: 1890,
     isNew: true,
     isHot: true,
-    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== 後端開發 — 基礎 ========== */
   {
@@ -693,7 +651,6 @@ const rawCourses = [
     rating: 4.7,
     students: 2850,
     isHot: true,
-    image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 44,
@@ -708,7 +665,6 @@ const rawCourses = [
     framework: 'PostgreSQL',
     rating: 4.6,
     students: 2340,
-    image: 'https://images.unsplash.com/photo-1544383835-bda2bc66a55d?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 45,
@@ -722,7 +678,6 @@ const rawCourses = [
     module: '基礎',
     rating: 4.5,
     students: 1980,
-    image: 'https://images.unsplash.com/photo-1504639725590-34d0984388bd?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== 後端開發 — 進階 ========== */
   {
@@ -738,7 +693,6 @@ const rawCourses = [
     framework: 'Node.js',
     rating: 4.7,
     students: 1680,
-    image: 'https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 47,
@@ -754,7 +708,6 @@ const rawCourses = [
     rating: 4.6,
     students: 1420,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1605745341112-85968b19335b?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 48,
@@ -769,7 +722,6 @@ const rawCourses = [
     framework: 'MongoDB',
     rating: 4.5,
     students: 1360,
-    image: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== 後端開發 — 實戰 ========== */
   {
@@ -787,7 +739,6 @@ const rawCourses = [
     rating: 4.8,
     students: 1920,
     isHot: true,
-    image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 50,
@@ -803,7 +754,6 @@ const rawCourses = [
     tags: ['Node.js', 'Socket.io', 'Redis', 'WebSocket'],
     rating: 4.6,
     students: 1280,
-    image: 'https://images.unsplash.com/photo-1551434678-e076c223a692?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 51,
@@ -820,7 +770,6 @@ const rawCourses = [
     rating: 4.7,
     students: 1150,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== 資料科學 — 基礎 ========== */
   {
@@ -837,7 +786,6 @@ const rawCourses = [
     rating: 4.8,
     students: 3450,
     isHot: true,
-    image: 'https://images.unsplash.com/photo-1526379095098-d400fd0bf935?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 53,
@@ -852,7 +800,6 @@ const rawCourses = [
     framework: 'Python',
     rating: 4.6,
     students: 2180,
-    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 54,
@@ -867,7 +814,6 @@ const rawCourses = [
     framework: 'Python',
     rating: 4.7,
     students: 2560,
-    image: 'https://images.unsplash.com/photo-1509228468518-180dd4864904?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== 資料科學 — 進階 ========== */
   {
@@ -884,7 +830,6 @@ const rawCourses = [
     rating: 4.7,
     students: 1780,
     isHot: true,
-    image: 'https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 56,
@@ -900,7 +845,6 @@ const rawCourses = [
     rating: 4.6,
     students: 1450,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 57,
@@ -915,7 +859,6 @@ const rawCourses = [
     framework: 'PostgreSQL',
     rating: 4.5,
     students: 1320,
-    image: 'https://images.unsplash.com/photo-1543286386-713bdd548da4?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== 資料科學 — 實戰 ========== */
   {
@@ -932,7 +875,6 @@ const rawCourses = [
     tags: ['Python', 'Pandas', 'Scikit-learn', 'Data Viz'],
     rating: 4.7,
     students: 1560,
-    image: 'https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 59,
@@ -949,7 +891,6 @@ const rawCourses = [
     rating: 4.8,
     students: 1380,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1677442135136-760c813028c0?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 60,
@@ -965,7 +906,6 @@ const rawCourses = [
     tags: ['Python', 'Streamlit', 'Plotly', 'Dashboard'],
     rating: 4.6,
     students: 1240,
-    image: 'https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== 平面設計 — 基礎 ========== */
   {
@@ -980,7 +920,6 @@ const rawCourses = [
     module: '基礎',
     rating: 4.6,
     students: 2120,
-    image: 'https://images.unsplash.com/photo-1626785774573-4b799315345d?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 62,
@@ -996,7 +935,6 @@ const rawCourses = [
     rating: 4.7,
     students: 2680,
     isHot: true,
-    image: 'https://images.unsplash.com/photo-1572044162444-ad60f128bdea?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 63,
@@ -1011,7 +949,6 @@ const rawCourses = [
     framework: 'Photoshop',
     rating: 4.6,
     students: 2450,
-    image: 'https://images.unsplash.com/photo-1541462608143-67571c6738dd?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== 平面設計 — 進階 ========== */
   {
@@ -1026,7 +963,6 @@ const rawCourses = [
     module: '進階',
     rating: 4.5,
     students: 1380,
-    image: 'https://images.unsplash.com/photo-1618004912476-29818d81ae2e?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 65,
@@ -1042,7 +978,6 @@ const rawCourses = [
     rating: 4.7,
     students: 1560,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1609921212029-bb5a28e60960?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 66,
@@ -1057,7 +992,6 @@ const rawCourses = [
     framework: 'InDesign',
     rating: 4.5,
     students: 1120,
-    image: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== 平面設計 — 實戰 ========== */
   {
@@ -1075,7 +1009,6 @@ const rawCourses = [
     rating: 4.8,
     students: 1780,
     isHot: true,
-    image: 'https://images.unsplash.com/photo-1558655146-d09347e92766?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 68,
@@ -1091,7 +1024,6 @@ const rawCourses = [
     tags: ['Photoshop', 'Social Media', 'Marketing', 'Template'],
     rating: 4.6,
     students: 1920,
-    image: 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 69,
@@ -1107,7 +1039,6 @@ const rawCourses = [
     tags: ['InDesign', 'Photoshop', 'Editorial', 'Print'],
     rating: 4.5,
     students: 1050,
-    image: 'https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== 產品策略 — 基礎 ========== */
   {
@@ -1123,7 +1054,6 @@ const rawCourses = [
     rating: 4.7,
     students: 2350,
     isHot: true,
-    image: 'https://images.unsplash.com/photo-1553877522-43269d4ea984?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 71,
@@ -1137,7 +1067,6 @@ const rawCourses = [
     module: '基礎',
     rating: 4.5,
     students: 1780,
-    image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 72,
@@ -1151,7 +1080,6 @@ const rawCourses = [
     module: '基礎',
     rating: 4.6,
     students: 1950,
-    image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== 產品策略 — 進階 ========== */
   {
@@ -1168,7 +1096,6 @@ const rawCourses = [
     rating: 4.7,
     students: 1480,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 74,
@@ -1182,7 +1109,6 @@ const rawCourses = [
     module: '進階',
     rating: 4.6,
     students: 1350,
-    image: 'https://images.unsplash.com/photo-1533750349088-cd871a92f312?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 75,
@@ -1196,7 +1122,6 @@ const rawCourses = [
     module: '進階',
     rating: 4.5,
     students: 1620,
-    image: 'https://images.unsplash.com/photo-1531498860502-7c67cf02f657?w=640&h=320&fit=crop&auto=format&q=80'
   },
   /* ========== 產品策略 — 實戰 ========== */
   {
@@ -1213,7 +1138,6 @@ const rawCourses = [
     rating: 4.8,
     students: 1680,
     isHot: true,
-    image: 'https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 77,
@@ -1229,7 +1153,6 @@ const rawCourses = [
     rating: 4.7,
     students: 1240,
     isNew: true,
-    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=640&h=320&fit=crop&auto=format&q=80'
   },
   {
     id: 78,
@@ -1244,7 +1167,6 @@ const rawCourses = [
     tags: ['Roadmap', 'Stakeholder', 'Communication', 'Prioritization'],
     rating: 4.6,
     students: 1380,
-    image: 'https://images.unsplash.com/photo-1542626991-cbc4e32524cc?w=640&h=320&fit=crop&auto=format&q=80'
   }
 ];
 

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
+import CourseCover from '../components/common/CourseCover.vue'
 import NoteItem from '../components/common/NoteItem.vue'
 import QuestionPanel from '../components/common/QuestionPanel.vue'
 import AchievementCard from '../components/course/AchievementCard.vue'
@@ -16,6 +17,9 @@ import { useCart } from '../composables/useCart.js'
 import { useCourseContent } from '../composables/useCourseContent.js'
 import { useToast } from '../composables/useToast.js'
 import { getQuiz } from '../data/courseQuizzes.js'
+import { getCourse } from '../data/courses.js'
+import { prerequisites } from '../data/prerequisites.js'
+import { coursePathImpact, pathSkills } from '../data/skills.js'
 import { useLearningStore } from '../stores/learning.js'
 import { useNotesStore } from '../stores/notes.js'
 import { useRewardsStore } from '../stores/rewards.js'
@@ -30,7 +34,11 @@ const { toast } = useToast()
 
 const { course, enrolled, progress, nextLesson, modules } = useCourseContent(() => route.params.id)
 
-const statusText = { completed: '已完成', 'in-progress': '進行中', 'not-started': '尚未開始' }
+/* 完成後對各技能的加分，取最明顯的四項 */
+const gains = computed(() => Object.entries(coursePathImpact[course.value.id] || {})
+  .flatMap(([path, impact]) => Object.entries(impact).map(([key, value]) => ({ label: pathSkills[path].dimensions.find((d) => d.key === key)?.label, value })))
+  .filter((g) => g.label).sort((a, b) => b.value - a.value).slice(0, 4))
+const prereqs = computed(() => (prerequisites[course.value.id] || []).map((id) => ({ ...getCourse(id), owned: learning.isOwned(id) })))
 
 const hero = computed(() => {
   const c = course.value
@@ -40,7 +48,9 @@ const hero = computed(() => {
     owned: Boolean(enrolled.value),
     inCart: isInCart(c.id),
     price: c.price,
-    status: enrolled.value ? statusText[enrolled.value.status] : '尚未購買',
+    rating: c.rating,
+    students: c.students,
+    gains: gains.value,
     title: c.title,
     description: c.description,
     instructor: c.instructor,
@@ -86,6 +96,16 @@ const quizResult = computed(() => learning.quizzes[course.value.id])
 const certificate = computed(() => learning.certificate(course.value.id))
 const isFinished = computed(() => enrolled.value?.status === 'completed')
 
+/* ── 分頁：課綱、評價、討論各自獨立，不再擠在側欄 ── */
+const tab = ref('content')
+const tabs = computed(() => [
+  { key: 'content', label: '課程內容' }, { key: 'reviews', label: '評價' }, { key: 'qa', label: '討論區' }
+])
+const perks = computed(() => [
+  `上完整 ${course.value.lessonCount} 章，進度自動記錄`, '在影片任何一刻記筆記，點一下跳回去',
+  '自動排進你有空的時段', quiz.value ? '通過結業測驗領取證書' : '上完全部章節領取證書'
+])
+
 /* ── 筆記 ── */
 const notes = computed(() => notesStore.forCourse(course.value.id))
 const showAllNotes = ref(false)
@@ -105,7 +125,6 @@ function buy() {
   if (course.value.module === '實戰' && !showPrereq.value) return (showPrereq.value = true)
   showPrereq.value = false
   addToCart(course.value.id)
-  toast('已加入購物車', { action: '去結帳', onAction: () => router.push({ name: 'checkout' }) })
 }
 
 const openAssignment = ref(null)
@@ -122,18 +141,13 @@ function selectAssignment(index) {
     <CourseNotFound v-if="!course" class="flex-1" />
 
     <main v-else :key="course.id" class="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-12 pt-5 md:px-10 lg:px-16">
-      <router-link :to="{ name: enrolled ? 'myCourses' : 'search' }"
-        class="mb-3 inline-flex items-center gap-[7px] text-[13px] font-medium text-[#666] transition-colors duration-200 hover:text-[#222]">
-        <i class="fa-solid fa-chevron-left text-[12px]"></i>
-        {{ enrolled ? '返回我的課程' : '返回探索課程' }}
-      </router-link>
-      <nav aria-label="所在位置" class="flex items-center gap-[6px] text-[13px]">
-        <router-link :to="{ name: 'search', query: { domain: course.category } }" class="text-[#666] hover:underline">{{ course.categoryLabel }}</router-link>
-        <i class="fa-solid fa-chevron-right text-[11px] text-[#777]"></i>
-        <span class="font-semibold text-[#3672B5]">{{ course.title }}</span>
+      <nav aria-label="所在位置" class="flex flex-wrap items-center gap-x-2 text-[13px] text-[#555]">
+        <router-link :to="{ name: enrolled ? 'myCourses' : 'search' }" class="hover:underline">{{ enrolled ? '我的課程' : '課程大廳' }}</router-link>
+        <span class="text-[#5F6673]">/</span>
+        <router-link :to="{ name: 'search', query: { domain: course.category } }" class="hover:underline">{{ course.categoryLabel }}</router-link>
       </nav>
 
-      <CourseHero class="mt-4" v-bind="hero" :sections="sections" @play="openPlayer(nextLesson?.no)" @preview="openPlayer(1)" @buy="buy" />
+      <CourseHero class="mt-3" v-bind="hero" :sections="sections" @play="openPlayer(nextLesson?.no)" @preview="openPlayer(1)" @buy="buy" />
 
       <!-- 上完課之後：測驗 → 證書 -->
       <section v-if="isFinished" class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#BFE3CF] bg-[#EAFAF1] px-6 py-5">
@@ -151,37 +165,69 @@ function selectAssignment(index) {
         </div>
       </section>
 
-      <div class="grid gap-7 py-10 lg:grid-cols-[2fr_1fr]">
-        <div class="flex min-w-0 flex-col gap-8">
-          <CourseCurriculum :modules="outline" :totalUnits="modules.length" :totalChapters="course.lessonCount"
-            :totalAssignments="assignmentCount" @select="openPlayer" @assignment="selectAssignment" />
-          <ReviewPanel :course="course" :progress="progress" :owned="Boolean(enrolled)" />
+      <div class="grid items-start gap-8 pt-8 lg:grid-cols-[1fr_340px]">
+        <div class="min-w-0">
+          <div role="tablist" aria-label="課程資訊" class="mb-6 flex gap-6 border-b border-[#D9DDE4]">
+            <button v-for="t in tabs" :key="t.key" role="tab" :aria-selected="tab === t.key" type="button" @click="tab = t.key"
+              class="-mb-px border-b-[3px] pb-3 pt-1 text-[15px] font-bold transition-colors"
+              :class="tab === t.key ? 'border-[#3672B5] text-[#111]' : 'border-transparent text-[#555] hover:text-[#111]'">{{ t.label }}</button>
+          </div>
+          <CourseCurriculum v-show="tab === 'content'" :modules="outline" :totalUnits="modules.length" :totalChapters="course.lessonCount"
+            :totalAssignments="assignmentCount" :owned="Boolean(enrolled)" @select="openPlayer" @assignment="selectAssignment" />
+          <ReviewPanel v-if="tab === 'reviews'" :course="course" :progress="progress" :owned="Boolean(enrolled)" />
+          <section v-if="tab === 'qa'" class="panel"><QuestionPanel :courseId="course.id" :canAsk="Boolean(enrolled)" /></section>
         </div>
 
-        <aside class="flex min-w-0 flex-col gap-5">
+        <aside class="flex min-w-0 flex-col gap-5 lg:sticky lg:top-24">
+          <section v-if="prereqs.length && !enrolled" class="panel">
+            <h2 class="panel-title">建議先學過</h2>
+            <ul class="mt-3 space-y-1">
+              <li v-for="c in prereqs" :key="c.id">
+                <router-link :to="{ name: 'courseDetail', params: { id: c.id } }" class="flex items-center gap-3 rounded-[10px] p-2 transition-colors hover:bg-[#F3F5F8]">
+                  <CourseCover :course-id="c.id" compact class="h-10 w-14 shrink-0 rounded-[8px]" />
+                  <span class="min-w-0 text-[13px] font-bold leading-5 text-[#111]">{{ c.title }}<span class="block font-medium text-[#5F6673]">{{ c.owned ? '已擁有' : c.price }}</span></span>
+                </router-link>
+              </li>
+            </ul>
+          </section>
+
           <AchievementCard v-if="achievement" :badge="achievement.name" :symbol="achievement.symbol"
             :description="achievement.description" :reward="achievement.rewardLabel" :progress="achievement.progress" :hint="achievement.remainText" />
 
           <section v-if="enrolled" class="panel">
             <div class="flex items-center justify-between">
               <h2 class="panel-title">本課筆記 {{ notes.length || '' }}</h2>
-              <button v-if="notes.length > 3" class="text-[12px] font-medium text-[#3672B5] hover:underline" @click="showAllNotes = !showAllNotes">{{ showAllNotes ? '收合' : '全部' }}</button>
+              <button v-if="notes.length > 3" class="text-[13px] font-medium text-[#3672B5] hover:underline" @click="showAllNotes = !showAllNotes">{{ showAllNotes ? '收合' : '全部' }}</button>
             </div>
             <TransitionGroup name="list" tag="div" class="relative mt-3 flex flex-col gap-2">
               <NoteItem v-for="n in showAllNotes ? notes : notes.slice(0, 3)" :key="n.id" :note="n" :caption="`章節 ${lessonLabel(n.lessonNo)}`" />
             </TransitionGroup>
-            <p v-if="!notes.length" class="py-4 text-center text-[13px] text-[#666]">上課時可以邊看邊記，點筆記就能跳回影片。</p>
+            <p v-if="!notes.length" class="py-4 text-center text-[13px] text-[#555]">上課時可以邊看邊記，點筆記就能跳回影片。</p>
           </section>
 
-          <section class="panel">
-            <h2 class="panel-title mb-4">討論區</h2>
-            <QuestionPanel :courseId="course.id" :canAsk="Boolean(enrolled)" />
+          <section v-if="!enrolled" class="panel">
+            <h2 class="panel-title">購買後可以</h2>
+            <ul class="mt-3 space-y-2.5 text-[14px] text-[#444]">
+              <li v-for="t in perks" :key="t" class="flex gap-2.5"><i class="fa-solid fa-check mt-1 text-[12px] text-[#1A5C3A]"></i>{{ t }}</li>
+            </ul>
           </section>
         </aside>
       </div>
     </main>
 
     <Footer />
+    <!-- 手機：捲到哪裡都能購買或繼續上課 -->
+    <div v-if="course" class="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-[#D9DDE4] bg-white px-4 py-3 md:hidden">
+      <template v-if="enrolled">
+        <span class="flex-1 text-[14px] font-semibold text-[#333]">已完成 {{ progress }}%</span>
+        <button class="btn !px-6 !py-3" @click="openPlayer(nextLesson?.no)">{{ !nextLesson ? '複習課程' : progress ? '繼續上課' : '開始上課' }}</button>
+      </template>
+      <template v-else>
+        <b class="flex-1 text-[20px] font-black tracking-[-0.02em] text-[#111]">{{ course.price }}</b>
+        <router-link v-if="hero.inCart" :to="{ name: 'checkout' }" class="btn !bg-[#1A5C3A] !px-6 !py-3">前往結帳</router-link>
+        <button v-else class="btn !px-6 !py-3" @click="buy">加入購物車</button>
+      </template>
+    </div>
     <AssignmentDialog v-if="assignmentModule" :courseId="course.id" :module="assignmentModule" @close="openAssignment = null" />
     <PrereqModal v-if="showPrereq" :course="course" @cancel="showPrereq = false" @confirm="buy" />
   </div>

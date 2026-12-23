@@ -6,7 +6,8 @@ defineProps({
   totalUnits: { type: Number, default: 5 },
   totalChapters: { type: Number, default: 28 },
   totalAssignments: { type: Number, default: 3 },
-  modules: { type: Array, default: () => [] }
+  modules: { type: Array, default: () => [] },
+  owned: { type: Boolean, default: false }
 })
 
 const emit = defineEmits(['select', 'assignment'])
@@ -23,9 +24,9 @@ function toggleAll() {
     <!-- Section header -->
     <div class="flex items-center justify-between">
       <div class="flex flex-col gap-[3px]">
-        <h2 class="text-[17px] font-extrabold tracking-[-0.425px] text-[#111]">課程內容與作業</h2>
-        <p class="text-[12px] text-[#888]">
-          共 {{ totalUnits }} 個單元 · {{ totalChapters }} 個章節 · {{ totalAssignments }} 份作業
+        <h2 class="text-[17px] font-extrabold tracking-[-0.425px] text-[#111]">{{ totalUnits }} 個單元、{{ totalChapters }} 章、{{ totalAssignments }} 份作業</h2>
+        <p class="text-[13px] text-[#555]">
+          {{ owned ? '看完一章，下一章就會解鎖。' : '第一章可以免費試看，其餘購買後解鎖。' }}
         </p>
       </div>
       <button @click="toggleAll"

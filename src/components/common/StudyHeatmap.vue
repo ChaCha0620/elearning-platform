@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { addDays, mondayOf, toDateKey } from '../../utils/week.js'
 
 const props = defineProps({
@@ -28,14 +28,18 @@ const columns = computed(() => {
   })
 })
 const activeDays = computed(() => columns.value.flatMap((c) => c.days).filter((d) => props.counts[d.key]).length)
+
+/* 畫面放不下時，先顯示最近幾週 */
+const scroller = ref(null)
+onMounted(() => { scroller.value.scrollLeft = scroller.value.scrollWidth })
 </script>
 
 <template>
   <div>
-    <div class="overflow-x-auto pb-1">
+    <div ref="scroller" class="overflow-x-auto pb-1">
       <div class="flex min-w-max gap-[4px]" role="img" :aria-label="`最近 ${weeks} 週有 ${activeDays} 天完成章節`">
         <div v-for="(col, i) in columns" :key="i" class="flex w-[18px] flex-col gap-[4px]">
-          <span class="h-4 whitespace-nowrap text-[10px] text-[#666]">{{ col.month }}</span>
+          <span class="h-4 whitespace-nowrap text-[11px] text-[#666]">{{ col.month }}</span>
           <span v-for="day in col.days" :key="day.key" :title="day.future ? '' : day.label"
             class="size-[18px] rounded-[4px]" :style="{ backgroundColor: day.future ? 'transparent' : day.color }"></span>
         </div>

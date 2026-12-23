@@ -23,7 +23,7 @@ function handleSearch(value) {
 </script>
 
 <template>
-  <header class="fixed inset-x-0 top-0 z-30 border-b border-[#D9DDE4] bg-[#F8F9FA]/95 backdrop-blur">
+  <header class="no-print fixed inset-x-0 top-0 z-30 border-b border-[#D9DDE4] bg-[#F8F9FA]/95 backdrop-blur">
     <div class="mx-auto flex h-20 w-full max-w-[1440px] items-center justify-between gap-3 px-4 md:gap-6 md:px-10 lg:px-16">
       <router-link :to="{ name: 'home' }" class="flex shrink-0 items-center gap-2 text-[20px] font-extrabold tracking-[-0.8px] text-black">
         <img src="/image.png" alt="學易點 Logo" class="h-8 w-auto" />
@@ -39,6 +39,10 @@ function handleSearch(value) {
           class="hidden text-sm font-medium tracking-[0.14px] text-[#555555] md:inline transition-colors duration-200 hover:text-[#1B3A5C]">
           探索課程
         </router-link>
+        <router-link :to="{ name: 'home', query: { quiz: 1 } }"
+          class="hidden text-sm font-medium tracking-[0.14px] text-[#555555] transition-colors duration-200 hover:text-[#1B3A5C] lg:inline">
+          方向測驗
+        </router-link>
         <router-link v-if="isLoggedIn" :to="{ name: 'overview' }"
           class="hidden text-sm font-medium tracking-[0.14px] text-[#555555] transition-colors duration-200 hover:text-[#1B3A5C] lg:inline">
           學習中心
@@ -48,7 +52,7 @@ function handleSearch(value) {
           class="relative text-[#1B3A5C] transition-colors duration-200 hover:text-[#2d5f97]">
           <i class="fa-solid fa-bag-shopping text-[20px]"></i>
           <span v-if="cartCount > 0"
-            class="absolute -right-2 -top-2 flex size-[18px] items-center justify-center rounded-full bg-[#E74C3C] text-[10px] font-bold leading-none text-white shadow-sm">
+            class="absolute -right-2 -top-2 flex size-[18px] items-center justify-center rounded-full bg-[#E74C3C] text-[11px] font-bold leading-none text-white shadow-sm">
             {{ cartCount }}
           </span>
         </router-link>

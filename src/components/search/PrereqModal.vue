@@ -24,7 +24,7 @@ const list = computed(() =>
       <div class="relative w-full max-w-[440px] rounded-2xl bg-white p-6 md:p-8 shadow-2xl">
         <!-- Close -->
         <button
-          class="absolute right-4 top-4 flex size-8 items-center justify-center rounded-full text-[#999] transition-colors hover:bg-[#F3F4F6] hover:text-[#333]"
+          class="absolute right-4 top-4 flex size-8 items-center justify-center rounded-full text-[#5F6673] transition-colors hover:bg-[#F3F4F6] hover:text-[#333]"
           @click="emit('cancel')">
           <i class="fa-solid fa-xmark text-[20px]"></i>
         </button>
@@ -60,7 +60,7 @@ const list = computed(() =>
             取消
           </button>
           <button
-            class="flex-1 rounded-lg bg-[#1B3A5C] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#17314d]"
+            class="flex-1 rounded-lg bg-[#3672B5] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#2D5F97]"
             @click="emit('confirm')">
             知道了，仍然加入
           </button>

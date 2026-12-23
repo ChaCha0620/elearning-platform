@@ -2,6 +2,7 @@
 import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import ConfirmDialog from '../components/common/ConfirmDialog.vue'
+import ScheduleEmpty from '../components/schedule/ScheduleEmpty.vue'
 import ScheduleHero from '../components/schedule/ScheduleHero.vue'
 import ScheduleCalendar from '../components/schedule/ScheduleCalendar.vue'
 import SchedulePlanDialog from '../components/schedule/SchedulePlanDialog.vue'
@@ -22,37 +23,19 @@ const planResult = computed(() => schedule.currentPlan)
 
 const hasSchedule = computed(() => planResult.value != null)
 
-// Dynamic hero description — only show after scheduling
-const heroDescription = computed(() => {
-  if (!hasSchedule.value) return ''
-  const r = planResult.value
-  const courseTitles = (r.courses || []).map(c => c.title)
-  if (courseTitles.length === 0) return ''
-  // Build a concise weekly goal
-  if (courseTitles.length === 1) {
-    return `本週目標：完成 ${courseTitles[0]} 課程進度`
-  }
-  return `本週目標：完成 ${courseTitles[0]} + ${courseTitles[1]}`
-})
-
-// Dynamic study hours — sum current week block hours
-const heroStudyHours = computed(() => {
-  if (!planResult.value || !planResult.value.blocks) return '0'
-  const blocks = planResult.value.blocks.filter(b => (b.weekOffset ?? 0) === calendarWeekOffset.value)
-  const total = blocks.reduce((sum, b) => sum + (b.span || 0), 0)
-  return String(total)
-})
-
-// Dynamic study goal
-const heroStudyGoal = computed(() => {
-  if (!planResult.value) return ''
-  return `目標 ${planResult.value.weeklyHours || 0} 小時`
+/* 這一週排了幾小時、已完成幾格 */
+const weekSummary = computed(() => {
+  const blocks = (planResult.value?.blocks || []).filter((b) => b.weekOffset === calendarWeekOffset.value)
+  const done = blocks.filter((b) => b.lessonNos.every((no) => learning.isLessonDone(b.courseId, no))).length
+  return blocks.length ? `排了 ${blocks.length} 小時，完成 ${done} 個時段` : '這週沒有排課'
 })
 
 // Dialog start step: first time → 1, after schedule exists → 3
 const dialogStartStep = computed(() => hasSchedule.value ? 3 : 1)
 
-function openDialog() {
+const preset = ref('')
+function openDialog(key = '') {
+  preset.value = key
   isPlanDialogOpen.value = true
 }
 
@@ -66,7 +49,7 @@ const calendarWeekStart = computed(() => addDays(planStart.value, calendarWeekOf
 
 const weekLabel = computed(() => {
   const { year, week } = isoWeek(calendarWeekStart.value)
-  return `${year} 年 第 ${week} 週`
+  return `${year} 年第 ${week} 週`
 })
 
 const calendarTotalWeeks = computed(() => {
@@ -136,10 +119,11 @@ function buildCalendarFromBlocks(allBlocks, weekOff) {
     if (seen.has(key)) return false
     seen.add(key)
     return true
-  }).map(b => ({ label: (b.shortTitle || b.title) + ' 課程', color: b.color }))
+  }).map(b => ({ label: b.title, color: b.color }))
 }
 
 function onPlanCompleted(result) {
+  window.scrollTo({ top: 0 })
   schedule.savePlan(result)
   isPlanDialogOpen.value = false
   calendarWeekOffset.value = result.blocks[0]?.weekOffset ?? 0
@@ -196,9 +180,8 @@ watch([planResult, calendarWeekOffset, () => learning.completions], () => {
 <template>
   <div class="flex flex-col gap-5">
     <!-- Hero -->
-    <ScheduleHero :weekLabel="weekLabel" title="你的本週學習排程" :description="heroDescription"
-      :studyHours="heroStudyHours" :studyGoal="heroStudyGoal" :completedUnits="learning.completedThisMonth" unitsNote="本月累計"
-      :streakDays="learning.currentStreak" :hasSchedule="hasSchedule" @plan="openDialog" />
+    <ScheduleHero :weekLabel="weekLabel" :description="weekSummary" :hasSchedule="hasSchedule" @plan="openDialog()" />
+    <ScheduleEmpty v-if="!hasSchedule" @preset="openDialog" @custom="openDialog()" />
 
     <!-- 進度落後提醒 -->
     <div v-if="missedCount" role="status"
@@ -206,13 +189,13 @@ watch([planResult, calendarWeekOffset, () => learning.completions], () => {
       <p class="text-[13px] text-[#991B1B]">
         <span class="font-bold">有 {{ missedCount }} 個時段已過、章節還沒完成。</span>重新排課會從現在開始安排剩下的章節。
       </p>
-      <button class="shrink-0 rounded-lg bg-[#991B1B] px-3 py-1.5 text-[12px] font-semibold text-white" @click="openDialog">
+      <button class="shrink-0 rounded-lg bg-[#991B1B] px-3 py-1.5 text-[12px] font-semibold text-white" @click="openDialog()">
         重新排課
       </button>
     </div>
 
     <!-- Calendar -->
-    <ScheduleCalendar :days="days" :timeSlots="timeSlots" :courseBlocks="courseBlocks" :legends="legends"
+    <ScheduleCalendar v-if="hasSchedule" :days="days" :timeSlots="timeSlots" :courseBlocks="courseBlocks" :legends="legends"
       :currentWeekOffset="calendarWeekOffset" :totalWeeks="calendarTotalWeeks" @prev-week="calendarPrevWeek"
       @next-week="calendarNextWeek" @this-week="calendarWeekOffset = thisWeekOffset" @open="openBlock"
       :thisWeekOffset="thisWeekOffset" />
@@ -227,7 +210,7 @@ watch([planResult, calendarWeekOffset, () => learning.completions], () => {
       </div>
     </div>
 
-    <SchedulePlanDialog v-if="isPlanDialogOpen" :startStep="dialogStartStep" :savedPlan="planResult"
+    <SchedulePlanDialog v-if="isPlanDialogOpen" :preset="preset" :startStep="dialogStartStep" :savedPlan="planResult"
       @close="isPlanDialogOpen = false" @completed="onPlanCompleted" />
     <ConfirmDialog v-if="confirmingClear" title="清除整份課表？" body="學習進度不會受影響，之後可以重新安排。" action="清除課表"
       @confirm="clearPlan" @cancel="confirmingClear = false" />

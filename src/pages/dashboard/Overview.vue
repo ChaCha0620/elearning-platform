@@ -1,4 +1,6 @@
 <script setup>
+import CourseCover from '../../components/common/CourseCover.vue'
+import { popularBeginnerCourses } from '../../utils/popular.js'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import StudyHeatmap from '../../components/common/StudyHeatmap.vue'
@@ -41,15 +43,14 @@ const recentNotes = computed(() =>
   [...notes.items].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3)
     .map((n) => ({ ...n, course: getCourse(n.courseId)?.title, lesson: getLessons(n.courseId).find((l) => l.no === n.lessonNo)?.label })))
 
-/* 新帳號的起步清單，三項都完成後自動消失 */
-const steps = computed(() => [
-  { done: Boolean(direction.value), title: '找到方向', desc: '8 題職涯測驗，約 2 分鐘', to: { name: 'home', query: { quiz: 1 } }, label: '開始測驗' },
-  { done: learning.enrolledIds.length > 0, title: '選第一門課', desc: '每門課的第一章都能免費試看', to: { name: 'search' }, label: '探索課程' },
-  { done: Boolean(schedule.plan), title: '排進行事曆', desc: '填好有空的時段，系統自動排課', to: { name: 'schedule' }, label: '安排時間' }
-])
-const showSteps = computed(() => steps.value.some((s) => !s.done))
+const todo = computed(() => [
+  { done: Boolean(direction.value), title: '做方向測驗', desc: '8 題，約 2 分鐘', icon: 'fa-solid fa-compass', to: { name: 'home', query: { quiz: 1 } } },
+  { done: false, title: '選第一門課', desc: '第一章都能免費試看', icon: 'fa-solid fa-book-open', to: { name: 'search' } },
+  { done: Boolean(schedule.plan), title: '安排課表', desc: '自動排進有空的時段', icon: 'fa-regular fa-calendar-days', to: { name: 'schedule' } }
+].filter((s) => !s.done))
 
 const play = (courseId, lesson, t) => router.push({ name: 'coursePlayer', params: { id: courseId }, query: { lesson, ...(t != null && { t }) } })
+const popularStarters = popularBeginnerCourses.slice(0, 3)
 </script>
 
 <template>
@@ -59,25 +60,31 @@ const play = (courseId, lesson, t) => router.push({ name: 'coursePlayer', params
       <p class="page-desc">{{ learning.currentStreak ? `已經連續學習 ${learning.currentStreak} 天，今天也前進一點吧。` : '完成一個章節，開始累積你的連續學習天數。' }}</p>
     </header>
 
-    <section v-if="showSteps" class="panel">
-      <h2 class="panel-title">開始使用</h2>
-      <ol class="mt-4 grid gap-3 md:grid-cols-3">
-        <li v-for="(s, i) in steps" :key="s.title" class="flex flex-col gap-2 rounded-xl border border-[#E4E6EA] p-4"
-          :class="{ 'bg-[#F3FAF6]': s.done }">
-          <p class="flex items-center gap-2 text-[14px] font-bold text-[#111]">
-            <span class="grid size-6 place-items-center rounded-full text-[11px] text-white"
-              :class="s.done ? 'bg-[#1A5C3A]' : 'bg-[#1B3A5C]'">
-              <i v-if="s.done" class="fa-solid fa-check"></i><template v-else>{{ i + 1 }}</template>
-            </span>
-            {{ s.title }}
-          </p>
-          <p class="text-[12px] text-[#666]">{{ s.desc }}</p>
-          <router-link v-if="!s.done" :to="s.to" class="mt-auto text-[13px] font-semibold text-[#3672B5] hover:underline">{{ s.label }} →</router-link>
-          <span v-else class="mt-auto text-[13px] font-medium text-[#1A5C3A]">已完成</span>
+    <!-- 全新帳號：先給三個起點，等有課程再顯示進度與紀錄 -->
+    <template v-if="!learning.enrolledIds.length">
+      <ol class="grid gap-4 md:grid-cols-3">
+        <li v-for="(s, i) in todo" :key="s.title">
+          <router-link :to="s.to" class="panel group flex h-full flex-col transition-colors hover:border-[#3672B5] md:!p-7">
+            <i :class="s.icon" class="text-[24px] text-[#3672B5]"></i>
+            <b class="mt-4 text-[18px] text-[#111]">{{ i + 1 }}. {{ s.title }}</b>
+            <span class="mt-1 text-[14px] text-[#555]">{{ s.desc }}</span>
+          </router-link>
         </li>
       </ol>
-    </section>
+      <section>
+        <h2 class="text-[20px] font-black tracking-[-0.02em] text-[#111]">最多人從這幾門開始</h2>
+        <ul class="mt-4 grid gap-4 md:grid-cols-3">
+          <li v-for="c in popularStarters" :key="c.id">
+            <router-link :to="{ name: 'courseDetail', params: { id: c.id } }" class="block h-full overflow-hidden rounded-[16px] border border-[#D9DDE4] bg-white transition-colors hover:border-[#3672B5]">
+              <CourseCover :course-id="c.id" class="h-[110px]" />
+              <span class="block p-4"><b class="block text-[15px] leading-6 text-[#111]">{{ c.title }}</b><span class="text-[13px] text-[#5F6673]">{{ c.hours }} 小時・{{ c.price }}・第一章免費</span></span>
+            </router-link>
+          </li>
+        </ul>
+      </section>
+    </template>
 
+    <template v-else>
     <div class="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
       <!-- 繼續學習 -->
       <section class="relative overflow-hidden rounded-2xl bg-[#0D2238] p-6 text-white">
@@ -90,16 +97,16 @@ const play = (courseId, lesson, t) => router.push({ name: 'coursePlayer', params
           </div>
           <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
             <span class="text-[13px] text-white/70">{{ current.completedChapters }} / {{ current.totalChapters }} 章 · {{ current.progress }}%</span>
-            <button class="rounded-xl bg-[#2563EB] px-5 py-2.5 text-[14px] font-bold transition-transform hover:-translate-y-0.5"
+            <button class="btn !px-6 !py-3 !text-[14px]"
               @click="play(current.id, nextLesson.no)">
-              <i class="fa-solid fa-play mr-1.5 text-[11px]"></i>上課
+              <i class="fa-solid fa-play text-[11px]"></i>{{ current.completedChapters ? '繼續上課' : '開始上課' }}
             </button>
           </div>
         </template>
         <div v-else class="py-4">
-          <h2 class="text-[20px] font-black">{{ learning.enrolledIds.length ? '所有課程都完成了' : '還沒有課程' }}</h2>
-          <p class="mt-2 text-[13px] text-white/70">挑一門課，從免費試看開始。</p>
-          <router-link :to="{ name: 'search' }" class="mt-4 inline-block rounded-xl bg-[#2563EB] px-5 py-2.5 text-[14px] font-bold">探索課程</router-link>
+          <h2 class="text-[20px] font-black">所有課程都完成了</h2>
+          <p class="mt-2 text-[13px] text-white/70">挑下一門課，第一章都能免費試看。</p>
+          <router-link :to="{ name: 'search' }" class="mt-4 inline-block rounded-xl bg-[#3672B5] px-5 py-2.5 text-[14px] font-bold">探索課程</router-link>
         </div>
       </section>
 
@@ -140,7 +147,10 @@ const play = (courseId, lesson, t) => router.push({ name: 'coursePlayer', params
             </button>
           </li>
         </ul>
-        <p v-else class="py-8 text-center text-[13px] text-[#666]">{{ schedule.plan ? '課表上的章節都完成了' : '還沒有安排課表' }}</p>
+        <div v-else class="py-8 text-center text-[14px] text-[#555]">
+          {{ schedule.plan ? '課表上的章節都完成了。' : '還沒有安排課表。' }}
+          <router-link v-if="!schedule.plan" :to="{ name: 'schedule' }" class="btn btn-ghost mx-auto mt-4 !flex w-fit">選有空的時段</router-link>
+        </div>
       </section>
 
       <!-- 獎勵與方向 -->
@@ -155,7 +165,7 @@ const play = (courseId, lesson, t) => router.push({ name: 'coursePlayer', params
           <span v-if="usableCoupons.length" class="text-[12px]">最近 {{ formatDate(usableCoupons.map((c) => c.expiresAt).sort((a, b) => a - b)[0]) }} 到期</span>
         </router-link>
         <router-link :to="{ name: 'home', query: { quiz: 1 } }" class="flex items-center justify-between rounded-xl bg-[#EEF2F7] px-4 py-3 text-[13px] text-[#1B3A5C]">
-          <span><i class="fa-solid fa-compass mr-2"></i>{{ direction ? `測驗推薦方向：${direction.title}` : '還沒做職涯方向測驗' }}</span>
+          <span><i class="fa-solid fa-compass mr-2"></i>{{ direction ? `最適合的方向：${direction.title}` : '還沒做方向測驗' }}</span>
           <span class="text-[12px] font-semibold">{{ direction ? '看結果' : '去測驗' }} →</span>
         </router-link>
       </section>
@@ -181,5 +191,6 @@ const play = (courseId, lesson, t) => router.push({ name: 'coursePlayer', params
         </li>
       </ul>
     </section>
+    </template>
   </div>
 </template>

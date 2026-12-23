@@ -18,7 +18,6 @@ export const useCartStore = defineStore('cart', {
           id,
           title: course.title,
           provider: course.provider,
-          image: course.image,
           price: formatPrice(price ?? course.priceValue),
           priceValue: price ?? course.priceValue,
           originalPrice: course.price

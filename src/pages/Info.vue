@@ -16,7 +16,7 @@ watchEffect(() => { if (route.name === 'info' && page.value) document.title = `$
     <main class="mx-auto w-full max-w-[760px] flex-1 px-4 py-10">
       <nav aria-label="說明頁" class="flex gap-2 overflow-x-auto">
         <router-link v-for="(p, slug) in infoPages" :key="slug" :to="{ name: 'info', params: { slug } }"
-          class="shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold" :class="slug === route.params.slug ? 'bg-[#1B3A5C] text-white' : 'bg-white text-[#555] hover:bg-[#EEF2F7]'">{{ p.title }}</router-link>
+          class="shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold" :class="slug === route.params.slug ? 'bg-[#3672B5] text-white' : 'bg-white text-[#555] hover:bg-[#EEF2F7]'">{{ p.title }}</router-link>
       </nav>
       <article v-if="page" class="mt-8">
         <h1 class="page-title">{{ page.title }}</h1>

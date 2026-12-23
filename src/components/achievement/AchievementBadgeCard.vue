@@ -59,7 +59,7 @@ defineProps({
     <component :is="coupon?.status === 'usable' ? 'router-link' : 'div'" v-if="rewardLabel"
       v-bind="coupon?.status === 'usable' ? { to: { name: 'checkout', query: { coupon: name } } } : {}"
       class="mt-auto flex w-full items-center gap-3 rounded-lg border border-dashed px-[13px] py-[9px]"
-      :class="coupon && coupon.status !== 'usable' ? 'border-[#D0D5DB] bg-[#F5F6F8] text-[#777]' : 'border-[#F5C842] bg-[#FFFBEC] text-[#7A5500] transition-transform hover:-translate-y-0.5'">
+      :class="coupon && coupon.status !== 'usable' ? 'border-[#D0D5DB] bg-[#F5F6F8] text-[#5F6673]' : 'border-[#F5C842] bg-[#FFFBEC] text-[#7A5500] transition-transform hover:-translate-y-0.5'">
       <span class="flex flex-col">
         <span class="text-[12px] font-bold">{{ rewardLabel }}</span>
         <span class="text-[11px]">{{ coupon ? couponNote(coupon) : rewardNote }}</span>
@@ -81,12 +81,12 @@ defineProps({
       <!-- Lock badge -->
       <div
         class="absolute bottom-0 right-0 grid size-5 place-items-center rounded-[10px] border-2 border-white bg-[#E5E7EB]">
-        <i class="fa-solid fa-lock text-[8px] text-[#888]"></i>
+        <i class="fa-solid fa-lock text-[8px] text-[#5F6673]"></i>
       </div>
     </div>
 
     <!-- Title -->
-    <span class="text-center text-[14px] font-bold leading-[21px] tracking-[-0.14px] text-[#888]">
+    <span class="text-center text-[14px] font-bold leading-[21px] tracking-[-0.14px] text-[#5F6673]">
       {{ name }}
     </span>
 
@@ -98,13 +98,13 @@ defineProps({
     <!-- Progress area -->
     <div class="w-full">
       <div class="flex items-center justify-between">
-        <span class="text-[10px] leading-[15px] text-[#666]">完成度</span>
-        <span class="text-[10px] font-semibold leading-[15px] text-[#444]">{{ progress }}%</span>
+        <span class="text-[11px] leading-[15px] text-[#666]">完成度</span>
+        <span class="text-[11px] font-semibold leading-[15px] text-[#444]">{{ progress }}%</span>
       </div>
       <div class="mt-[5px] h-1 w-full overflow-hidden rounded-sm bg-[#ECEEF1]">
         <div class="h-full rounded-sm bg-[#C5CDD6] transition-all duration-500" :style="{ width: progress + '%' }" />
       </div>
-      <p class="mt-[5px] text-center text-[10px] leading-[15px] text-[#666]">
+      <p class="mt-[5px] text-center text-[11px] leading-[15px] text-[#666]">
         {{ remainText }}
       </p>
       <p v-if="rewardLabel" class="mt-2 text-center text-[11px] font-semibold text-[#7A5500]">獎勵：{{ rewardLabel }}</p>

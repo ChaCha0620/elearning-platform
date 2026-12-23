@@ -28,7 +28,7 @@ const tabs = computed(() => [
   { value: 'qa', label: '討論區' },
   { value: 'files', label: '下載' }
 ])
-const active = ref(handout.value ? 'handout' : 'notes')
+const active = ref(handout.value ? 'handout' : props.owned ? 'notes' : 'qa')
 
 /* ── 筆記 ── */
 const draft = ref('')

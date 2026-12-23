@@ -10,19 +10,12 @@ defineProps({
 </script>
 
 <template>
-  <button type="button" :aria-label="`${timeRange} ${title} ${chapter}`"
-    class="absolute inset-x-1 text-left cursor-pointer overflow-hidden rounded-lg shadow-[0_2px_8px_rgba(27,58,92,0.15)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+  <button type="button" :aria-label="`${timeRange} ${title} ${chapter}`" :title="`${timeRange} ${title} ${chapter}`"
+    class="absolute text-left border-2 border-white cursor-pointer overflow-hidden rounded-[10px] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
     :class="{ 'opacity-60': done }" :style="{ backgroundColor: color }">
-    <!-- Left accent bar -->
-    <div class="absolute inset-y-0 left-0 w-[3px] rounded-l-lg bg-white/35" />
-
-    <div class="flex h-full flex-col justify-between px-3 py-[10px]">
-      <div class="flex flex-col gap-[3px]">
-        <span class="text-[11px] font-bold leading-[16.5px] tracking-[0.11px] text-white/90"><i v-if="done"
-            class="fa-solid fa-circle-check mr-1"></i>{{ title }}</span>
-        <span class="text-[10px] leading-[14px] text-white/60">{{ chapter }}</span>
-      </div>
-      <span class="text-[10px] text-white/55">{{ timeRange }}</span>
+    <div class="flex h-full flex-col gap-0.5 px-2.5 py-2">
+      <span class="truncate text-[12px] font-bold leading-[18px] text-white"><i v-if="done" class="fa-solid fa-circle-check mr-1"></i>{{ title }}</span>
+      <span class="line-clamp-2 text-[11px] leading-[15px] text-white/85">{{ chapter }}</span>
     </div>
   </button>
 </template>

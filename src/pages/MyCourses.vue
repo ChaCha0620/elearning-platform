@@ -1,4 +1,5 @@
 <script setup>
+import CourseCover from '../components/common/CourseCover.vue'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import FavoriteButton from '../components/common/FavoriteButton.vue'
@@ -60,7 +61,7 @@ function addFavorite(course) {
       <div class="flex gap-1 overflow-x-auto" role="tablist">
         <button v-for="t in tabs" :key="t.value" role="tab" :aria-selected="tab === t.value"
           class="shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold transition-colors"
-          :class="tab === t.value ? 'bg-[#1B3A5C] text-white' : 'bg-white text-[#555] hover:bg-[#EEF2F7]'" @click="tab = t.value">
+          :class="tab === t.value ? 'bg-[#3672B5] text-white' : 'bg-white text-[#555] hover:bg-[#EEF2F7]'" @click="tab = t.value">
           {{ t.label }} {{ t.count }}
         </button>
       </div>
@@ -75,7 +76,7 @@ function addFavorite(course) {
       <article v-for="course in courses" :key="course.id"
         class="group flex flex-col overflow-hidden rounded-xl border border-[#E4E6EA] bg-white transition-shadow duration-300 hover:shadow-lg">
         <router-link :to="{ name: 'courseDetail', params: { id: course.id } }" class="relative block h-[150px] overflow-hidden bg-[#E9EDF2]">
-          <img :src="course.thumb" :alt="course.title" loading="lazy" class="size-full object-cover transition-transform duration-300 group-hover:scale-105" />
+          <CourseCover :course-id="course.id" class="size-full transition-transform duration-300 group-hover:scale-105" />
           <span class="absolute left-3 top-3 rounded-md px-2.5 py-1 text-xs font-semibold" :class="statusStyle[course.status]">{{ statusText[course.status] }}</span>
         </router-link>
         <div class="flex flex-1 flex-col p-5">
@@ -108,7 +109,7 @@ function addFavorite(course) {
 
     <TransitionGroup v-else-if="tab === 'favorites' && favorites.length" name="list" tag="ul" class="relative flex flex-col gap-3">
       <li v-for="course in favorites" :key="course.id" class="flex flex-wrap items-center gap-4 rounded-xl border border-[#E4E6EA] bg-white p-4">
-        <img :src="course.image" :alt="course.title" loading="lazy" class="h-14 w-24 rounded-lg bg-[#E9EDF2] object-cover" />
+        <CourseCover :course-id="course.id" compact class="h-14 w-24 rounded-lg" />
         <div class="min-w-[160px] flex-1">
           <router-link :to="{ name: 'courseDetail', params: { id: course.id } }" class="text-[14px] font-bold text-[#111] hover:text-[#3672B5]">{{ course.title }}</router-link>
           <p class="text-[12px] text-[#666]">{{ course.level }} · {{ course.hours }} 小時 · {{ course.price }}</p>
