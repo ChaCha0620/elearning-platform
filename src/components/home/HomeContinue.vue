@@ -5,23 +5,24 @@ import { useAuth } from '../../composables/useAuth.js'
 import { useLearningStore } from '../../stores/learning.js'
 
 /* 已經在學的人回到首頁，第一件事是接著上課，不必再看一次介紹 */
+const props = defineProps({ course: { type: Object, required: true } })
 const learning = useLearningStore()
 const { userName } = useAuth()
-const course = computed(() => learning.recentCourse)
-const next = computed(() => course.value && learning.nextLesson(course.value.id))
+const next = computed(() => learning.nextLesson(props.course.id))
 </script>
 
 <template>
-  <section v-if="course && next" class="mx-auto w-full max-w-[1440px] px-4 pt-6 md:px-10 lg:px-16">
-    <div class="flex flex-wrap items-center gap-x-5 gap-y-4 rounded-[16px] bg-white p-4 shadow-[0_1px_3px_rgba(13,34,56,.1)]">
-      <CourseCover :course-id="course.id" compact class="h-14 w-20 shrink-0 rounded-[10px]" />
-      <div class="min-w-0 flex-1 basis-[220px]">
-        <p class="text-[13px] text-[#555]">{{ userName }}，歡迎回來。下一章：{{ next.label }} {{ next.title }}</p>
-        <p class="truncate text-[16px] font-extrabold text-[#111]">{{ course.title }} <span class="ml-1 text-[13px] font-semibold text-[#3672B5]">{{ course.progress }}%</span></p>
-      </div>
-      <div class="flex gap-2">
-        <router-link :to="{ name: 'coursePlayer', params: { id: course.id }, query: { lesson: next.no } }" class="btn">{{ course.completedChapters ? '繼續上課' : '開始上課' }}</router-link>
-        <router-link :to="{ name: 'overview' }" class="btn btn-ghost">學習中心</router-link>
+  <section class="mx-auto w-full max-w-[1440px] px-4 pb-6 pt-8 md:px-10 lg:px-16 lg:pt-12">
+    <h1 class="text-[clamp(26px,3vw,38px)] font-black tracking-[-0.02em] text-[#111]">{{ userName }}，歡迎回來</h1>
+    <div class="mt-6 grid overflow-hidden rounded-[24px] bg-[#0D2238] text-white md:grid-cols-[minmax(0,320px)_1fr]">
+      <CourseCover :course-id="course.id" class="h-[120px] md:h-full" />
+      <div class="p-6 md:p-9">
+        <p class="text-[14px] text-white/75">{{ course.title }}・已完成 {{ course.progress }}%</p>
+        <h2 class="mt-1 text-[clamp(20px,2.2vw,28px)] font-black leading-[1.4]">{{ next.label }} {{ next.title }}</h2>
+        <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <router-link :to="{ name: 'coursePlayer', params: { id: course.id }, query: { lesson: next.no } }" class="btn !px-7 !py-3.5 !text-[15px]">{{ course.completedChapters ? '繼續上課' : '開始上課' }}</router-link>
+          <router-link :to="{ name: 'overview' }" class="text-[14px] font-bold underline underline-offset-4">看我的學習中心</router-link>
+        </div>
       </div>
     </div>
   </section>
