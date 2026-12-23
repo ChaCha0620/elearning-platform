@@ -1,7 +1,9 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import { getLessons } from '../../data/curriculum.js'
 import { useLearningStore } from '../../stores/learning.js'
+import { buildSchedule, shiftBlocked } from '../../utils/scheduler.js'
+import { addDays, mondayOf, parseDateKey, toDateKey, weeksBetween } from '../../utils/week.js'
 
 const props = defineProps({
   startStep: { type: Number, default: 1 },
@@ -163,7 +165,12 @@ const totalRemainHours = computed(() =>
 /* ═══════════════════════════════════
    Step 3 — 自動排課 + 可封鎖時段（多週）
    ═══════════════════════════════════ */
+/* 課表一律從本週開始排；重新編輯舊課表時也會換算到本週 */
+const openedAt = new Date()
+const startDate = mondayOf(openedAt)
+
 const manualBlocks = ref([])
+const unplacedCount = ref(0)
 const blockedSlots = ref([])        // { dayIdx, hour, weekOffset }
 const currentWeekOffset = ref(0)
 
@@ -181,28 +188,20 @@ if (props.startStep === 3 && props.savedPlan) {
     }
   }
   for (const c of courses.value) c.selected = saved.savedSelectedCourseIds.includes(c.id)
-  blockedSlots.value = saved.savedBlockedSlots.map(s => ({ ...s }))
+  blockedSlots.value = shiftBlocked(saved.savedBlockedSlots, weeksBetween(parseDateKey(saved.startDate), startDate))
   courseWeights.value = { ...saved.savedCourseWeights }
 }
 
-// 起始日為 2026/3/30（週一），依 weekOffset 推算每週日期
-const weekStartDate = computed(() => {
-  const base = new Date(2026, 2, 30) // 2026-03-30 Mon
-  const d = new Date(base)
-  d.setDate(d.getDate() + currentWeekOffset.value * 7)
-  return d
-})
+const weekStartDate = computed(() => addDays(startDate, currentWeekOffset.value * 7))
 
 function getWeekDateLabel(dayIdx) {
-  const d = new Date(weekStartDate.value)
-  d.setDate(d.getDate() + dayIdx)
+  const d = addDays(weekStartDate.value, dayIdx)
   return `${d.getMonth() + 1}/${d.getDate()}`
 }
 
 const weekRangeLabel = computed(() => {
   const s = weekStartDate.value
-  const e = new Date(s)
-  e.setDate(e.getDate() + 6)
+  const e = addDays(s, 6)
   return `${s.getFullYear()}/${s.getMonth() + 1}/${s.getDate()} – ${e.getMonth() + 1}/${e.getDate()}`
 })
 
@@ -217,33 +216,6 @@ const currentWeekBlocks = computed(() =>
 
 function isBlocked(dayIdx, hour) {
   return blockedSlots.value.some(s => s.dayIdx === dayIdx && s.hour === hour && s.weekOffset === currentWeekOffset.value)
-}
-
-/* 把未完成的章節依序裝進每格 1 小時的時段；一格可放多個短章節 */
-const SLOT_SECONDS = 3600 * 1.05
-
-function getUndoneSections(courseId) {
-  const slots = []
-  let current = null
-  for (const lesson of getLessons(courseId)) {
-    if (learning.isLessonDone(courseId, lesson.no)) continue
-    if (!current || current.seconds + lesson.seconds > SLOT_SECONDS) {
-      current = { courseId, seconds: 0, lessons: [] }
-      slots.push(current)
-    }
-    current.lessons.push(lesson)
-    current.seconds += lesson.seconds
-  }
-  return slots.map(({ lessons }) => {
-    const first = lessons[0]
-    const last = lessons.at(-1)
-    return {
-      courseId,
-      lessonNos: lessons.map(l => l.no),
-      chapter: first === last ? `${first.label} ${first.title}` : `${first.label} ~ ${last.label} ${first.moduleTitle}`,
-      section: first === last ? first.label : `${first.label}~${last.label}`
-    }
-  })
 }
 
 function isSlotAvailable(dayIdx, hour) {
@@ -315,66 +287,35 @@ function clickSlot(dayIdx, hour) {
 }
 
 function smartSchedule() {
-  manualBlocks.value = []
-  const selected = selectedCourses.value
-  if (selected.length === 0) return
-
-  const daySlots = []
-  for (let d = 0; d < 7; d++) {
-    const on = hours.filter(h => timeSlots.value[d][h]).sort((a, b) => a - b)
-    if (on.length > 0) daySlots.push({ dayIdx: d, hours: on })
-  }
-  if (daySlots.length === 0) return
-
-  const queues = {}
-  for (const c of selected) queues[c.id] = getUndoneSections(c.id)
-
-  // 按優先度排序：數字越小越先排
-  const orderedIds = priorityOrderedCourses.value.map(c => c.id)
-  let weekOff = 0
-
-  function allDone() { return orderedIds.every(id => queues[id].length === 0) }
-
-  function isSlotBlocked(dayIdx, hour, wk) {
-    return blockedSlots.value.some(s => s.dayIdx === dayIdx && s.hour === hour && s.weekOffset === wk)
-  }
-
-  function addB(dayIdx, hour, wk, courseId) {
-    const sec = queues[courseId].shift()
-    if (!sec) return
-    const course = selected.find(c => c.id === courseId)
-    manualBlocks.value.push({
-      dayIdx, startHour: hour, span: 1, weekOffset: wk, courseId,
-      lessonNos: sec.lessonNos,
-      title: course.title.length > 12 ? course.title.slice(0, 12) : course.title,
-      shortTitle: getShortTitle(course), chapter: sec.chapter, section: sec.section,
-      color: course.tagColor || '#1B3A5C',
-      timeRange: `${String(hour).padStart(2, '0')}:00–${String(hour + 1).padStart(2, '0')}:00`
-    })
-  }
-
-  while (!allDone() && weekOff < 12) {
-    for (const day of daySlots) {
-      if (allDone()) break
-      const availHours = day.hours.filter(h => !isSlotBlocked(day.dayIdx, h, weekOff))
-      if (availHours.length === 0) continue
-
-      // 按優先度依序填入：先把高優先課程的所有單元排完，再排下一門
-      for (const h of availHours) {
-        if (allDone()) break
-        let placed = false
-        for (const cid of orderedIds) {
-          if (queues[cid].length > 0) {
-            addB(day.dayIdx, h, weekOff, cid)
-            placed = true
-            break
-          }
-        }
-        if (!placed) break
-      }
+  const { blocks, unplaced } = buildSchedule({
+    courses: priorityOrderedCourses.value.map(c => ({
+      id: c.id,
+      lessons: getLessons(c.id).filter(l => !learning.isLessonDone(c.id, l.no))
+    })),
+    availability: timeSlots.value,
+    blocked: blockedSlots.value,
+    startDate,
+    now: openedAt
+  })
+  const byId = new Map(selectedCourses.value.map(c => [c.id, c]))
+  const clock = (h) => `${String(h).padStart(2, '0')}:00`
+  manualBlocks.value = blocks.map(b => {
+    const course = byId.get(b.courseId)
+    return {
+      ...b,
+      title: course.title.slice(0, 12),
+      shortTitle: getShortTitle(course),
+      color: course.tagColor,
+      timeRange: `${clock(b.startHour)}–${clock(b.startHour + b.span)}`
     }
-    weekOff++
-  }
+  })
+  unplacedCount.value = unplaced
+  currentWeekOffset.value = Math.min(currentWeekOffset.value, totalWeeks.value - 1)
+}
+
+/* 本週可用時段都已過去時，直接翻到第一個有課的週次 */
+function showFirstWeek() {
+  currentWeekOffset.value = manualBlocks.value[0]?.weekOffset ?? 0
 }
 
 function nextWeek() {
@@ -414,9 +355,9 @@ function goNext() {
     currentStep.value++
     if (currentStep.value === 3) {
       blockedSlots.value = []
-      currentWeekOffset.value = 0
       initPriorities()
       smartSchedule()
+      showFirstWeek()
     }
   }
 }
@@ -425,6 +366,7 @@ function goPrev() {
 }
 function finish() {
   const result = {
+    startDate: toDateKey(startDate),
     weeklyHours: totalSelectedHours.value,
     courses: selectedCourses.value.map(c => ({ id: c.id, title: c.title })),
     blocks: manualBlocks.value,
@@ -436,12 +378,11 @@ function finish() {
   emit('completed', result)
 }
 
-// When starting at step 3 (edit mode), auto-run smartSchedule after all functions are ready
-onMounted(() => {
-  if (props.startStep === 3) {
-    smartSchedule()
-  }
-})
+if (props.startStep === 3) {
+  initPriorities()
+  smartSchedule()
+  showFirstWeek()
+}
 
 function close() {
   emit('close')
@@ -450,14 +391,14 @@ function close() {
 
 <template>
   <Teleport to="body">
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm" @mouseup="stopDrag"
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 md:p-4 backdrop-blur-sm" @mouseup="stopDrag"
       @click.self="close">
       <div
         class="relative flex max-h-[90vh] w-full max-w-[740px] flex-col overflow-hidden rounded-[20px] border border-[#E5E7EB] bg-white shadow-[0_40px_120px_rgba(0,0,0,0.3)]"
         :class="currentStep === 3 ? 'max-w-[860px]' : ''">
 
         <!-- ═══ Header ═══ -->
-        <div class="shrink-0 border-b border-[#E5E7EB] px-8 pb-1 pt-5">
+        <div class="shrink-0 border-b border-[#E5E7EB] px-4 pb-1 pt-5 md:px-8">
           <!-- Step label -->
           <p class="text-[10px] font-bold uppercase tracking-[1px] text-[#1B3A5C]">
             ✦ 步驟 {{ currentStep }} / 3
@@ -488,7 +429,7 @@ function close() {
               <span class="text-[12px]"
                 :class="currentStep === 1 ? 'font-bold text-[#111]' : 'text-[#444]'">設定可用時間</span>
             </div>
-            <div class="mx-[10px] h-[1.5px] w-7" :class="currentStep >= 2 ? 'bg-[#1B3A5C]' : 'bg-[#E5E7EB]'" />
+            <div class="mx-1.5 h-[1.5px] w-3 md:mx-[10px] md:w-7" :class="currentStep >= 2 ? 'bg-[#1B3A5C]' : 'bg-[#E5E7EB]'" />
             <!-- Step 2 dot -->
             <div class="flex items-center gap-[7px]">
               <div class="flex size-[22px] items-center justify-center rounded-full"
@@ -502,7 +443,7 @@ function close() {
               <span class="text-[12px]"
                 :class="currentStep === 2 ? 'font-bold text-[#111]' : currentStep > 2 ? 'text-[#444]' : 'text-[#BBB]'">選擇課程</span>
             </div>
-            <div class="mx-[10px] h-[1.5px] w-7" :class="currentStep >= 3 ? 'bg-[#1B3A5C]' : 'bg-[#E5E7EB]'" />
+            <div class="mx-1.5 h-[1.5px] w-3 md:mx-[10px] md:w-7" :class="currentStep >= 3 ? 'bg-[#1B3A5C]' : 'bg-[#E5E7EB]'" />
             <!-- Step 3 dot -->
             <div class="flex items-center gap-[7px]">
               <div class="flex size-[22px] items-center justify-center rounded-full"
@@ -523,14 +464,14 @@ function close() {
         </div>
 
         <!-- ═══ Body ═══ -->
-        <div class="flex flex-1 overflow-hidden">
+        <div class="flex flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
 
           <!-- ███████████████████████████████
                STEP 1 — 時間選取
                ███████████████████████████████ -->
           <template v-if="currentStep === 1">
             <!-- Left: Time grid -->
-            <div class="flex-1 overflow-auto px-5 py-2" @mouseleave="stopDrag">
+            <div class="shrink-0 px-2 py-2 md:flex-1 md:shrink md:overflow-auto md:px-5" @mouseleave="stopDrag">
               <!-- Day headers -->
               <div class="flex select-none">
                 <div class="w-[50px] shrink-0" />
@@ -557,8 +498,8 @@ function close() {
                 </div>
               </div>
               <!-- Legend + hint -->
-              <div class="mt-3 flex items-center justify-between text-[10px] text-[#999]">
-                <div class="flex items-center gap-4">
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#999]">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
                   <span class="flex items-center gap-1"><span
                       class="inline-block size-[10px] rounded-sm bg-[#1B3A5C]" /> 工作日可用</span>
                   <span class="flex items-center gap-1"><span
@@ -571,7 +512,7 @@ function close() {
             </div>
 
             <!-- Right: Sidebar -->
-            <div class="w-[230px] shrink-0 border-l border-[#E5E7EB] bg-[#FAFBFC] px-5 py-4 overflow-auto">
+            <div class="shrink-0 border-t border-[#E5E7EB] bg-[#FAFBFC] px-5 py-4 md:w-[230px] md:overflow-auto md:border-l md:border-t-0">
               <p class="text-[10px] font-bold uppercase tracking-[0.9px] text-[#888]">快速套用</p>
               <div class="mt-3 flex flex-col gap-2">
                 <button
@@ -642,7 +583,7 @@ function close() {
                STEP 2 — 選擇課程
                ███████████████████████████████ -->
           <template v-else-if="currentStep === 2">
-            <div class="flex-1 overflow-auto px-8 py-3">
+            <div class="flex-1 px-4 py-3 md:overflow-auto md:px-8">
               <p class="text-[10px] font-bold uppercase tracking-[0.9px] text-[#888]">你的已購課程（選擇要納入排程的課程）</p>
               <p v-if="courses.length === 0" class="py-12 text-center text-[13px] text-[#888]">
                 目前沒有未完成的課程，先到「探索課程」選一門吧
@@ -705,9 +646,9 @@ function close() {
                ███████████████████████████████ -->
           <template v-else>
             <!-- Left: scheduling grid -->
-            <div class="flex-1 overflow-auto px-6 py-4">
+            <div class="shrink-0 px-2 py-4 md:flex-1 md:shrink md:overflow-auto md:px-6">
               <!-- Selected courses indicator (read-only) -->
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <p class="mr-1 text-[10px] font-bold uppercase tracking-[0.9px] text-[#888]">已選課程</p>
                 <span v-for="c in selectedCourses" :key="c.id"
                   class="rounded-lg border border-transparent px-3 py-[5px] text-[11px] font-bold text-white"
@@ -773,9 +714,12 @@ function close() {
                   </div>
                 </div>
               </div>
+              <p v-if="unplacedCount" class="mt-3 text-[12px] font-semibold text-[#B45309]">
+                還有 {{ unplacedCount }} 小時的章節排不進一年內，建議增加每週時段或減少課程
+              </p>
               <!-- Legend + hint -->
-              <div class="mt-3 flex items-center justify-between text-[10px] text-[#999]">
-                <div class="flex items-center gap-4">
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#999]">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
                   <span class="flex items-center gap-1"><span
                       class="inline-block size-[10px] rounded-sm bg-[#FAFBFC] border border-[#E5E7EB]" /> 不可用</span>
                   <template v-for="c in selectedCourses" :key="c.id">
@@ -794,7 +738,7 @@ function close() {
             </div>
 
             <!-- Right: sidebar -->
-            <div class="w-[210px] shrink-0 border-l border-[#E5E7EB] bg-[#FAFBFC] px-5 py-4 overflow-auto">
+            <div class="shrink-0 border-t border-[#E5E7EB] bg-[#FAFBFC] px-5 py-4 md:w-[210px] md:overflow-auto md:border-l md:border-t-0">
               <!-- 排課優先順序 -->
               <p class="text-[10px] font-bold uppercase tracking-[0.9px] text-[#888]">排課優先順序</p>
               <div class="mt-2 flex flex-col gap-[6px]">
@@ -855,7 +799,7 @@ function close() {
         </div>
 
         <!-- ═══ Footer ═══ -->
-        <div class="flex shrink-0 items-center justify-between border-t border-[#E5E7EB] px-8 py-4">
+        <div class="flex shrink-0 items-center justify-between border-t border-[#E5E7EB] px-4 py-3 md:px-8 md:py-4 flex-wrap gap-2">
           <!-- Left info -->
           <p class="text-[12px] text-[#1B3A5C]">
             <template v-if="currentStep === 1">✓ 共選取 {{ totalSelectedHours }} 個小時時段</template>

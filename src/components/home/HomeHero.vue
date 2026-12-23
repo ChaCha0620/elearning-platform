@@ -27,21 +27,21 @@ function scrollToHowItWorks() {
 </script>
 
 <template>
-  <section class="overflow-clip bg-[#F8F9FA] px-16 pt-20">
-    <div class="mx-auto flex max-w-[1312px] items-center gap-[67px]">
+  <section class="overflow-clip bg-[#F8F9FA] px-4 pt-12 md:px-8 lg:px-16 lg:pt-20">
+    <div class="mx-auto flex max-w-[1312px] flex-col items-center gap-10 lg:flex-row lg:gap-[67px]">
       <!-- Left content -->
-      <div class="flex shrink-0 flex-col items-start gap-10">
+      <div class="flex w-full flex-col items-start gap-7 lg:w-auto lg:shrink-0 lg:gap-10">
         <!-- Tag -->
         <div
           class="flex items-center gap-2 rounded-md border border-[#E4E6EA] px-[22px] py-[10px] transition-all duration-700 ease-out"
           :class="heroVisible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'"
           :style="{ transitionDelay: '0ms' }">
           <span class="size-[6px] rounded-[3px] bg-[#1B3A5C]"></span>
-          <span class="text-[22px] font-medium leading-8 text-[#555]">資訊 × 設計 × 職涯</span>
+          <span class="text-[16px] font-medium leading-6 text-[#555] md:text-[22px] md:leading-8">資訊 × 設計 × 職涯</span>
         </div>
 
         <!-- Heading -->
-        <h1 class="font-black text-[64px] leading-[84px] transition-all duration-700 ease-out"
+        <h1 class="font-black text-[42px] leading-[56px] md:text-[64px] md:leading-[84px] transition-all duration-700 ease-out"
           :class="heroVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'"
           :style="{ transitionDelay: '120ms' }">
           <span class="block text-black">找出你下一步</span>
@@ -72,7 +72,7 @@ function scrollToHowItWorks() {
         </div>
 
         <!-- Stats -->
-        <div class="flex w-full items-center gap-6 border-t border-[#E4E6EA] pt-6 transition-all duration-700 ease-out"
+        <div class="flex w-full flex-wrap items-center gap-x-6 gap-y-3 border-t border-[#E4E6EA] pt-6 transition-all duration-700 ease-out"
           :class="heroVisible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'"
           :style="{ transitionDelay: '480ms' }">
           <div v-for="stat in stats" :key="stat.label" class="flex flex-col items-start gap-[2px]">
@@ -84,7 +84,7 @@ function scrollToHowItWorks() {
       </div>
 
       <!-- Right image -->
-      <div class="flex flex-1 items-center self-stretch transition-all duration-1000 ease-out"
+      <div class="flex w-full flex-1 items-center self-stretch transition-all duration-1000 ease-out"
         :class="heroVisible ? 'translate-x-0 scale-100 opacity-100' : 'translate-x-12 scale-[0.96] opacity-0'"
         :style="{ transitionDelay: '200ms' }">
         <div class="h-full w-full overflow-hidden rounded-xl bg-white">

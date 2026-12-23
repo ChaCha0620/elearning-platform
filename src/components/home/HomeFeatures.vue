@@ -53,7 +53,7 @@ function goToSearch(cardId) {
 </script>
 
 <template>
-  <section id="home-features" class="bg-[#F8F9FA] px-16 py-[120px]">
+  <section id="home-features" class="bg-[#F8F9FA] px-4 py-16 md:px-8 lg:px-16 lg:py-[120px]">
     <div class="mx-auto max-w-[1312px]">
       <!-- Section label -->
       <div class="mb-[52px] flex items-center gap-4 transition-all duration-700 ease-out"
@@ -63,14 +63,14 @@ function goToSearch(cardId) {
       </div>
 
       <!-- Heading -->
-      <h2 class="mb-[52px] text-[48px] font-black leading-[60px] text-[#111] transition-all duration-700 ease-out"
+      <h2 class="mb-[52px] text-[30px] font-black leading-[40px] lg:text-[48px] lg:leading-[60px] text-[#111] transition-all duration-700 ease-out"
         :class="visible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'"
         :style="{ transitionDelay: '120ms' }">選擇你的學習路徑</h2>
 
       <!-- Cards -->
-      <div class="flex items-center justify-between gap-6">
+      <div class="grid gap-6 md:grid-cols-2">
         <div v-for="(card, ci) in cards" :key="card.id" :class="[
-          'flex h-[320px] w-[568px] flex-col items-start justify-between rounded-xl pl-[45px] py-[49px] pr-[1px] transition-all duration-700 ease-out hover:shadow-xl hover:-translate-y-1',
+          'flex flex-col items-start justify-between rounded-xl px-6 py-9 lg:min-h-[320px] lg:px-[45px] lg:py-[49px] transition-all duration-700 ease-out hover:shadow-xl hover:-translate-y-1',
           card.dark
             ? 'bg-[#3672B5] hover:bg-[#2d5f97]'
             : 'border border-[#E4E6EA] bg-white'
@@ -89,7 +89,7 @@ function goToSearch(cardId) {
                 {{ card.title }}
               </h3>
               <p
-                :class="['w-[315px] text-sm font-medium leading-[21px] tracking-[0.14px]', card.dark ? 'text-white' : 'text-[#555]']">
+                :class="['max-w-[315px] text-sm font-medium leading-[21px] tracking-[0.14px]', card.dark ? 'text-white' : 'text-[#555]']">
                 {{ card.desc }}
               </p>
             </div>

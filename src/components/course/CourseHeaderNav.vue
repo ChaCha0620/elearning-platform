@@ -58,7 +58,7 @@ defineExpose({ showNotesPanel })
 
 <template>
   <header class="fixed inset-x-0 top-0 z-30 border-b border-[#D9DDE4] bg-[#F8F9FA]">
-    <div class="mx-auto flex h-20 w-full max-w-[1440px] items-center justify-between px-6 md:px-16">
+    <div class="mx-auto flex h-20 w-full max-w-[1440px] items-center justify-between gap-2 px-4 md:px-16">
       <!-- Left: back + logo -->
       <div class="flex items-center gap-4">
         <a v-if="showBack" href="#"
@@ -66,13 +66,13 @@ defineExpose({ showNotesPanel })
           <i class="fa-solid fa-chevron-left text-[9px]"></i>
           {{ backLabel }}
         </a>
-        <a href="#" class="text-[20px] font-extrabold tracking-[-0.8px] text-black">學易點.</a>
+        <a href="#" class="whitespace-nowrap text-[20px] font-extrabold tracking-[-0.8px] text-black">學易點.</a>
       </div>
 
       <!-- Right: progress + notes + avatar -->
       <div class="flex items-center gap-4">
         <!-- Progress -->
-        <div v-if="showProgress" class="flex items-center gap-[7px] rounded-lg border border-[#E5E7EB] px-[13px] py-[6px]">
+        <div v-if="showProgress" class="hidden items-center md:flex gap-[7px] rounded-lg border border-[#E5E7EB] px-[13px] py-[6px]">
           <div class="h-[3px] w-[52px] rounded-full bg-[#E5E7EB]">
             <div class="h-full rounded-full bg-[#1B3A5C] transition-all duration-500"
               :style="{ width: progress + '%' }" />
@@ -85,12 +85,12 @@ defineExpose({ showNotesPanel })
             class="flex items-center gap-[6px] rounded-lg border border-[#E5E7EB] px-[10px] py-[6px] text-[12px] font-medium text-[#666] transition-all duration-200 hover:bg-white hover:shadow-sm"
             :class="{ 'bg-white shadow-sm border-[#1B3A5C]/30 text-[#1B3A5C]': showNotesPanel }">
             <i class="fa-solid fa-file-lines text-[11px]"></i>
-            本課筆記
+            <span class="whitespace-nowrap">本課筆記</span>
           </button>
 
           <!-- Notes dropdown panel -->
           <div v-if="showNotesPanel"
-            class="absolute right-0 top-[calc(100%+8px)] z-50 w-[360px] rounded-2xl border border-[#E5E7EB] bg-white shadow-lg">
+            class="fixed inset-x-4 top-[76px] z-50 md:absolute md:inset-x-auto md:right-0 md:top-[calc(100%+8px)] md:w-[360px] rounded-2xl border border-[#E5E7EB] bg-white shadow-lg">
             <div class="flex items-center justify-between border-b border-[#F0F2F5] px-5 py-4">
               <div class="flex items-center gap-2">
                 <span
@@ -155,7 +155,7 @@ defineExpose({ showNotesPanel })
               class="flex size-8 items-center justify-center rounded-full bg-[#1B3A5C] text-sm font-bold text-white">
               {{ userName.charAt(0) }}
             </span>
-            <span class="text-sm font-medium text-[#333]">{{ userName }}</span>
+            <span class="hidden text-sm font-medium text-[#333] md:inline">{{ userName }}</span>
             <i class="fa-solid fa-chevron-down text-[11px] text-[#999] transition-transform duration-200"
               :class="{ 'rotate-180': showUserMenu }"></i>
           </button>

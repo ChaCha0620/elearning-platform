@@ -17,19 +17,19 @@ const emit = defineEmits(['plan'])
 <template>
   <section class="flex flex-wrap items-center gap-x-16 gap-y-5">
     <!-- Left: texts -->
-    <div class="min-w-0 shrink-0">
+    <div class="min-w-0">
       <div class="mb-[6px] flex items-center gap-[5px]">
         <span class="text-[11px] font-semibold tracking-[1.1px] text-[#1B3A5C]">✦</span>
         <span class="text-[11px] font-semibold uppercase tracking-[1.1px] text-[#1B3A5C]">{{ weekLabel }}</span>
       </div>
-      <h1 class="text-[32px] font-black leading-[35px] tracking-[-1.28px] text-[#111]">{{ title }}</h1>
+      <h1 class="text-[26px] font-black leading-[32px] md:text-[32px] md:leading-[35px] tracking-[-1.28px] text-[#111]">{{ title }}</h1>
       <p class="mt-2 text-[14px] text-[#888]">{{ description }}</p>
     </div>
 
     <!-- Stat pills (always visible) -->
-    <div class="flex items-center gap-[10px]">
+    <div class="grid w-full grid-cols-3 gap-[10px] sm:flex sm:w-auto">
       <!-- 本週學習 -->
-      <div class="flex w-[120px] flex-col gap-1 rounded-xl border border-[#E5E7EB] bg-white px-5 py-4">
+      <div class="flex flex-col gap-1 rounded-xl border border-[#E5E7EB] bg-white px-3 py-3 sm:w-[120px] sm:px-5 sm:py-4">
         <span class="text-[11px] font-semibold uppercase tracking-[0.55px] text-[#888]">本週學習</span>
         <p class="text-[24px] font-black leading-[26px] tracking-[-0.96px] text-[#111]">
           {{ studyHours }} <span class="text-[16px]">小時</span>
@@ -37,13 +37,13 @@ const emit = defineEmits(['plan'])
         <span class="text-[11px] text-[#BBB]">{{ studyGoal || '尚未設定' }}</span>
       </div>
       <!-- 完成單元 -->
-      <div class="flex w-[120px] flex-col gap-1 rounded-xl border border-[#E5E7EB] bg-white px-5 py-4">
+      <div class="flex flex-col gap-1 rounded-xl border border-[#E5E7EB] bg-white px-3 py-3 sm:w-[120px] sm:px-5 sm:py-4">
         <span class="text-[11px] font-semibold uppercase tracking-[0.55px] text-[#888]">完成單元</span>
         <p class="text-[24px] font-black leading-[26px] tracking-[-0.96px] text-[#111]">{{ completedUnits }}</p>
         <span class="text-[11px] text-[#BBB]">{{ unitsNote }}</span>
       </div>
       <!-- 連續學習 -->
-      <div class="flex w-[120px] flex-col gap-1 rounded-xl border border-[#E5E7EB] bg-white px-5 py-4">
+      <div class="flex flex-col gap-1 rounded-xl border border-[#E5E7EB] bg-white px-3 py-3 sm:w-[120px] sm:px-5 sm:py-4">
         <span class="text-[11px] font-semibold uppercase tracking-[0.55px] text-[#888]">連續學習</span>
         <p class="text-[24px] font-black leading-[26px] tracking-[-0.96px] text-[#111]">
           {{ streakDays }} <span class="text-[16px]">天</span>

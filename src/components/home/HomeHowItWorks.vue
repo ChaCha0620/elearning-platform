@@ -36,7 +36,7 @@ const steps = [
 </script>
 
 <template>
-  <section id="home-how-it-works" class="bg-white px-16 py-[120px]">
+  <section id="home-how-it-works" class="bg-white px-4 py-16 md:px-8 lg:px-16 lg:py-[120px]">
     <div class="mx-auto max-w-[1312px]">
       <!-- Section label -->
       <div class="mb-16 flex items-center gap-4 transition-all duration-700 ease-out"
@@ -46,19 +46,19 @@ const steps = [
       </div>
 
       <!-- Heading row -->
-      <div class="mb-16 flex items-center justify-between transition-all duration-700 ease-out"
+      <div class="mb-10 flex flex-col gap-4 lg:mb-16 lg:flex-row lg:items-center lg:justify-between transition-all duration-700 ease-out"
         :class="visible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'"
         :style="{ transitionDelay: '120ms' }">
-        <h2 class="text-[48px] font-black leading-[60px] text-black">三步驟，找到你的學習藍圖。</h2>
-        <p class="w-[320px] text-right text-sm font-medium leading-[21px] tracking-[0.14px] text-[#555]">
+        <h2 class="text-[30px] font-black leading-[40px] lg:text-[48px] lg:leading-[60px] text-black">三步驟，找到你的學習藍圖。</h2>
+        <p class="lg:w-[320px] lg:text-right text-sm font-medium leading-[21px] tracking-[0.14px] text-[#555]">
           "學易點"不是另一個課程平台，<br />而是一套專屬於你的學習導航系統。
         </p>
       </div>
 
       <!-- Step cards -->
-      <div class="flex items-start justify-between">
+      <div class="grid gap-10 md:grid-cols-3 md:gap-8">
         <div v-for="(step, si) in steps" :key="step.num"
-          class="flex w-[349px] flex-col items-start gap-5 transition-all duration-700 ease-out"
+          class="flex flex-col items-start gap-5 transition-all duration-700 ease-out"
           :class="visible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'"
           :style="{ transitionDelay: (240 + si * 150) + 'ms' }">
           <!-- Step number + icon -->
@@ -80,7 +80,7 @@ const steps = [
           <h3 class="text-[22px] font-bold leading-8 text-black">{{ step.title }}</h3>
 
           <!-- Description -->
-          <p class="w-[345px] text-sm font-medium leading-[21px] tracking-[0.14px] text-[#555]">
+          <p class="text-sm font-medium leading-[21px] tracking-[0.14px] text-[#555]">
             {{ step.desc }}
           </p>
         </div>

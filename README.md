@@ -1,5 +1,60 @@
-# Vue 3 + Vite
+# 學易點
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+為資訊與設計人才打造的學習導航平台：先診斷適合的課程，再安排課表、上課，並看著能力分數隨進度成長。
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+這是前端作品，課程與使用者皆為示範資料，沒有後端；學習紀錄、購物車與課表保存在瀏覽器的 localStorage。
+
+## 功能
+
+- **課程搜尋與診斷**：78 門課、6 條學習路徑。任何關鍵字的搜尋結果都能診斷，依領域、程度、技能與時間計算符合度，並說明推薦原因；`css` 另有能力檢測，`實戰` 另有職涯題組。
+- **職涯測驗**：首頁的情境測驗，推薦前端或 UI/UX 的課程組合。
+- **購課到上課**：購物車、結帳、章節播放。影片實際播放超過 90% 才算完成。
+- **能力指標**：雷達圖比較目前與目標分數，列出最大缺口與補強建議。
+- **自動排課**：依可用時段與優先順序安排未完成的章節，從本週開始；可封鎖時段，進度落後時提醒重排。
+- **成就與筆記**：由真實學習紀錄解鎖的勳章、連續學習天數、筆記總覽。
+
+## 開始使用
+
+需要 Node.js 22.12 以上。
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+示範帳號為 `uiux`，密碼 `03`。要回到初始狀態，清除該網站的 localStorage 即可。
+
+| 指令 | 用途 |
+|---|---|
+| `npm run dev` | 開發伺服器 |
+| `npm run build` | 建置到 `dist/` |
+| `npm run preview` | 預覽建置結果 |
+| `npm test` | 執行單元測試 |
+
+## 技術
+
+Vue 3（Composition API）、Vue Router、Pinia、Tailwind CSS 4、Vite、Vitest。雷達圖以 SVG 自行繪製，未使用圖表套件。
+
+## 專案結構
+
+```
+src/
+├── data/         課程目錄、章節、技能加分、診斷題目等示範資料
+├── stores/       Pinia 狀態；persist.js 負責寫入 localStorage
+├── utils/        純邏輯：搜尋、診斷計分、排課、能力分析、週次計算
+├── composables/  元件共用的狀態介面
+├── components/   依功能分類的元件
+└── pages/        各路由頁面
+tests/            單元測試
+```
+
+進度、連續天數與能力分數都不另外儲存，一律由「已購課程」與「章節完成時間」推算，因此各頁數字一致。
+
+## 示範內容的限制
+
+- 所有章節共用同一支示範影片；多數課程的章節標題由範本產生。
+- 講師、評價與課程對技能的加分為虛構資料。
+- 登入與結帳沒有真正的驗證與金流；儲存筆記、繳交作業、提問尚未實作。

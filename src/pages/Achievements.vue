@@ -25,7 +25,7 @@ const lockedCount = computed(() => badges.value.length - unlockedCount.value)
       <ScheduleSidebar userName="小凌" activeItem="成就背包" />
 
       <!-- Main content -->
-      <main class="ml-[260px] flex-1 px-16 py-9">
+      <main class="min-w-0 flex-1 px-4 pb-9 pt-20 md:px-8 lg:ml-[260px] lg:px-16 lg:py-9">
         <div class="mx-auto flex max-w-[1120px] flex-col gap-9">
           <!-- Hero -->
           <AchievementHero label="✦ 成就背包" title="你的成就與獎勵" :description="`${unlockedCount} 枚已解鎖 · ${lockedCount} 枚待達成 · 解鎖即獲得專屬獎勵`" />
@@ -37,7 +37,7 @@ const lockedCount = computed(() => badges.value.length - unlockedCount.value)
     </div>
 
     <!-- Footer -->
-    <div class="ml-[260px]">
+    <div class="lg:ml-[260px]">
       <Footer />
     </div>
   </div>

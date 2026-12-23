@@ -146,7 +146,7 @@ onBeforeUnmount(() => video.value?.pause())
 
       <!-- Instructor badge (bottom-left) -->
       <div v-if="!isPlaying"
-        class="pointer-events-none absolute bottom-[80px] left-4 flex items-center gap-[9px] rounded-[10px] border border-white/[0.08] bg-black/50 px-3 py-[6px]">
+        class="pointer-events-none absolute bottom-[80px] left-4 hidden items-center md:flex gap-[9px] rounded-[10px] border border-white/[0.08] bg-black/50 px-3 py-[6px]">
         <div class="grid size-[30px] place-items-center rounded-full"
           style="background: linear-gradient(135deg, #3B82F6, #1B3A5C);">
           <span class="text-[12px] font-bold text-white">{{ instructor.charAt(0) }}</span>

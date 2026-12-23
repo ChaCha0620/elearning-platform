@@ -42,7 +42,7 @@ function closeUserMenu(e) {
 
 <template>
   <header class="fixed inset-x-0 top-0 z-40 border-b border-[#D9DDE4] bg-[#F8F9FA]">
-    <div class="mx-auto flex h-20 w-full max-w-[1440px] items-center justify-between px-16">
+    <div class="mx-auto flex h-20 w-full max-w-[1440px] items-center justify-between px-4 md:px-8 lg:px-16">
       <!-- Logo -->
       <router-link :to="{ name: 'home' }"
         class="flex items-center gap-2 text-[20px] font-extrabold tracking-[-0.8px] text-black">
@@ -54,7 +54,7 @@ function closeUserMenu(e) {
       <nav class="flex items-center gap-3">
         <component v-for="btn in navButtons" :key="btn.label" :is="btn.route ? 'router-link' : 'button'"
           v-bind="btn.route ? { to: btn.route } : {}"
-          class="flex items-center gap-[5px] rounded-lg border border-[#E5E7EB] px-[10px] py-[6px] text-[12px] font-medium text-[#666] transition-colors duration-150 hover:border-[#1B3A5C]/30 hover:bg-[#EEF2F7] hover:text-[#1B3A5C]">
+          class="hidden items-center gap-[5px] rounded-lg border border-[#E5E7EB] md:flex px-[10px] py-[6px] text-[12px] font-medium text-[#666] transition-colors duration-150 hover:border-[#1B3A5C]/30 hover:bg-[#EEF2F7] hover:text-[#1B3A5C]">
           <!-- small icon placeholder -->
           <i class="fa-regular fa-calendar-days text-[10px]"></i>
           {{ btn.label }}

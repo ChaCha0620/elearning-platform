@@ -67,7 +67,7 @@ function groupByChapter(notes) {
       </div>
 
       <!-- Stats bar -->
-      <div class="mb-6 grid grid-cols-3 gap-3">
+      <div class="mb-6 grid grid-cols-3 gap-2 md:gap-3">
         <div class="rounded-[14px] border border-[#E5E7EB] bg-white px-5 py-4 text-center">
           <p class="text-[22px] font-black text-[#1B3A5C]">{{ courseNotes.length }}</p>
           <p class="text-[11px] font-medium text-[#888]">門課程</p>
@@ -94,7 +94,7 @@ function groupByChapter(notes) {
         <!-- Course dropdown -->
         <div class="relative shrink-0">
           <select v-model="activeCourseId"
-            class="min-w-[180px] appearance-none rounded-xl border border-[#E5E7EB] bg-white py-[10px] pl-4 pr-9 text-[13px] font-medium text-[#333] outline-none transition-colors duration-150 focus:border-[#1B3A5C]/40">
+            class="w-full min-w-[180px] appearance-none rounded-xl border border-[#E5E7EB] bg-white py-[10px] pl-4 pr-9 text-[13px] font-medium text-[#333] outline-none transition-colors duration-150 focus:border-[#1B3A5C]/40">
             <option :value="null">全部課程</option>
             <option v-for="course in courseNotes" :key="course.courseId" :value="course.courseId">
               {{ course.icon }} {{ course.courseTitle }}

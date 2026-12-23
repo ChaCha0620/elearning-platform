@@ -59,19 +59,19 @@ function handleSearch(value) {
 
 <template>
   <header class="fixed inset-x-0 top-0 z-30 border-b border-[#D9DDE4] bg-[#F8F9FA]/95 backdrop-blur">
-    <div class="mx-auto flex h-20 w-full max-w-[1440px] items-center justify-between gap-6 px-4 md:px-10 lg:px-16">
+    <div class="mx-auto flex h-20 w-full max-w-[1440px] items-center justify-between gap-3 px-4 md:gap-6 md:px-10 lg:px-16">
       <router-link :to="{ name: 'home' }" class="flex shrink-0 items-center gap-2 text-[20px] font-extrabold tracking-[-0.8px] text-black">
         <img src="/image.png" alt="學易點 Logo" class="h-8 w-auto" />
-        學易點.
+        <span class="hidden sm:inline">學易點.</span>
       </router-link>
 
-      <div class="w-full max-w-[471px]">
+      <div class="w-full min-w-0 max-w-[471px]">
         <BaseInput :model-value="keyword" placeholder="搜尋課程" @submit="handleSearch" />
       </div>
 
-      <nav class="hidden items-center gap-9 md:flex">
+      <nav class="flex shrink-0 items-center gap-3 md:gap-6 lg:gap-9">
         <router-link :to="{ name: 'search' }"
-          class="text-sm font-medium tracking-[0.14px] text-[#555555] transition-colors duration-200 hover:text-[#1B3A5C]">
+          class="hidden text-sm font-medium tracking-[0.14px] text-[#555555] md:inline transition-colors duration-200 hover:text-[#1B3A5C]">
           探索課程
         </router-link>
         <!-- Shopping cart -->
@@ -90,13 +90,13 @@ function handleSearch(value) {
         <!-- Logged-in: avatar + dropdown -->
         <div v-else class="relative" @focusout="closeUserMenu">
           <button
-            class="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 transition-all duration-200 hover:bg-[#EDF2F7]"
+            class="flex items-center gap-2 rounded-full p-1 md:pr-3 transition-all duration-200 hover:bg-[#EDF2F7]"
             @click="toggleUserMenu">
             <span
               class="flex size-8 items-center justify-center rounded-full bg-[#1B3A5C] text-sm font-bold text-white">
               {{ userName.charAt(0) }}
             </span>
-            <span class="text-sm font-medium text-[#333]">{{ userName }}</span>
+            <span class="hidden text-sm font-medium text-[#333] md:inline">{{ userName }}</span>
             <i class="fa-solid fa-chevron-down text-[11px] text-[#999] transition-transform duration-200"
               :class="{ 'rotate-180': showUserMenu }"></i>
           </button>

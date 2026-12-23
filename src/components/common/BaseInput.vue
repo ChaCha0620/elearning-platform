@@ -32,9 +32,9 @@ function doSubmit() {
 
 <template>
   <div
-    class="flex h-[41px] w-full items-center rounded-[8px] border border-[#999999] bg-white px-5 transition-colors duration-200 focus-within:border-[#3672B5]">
+    class="flex h-[41px] w-full items-center rounded-[8px] border border-[#999999] bg-white px-3 transition-colors duration-200 focus-within:border-[#3672B5]">
     <input :value="localValue" :placeholder="placeholder"
-      class="h-full flex-1 border-none bg-transparent text-sm font-medium tracking-[0.14px] text-[#555555] outline-none placeholder:text-[#999999]"
+      class="h-full min-w-0 flex-1 border-none bg-transparent text-sm font-medium tracking-[0.14px] text-[#555555] outline-none placeholder:text-[#999999]"
       @input="onInput" @keydown.enter="doSubmit" />
     <button type="button"
       class="grid size-6 place-items-center text-[#999999] transition-transform duration-200 hover:scale-110 hover:text-[#3672B5]"

@@ -49,7 +49,7 @@ function onLoggedIn() {
   <div class="min-h-screen bg-[#F8F9FA] pt-20">
     <Header />
 
-    <main class="mx-auto max-w-[960px] px-6 py-12">
+    <main class="mx-auto max-w-[960px] px-4 py-8 md:px-6 md:py-12">
       <!-- Breadcrumb -->
       <nav class="mb-8 flex items-center gap-2 text-sm text-[#999]">
         <router-link :to="{ name: 'home' }" class="transition-colors hover:text-[#3672B5]">首頁</router-link>
@@ -100,15 +100,15 @@ function onLoggedIn() {
       </div>
 
       <!-- Cart contents -->
-      <div v-else class="mt-8 flex gap-8">
+      <div v-else class="mt-8 flex flex-col gap-8 lg:flex-row">
         <!-- Left: Course list -->
-        <div class="flex-1 space-y-4">
+        <div class="min-w-0 flex-1 space-y-4">
           <div class="rounded-xl border border-[#E4E6EA] bg-white">
             <div class="border-b border-[#E4E6EA] px-6 py-4">
               <h2 class="text-sm font-bold text-[#111]">已選課程 ({{ cartCount }})</h2>
             </div>
             <div class="divide-y divide-[#F0F2F5]">
-              <div v-for="course in cartCourses" :key="course.id" class="flex items-center gap-4 px-6 py-4">
+              <div v-for="course in cartCourses" :key="course.id" class="flex items-center gap-4 px-4 py-4 md:px-6">
                 <!-- Thumbnail -->
                 <div class="size-16 shrink-0 overflow-hidden rounded-lg bg-[#F0F2F5]">
                   <img v-if="course.image" :src="course.image" :alt="course.title" class="size-full object-cover" />
@@ -134,7 +134,7 @@ function onLoggedIn() {
         </div>
 
         <!-- Right: Summary -->
-        <div class="w-[320px] shrink-0">
+        <div class="shrink-0 lg:w-[320px]">
           <div class="sticky top-24 space-y-4">
             <div class="rounded-xl border border-[#E4E6EA] bg-white p-6">
               <h3 class="text-sm font-bold text-[#111]">訂單摘要</h3>

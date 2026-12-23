@@ -33,7 +33,7 @@ function toggleDetail() {
           leave-active-class="transition duration-200 ease-in" leave-from-class="opacity-100 translate-y-0 scale-100"
           leave-to-class="opacity-0 translate-y-2 scale-95">
           <div v-if="showDetail"
-            class="w-[360px] overflow-hidden rounded-2xl bg-[#1a1a1a] shadow-[0_16px_48px_rgba(0,0,0,0.35),0_0_0_1px_rgba(255,255,255,0.06)]">
+            class="w-[min(360px,calc(100vw-32px))] overflow-hidden rounded-2xl bg-[#1a1a1a] shadow-[0_16px_48px_rgba(0,0,0,0.35),0_0_0_1px_rgba(255,255,255,0.06)]">
             <div class="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
               <p class="text-[13px] font-semibold text-white/70">已選課程</p>
               <button @click="showDetail = false"

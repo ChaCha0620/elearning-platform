@@ -64,7 +64,7 @@ function handleClick() {
         </span>
       </div>
       <div v-if="matchInfo && matchInfo.isTop" class="absolute right-3 top-3">
-        <span class="rounded bg-[#1B3A5C] px-2 py-1 text-[10px] font-bold text-white shadow-sm">⭐ 最推薦</span>
+        <span class="rounded bg-[#1B3A5C] px-2 py-1 text-[10px] font-bold text-white shadow-sm">⭐ 最推薦 {{ matchInfo.matchPercent }}%</span>
       </div>
       <div v-else-if="matchInfo && matchInfo.matchPercent >= 60" class="absolute right-3 top-3">
         <span class="rounded bg-[#3672B5] px-2 py-1 text-[10px] font-bold text-white shadow-sm">符合度 {{
@@ -89,6 +89,10 @@ function handleClick() {
         </router-link>
       </h4>
       <p class="line-clamp-1 text-xs leading-[18.6px] text-[#555555]">{{ course.description }}</p>
+      <p v-if="matchInfo?.reasons?.length && matchInfo.matchPercent >= 50"
+        class="rounded-md bg-[#EEF2F7] px-2.5 py-1.5 text-[11px] leading-[16px] text-[#1B3A5C]">
+        {{ matchInfo.reasons.join('・') }}
+      </p>
       <div v-if="course.tags && course.tags.length" class="flex flex-wrap gap-1.5">
         <span v-for="tag in course.tags" :key="tag"
           class="rounded border border-[#E4E6EA] bg-[#F8F9FA] px-2 py-0.5 text-[10px] font-medium text-[#666]">

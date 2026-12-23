@@ -41,11 +41,11 @@ function goToCourse(course) {
       <ScheduleSidebar userName="小凌" activeItem="已購課程" />
 
       <!-- Main content -->
-      <main class="ml-[260px] flex-1 px-16 py-9">
+      <main class="min-w-0 flex-1 px-4 pb-9 pt-20 md:px-8 lg:ml-[260px] lg:px-16 lg:py-9">
         <div class="mx-auto flex max-w-[1120px] flex-col gap-9">
           <!-- Hero -->
           <section>
-            <h1 class="text-[32px] font-black leading-[42px] tracking-[-0.64px] text-[#111]">已購課程</h1>
+            <h1 class="text-[26px] font-black leading-[36px] md:text-[32px] md:leading-[42px] tracking-[-0.64px] text-[#111]">已購課程</h1>
             <p class="mt-2 text-sm font-medium leading-[21px] tracking-[0.14px] text-[#555]">
               管理你購買的所有課程，隨時繼續學習。
             </p>
@@ -107,7 +107,7 @@ function goToCourse(course) {
     </div>
 
     <!-- Footer -->
-    <div class="ml-[260px]">
+    <div class="lg:ml-[260px]">
       <Footer />
     </div>
   </div>

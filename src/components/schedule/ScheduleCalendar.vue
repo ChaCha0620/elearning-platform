@@ -41,7 +41,7 @@ const activeNav = ref('本週')
 <template>
   <section class="flex flex-col gap-4">
     <!-- Toolbar -->
-    <div class="flex items-center justify-between">
+    <div class="flex flex-wrap items-center justify-between gap-3">
       <!-- Title + badge -->
       <div class="flex items-center gap-[10px]">
         <h2 class="text-[16px] font-bold tracking-[-0.32px] text-[#111]">智慧排程行事曆</h2>
@@ -49,9 +49,9 @@ const activeNav = ref('本週')
       </div>
 
       <!-- Right controls -->
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-3">
         <!-- Legend -->
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
           <div v-for="legend in legends" :key="legend.label" class="flex items-center gap-[5px]">
             <span class="size-[10px] rounded-[2px]" :style="{ backgroundColor: legend.color }" />
             <span class="text-[11px] text-[#888]">{{ legend.label }}</span>
@@ -81,7 +81,8 @@ const activeNav = ref('本週')
     <!-- Calendar grid -->
     <div class="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
       <!-- Scrollable area (header + time rows share same scroll context for alignment) -->
-      <div class="max-h-[600px] overflow-y-auto">
+      <div class="max-h-[600px] overflow-auto">
+        <div class="min-w-[720px]">
         <!-- Day headers (sticky) -->
         <div class="sticky top-0 z-10 grid border-b border-[#E5E7EB] bg-white"
           :style="{ gridTemplateColumns: '56px repeat(7, 1fr)' }">
@@ -123,6 +124,7 @@ const activeNav = ref('本週')
               width: `calc((100% - 56px) / 7)`,
               height: block.spanSlots * 72 + 'px'
             }" />
+        </div>
         </div>
       </div>
     </div>

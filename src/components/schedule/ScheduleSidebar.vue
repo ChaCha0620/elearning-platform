@@ -52,10 +52,11 @@ const navItems = [
 </script>
 
 <template>
-  <aside class="fixed left-0 top-20 z-30 flex w-[260px] flex-col border-r border-[#E5E7EB] bg-white"
-    style="height: calc(100vh - 80px);">
+  <!-- 桌面為左側欄；較窄的螢幕改成標題列下方的橫向選單 -->
+  <aside
+    class="fixed inset-x-0 top-20 z-30 border-b border-[#E5E7EB] bg-white lg:right-auto lg:flex lg:h-[calc(100vh-80px)] lg:w-[260px] lg:flex-col lg:border-b-0 lg:border-r">
     <!-- User profile -->
-    <div class="px-7 pt-7 pb-4">
+    <div class="hidden px-7 pb-4 pt-7 lg:block">
       <div class="flex items-center gap-4">
         <!-- Avatar -->
         <div
@@ -75,10 +76,10 @@ const navItems = [
     </div>
 
     <!-- Navigation -->
-    <nav class="flex flex-col gap-[2px] px-4 pt-1">
+    <nav aria-label="學習中心" class="flex gap-[2px] overflow-x-auto px-2 py-1.5 lg:flex-col lg:px-4 lg:pb-0 lg:pt-1">
       <component v-for="item in navItems" :key="item.label" :is="item.route ? 'router-link' : 'button'"
         v-bind="item.route ? { to: item.route } : {}"
-        class="flex items-center gap-2 rounded-[10px] px-[14px] py-[11px] text-[14px] tracking-[-0.14px] transition-colors duration-150"
+        class="flex shrink-0 items-center gap-2 rounded-[10px] px-3 py-2 text-[13px] lg:px-[14px] lg:py-[11px] lg:text-[14px] tracking-[-0.14px] transition-colors duration-150"
         :class="[
           activeItem === item.label
             ? 'bg-[#EEF2F7] font-semibold text-[#3672B5]'
@@ -95,15 +96,15 @@ const navItems = [
         {{ item.label }}
 
         <!-- Active dot -->
-        <span v-if="activeItem === item.label" class="ml-auto size-[5px] rounded-full bg-[#3672B5]" />
+        <span v-if="activeItem === item.label" class="ml-auto hidden size-[5px] lg:block rounded-full bg-[#3672B5]" />
       </component>
     </nav>
 
     <!-- Spacer -->
-    <div class="flex-1" />
+    <div class="hidden flex-1 lg:block" />
 
     <!-- Logout button -->
-    <div class="px-4 pb-6">
+    <div class="hidden px-4 pb-6 lg:block">
       <button @click="handleLogout" :disabled="isLoggingOut"
         class="flex w-full items-center justify-center gap-2 rounded-[10px] border border-[#E5E7EB] px-[14px] py-[11px] text-[14px] font-medium text-[#888] transition-colors duration-150 hover:border-red-300 hover:bg-red-50 hover:text-red-500 disabled:pointer-events-none disabled:opacity-60">
         <i v-if="isLoggingOut" class="fa-solid fa-spinner fa-spin text-[14px] text-red-400"></i>

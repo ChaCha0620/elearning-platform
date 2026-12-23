@@ -81,9 +81,9 @@ function openLesson(no) {
     <CourseNotFound v-if="!course" class="flex-1" />
 
     <!-- Content wrapper with 64px side padding -->
-    <div v-else-if="enrolled && lesson" class="flex flex-1 flex-col px-16">
+    <div v-else-if="enrolled && lesson" class="flex flex-1 flex-col px-0 md:px-8 lg:px-16">
       <!-- Back link -->
-      <div class="py-3">
+      <div class="px-4 py-3 md:px-0">
         <router-link :to="{ name: 'courseDetail', params: { id: course.id } }"
           class="inline-flex items-center gap-[7px] rounded-lg border border-[#E5E7EB] px-[13px] py-[6px] text-[12px] font-medium text-[#666] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
           <i class="fa-solid fa-chevron-left text-[12px]"></i>
@@ -91,7 +91,7 @@ function openLesson(no) {
         </router-link>
       </div>
       <!-- Breadcrumbs -->
-      <div class="border-b border-[#E5E7EB] bg-white py-[10px]">
+      <div class="border-b border-[#E5E7EB] bg-white px-4 py-[10px] md:px-0">
         <div class="flex items-center gap-2 text-[12px] text-[#888]">
           <router-link :to="{ name: 'myCourses' }" class="transition-colors hover:text-[#1B3A5C]">已購課程</router-link>
           <span class="text-[#CCC]">/</span>
@@ -100,7 +100,7 @@ function openLesson(no) {
       </div>
 
       <!-- Main: video + sidebar -->
-      <div class="flex flex-1">
+      <div class="flex flex-1 flex-col lg:flex-row">
         <!-- Left: player + info -->
         <div class="flex min-w-0 flex-1 flex-col">
           <!-- Video -->
@@ -110,7 +110,7 @@ function openLesson(no) {
             @watched="onWatched" @next="openLesson(following.no)" />
 
           <!-- Below player -->
-          <div class="w-full max-w-[960px] px-6">
+          <div class="w-full max-w-[960px] px-4 md:px-6">
             <!-- Completion result -->
             <div v-if="result" role="status"
               class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-[#D4EFDF] bg-[#EAFAF1] px-5 py-4 text-[13px] text-[#1A5C3A]">

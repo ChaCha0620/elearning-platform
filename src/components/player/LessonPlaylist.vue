@@ -15,7 +15,7 @@ const emit = defineEmits(['select'])
 </script>
 
 <template>
-  <aside class="flex h-full w-[300px] shrink-0 flex-col border-l border-[#E5E7EB] bg-white">
+  <aside class="flex w-full shrink-0 flex-col border-t border-[#E5E7EB] lg:h-full lg:w-[300px] lg:border-l lg:border-t-0 border-[#E5E7EB] bg-white">
     <!-- Header -->
     <div class="border-b border-[#E5E7EB] px-5 py-4">
       <div class="mb-[6px] flex items-center gap-[6px]">

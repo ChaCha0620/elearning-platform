@@ -1,4 +1,9 @@
 <script setup>
+import { ref } from 'vue'
+
+/* 只影響窄螢幕：桌面的側欄永遠展開 */
+const open = ref(false)
+
 const props = defineProps({
   levels: {
     type: Array,
@@ -42,8 +47,15 @@ const emit = defineEmits(['update:selectedLevel', 'update:selectedDomain', 'upda
 </script>
 
 <template>
-  <aside class="fixed left-0 top-20 z-30 w-[260px] overflow-y-auto border-r border-[#E4E6EA] bg-white" style="height: calc(100vh - 80px);">
-    <div class="space-y-7 px-6 py-5">
+  <aside
+    class="border-b border-[#E4E6EA] bg-white lg:fixed lg:left-0 lg:top-20 lg:z-30 lg:h-[calc(100vh-80px)] lg:w-[260px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
+    <button type="button" :aria-expanded="open" @click="open = !open"
+      class="flex w-full items-center justify-between px-4 py-3 text-[13px] font-semibold text-[#1B3A5C] lg:hidden">
+      <span><i class="fa-solid fa-sliders mr-2"></i>{{ showLevelFilter ? '篩選與領域' : '選擇領域' }}<span
+          v-if="selectedDomain !== '全部'" class="font-normal text-[#666]">：{{ selectedDomain }}</span></span>
+      <i class="fa-solid fa-chevron-down text-[11px] transition-transform" :class="open && 'rotate-180'"></i>
+    </button>
+    <div class="space-y-7 px-6 py-5 lg:block" :class="!open && 'hidden'">
       <section v-if="showLevelFilter">
         <h3 class="text-[10px] font-bold uppercase tracking-[1.2px] text-[#999999]">篩選條件</h3>
         <div class="mt-2.5 space-y-2.5">
@@ -84,7 +96,7 @@ const emit = defineEmits(['update:selectedLevel', 'update:selectedDomain', 'upda
           <button type="button"
             class="flex h-[34px] w-full items-center rounded-md px-2.5 text-[13px] transition-all duration-200"
             :class="selectedDomain === '全部' ? 'bg-[#EEF2F7] font-semibold text-[#1B3A5C]' : 'text-[#555555] hover:bg-[#F8F9FA]'"
-            @click="emit('update:selectedDomain', '全部')">
+            @click="open = false; emit('update:selectedDomain', '全部')">
             全部
           </button>
 
@@ -100,7 +112,7 @@ const emit = defineEmits(['update:selectedLevel', 'update:selectedDomain', 'upda
               <button v-for="item in group.items" :key="item" type="button"
                 class="flex h-[34px] w-full items-center rounded-md px-2.5 text-left text-[13px] transition-all duration-200"
                 :class="selectedDomain === item && availableDomains.has(item) ? 'bg-[#EEF2F7] font-semibold text-[#1B3A5C]' : 'text-[#555555] hover:bg-[#F8F9FA]'"
-                @click="availableDomains.has(item) && emit('update:selectedDomain', item)">
+                @click="open = false; availableDomains.has(item) && emit('update:selectedDomain', item)">
                 {{ item }}
               </button>
             </div>

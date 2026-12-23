@@ -23,7 +23,7 @@ const locked = computed(() => props.badges.filter(b => b.status === 'locked'))
         <span class="rounded-full bg-[#1B3A5C] px-2 py-0.5 text-[10px] font-bold text-white">{{ unlocked.length }}</span>
         <div class="h-px flex-1 bg-[#E4E6EA]"></div>
       </div>
-      <div class="grid grid-cols-4 gap-4">
+      <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4">
         <AchievementBadgeCard v-for="badge in unlocked" :key="badge.name" :status="badge.status" :name="badge.name"
           :description="badge.description" :symbol="badge.symbol" :progress="badge.progress"
           :remainText="badge.remainText" :rewardLabel="badge.rewardLabel" :rewardNote="badge.rewardNote" />
@@ -40,7 +40,7 @@ const locked = computed(() => props.badges.filter(b => b.status === 'locked'))
         <span class="rounded-full bg-[#E5E7EB] px-2 py-0.5 text-[10px] font-bold text-[#888]">{{ locked.length }}</span>
         <div class="h-px flex-1 bg-[#E4E6EA]"></div>
       </div>
-      <div class="grid grid-cols-4 gap-4">
+      <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4">
         <AchievementBadgeCard v-for="badge in locked" :key="badge.name" :status="badge.status" :name="badge.name"
           :description="badge.description" :symbol="badge.symbol" :progress="badge.progress"
           :remainText="badge.remainText" :rewardLabel="badge.rewardLabel" :rewardNote="badge.rewardNote" />

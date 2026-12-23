@@ -8,12 +8,13 @@ import ScheduleCalendar from '../components/schedule/ScheduleCalendar.vue'
 import SchedulePlanDialog from '../components/schedule/SchedulePlanDialog.vue'
 import { useScheduleStore } from '../stores/schedule.js'
 import { useLearningStore } from '../stores/learning.js'
+import { addDays, isoWeek, mondayOf, parseDateKey, toDateKey, weeksBetween } from '../utils/week.js'
 
 /* ── Plan dialog ── */
 const isPlanDialogOpen = ref(false)
 const schedule = useScheduleStore()
 const learning = useLearningStore()
-const planResult = computed(() => schedule.plan)
+const planResult = computed(() => schedule.currentPlan)
 
 const hasSchedule = computed(() => planResult.value != null)
 
@@ -52,47 +53,43 @@ function openDialog() {
 }
 
 /* ── Calendar week navigation ── */
-const calendarWeekOffset = ref(0)
+/* 第 0 週＝課表建立那一週；進頁面時直接翻到今天所在的那一週 */
+const planStart = computed(() => (planResult.value ? parseDateKey(planResult.value.startDate) : mondayOf(new Date())))
+const thisWeekOffset = computed(() => Math.max(0, weeksBetween(planStart.value, new Date())))
+const calendarWeekOffset = ref(thisWeekOffset.value)
 
-// Base date: 2026/3/30 Mon (same as SchedulePlanDialog)
-const BASE_DATE = new Date(2026, 2, 30)
-
-const calendarWeekStart = computed(() => {
-  const d = new Date(BASE_DATE)
-  d.setDate(d.getDate() + calendarWeekOffset.value * 7)
-  return d
-})
+const calendarWeekStart = computed(() => addDays(planStart.value, calendarWeekOffset.value * 7))
 
 const weekLabel = computed(() => {
-  const s = calendarWeekStart.value
-  const year = s.getFullYear()
-  // Calculate ISO week number
-  const d = new Date(Date.UTC(s.getFullYear(), s.getMonth(), s.getDate()))
-  const dayNum = d.getUTCDay() || 7
-  d.setUTCDate(d.getUTCDate() + 4 - dayNum)
-  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1))
-  const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7)
-  return `${year} 年 第 ${weekNo} 週`
+  const { year, week } = isoWeek(calendarWeekStart.value)
+  return `${year} 年 第 ${week} 週`
 })
 
 const calendarTotalWeeks = computed(() => {
-  if (!planResult.value || !planResult.value.blocks) return 1
-  const maxWk = Math.max(...planResult.value.blocks.map(b => b.weekOffset ?? 0))
-  return maxWk + 1
+  const last = Math.max(0, ...(planResult.value?.blocks || []).map(b => b.weekOffset))
+  return Math.max(last, thisWeekOffset.value) + 1
+})
+
+/* 時段已過但章節還沒完成 */
+const missedCount = computed(() => {
+  const now = new Date()
+  return (planResult.value?.blocks || []).filter(b => {
+    const end = addDays(planStart.value, b.weekOffset * 7 + b.dayIdx)
+    end.setHours(b.startHour + b.span)
+    return end < now && !b.lessonNos.every(no => learning.isLessonDone(b.courseId, no))
+  }).length
 })
 
 const days = computed(() => {
   const dayLabels = ['週一', '週二', '週三', '週四', '週五', '週六', '週日']
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
+  const today = toDateKey(new Date())
   return dayLabels.map((label, i) => {
-    const d = new Date(calendarWeekStart.value)
-    d.setDate(d.getDate() + i)
+    const d = addDays(calendarWeekStart.value, i)
     return {
       dayLabel: label,
       dateNum: String(d.getDate()),
       dateSuffix: `/${d.getMonth() + 1}`,
-      isToday: d.getTime() === today.getTime()
+      isToday: toDateKey(d) === today
     }
   })
 })
@@ -140,7 +137,7 @@ function buildCalendarFromBlocks(allBlocks, weekOff) {
 function onPlanCompleted(result) {
   schedule.savePlan(result)
   isPlanDialogOpen.value = false
-  calendarWeekOffset.value = 0
+  calendarWeekOffset.value = result.blocks[0]?.weekOffset ?? 0
 }
 
 function calendarPrevWeek() {
@@ -186,12 +183,23 @@ watch([planResult, calendarWeekOffset], () => {
       <ScheduleSidebar userName="小凌" activeItem="我的課表" />
 
       <!-- Main content -->
-      <main class="ml-[260px] flex-1 px-16 py-5">
+      <main class="min-w-0 flex-1 px-4 pb-9 pt-20 md:px-8 lg:ml-[260px] lg:px-16 lg:py-5">
         <div class="mx-auto flex max-w-[1120px] flex-col gap-5">
           <!-- Hero -->
           <ScheduleHero :weekLabel="weekLabel" title="你的本週學習排程" :description="heroDescription"
             :studyHours="heroStudyHours" :studyGoal="heroStudyGoal" :completedUnits="learning.completedThisMonth" unitsNote="本月累計"
             :streakDays="learning.currentStreak" :hasSchedule="hasSchedule" @plan="openDialog" />
+
+          <!-- 進度落後提醒 -->
+          <div v-if="missedCount" role="status"
+            class="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#FCA5A5] bg-[#FEF2F2] px-[17px] py-[11px]">
+            <p class="text-[13px] text-[#991B1B]">
+              <span class="font-bold">有 {{ missedCount }} 個時段已過、章節還沒完成。</span>重新排課會從現在開始安排剩下的章節。
+            </p>
+            <button class="shrink-0 rounded-lg bg-[#991B1B] px-3 py-1.5 text-[12px] font-semibold text-white" @click="openDialog">
+              重新排課
+            </button>
+          </div>
 
           <!-- Tip banner -->
           <div v-if="showTip && hasSchedule"
@@ -219,7 +227,7 @@ watch([planResult, calendarWeekOffset], () => {
       @close="isPlanDialogOpen = false" @completed="onPlanCompleted" />
 
     <!-- Plan result banner -->
-    <div v-if="planResult" class="ml-[260px] px-16">
+    <div v-if="planResult" class="px-4 md:px-8 lg:ml-[260px] lg:px-16">
       <div class="mx-auto mb-4 max-w-[1120px] rounded-xl border border-[#D4EFDF] bg-[#EAFAF1] px-5 py-4">
         <div class="flex items-center gap-2">
           <span class="flex size-6 items-center justify-center rounded-full bg-[#1A5C3A] text-xs text-white">✓</span>
@@ -231,7 +239,7 @@ watch([planResult, calendarWeekOffset], () => {
     </div>
 
     <!-- Footer -->
-    <div class="ml-[260px]">
+    <div class="lg:ml-[260px]">
       <Footer />
     </div>
   </div>
