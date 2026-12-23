@@ -1,12 +1,18 @@
 /**
  * 課程組合包資料
- * 每個 bundle 對應一條學習路線，課程 ID 對齊 SearchCourses.vue 的 allCourses
+ * 每個 bundle 對應一條學習路線，只存課程 id；課名與價格取自 courses.js
  */
+import { getCourse } from "./courses.js";
 
 function makeBundle(raw) {
-  const total = raw.courses.reduce((s, c) => s + c.price, 0);
+  const courses = raw.courseIds.map((id) => {
+    const { title, priceValue } = getCourse(id);
+    return { id, title, price: priceValue };
+  });
+  const total = courses.reduce((s, c) => s + c.price, 0);
   return {
     ...raw,
+    courses,
     totalOriginalPrice: total,
     discountedPrice: Math.round(total * 0.7),
     discountPercent: 30,
@@ -22,12 +28,7 @@ export const bundles = [
     tagline: "適合：轉職前端 ／ 已有 HTML/CSS 基礎",
     icon: "fa-solid fa-code",
     color: "#3672B5",
-    courses: [
-      { id: 2, title: "JavaScript 核心語法與非同步", price: 990 },
-      { id: 3, title: "React 基礎與元件開發", price: 890 },
-      { id: 5, title: "React 狀態管理與系統架構", price: 2490 },
-      { id: 8, title: "實戰：電商平台全端開發", price: 4790 },
-    ],
+    courseIds: [2, 3, 5, 8],
   }),
   makeBundle({
     id: "fe-vue",
@@ -37,12 +38,7 @@ export const bundles = [
     tagline: "適合：偏好 Vue 生態 ／ 已有 JS 基礎",
     icon: "fa-solid fa-cubes",
     color: "#42B883",
-    courses: [
-      { id: 20, title: "Vue 基礎與元件開發", price: 890 },
-      { id: 23, title: "Vue 進階：Composition API 與 Pinia", price: 1990 },
-      { id: 25, title: "Nuxt 3 全端框架開發", price: 2290 },
-      { id: 27, title: "實戰：線上學習平台", price: 4790 },
-    ],
+    courseIds: [20, 23, 25, 27],
   }),
   makeBundle({
     id: "uiux",
@@ -52,12 +48,7 @@ export const bundles = [
     tagline: "適合：轉職設計 ／ 想提升介面設計能力",
     icon: "fa-solid fa-wand-magic-sparkles",
     color: "#8B5CF6",
-    courses: [
-      { id: 11, title: "UI/UX 設計基礎概論", price: 790 },
-      { id: 12, title: "Figma 介面設計入門", price: 690 },
-      { id: 14, title: "互動原型與 Usability Testing", price: 1990 },
-      { id: 17, title: "實戰：App 重新設計專案", price: 4290 },
-    ],
+    courseIds: [11, 12, 14, 17],
   }),
   makeBundle({
     id: "backend",
@@ -67,12 +58,7 @@ export const bundles = [
     tagline: "適合：前端想補後端 ／ 想了解伺服器運作",
     icon: "fa-solid fa-server",
     color: "#059669",
-    courses: [
-      { id: 43, title: "Node.js 基礎與伺服器概念", price: 890 },
-      { id: 44, title: "SQL 資料庫設計與查詢", price: 890 },
-      { id: 45, title: "RESTful API 設計原則", price: 790 },
-      { id: 49, title: "實戰：全端電商 API 開發", price: 4290 },
-    ],
+    courseIds: [43, 44, 45, 49],
   }),
   makeBundle({
     id: "data",
@@ -82,12 +68,7 @@ export const bundles = [
     tagline: "適合：想轉資料分析 ／ 對 AI 有興趣",
     icon: "fa-solid fa-chart-line",
     color: "#D97706",
-    courses: [
-      { id: 52, title: "Python 程式設計入門", price: 690 },
-      { id: 53, title: "統計學與資料視覺化", price: 790 },
-      { id: 55, title: "機器學習基礎：Scikit-learn", price: 1990 },
-      { id: 58, title: "實戰：電商用戶行為分析", price: 3990 },
-    ],
+    courseIds: [52, 53, 55, 58],
   }),
   makeBundle({
     id: "product",
@@ -97,11 +78,6 @@ export const bundles = [
     tagline: "適合：想轉 PM ／ 設計師想懂產品思維",
     icon: "fa-solid fa-rocket",
     color: "#E11D48",
-    courses: [
-      { id: 70, title: "產品經理入門：角色與工作流程", price: 690 },
-      { id: 71, title: "市場研究與競品分析", price: 790 },
-      { id: 73, title: "數據驅動產品決策", price: 1790 },
-      { id: 76, title: "實戰：從零到一打造 MVP", price: 3990 },
-    ],
+    courseIds: [70, 71, 73, 76],
   }),
 ];

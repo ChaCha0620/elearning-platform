@@ -1,12 +1,21 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import Header from '../components/common/Header.vue'
 import Footer from '../components/common/Footer.vue'
+import LoginModal from '../components/common/LoginModal.vue'
 import { useCart } from '../composables/useCart.js'
+import { useAuth } from '../composables/useAuth.js'
+import { getCourse } from '../data/courses.js'
+import { useLearningStore } from '../stores/learning.js'
 
 const router = useRouter()
-const { cartCourses, cartCount, removeFromCart } = useCart()
+const { cartCourses, cartCount, cartIds, removeFromCart, clearCart } = useCart()
+const { isLoggedIn } = useAuth()
+const learning = useLearningStore()
+
+const showLoginModal = ref(false)
+const purchased = ref([])
 
 const totalPrice = computed(() => {
   let sum = 0
@@ -19,6 +28,21 @@ const totalPrice = computed(() => {
 
 const discount = computed(() => Math.round(totalPrice.value * 0.05))
 const finalPrice = computed(() => totalPrice.value - discount.value)
+
+/* 課程要記在帳號底下，所以未登入時先登入，登入後自動接續結帳 */
+function confirmCheckout() {
+  if (!isLoggedIn.value) {
+    showLoginModal.value = true
+    return
+  }
+  purchased.value = learning.enroll([...cartIds.value]).map(getCourse)
+  clearCart()
+}
+
+function onLoggedIn() {
+  showLoginModal.value = false
+  confirmCheckout()
+}
 </script>
 
 <template>
@@ -33,6 +57,32 @@ const finalPrice = computed(() => totalPrice.value - discount.value)
         <span class="text-[#555]">結帳</span>
       </nav>
 
+      <!-- Success state -->
+      <section v-if="purchased.length && cartCount === 0" class="rounded-2xl border border-[#D4EFDF] bg-white p-8">
+        <div class="flex items-center gap-3">
+          <span class="grid size-10 place-items-center rounded-full bg-[#1A5C3A] text-white">
+            <i class="fa-solid fa-check"></i>
+          </span>
+          <div>
+            <h1 class="text-[24px] font-black tracking-[-0.48px] text-[#111]">購買完成</h1>
+            <p class="text-sm text-[#888]">{{ purchased.length }} 門課程已加入「已購課程」</p>
+          </div>
+        </div>
+        <ul class="mt-6 divide-y divide-[#F0F2F5]">
+          <li v-for="course in purchased" :key="course.id" class="flex items-center gap-4 py-3">
+            <img :src="course.image" :alt="course.title" class="h-12 w-20 rounded-lg object-cover" />
+            <p class="min-w-0 flex-1 truncate text-sm font-bold text-[#111]">{{ course.title }}</p>
+            <router-link :to="{ name: 'courseDetail', params: { id: course.id } }"
+              class="shrink-0 text-sm font-semibold text-[#3672B5] hover:underline">開始學習 →</router-link>
+          </li>
+        </ul>
+        <button @click="router.push({ name: 'myCourses' })"
+          class="mt-6 rounded-lg bg-[#3672B5] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#2d5f97]">
+          前往已購課程
+        </button>
+      </section>
+
+      <template v-else>
       <h1 class="text-[32px] font-black tracking-[-0.64px] text-[#111]">確認訂單</h1>
       <p class="mt-1 text-sm text-[#888]">請確認以下課程內容，確認無誤後即可完成結帳</p>
 
@@ -106,14 +156,14 @@ const finalPrice = computed(() => totalPrice.value - discount.value)
                 </div>
               </div>
 
-              <button
+              <button @click="confirmCheckout"
                 class="mt-6 w-full rounded-lg bg-[#3672B5] py-3 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[#2d5f97] hover:shadow-lg active:translate-y-0">
                 確認結帳
               </button>
 
               <p class="mt-3 text-center text-[11px] text-[#BBB]">
-                <i class="fa-solid fa-lock mr-1"></i>
-                安全加密付款 · 7 天鑑賞期
+                <i class="fa-solid fa-circle-info mr-1"></i>
+                示範環境，不會實際扣款
               </p>
             </div>
 
@@ -124,8 +174,10 @@ const finalPrice = computed(() => totalPrice.value - discount.value)
           </div>
         </div>
       </div>
+      </template>
     </main>
 
     <Footer />
+    <LoginModal v-if="showLoginModal" @close="showLoginModal = false" @logged-in="onLoggedIn" />
   </div>
 </template>

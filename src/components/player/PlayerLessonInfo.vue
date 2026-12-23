@@ -25,7 +25,7 @@ defineProps({
         <i class="fa-regular fa-user text-[11px] text-[#BBB]"></i>
         {{ instructor }}
       </span>
-      <span class="flex items-center gap-[5px]">
+      <span v-if="updatedAt" class="flex items-center gap-[5px]">
         <i class="fa-regular fa-calendar text-[11px] text-[#BBB]"></i>
         {{ updatedAt }}
       </span>

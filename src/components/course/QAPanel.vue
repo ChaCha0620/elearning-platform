@@ -14,6 +14,8 @@ defineProps({
       </button>
     </div>
 
+    <p v-if="!questions.length" class="py-6 text-center text-[12px] text-[#BBB]">目前還沒有提問</p>
+
     <!-- Q&A list -->
     <div class="mt-4 flex flex-col gap-[10px]">
       <div v-for="(qa, i) in questions" :key="i"

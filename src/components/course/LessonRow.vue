@@ -1,5 +1,6 @@
 <script setup>
 defineProps({
+  no: { type: Number, default: 0 },
   type: { type: String, default: 'video' },
   title: { type: String, default: '' },
   duration: { type: String, default: '' },
@@ -7,6 +8,8 @@ defineProps({
   isCurrent: { type: Boolean, default: false },
   isAssignment: { type: Boolean, default: false }
 })
+
+const emit = defineEmits(['select'])
 </script>
 
 <template>
@@ -28,11 +31,12 @@ defineProps({
   </div>
 
   <!-- Normal lesson row -->
-  <div v-else class="flex items-center gap-3 rounded-[10px] px-3 py-[10px] transition-all duration-200 cursor-pointer"
-    :class="{
+  <div v-else class="flex items-center gap-3 rounded-[10px] px-3 py-[10px] transition-all duration-200"
+    @click="status !== 'locked' && emit('select', no)" :class="{
       'bg-[#EEF2F7]': isCurrent,
-      'hover:bg-[#F5F6F8]': !isCurrent,
-      'opacity-50': status === 'locked'
+      'hover:bg-[#F5F6F8]': !isCurrent && status !== 'locked',
+      'cursor-pointer': status !== 'locked',
+      'cursor-not-allowed opacity-50': status === 'locked'
     }">
     <!-- Icon -->
     <div class="grid size-7 shrink-0 place-items-center rounded-[7px]" :class="{
@@ -71,7 +75,7 @@ defineProps({
       </div>
       <div v-else-if="isCurrent"
         class="grid size-5 place-items-center rounded-[10px] bg-[#1B3A5C] shadow-[0_0_0_0_rgba(27,58,92,0.15)]">
-        <i class="fa-solid fa-pause text-[7px] text-white"></i>
+        <i class="fa-solid fa-play text-[7px] text-white"></i>
       </div>
       <!-- Locked -->
       <div v-else class="grid size-5 place-items-center rounded-[10px] border border-[#E5E7EB] bg-[#F0F2F5]">

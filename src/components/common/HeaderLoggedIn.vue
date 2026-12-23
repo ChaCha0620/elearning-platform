@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '../../composables/useAuth.js'
 import { useCart } from '../../composables/useCart.js'
+import { useLearningStore } from '../../stores/learning.js'
 
 const router = useRouter()
 
@@ -12,6 +13,7 @@ const props = defineProps({
 
 const { logout } = useAuth()
 const { cartCount } = useCart()
+const learning = useLearningStore()
 
 const navButtons = [
   { label: '課表', route: { name: 'schedule' } },
@@ -102,8 +104,9 @@ function closeUserMenu(e) {
                   </div>
                 </div>
                 <!-- Streak badge -->
-                <div class="mt-3 inline-flex rounded-md border border-[#F5D87A] bg-[#FFF9EC] px-[11px] py-[5px]">
-                  <span class="text-[11px] font-semibold text-[#92600A]">連續學習 7 天</span>
+                <div v-if="learning.currentStreak"
+                  class="mt-3 inline-flex rounded-md border border-[#F5D87A] bg-[#FFF9EC] px-[11px] py-[5px]">
+                  <span class="text-[11px] font-semibold text-[#92600A]">連續學習 {{ learning.currentStreak }} 天</span>
                 </div>
               </div>
 

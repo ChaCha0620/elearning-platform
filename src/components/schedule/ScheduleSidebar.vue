@@ -2,9 +2,11 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '../../composables/useAuth'
+import { useLearningStore } from '../../stores/learning.js'
 
 const router = useRouter()
 const { logout } = useAuth()
+const learning = useLearningStore()
 
 const isLoggingOut = ref(false)
 
@@ -17,7 +19,6 @@ async function handleLogout() {
 
 defineProps({
   userName: { type: String, default: '' },
-  streakDays: { type: Number, default: 0 },
   activeItem: { type: String, default: '我的課表' }
 })
 
@@ -67,9 +68,9 @@ const navItems = [
         </div>
       </div>
       <!-- Streak badge -->
-      <div v-if="streakDays > 0"
+      <div v-if="learning.currentStreak > 0"
         class="mt-4 inline-flex rounded-md border border-[#F5D87A] bg-[#FFF9EC] px-[11px] py-[5px]">
-        <span class="text-[11px] font-semibold text-[#92600A]">連續學習 {{ streakDays }} 天</span>
+        <span class="text-[11px] font-semibold text-[#92600A]">連續學習 {{ learning.currentStreak }} 天</span>
       </div>
     </div>
 

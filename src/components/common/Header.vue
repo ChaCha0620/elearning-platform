@@ -6,6 +6,7 @@ import BaseInput from './BaseInput.vue'
 import LoginModal from './LoginModal.vue'
 import { useAuth } from '../../composables/useAuth.js'
 import { useCart } from '../../composables/useCart.js'
+import { useLearningStore } from '../../stores/learning.js'
 
 const router = useRouter()
 
@@ -20,6 +21,7 @@ const emit = defineEmits(['search'])
 
 const { isLoggedIn, userName, logout } = useAuth()
 const { cartCount } = useCart()
+const learning = useLearningStore()
 
 const showLoginModal = ref(false)
 const showUserMenu = ref(false)
@@ -119,8 +121,9 @@ function handleSearch(value) {
                   </div>
                 </div>
                 <!-- Streak badge -->
-                <div class="mt-3 inline-flex rounded-md border border-[#F5D87A] bg-[#FFF9EC] px-[11px] py-[5px]">
-                  <span class="text-[11px] font-semibold text-[#92600A]">連續學習 7 天</span>
+                <div v-if="learning.currentStreak"
+                  class="mt-3 inline-flex rounded-md border border-[#F5D87A] bg-[#FFF9EC] px-[11px] py-[5px]">
+                  <span class="text-[11px] font-semibold text-[#92600A]">連續學習 {{ learning.currentStreak }} 天</span>
                 </div>
               </div>
 

@@ -1,71 +1,155 @@
 <script setup>
-defineProps({
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { formatDuration } from '../../data/curriculum.js'
+
+/* 換章節時由外層用 :key 重新掛載，觀看紀錄才會從頭計算 */
+const props = defineProps({
+  sources: { type: Array, required: true },
+  isSample: { type: Boolean, default: false },
   lessonLabel: { type: String, default: '' },
   instructor: { type: String, default: '' },
   instructorTitle: { type: String, default: '' },
-  currentTime: { type: String, default: '10:45' },
-  totalTime: { type: String, default: '31:45' },
-  progressPercent: { type: Number, default: 33 }
+  autoplay: { type: Boolean, default: false },
+  hasNext: { type: Boolean, default: false }
 })
+
+const emit = defineEmits(['watched', 'next'])
+
+/* 實際播放過 90% 才算看完；直接把進度條拉到底不算 */
+const WATCHED_RATIO = 0.9
+const speeds = [1, 1.25, 1.5, 2]
+
+const root = ref(null)
+const video = ref(null)
+const isPlaying = ref(false)
+const isEnded = ref(false)
+const isMuted = ref(false)
+const hasError = ref(false)
+const currentTime = ref(0)
+const duration = ref(0)
+const speed = ref(1)
+let reported = false
+
+const percent = computed(() => (duration.value ? (currentTime.value / duration.value) * 100 : 0))
+
+function playedSeconds() {
+  const ranges = video.value.played
+  let total = 0
+  for (let i = 0; i < ranges.length; i++) total += ranges.end(i) - ranges.start(i)
+  return total
+}
+
+function onProgress() {
+  if (!video.value) return
+  currentTime.value = video.value.currentTime
+  if (!reported && duration.value && playedSeconds() >= duration.value * WATCHED_RATIO) {
+    reported = true
+    emit('watched')
+  }
+}
+
+function onEnded() {
+  onProgress()
+  isEnded.value = true
+}
+
+async function togglePlay() {
+  const el = video.value
+  if (!el.paused) return el.pause()
+  try {
+    await el.play()
+  } catch {
+    /* 瀏覽器擋下自動播放時，維持暫停畫面讓使用者自己按 */
+  }
+}
+
+function onPlay() {
+  isPlaying.value = true
+  isEnded.value = false
+}
+
+function seekTo(seconds) {
+  video.value.currentTime = Math.min(Math.max(seconds, 0), duration.value)
+  currentTime.value = video.value.currentTime
+  if (seconds < duration.value) isEnded.value = false
+}
+
+function toggleMute() {
+  video.value.muted = !video.value.muted
+  isMuted.value = video.value.muted
+}
+
+function cycleSpeed() {
+  speed.value = speeds[(speeds.indexOf(speed.value) + 1) % speeds.length]
+  video.value.playbackRate = speed.value
+}
+
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen()
+  else root.value.requestFullscreen?.()
+}
+
+/* 所有 <source> 都載不到時，error 事件只會出現在最後一個 source 上 */
+function onSourceError(index) {
+  if (index === props.sources.length - 1) hasError.value = true
+}
+
+onMounted(() => {
+  if (props.autoplay) togglePlay()
+})
+onBeforeUnmount(() => video.value?.pause())
 </script>
 
 <template>
-  <div class="relative w-full overflow-hidden rounded bg-black">
-    <!-- Video area with gradient background -->
-    <div class="relative aspect-video w-full"
-      style="background: linear-gradient(168deg, #1B3A5C 8%, #2C5280 42%, #1A2E48 92%);">
+  <div ref="root" class="relative w-full overflow-hidden rounded bg-black">
+    <div class="relative aspect-video h-full w-full">
+      <video ref="video" class="absolute inset-0 h-full w-full object-contain" playsinline preload="metadata"
+        @click="togglePlay" @loadedmetadata="duration = video.duration" @timeupdate="onProgress" @play="onPlay"
+        @pause="isPlaying = false" @ended="onEnded">
+        <source v-for="(src, i) in sources" :key="src" :src="src" @error="onSourceError(i)" />
+      </video>
 
       <!-- Lesson label (top-left) -->
       <div
-        class="absolute left-4 top-4 flex items-center gap-2 rounded-lg border border-white/[0.08] bg-black/55 px-3 py-[6px]">
+        class="pointer-events-none absolute left-4 top-4 flex items-center gap-2 rounded-lg border border-white/[0.08] bg-black/55 px-3 py-[6px]">
         <span class="size-[6px] rounded-full bg-[#EF4444] opacity-90" />
         <span class="text-[11px] font-medium text-white/80">{{ lessonLabel }}</span>
       </div>
 
-      <!-- Resolution badge (top-right) -->
-      <div
-        class="absolute right-4 top-4 rounded-[6px] border border-white/[0.08] bg-black/55 px-[9px] py-[9px] text-[10px] font-bold tracking-[0.6px] text-white/60">
-        1080P
+      <div v-if="isSample"
+        class="pointer-events-none absolute right-4 top-4 rounded-[6px] border border-white/[0.08] bg-black/55 px-[9px] py-[6px] text-[10px] font-bold text-white/70">
+        示範影片
       </div>
 
-      <!-- Code snippet overlay (center) -->
-      <div
-        class="absolute left-1/2 top-1/2 w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-[12px] border border-white/[0.12] bg-white/[0.08] px-9 py-7 font-mono text-[13px] leading-[24.7px]">
-        <p class="text-[#7BA3FF]">// useContext 深度整合範例</p>
-        <p>
-          <span class="text-[#E8A5FF]">const</span>
-          <span class="text-[#FFB3BA]"> ThemeContext</span>
-          <span class="text-white/85"> = </span>
-          <span class="text-[#85D7FF]">createContext</span>
-          <span class="text-white/85">(null);</span>
-        </p>
-        <p class="mt-1">
-          <span class="text-[#E8A5FF]">function</span>
-          <span class="text-white/85"> </span>
-          <span class="text-[#85D7FF]">App</span>
-          <span class="text-white/85">() {</span>
-        </p>
-        <p class="pl-5">
-          <span class="text-[#E8A5FF]">const</span>
-          <span class="text-white/85"> context = </span>
-          <span class="text-[#85D7FF]">useContext</span>
-          <span class="text-white/85">(ThemeContext);</span>
-        </p>
-        <p class="text-white/85">}</p>
+      <!-- Error -->
+      <div v-if="hasError" class="absolute inset-0 grid place-items-center bg-black/80 text-[14px] text-white/80">
+        影片載入失敗，請重新整理再試一次
+      </div>
+
+      <!-- Ended -->
+      <div v-else-if="isEnded" class="absolute inset-0 z-10 flex items-center justify-center gap-3 bg-black/60">
+        <button @click="seekTo(0); togglePlay()"
+          class="rounded-[10px] border border-white/30 px-5 py-[10px] text-[13px] font-semibold text-white transition-colors hover:bg-white/10">
+          <i class="fa-solid fa-rotate-left mr-1 text-[11px]"></i> 重看一次
+        </button>
+        <button v-if="hasNext" @click="emit('next')"
+          class="rounded-[10px] bg-[#3B82F6] px-5 py-[10px] text-[13px] font-bold text-white transition-colors hover:bg-[#2563EB]">
+          下一章節 <i class="fa-solid fa-chevron-right ml-1 text-[11px]"></i>
+        </button>
       </div>
 
       <!-- Play button overlay (center) -->
-      <button
+      <button v-else-if="!isPlaying" @click="togglePlay" aria-label="播放影片"
         class="absolute left-1/2 top-1/2 z-10 grid size-[68px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/45 transition-all duration-200 hover:scale-110 hover:bg-black/60 active:scale-95">
         <i class="fa-solid fa-play ml-1 text-[18px] text-white"></i>
       </button>
 
       <!-- Instructor badge (bottom-left) -->
-      <div
-        class="absolute bottom-[70px] left-4 flex items-center gap-[9px] rounded-[10px] border border-white/[0.08] bg-black/50 px-3 py-[6px]">
+      <div v-if="!isPlaying"
+        class="pointer-events-none absolute bottom-[80px] left-4 flex items-center gap-[9px] rounded-[10px] border border-white/[0.08] bg-black/50 px-3 py-[6px]">
         <div class="grid size-[30px] place-items-center rounded-full"
           style="background: linear-gradient(135deg, #3B82F6, #1B3A5C);">
-          <span class="text-[12px] font-bold text-white">陳</span>
+          <span class="text-[12px] font-bold text-white">{{ instructor.charAt(0) }}</span>
         </div>
         <div class="flex flex-col">
           <span class="text-[12px] font-semibold text-white">{{ instructor }}</span>
@@ -75,79 +159,55 @@ defineProps({
 
       <!-- Bottom gradient + controls -->
       <div
-        class="absolute inset-x-0 bottom-0 flex flex-col gap-[10px] bg-gradient-to-t from-black/[0.88] via-black/40 via-60% to-transparent px-4 pb-4 pt-10">
+        class="absolute inset-x-0 bottom-0 z-20 flex flex-col gap-[10px] bg-gradient-to-t from-black/[0.88] via-black/40 via-60% to-transparent px-4 pb-4 pt-10">
         <!-- Progress bar -->
-        <div class="group relative h-1 w-full cursor-pointer rounded-[3px] bg-white/[0.18]">
-          <div class="absolute inset-y-0 left-0 rounded-[3px] bg-white/12" style="width: 57%;" />
-          <div class="absolute inset-y-0 left-0 rounded-[3px] bg-[#3B82F6] transition-all"
-            :style="{ width: progressPercent + '%' }" />
-          <!-- Chapter markers -->
-          <span class="absolute top-[-0.5px] size-[5px] rounded-full bg-white/45" style="left: 9%;" />
-          <span class="absolute top-[-0.5px] size-[5px] rounded-full bg-white/45" style="left: 27%;" />
-          <span class="absolute top-[-0.5px] size-[5px] rounded-full bg-white/45" style="left: 46%;" />
-          <span class="absolute top-[-0.5px] size-[5px] rounded-full bg-white/45" style="left: 67%;" />
-          <span class="absolute top-[-0.5px] size-[5px] rounded-full bg-white/45" style="left: 82%;" />
-          <!-- Hover dots -->
-          <span class="absolute top-[-1px] size-[6px] rounded-full border border-[rgba(59,130,246,0.5)] bg-[#3B82F6]"
-            style="left: 11%;" />
-          <span class="absolute top-[-1px] size-[6px] rounded-full border border-[rgba(59,130,246,0.5)] bg-[#3B82F6]"
-            style="left: 34%;" />
-          <!-- Playhead -->
-          <div
-            class="absolute top-[-3px] size-[10px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.4)] transition-all group-hover:scale-125"
-            :style="{ left: `calc(${progressPercent}% - 5px)` }" />
-        </div>
+        <input type="range" min="0" :max="duration || 0" step="0.1" :value="currentTime" aria-label="影片進度"
+          class="h-1 w-full cursor-pointer appearance-none rounded-[3px] accent-[#3B82F6]"
+          :style="{ background: `linear-gradient(to right, #3B82F6 ${percent}%, rgba(255,255,255,0.25) ${percent}%)` }"
+          @input="seekTo(Number($event.target.value))" />
 
         <!-- Control bar -->
         <div class="flex items-center">
-          <!-- Left controls -->
-          <div class="flex items-center gap-0">
-            <!-- Play/Pause -->
-            <button
-              class="grid size-8 place-items-center rounded-[6px] text-white transition-colors duration-150 hover:bg-white/10">
-              <i class="fa-solid fa-play text-[11px]"></i>
-            </button>
-            <!-- Rewind 10 -->
-            <button
-              class="grid size-8 place-items-center rounded-[6px] text-white transition-colors duration-150 hover:bg-white/10">
-              <i class="fa-solid fa-backward text-[12px]"></i>
-            </button>
-            <!-- Forward 10 -->
-            <button
-              class="grid size-8 place-items-center rounded-[6px] text-white transition-colors duration-150 hover:bg-white/10">
-              <i class="fa-solid fa-forward text-[12px]"></i>
-            </button>
+          <button @click="togglePlay" class="ctrl" :aria-label="isPlaying ? '暫停' : '播放'">
+            <i class="fa-solid text-[11px]" :class="isPlaying ? 'fa-pause' : 'fa-play'"></i>
+          </button>
+          <button @click="seekTo(currentTime - 10)" class="ctrl" aria-label="倒退 10 秒">
+            <i class="fa-solid fa-backward text-[12px]"></i>
+          </button>
+          <button @click="seekTo(currentTime + 10)" class="ctrl" aria-label="快轉 10 秒">
+            <i class="fa-solid fa-forward text-[12px]"></i>
+          </button>
+          <button @click="toggleMute" class="ctrl" :aria-label="isMuted ? '取消靜音' : '靜音'">
+            <i class="fa-solid text-[12px]" :class="isMuted ? 'fa-volume-xmark' : 'fa-volume-high'"></i>
+          </button>
+          <span class="ml-2 font-mono text-[12px] text-white/70">
+            {{ formatDuration(currentTime) }} / {{ formatDuration(duration) }}
+          </span>
 
-            <!-- Volume -->
-            <button
-              class="grid size-8 place-items-center rounded-[6px] text-white transition-colors duration-150 hover:bg-white/10">
-              <i class="fa-solid fa-volume-high text-[12px]"></i>
-            </button>
-
-            <!-- Time -->
-            <span class="ml-2 font-mono text-[12px] text-[#666]">{{ currentTime }} / {{ totalTime }}</span>
-          </div>
-
-          <!-- Right controls -->
-          <div class="ml-auto flex items-center gap-0">
-            <!-- Subtitles -->
-            <button
-              class="grid size-8 place-items-center rounded-[6px] text-white transition-colors duration-150 hover:bg-white/10">
-              <i class="fa-solid fa-closed-captioning text-[12px]"></i>
-            </button>
-            <!-- Speed -->
-            <button
-              class="grid size-8 place-items-center rounded-[6px] text-[11px] font-bold text-white transition-colors duration-150 hover:bg-white/10">
-              1×
-            </button>
-            <!-- Fullscreen -->
-            <button
-              class="grid size-8 place-items-center rounded-[6px] text-white transition-colors duration-150 hover:bg-white/10">
-              <i class="fa-solid fa-expand text-[12px]"></i>
-            </button>
-          </div>
+          <button @click="cycleSpeed" class="ctrl ml-auto min-w-8 px-1 text-[11px] font-bold" aria-label="播放速度">
+            {{ speed }}×
+          </button>
+          <button @click="toggleFullscreen" class="ctrl" aria-label="全螢幕">
+            <i class="fa-solid fa-expand text-[12px]"></i>
+          </button>
         </div>
       </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.ctrl {
+  display: grid;
+  height: 32px;
+  min-width: 32px;
+  place-items: center;
+  border-radius: 6px;
+  color: #fff;
+  transition: background-color 150ms;
+}
+
+.ctrl:hover {
+  background-color: rgb(255 255 255 / 0.1);
+}
+</style>

@@ -1,8 +1,4 @@
 <script setup>
-import { useRouter } from 'vue-router'
-
-const router = useRouter()
-
 defineProps({
   status: { type: String, default: '進行中' },
   title: { type: String, default: '' },
@@ -13,11 +9,18 @@ defineProps({
   remainingChapters: { type: Number, default: 16 },
   progressPercent: { type: Number, default: 45 },
   estimatedHours: { type: String, default: '7.8' },
+  nextLabel: { type: String, default: '' },
+  owned: { type: Boolean, default: false },
+  inCart: { type: Boolean, default: false },
+  price: { type: String, default: '' },
+  description: { type: String, default: '' },
   sections: {
     type: Array,
     default: () => []
   }
 })
+
+const emit = defineEmits(['play', 'buy'])
 </script>
 
 <template>
@@ -49,15 +52,17 @@ defineProps({
           講師：{{ instructor }} · 共 {{ totalChapters }} 章 · 約 {{ totalHours }} 小時
         </p>
 
+        <p v-if="!owned" class="text-[14px] leading-[22px] text-white/70">{{ description }}</p>
+
         <!-- Progress stats -->
-        <div class="flex flex-wrap items-center gap-8">
+        <div v-if="owned" class="flex flex-wrap items-center gap-8">
           <span class="text-[13px] font-semibold text-white/85">已完成 {{ progressPercent }}%</span>
-          <span class="text-[13px] text-white/40">第 {{ completedChapters }} / {{ totalChapters }} 章</span>
+          <span class="text-[13px] text-white/40">{{ completedChapters }} / {{ totalChapters }} 章</span>
           <span class="text-[12px] font-semibold text-[#4ADE80]">還剩 {{ remainingChapters }} 章</span>
         </div>
 
         <!-- Progress bar with chapter dots -->
-        <div class="flex flex-col gap-2">
+        <div v-if="owned" class="flex flex-col gap-2">
           <div class="relative">
             <!-- Bar track -->
             <div class="h-2 w-full overflow-hidden rounded bg-white/10">
@@ -104,22 +109,34 @@ defineProps({
       <!-- Right side: CTA + estimated time -->
       <div class="flex flex-col items-center gap-[14px] pt-1 md:min-w-[140px]">
         <!-- Continue button -->
-        <button @click="router.push('/course/1/player')"
+        <button v-if="owned" @click="emit('play')"
           class="flex items-center gap-[10px] rounded-[14px] bg-[#2563EB] p-4 shadow-[0_8px_28px_rgba(37,99,235,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(37,99,235,0.45)] active:translate-y-0 cursor-pointer">
           <span class="grid size-9 place-items-center rounded-full bg-white/15">
             <i class="fa-solid fa-play text-[12px] text-white"></i>
           </span>
           <span class="flex flex-col items-start">
-            <span class="text-[15px] font-extrabold leading-[22.5px] tracking-[-0.3px] text-white">繼續播放</span>
-            <span class="text-[11px] font-medium text-white/65">從第 {{ completedChapters }} 章開始</span>
+            <span class="text-[15px] font-extrabold leading-[22.5px] tracking-[-0.3px] text-white">{{ !nextLabel ? '複習課程' : completedChapters ? '繼續播放' : '開始上課' }}</span>
+            <span class="text-[11px] font-medium text-white/65">{{ nextLabel ? `從 ${nextLabel} 開始` : '已完成全部章節' }}</span>
           </span>
         </button>
 
+        <!-- Not purchased yet -->
+        <template v-else>
+          <p class="text-[28px] font-black tracking-[-0.8px] text-white">{{ price }}</p>
+          <router-link v-if="inCart" :to="{ name: 'checkout' }"
+            class="rounded-[14px] bg-[#4A7C59] px-6 py-4 text-[15px] font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5">
+            ✓ 已加入，前往結帳
+          </router-link>
+          <button v-else @click="emit('buy')"
+            class="cursor-pointer rounded-[14px] bg-[#2563EB] px-6 py-4 text-[15px] font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5">
+            <i class="fa-solid fa-cart-plus mr-1 text-[13px]"></i> 加入購物車
+          </button>
+        </template>
+
         <!-- Estimated time -->
         <div class="w-full rounded-[10px] border border-white/10 bg-white/[0.07] p-4 text-center">
-          <p class="text-[10px] uppercase tracking-[0.6px] text-white/40">預估完課時間</p>
+          <p class="text-[10px] uppercase tracking-[0.6px] text-white/40">{{ owned ? '剩餘時數' : '課程時數' }}</p>
           <p class="text-[18px] font-black tracking-[-0.54px] text-white">{{ estimatedHours }} 小時</p>
-          <p class="text-[10px] text-white/35">按目前學習速度</p>
         </div>
       </div>
     </div>

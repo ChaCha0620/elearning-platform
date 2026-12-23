@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '../../composables/useAuth.js'
 import { useCart } from '../../composables/useCart.js'
+import { useLearningStore } from '../../stores/learning.js'
 
 const router = useRouter()
 
@@ -10,6 +11,7 @@ const props = defineProps({
   progress: { type: Number, default: 45 },
   userName: { type: String, default: 'L' },
   backLabel: { type: String, default: '返回個人主頁' },
+  showProgress: { type: Boolean, default: true },
   showBack: { type: Boolean, default: true },
   /** All notes data for the notes dropdown */
   allNotes: { type: Array, default: () => [] }
@@ -17,6 +19,7 @@ const props = defineProps({
 
 const { logout } = useAuth()
 const { cartCount } = useCart()
+const learning = useLearningStore()
 
 const showNotesPanel = ref(false)
 const showUserMenu = ref(false)
@@ -69,7 +72,7 @@ defineExpose({ showNotesPanel })
       <!-- Right: progress + notes + avatar -->
       <div class="flex items-center gap-4">
         <!-- Progress -->
-        <div class="flex items-center gap-[7px] rounded-lg border border-[#E5E7EB] px-[13px] py-[6px]">
+        <div v-if="showProgress" class="flex items-center gap-[7px] rounded-lg border border-[#E5E7EB] px-[13px] py-[6px]">
           <div class="h-[3px] w-[52px] rounded-full bg-[#E5E7EB]">
             <div class="h-full rounded-full bg-[#1B3A5C] transition-all duration-500"
               :style="{ width: progress + '%' }" />
@@ -134,7 +137,8 @@ defineExpose({ showNotesPanel })
           </div>
         </div>
         <!-- Shopping cart -->
-        <button class="relative text-[#1B3A5C] transition-colors duration-200 hover:text-[#2d5f97]">
+        <button aria-label="購物車" @click="router.push({ name: 'checkout' })"
+          class="relative text-[#1B3A5C] transition-colors duration-200 hover:text-[#2d5f97]">
           <i class="fa-solid fa-bag-shopping text-[20px]"></i>
           <span v-if="cartCount > 0"
             class="absolute -right-2 -top-2 flex size-[18px] items-center justify-center rounded-full bg-[#E74C3C] text-[10px] font-bold leading-none text-white shadow-sm">
@@ -176,8 +180,9 @@ defineExpose({ showNotesPanel })
                   </div>
                 </div>
                 <!-- Streak badge -->
-                <div class="mt-3 inline-flex rounded-md border border-[#F5D87A] bg-[#FFF9EC] px-[11px] py-[5px]">
-                  <span class="text-[11px] font-semibold text-[#92600A]">連續學習 7 天</span>
+                <div v-if="learning.currentStreak"
+                  class="mt-3 inline-flex rounded-md border border-[#F5D87A] bg-[#FFF9EC] px-[11px] py-[5px]">
+                  <span class="text-[11px] font-semibold text-[#92600A]">連續學習 {{ learning.currentStreak }} 天</span>
                 </div>
               </div>
 

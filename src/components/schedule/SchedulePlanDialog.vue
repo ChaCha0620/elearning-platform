@@ -1,11 +1,12 @@
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { getLessons } from '../../data/curriculum.js'
+import { useLearningStore } from '../../stores/learning.js'
 
 const props = defineProps({
   startStep: { type: Number, default: 1 },
-  savedTimeSlots: { type: Array, default: null },
-  savedSelectedCourseIds: { type: Array, default: () => [] },
-  savedBlockedSlots: { type: Array, default: () => [] }
+  /** 上次儲存的排課結果，編輯時用來還原 */
+  savedPlan: { type: Object, default: null }
 })
 
 const emit = defineEmits(['close', 'completed'])
@@ -129,221 +130,23 @@ const estimatedUnits = computed(() => Math.round(totalSelectedHours.value * 0.7)
 /* ═══════════════════════════════════
    Step 2 — 選擇課程
    ═══════════════════════════════════ */
-const courses = ref([
-  {
-    id: 1, title: 'React 進階：狀態管理與系統架構', tag: '前端開發', tagColor: '#1B3A5C',
-    instructor: '陳建宏', selected: false,
-    chapters: [
-      {
-        name: '第1章：React 回顧', sections: [
-          { name: '1.1 元件基礎複習', hours: 1, done: true },
-          { name: '1.2 JSX 進階語法', hours: 1, done: true },
-          { name: '1.3 Props 與 State', hours: 1, done: true }
-        ]
-      },
-      {
-        name: '第2章：進階元件模式', sections: [
-          { name: '2.1 Render Props', hours: 0.8, done: true },
-          { name: '2.2 HOC 模式', hours: 0.8, done: true },
-          { name: '2.3 Compound 模式', hours: 0.8, done: true }
-        ]
-      },
-      {
-        name: '第3章：Effect 與副作用', sections: [
-          { name: '3.1 useEffect 深入', hours: 0.5, done: true },
-          { name: '3.2 清除與競態', hours: 0.5, done: true },
-          { name: '3.3 自訂 Hook 初探', hours: 0.5, done: false }
-        ]
-      },
-      {
-        name: '第4章：Hooks 深探', sections: [
-          { name: '4.1 useReducer 實戰', hours: 1, done: false },
-          { name: '4.2 自定義 Hooks', hours: 1, done: false },
-          { name: '4.3 Hooks 效能優化', hours: 1, done: false }
-        ]
-      },
-      {
-        name: '第5章：Context API', sections: [
-          { name: '5.1 Context 基礎建立', hours: 0.8, done: false },
-          { name: '5.2 多層 Provider', hours: 0.8, done: false },
-          { name: '5.3 效能與拆分策略', hours: 0.8, done: false }
-        ]
-      },
-      {
-        name: '第6章：狀態管理架構', sections: [
-          { name: '6.1 Zustand 入門', hours: 0.6, done: false },
-          { name: '6.2 全域狀態設計', hours: 0.6, done: false },
-          { name: '6.3 大型架構實戰', hours: 0.7, done: false }
-        ]
-      }
-    ]
-  },
-  {
-    id: 2, title: 'UI/UX 概論與設計系統建構', tag: '設計', tagColor: '#1A5C3A',
-    instructor: '林曉涵', selected: false,
-    chapters: [
-      {
-        name: '第1章：設計思維基礎', sections: [
-          { name: '1.1 什麼是 UX', hours: 0.8, done: true },
-          { name: '1.2 設計思考流程', hours: 0.8, done: true },
-          { name: '1.3 用戶旅程地圖', hours: 0.9, done: true }
-        ]
-      },
-      {
-        name: '第2章：使用者研究', sections: [
-          { name: '2.1 質性研究方法', hours: 0.6, done: true },
-          { name: '2.2 量化分析入門', hours: 0.8, done: false },
-          { name: '2.3 研究報告撰寫', hours: 0.8, done: false }
-        ]
-      },
-      {
-        name: '第3章：資訊架構', sections: [
-          { name: '3.1 資訊分類法', hours: 0.8, done: false },
-          { name: '3.2 導覽結構設計', hours: 0.8, done: false },
-          { name: '3.3 Card Sorting', hours: 0.8, done: false }
-        ]
-      },
-      {
-        name: '第4章：互動設計原則', sections: [
-          { name: '4.1 回饋與可讀性', hours: 1, done: false },
-          { name: '4.2 微互動設計', hours: 1, done: false },
-          { name: '4.3 手勢與動態', hours: 0.8, done: false }
-        ]
-      },
-      {
-        name: '第5章：視覺設計語言', sections: [
-          { name: '5.1 色彩心理學', hours: 1, done: false },
-          { name: '5.2 字型與排版', hours: 1, done: false },
-          { name: '5.3 設計一致性', hours: 0.8, done: false }
-        ]
-      },
-      {
-        name: '第6章：設計系統建構', sections: [
-          { name: '6.1 Token 與變數', hours: 1, done: false },
-          { name: '6.2 元件庫規劃', hours: 1, done: false },
-          { name: '6.3 協作流程', hours: 0.8, done: false }
-        ]
-      }
-    ]
-  },
-  {
-    id: 3, title: 'TypeScript 全攻略：從零到型別大師', tag: '程式語言', tagColor: '#555',
-    instructor: '王俊傑', selected: false,
-    chapters: [
-      {
-        name: '第1章：TypeScript 入門', sections: [
-          { name: '1.1 環境建置', hours: 0.5, done: false },
-          { name: '1.2 基本語法', hours: 1, done: false },
-          { name: '1.3 編譯設定', hours: 1, done: false }
-        ]
-      },
-      {
-        name: '第2章：基本型別系統', sections: [
-          { name: '2.1 原始型別', hours: 1, done: false },
-          { name: '2.2 陣列與元組', hours: 1, done: false },
-          { name: '2.3 Enum 與 Literal', hours: 0.5, done: false }
-        ]
-      },
-      {
-        name: '第3章：進階型別', sections: [
-          { name: '3.1 Union / Intersection', hours: 1, done: false },
-          { name: '3.2 Type Guard', hours: 1, done: false },
-          { name: '3.3 Mapped Types', hours: 0.5, done: false }
-        ]
-      },
-      {
-        name: '第4章：泛型', sections: [
-          { name: '4.1 泛型函式', hours: 1, done: false },
-          { name: '4.2 泛型約束', hours: 1, done: false },
-          { name: '4.3 條件型別', hours: 1, done: false }
-        ]
-      },
-      {
-        name: '第5章：TS 與 React', sections: [
-          { name: '5.1 元件型別定義', hours: 1, done: false },
-          { name: '5.2 Hooks 型別', hours: 1, done: false },
-          { name: '5.3 Context 型別', hours: 0.5, done: false }
-        ]
-      },
-      {
-        name: '第6章：專案實戰', sections: [
-          { name: '6.1 全端型別共享', hours: 1, done: false },
-          { name: '6.2 API 型別安全', hours: 1, done: false },
-          { name: '6.3 大型專案配置', hours: 1, done: false }
-        ]
-      }
-    ]
-  },
-  {
-    id: 4, title: 'Figma 專業工作流與元件設計', tag: '設計工具', tagColor: '#7C3AED',
-    instructor: '張美怡', selected: false,
-    chapters: [
-      {
-        name: '第1章：Figma 基礎操作', sections: [
-          { name: '1.1 介面導覽', hours: 0.8, done: true },
-          { name: '1.2 圖形工具', hours: 0.8, done: true },
-          { name: '1.3 圖層管理', hours: 0.9, done: true }
-        ]
-      },
-      {
-        name: '第2章：Auto Layout', sections: [
-          { name: '2.1 排版原理', hours: 0.8, done: true },
-          { name: '2.2 巢狀佈局', hours: 0.8, done: true },
-          { name: '2.3 響應式設計', hours: 0.9, done: true }
-        ]
-      },
-      {
-        name: '第3章：元件與變數', sections: [
-          { name: '3.1 元件建立', hours: 0.8, done: true },
-          { name: '3.2 Variants', hours: 1, done: true },
-          { name: '3.3 Variables', hours: 1, done: true }
-        ]
-      },
-      {
-        name: '第4章：原型與互動', sections: [
-          { name: '4.1 互動觸發器', hours: 0.8, done: false },
-          { name: '4.2 動畫轉場', hours: 0.8, done: false },
-          { name: '4.3 Prototype 測試', hours: 0.8, done: false }
-        ]
-      },
-      {
-        name: '第5章：團隊協作流程', sections: [
-          { name: '5.1 分支管理', hours: 1, done: false },
-          { name: '5.2 開發交付', hours: 1, done: false },
-          { name: '5.3 Design Review', hours: 0.8, done: false }
-        ]
-      }
-    ]
-  }
-])
+const learning = useLearningStore()
+const palette = ['#1B3A5C', '#1A5C3A', '#7C3AED', '#B45309', '#0E7490', '#BE185D', '#3672B5', '#555555']
 
-function getCourseProgress(course) {
-  let total = 0, done = 0
-  for (const ch of course.chapters) {
-    for (const sec of ch.sections) {
-      total += sec.hours
-      if (sec.done) done += sec.hours
-    }
-  }
-  return total > 0 ? Math.round((done / total) * 100) : 0
-}
-
-function getCourseRemainHours(course) {
-  let h = 0
-  for (const ch of course.chapters) {
-    for (const sec of ch.sections) {
-      if (!sec.done) h += sec.hours
-    }
-  }
-  return Math.round(h * 10) / 10
-}
-
-const enrichedCourses = computed(() =>
-  courses.value.map(c => ({
-    ...c,
-    progress: getCourseProgress(c),
-    remainHours: getCourseRemainHours(c)
-  }))
+/* 可排的課程＝已購買且還沒上完的課程 */
+const courses = ref(
+  learning.enrolledCourses
+    .filter(c => c.status !== 'completed')
+    .map((c, i) => ({
+      id: c.id,
+      title: c.title,
+      tag: c.category,
+      tagColor: palette[i % palette.length],
+      instructor: c.instructor,
+      progress: c.progress,
+      remainHours: Math.round((c.totalHours - c.doneHours) * 10) / 10,
+      selected: false
+    }))
 )
 
 function toggleCourseSelection(id) {
@@ -351,7 +154,7 @@ function toggleCourseSelection(id) {
   if (c) c.selected = !c.selected
 }
 
-const selectedCourses = computed(() => enrichedCourses.value.filter(c => c.selected))
+const selectedCourses = computed(() => courses.value.filter(c => c.selected))
 
 const totalRemainHours = computed(() =>
   selectedCourses.value.reduce((sum, c) => sum + c.remainHours, 0)
@@ -368,20 +171,18 @@ const currentWeekOffset = ref(0)
 const courseWeights = ref({})
 
 // Restore saved state when opening in edit mode (startStep === 3)
-if (props.startStep === 3) {
-  if (props.savedTimeSlots) {
+if (props.startStep === 3 && props.savedPlan) {
+  const saved = props.savedPlan
+  if (saved.savedTimeSlots) {
     for (let d = 0; d < 7; d++) {
       for (const h of hours) {
-        timeSlots.value[d][h] = props.savedTimeSlots[d]?.[h] === true
+        timeSlots.value[d][h] = saved.savedTimeSlots[d]?.[h] === true
       }
     }
   }
-  if (props.savedSelectedCourseIds.length > 0) {
-    for (const c of courses.value) {
-      c.selected = props.savedSelectedCourseIds.includes(c.id)
-    }
-  }
-  blockedSlots.value = props.savedBlockedSlots.map(s => ({ ...s }))
+  for (const c of courses.value) c.selected = saved.savedSelectedCourseIds.includes(c.id)
+  blockedSlots.value = saved.savedBlockedSlots.map(s => ({ ...s }))
+  courseWeights.value = { ...saved.savedCourseWeights }
 }
 
 // 起始日為 2026/3/30（週一），依 weekOffset 推算每週日期
@@ -418,18 +219,31 @@ function isBlocked(dayIdx, hour) {
   return blockedSlots.value.some(s => s.dayIdx === dayIdx && s.hour === hour && s.weekOffset === currentWeekOffset.value)
 }
 
+/* 把未完成的章節依序裝進每格 1 小時的時段；一格可放多個短章節 */
+const SLOT_SECONDS = 3600 * 1.05
+
 function getUndoneSections(courseId) {
-  const course = courses.value.find(c => c.id === courseId)
-  if (!course) return []
-  const result = []
-  for (const ch of course.chapters) {
-    for (const sec of ch.sections) {
-      if (!sec.done) {
-        result.push({ courseId, chapter: ch.name, section: sec.name, hours: sec.hours })
-      }
+  const slots = []
+  let current = null
+  for (const lesson of getLessons(courseId)) {
+    if (learning.isLessonDone(courseId, lesson.no)) continue
+    if (!current || current.seconds + lesson.seconds > SLOT_SECONDS) {
+      current = { courseId, seconds: 0, lessons: [] }
+      slots.push(current)
     }
+    current.lessons.push(lesson)
+    current.seconds += lesson.seconds
   }
-  return result
+  return slots.map(({ lessons }) => {
+    const first = lessons[0]
+    const last = lessons.at(-1)
+    return {
+      courseId,
+      lessonNos: lessons.map(l => l.no),
+      chapter: first === last ? `${first.label} ${first.title}` : `${first.label} ~ ${last.label} ${first.moduleTitle}`,
+      section: first === last ? first.label : `${first.label}~${last.label}`
+    }
+  })
 }
 
 function isSlotAvailable(dayIdx, hour) {
@@ -441,10 +255,6 @@ function getBlockAt(dayIdx, hour) {
 }
 
 function getShortTitle(course) {
-  if (course.id === 1) return 'React 進階'
-  if (course.id === 2) return 'UI/UX 概論'
-  if (course.id === 3) return 'TypeScript'
-  if (course.id === 4) return 'Figma'
   return course.title.slice(0, 8)
 }
 
@@ -535,7 +345,7 @@ function smartSchedule() {
     const course = selected.find(c => c.id === courseId)
     manualBlocks.value.push({
       dayIdx, startHour: hour, span: 1, weekOffset: wk, courseId,
-      sectionKey: `${sec.courseId}:${sec.chapter}:${sec.section}`,
+      lessonNos: sec.lessonNos,
       title: course.title.length > 12 ? course.title.slice(0, 12) : course.title,
       shortTitle: getShortTitle(course), chapter: sec.chapter, section: sec.section,
       color: course.tagColor || '#1B3A5C',
@@ -620,7 +430,8 @@ function finish() {
     blocks: manualBlocks.value,
     savedTimeSlots: timeSlots.value.map(d => ({ ...d })),
     savedSelectedCourseIds: selectedCourses.value.map(c => c.id),
-    savedBlockedSlots: blockedSlots.value.map(s => ({ ...s }))
+    savedBlockedSlots: blockedSlots.value.map(s => ({ ...s })),
+    savedCourseWeights: { ...courseWeights.value }
   }
   emit('completed', result)
 }
@@ -833,13 +644,14 @@ function close() {
           <template v-else-if="currentStep === 2">
             <div class="flex-1 overflow-auto px-8 py-3">
               <p class="text-[10px] font-bold uppercase tracking-[0.9px] text-[#888]">你的已購課程（選擇要納入排程的課程）</p>
+              <p v-if="courses.length === 0" class="py-12 text-center text-[13px] text-[#888]">
+                目前沒有未完成的課程，先到「探索課程」選一門吧
+              </p>
               <div class="mt-3 flex flex-col gap-[10px]">
-                <div v-for="course in enrichedCourses" :key="course.id"
+                <div v-for="course in courses" :key="course.id"
                   class="flex items-center gap-3 overflow-hidden rounded-[14px] border pr-4 py-1 transition-all cursor-pointer"
-                  :class="course.selected
-                    ? 'border-[' + (course.tagColor || '#E5E7EB') + ']'
-                    : 'border-[#E5E7EB] bg-white'"
-                  :style="course.selected ? { borderColor: course.tagColor || '#E5E7EB', backgroundColor: course.tagColor ? (course.tagColor === '#1B3A5C' ? 'rgba(214,228,240,0.67)' : course.tagColor === '#1A5C3A' ? 'rgba(212,239,225,0.67)' : course.tagColor === '#7C3AED' ? 'rgba(224,212,247,0.67)' : 'rgba(230,230,230,0.67)') : '#fff' } : {}"
+                  :class="course.selected ? '' : 'border-[#E5E7EB] bg-white'"
+                  :style="course.selected ? { borderColor: course.tagColor || '#E5E7EB', backgroundColor: course.tagColor + '2B' } : {}"
                   @click="toggleCourseSelection(course.id)">
                   <!-- Left bar -->
                   <div class="h-[90px] w-1 shrink-0 rounded-l-[14px]"

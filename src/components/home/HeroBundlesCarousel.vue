@@ -5,7 +5,7 @@ import { useCart } from '../../composables/useCart'
 import { bundles } from '../../data/bundles.js'
 
 const router = useRouter()
-const { addToCart, isInCart } = useCart()
+const { addToCart, isInCart, isOwned } = useCart()
 
 const props = defineProps({
   autoPlay: { type: Boolean, default: true },
@@ -61,15 +61,11 @@ function addBundleToCart(b) {
   const disc = b.discountPercent / 100
   b.courses.forEach(c => {
     if (!isInCart(c.id)) {
-      addToCart(c.id, {
-        id: c.id, title: c.title,
-        price: Math.round(c.price * (1 - disc)),
-        originalPrice: c.price, image: '',
-      })
+      addToCart(c.id, { price: Math.round(c.price * (1 - disc)) })
     }
   })
 }
-function allInCart(b) { return b.courses.every(c => isInCart(c.id)) }
+function allInCart(b) { return b.courses.every(c => isInCart(c.id) || isOwned(c.id)) }
 function fmt(n) { return 'NT$' + n.toLocaleString() }
 </script>
 

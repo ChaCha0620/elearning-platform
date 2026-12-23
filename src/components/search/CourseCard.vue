@@ -16,8 +16,9 @@ const props = defineProps({
 
 const emit = defineEmits(['toggle', 'prereq'])
 
-const { isInCart } = useCart()
+const { isInCart, isOwned } = useCart()
 
+const owned = computed(() => isOwned(props.course.id))
 const added = computed(() => isInCart(props.course.id))
 const actionVariant = computed(() => (added.value ? 'green' : 'navy'))
 
@@ -50,7 +51,7 @@ function handleClick() {
 <template>
   <article
     class="group overflow-hidden rounded-[14px] border border-[#E4E6EA] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-lg">
-    <div class="relative h-40 overflow-hidden">
+    <router-link :to="{ name: 'courseDetail', params: { id: course.id } }" class="relative block h-40 overflow-hidden">
       <img :src="course.image" :alt="course.title"
         class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
       <div class="absolute left-3 top-3 flex flex-wrap gap-1.5">
@@ -79,10 +80,14 @@ function handleClick() {
       <div v-else-if="course.isNew" class="absolute right-3 top-3">
         <span class="rounded bg-[#10B981] px-2 py-1 text-[10px] font-bold text-white shadow-sm">✨ 新課</span>
       </div>
-    </div>
+    </router-link>
 
     <div class="space-y-3 px-[18px] pb-[18px] pt-[17px]">
-      <h4 class="line-clamp-1 text-[15px] font-extrabold leading-[19.5px] text-[#111111]">{{ course.title }}</h4>
+      <h4 class="line-clamp-1 text-[15px] font-extrabold leading-[19.5px] text-[#111111]">
+        <router-link :to="{ name: 'courseDetail', params: { id: course.id } }" class="hover:text-[#3672B5]">
+          {{ course.title }}
+        </router-link>
+      </h4>
       <p class="line-clamp-1 text-xs leading-[18.6px] text-[#555555]">{{ course.description }}</p>
       <div v-if="course.tags && course.tags.length" class="flex flex-wrap gap-1.5">
         <span v-for="tag in course.tags" :key="tag"
@@ -102,7 +107,11 @@ function handleClick() {
 
       <div class="flex items-center justify-between pt-1">
         <p class="text-[30px] font-black leading-[1] tracking-[-0.6px] text-[#111111]">{{ course.price }}</p>
-        <BaseButton :label="added ? '✓ 已加入' : '+ 加入'" :variant="actionVariant" size="sm" @click="handleClick" />
+        <router-link v-if="owned" :to="{ name: 'courseDetail', params: { id: course.id } }"
+          class="inline-flex h-9 items-center rounded-[8px] border border-[#E5E7EB] px-4 text-xs font-semibold text-[#555] transition-colors hover:bg-[#F8F9FA]">
+          已購買，去上課
+        </router-link>
+        <BaseButton v-else :label="added ? '✓ 已加入' : '+ 加入'" :variant="actionVariant" size="sm" @click="handleClick" />
       </div>
     </div>
   </article>

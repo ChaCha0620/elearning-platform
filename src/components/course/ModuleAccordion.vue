@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import LessonRow from './LessonRow.vue'
 
 const props = defineProps({
@@ -11,7 +11,10 @@ const props = defineProps({
   defaultOpen: { type: Boolean, default: false }
 })
 
+const emit = defineEmits(['select'])
+
 const isOpen = ref(props.defaultOpen)
+watch(() => props.defaultOpen, (open) => { isOpen.value = open })
 
 function toggle() {
   isOpen.value = !isOpen.value
@@ -77,7 +80,7 @@ const borderClass = {
     <!-- Lessons (collapsible) -->
     <div v-show="isOpen" class="border-t border-[#F0F2F5] px-5 pb-3 pt-3">
       <div class="flex flex-col gap-1">
-        <LessonRow v-for="(lesson, i) in lessons" :key="i" v-bind="lesson" />
+        <LessonRow v-for="(lesson, i) in lessons" :key="i" v-bind="lesson" @select="emit('select', $event)" />
       </div>
 
       <!-- Completed banner -->

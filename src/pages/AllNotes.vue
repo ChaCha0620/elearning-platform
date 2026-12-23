@@ -2,57 +2,31 @@
 import { ref, computed } from 'vue'
 import HeaderLoggedIn from '../components/common/HeaderLoggedIn.vue'
 import Footer from '../components/common/Footer.vue'
+import { courseIdsWithNotes, getCourseExtras } from '../data/courseExtras.js'
+import { useLearningStore } from '../stores/learning.js'
 
-// ─── 所有已購課程的筆記資料 ───
-const courseNotes = [
-  {
-    courseId: 1,
-    courseTitle: 'React 進階：Hooks 與狀態管理',
-    courseColor: '#3672B5',
-    icon: '⚛',
-    progress: 45,
-    notes: [
-      { time: '03:45', color: 'bg-[#1B3A5C]', text: 'useEffect 的依賴寫法要避免 object reference 陷阱', chapter: '章節 2-2 · useContext 深度整合' },
-      { time: '11:20', color: 'bg-[#5B3FA8]', text: 'Context 穿透多層元件時需注意重渲染效能問題', chapter: '章節 2-1 · Context 的設計哲學' },
-      { time: '05:32', color: 'bg-[#1B3A5C]', text: 'React 渲染機制：Virtual DOM diff 演算法', chapter: '章節 1-1 · React 渲染機制回顧' },
-      { time: '14:10', color: 'bg-[#1B3A5C]', text: 'useCallback 和 useMemo 的使用時機差異', chapter: '章節 1-2 · Hooks 使用規則' },
-      { time: '08:55', color: 'bg-[#5B3FA8]', text: 'Provider 巢狀層級過深會造成不必要的重渲染', chapter: '章節 2-1 · Context 的設計哲學' }
-    ]
-  },
-  {
-    courseId: 2,
-    courseTitle: 'UI/UX 設計概論',
-    courseColor: '#E67E22',
-    icon: '🎨',
-    progress: 20,
-    notes: [
-      { time: '02:18', color: 'bg-[#E67E22]', text: '設計系統的一致性原則：色彩、間距、字級要統一', chapter: '章節 1-1 · 設計系統基礎' },
-      { time: '07:30', color: 'bg-[#E67E22]', text: '可用性測試應在原型階段就開始進行', chapter: '章節 1-3 · 可用性測試入門' },
-      { time: '15:42', color: 'bg-[#E67E22]', text: '情緒板（Mood Board）有助於統一視覺方向', chapter: '章節 2-1 · 視覺設計流程' }
-    ]
-  },
-  {
-    courseId: 3,
-    courseTitle: 'JavaScript 核心觀念',
-    courseColor: '#1A5C3A',
-    icon: '📜',
-    progress: 68,
-    notes: [
-      { time: '06:10', color: 'bg-[#1A5C3A]', text: '閉包（Closure）保留外層函式的作用域鏈', chapter: '章節 3-1 · 閉包與作用域' },
-      { time: '09:45', color: 'bg-[#1A5C3A]', text: 'Promise.all 會在任一失敗時直接 reject，注意錯誤處理', chapter: '章節 4-2 · 非同步程式設計' }
-    ]
-  }
-]
+const learning = useLearningStore()
+
+// ─── 已購課程的筆記，課名與進度取自學習紀錄 ───
+const courseNotes = computed(() =>
+  courseIdsWithNotes
+    .map((id) => learning.enrolledCourse(id))
+    .filter(Boolean)
+    .map((c) => {
+      const { icon, color, notes } = getCourseExtras(c.id)
+      return { courseId: c.id, courseTitle: c.title, courseColor: color, icon, progress: c.progress, notes }
+    })
+)
 
 const searchQuery = ref('')
 const activeCourseId = ref(null)
 
-const totalNotes = computed(() => courseNotes.reduce((sum, c) => sum + c.notes.length, 0))
+const totalNotes = computed(() => courseNotes.value.reduce((sum, c) => sum + c.notes.length, 0))
 
 const filteredCourses = computed(() => {
   let courses = activeCourseId.value
-    ? courseNotes.filter(c => c.courseId === activeCourseId.value)
-    : courseNotes
+    ? courseNotes.value.filter(c => c.courseId === activeCourseId.value)
+    : courseNotes.value
   if (searchQuery.value.trim()) {
     const q = searchQuery.value.trim().toLowerCase()
     courses = courses.map(c => ({

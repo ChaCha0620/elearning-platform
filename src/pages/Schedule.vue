@@ -1,20 +1,19 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import HeaderLoggedIn from '../components/common/HeaderLoggedIn.vue'
 import Footer from '../components/common/Footer.vue'
 import ScheduleSidebar from '../components/schedule/ScheduleSidebar.vue'
 import ScheduleHero from '../components/schedule/ScheduleHero.vue'
 import ScheduleCalendar from '../components/schedule/ScheduleCalendar.vue'
 import SchedulePlanDialog from '../components/schedule/SchedulePlanDialog.vue'
+import { useScheduleStore } from '../stores/schedule.js'
+import { useLearningStore } from '../stores/learning.js'
 
 /* ── Plan dialog ── */
 const isPlanDialogOpen = ref(false)
-const planResult = ref(null)
-
-// Saved state for edit mode re-entry
-const savedTimeSlots = ref(null)
-const savedSelectedCourseIds = ref([])
-const savedBlockedSlots = ref([])
+const schedule = useScheduleStore()
+const learning = useLearningStore()
+const planResult = computed(() => schedule.plan)
 
 const hasSchedule = computed(() => planResult.value != null)
 
@@ -28,7 +27,7 @@ const heroDescription = computed(() => {
   if (courseTitles.length === 1) {
     return `本週目標：完成 ${courseTitles[0]} 課程進度`
   }
-  return `本週目標：完成 ${courseTitles[0]} + ${courseTitles[1]} 概論複習`
+  return `本週目標：完成 ${courseTitles[0]} + ${courseTitles[1]}`
 })
 
 // Dynamic study hours — sum current week block hours
@@ -126,7 +125,8 @@ function buildCalendarFromBlocks(allBlocks, weekOff) {
     title: b.title || b.shortTitle,
     chapter: b.chapter || '',
     timeRange: b.timeRange,
-    color: b.color
+    color: b.color,
+    done: b.lessonNos.every(no => learning.isLessonDone(b.courseId, no))
   }))
   const seen = new Set()
   legends.value = blocks.filter(b => {
@@ -138,34 +138,20 @@ function buildCalendarFromBlocks(allBlocks, weekOff) {
 }
 
 function onPlanCompleted(result) {
-  planResult.value = result
+  schedule.savePlan(result)
   isPlanDialogOpen.value = false
-  // Save state for edit mode
-  savedTimeSlots.value = result.savedTimeSlots || null
-  savedSelectedCourseIds.value = result.savedSelectedCourseIds || []
-  savedBlockedSlots.value = result.savedBlockedSlots || []
-  // Show first week on calendar
   calendarWeekOffset.value = 0
-  if (result && result.blocks && result.blocks.length > 0) {
-    buildCalendarFromBlocks(result.blocks, 0)
-  }
 }
 
 function calendarPrevWeek() {
   if (calendarWeekOffset.value > 0) {
     calendarWeekOffset.value--
-    if (planResult.value && planResult.value.blocks) {
-      buildCalendarFromBlocks(planResult.value.blocks, calendarWeekOffset.value)
-    }
   }
 }
 
 function calendarNextWeek() {
   if (calendarWeekOffset.value < calendarTotalWeeks.value - 1) {
     calendarWeekOffset.value++
-    if (planResult.value && planResult.value.blocks) {
-      buildCalendarFromBlocks(planResult.value.blocks, calendarWeekOffset.value)
-    }
   }
 }
 
@@ -181,6 +167,11 @@ const courseBlocks = ref([])
 
 const legends = ref([])
 
+/* 進頁面時還原儲存的課表；換週或重新排課時重畫 */
+watch([planResult, calendarWeekOffset], () => {
+  buildCalendarFromBlocks(planResult.value?.blocks || [], calendarWeekOffset.value)
+}, { immediate: true })
+
 
 </script>
 
@@ -192,15 +183,15 @@ const legends = ref([])
     <!-- Body: sidebar + content -->
     <div class="flex pt-20">
       <!-- Sidebar -->
-      <ScheduleSidebar userName="小凌" :streakDays="7" activeItem="我的課表" />
+      <ScheduleSidebar userName="小凌" activeItem="我的課表" />
 
       <!-- Main content -->
       <main class="ml-[260px] flex-1 px-16 py-5">
         <div class="mx-auto flex max-w-[1120px] flex-col gap-5">
           <!-- Hero -->
           <ScheduleHero :weekLabel="weekLabel" title="你的本週學習排程" :description="heroDescription"
-            :studyHours="heroStudyHours" :studyGoal="heroStudyGoal" :completedUnits="12" unitsNote="本月累計"
-            :streakDays="7" :hasSchedule="hasSchedule" @plan="openDialog" />
+            :studyHours="heroStudyHours" :studyGoal="heroStudyGoal" :completedUnits="learning.completedThisMonth" unitsNote="本月累計"
+            :streakDays="learning.currentStreak" :hasSchedule="hasSchedule" @plan="openDialog" />
 
           <!-- Tip banner -->
           <div v-if="showTip && hasSchedule"
@@ -224,8 +215,7 @@ const legends = ref([])
     </div>
 
     <!-- Plan Dialog -->
-    <SchedulePlanDialog v-if="isPlanDialogOpen" :startStep="dialogStartStep" :savedTimeSlots="savedTimeSlots"
-      :savedSelectedCourseIds="savedSelectedCourseIds" :savedBlockedSlots="savedBlockedSlots"
+    <SchedulePlanDialog v-if="isPlanDialogOpen" :startStep="dialogStartStep" :savedPlan="planResult"
       @close="isPlanDialogOpen = false" @completed="onPlanCompleted" />
 
     <!-- Plan result banner -->

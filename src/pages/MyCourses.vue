@@ -4,15 +4,16 @@ import { useRouter } from 'vue-router'
 import HeaderLoggedIn from '../components/common/HeaderLoggedIn.vue'
 import Footer from '../components/common/Footer.vue'
 import ScheduleSidebar from '../components/schedule/ScheduleSidebar.vue'
-import { purchasedCourses } from '../data/coursesHistory.js'
+import { useLearningStore } from '../stores/learning.js'
 
 const router = useRouter()
+const learning = useLearningStore()
 
-/* 把共用假資料映射成已購課程頁需要的格式 */
+/* 把學習紀錄映射成已購課程頁需要的格式 */
 const statusMap = { completed: '已完成', 'in-progress': '進行中', 'not-started': '尚未開始' }
 
 const courses = computed(() =>
-  purchasedCourses.map((c) => ({
+  learning.enrolledCourses.map((c) => ({
     id: c.id,
     title: c.title,
     instructor: c.instructor,
@@ -37,7 +38,7 @@ function goToCourse(course) {
     <!-- Body: sidebar + content -->
     <div class="flex pt-20">
       <!-- Sidebar -->
-      <ScheduleSidebar userName="小凌" :streakDays="7" activeItem="已購課程" />
+      <ScheduleSidebar userName="小凌" activeItem="已購課程" />
 
       <!-- Main content -->
       <main class="ml-[260px] flex-1 px-16 py-9">
@@ -91,7 +92,7 @@ function goToCourse(course) {
                 <!-- CTA -->
                 <button
                   class="mt-4 w-full rounded-lg bg-[#F8F9FA] py-2 text-sm font-medium text-[#3672B5] transition-all duration-200 hover:bg-[#EDF2F7]">
-                  繼續學習 →
+                  {{ { 已完成: '複習課程', 尚未開始: '開始學習' }[course.status] || '繼續學習' }} →
                 </button>
               </div>
             </div>

@@ -1,13 +1,17 @@
 <script setup>
-const props = defineProps({
+defineProps({
   courseTitle: { type: String, default: '' },
   progressPercent: { type: Number, default: 0 },
+  /** 正在播放的章節流水號 */
+  activeNo: { type: Number, default: 0 },
   sections: {
     type: Array,
     default: () => []
-    /* section: { title, completedCount, totalCount, lessons: [{ id, label, title, duration, status: 'done'|'current'|'locked' }] } */
+    /* section: { title, completedCount, totalCount, lessons: [{ no, label, title, duration, status: 'done'|'current'|'locked' }] } */
   }
 })
+
+const emit = defineEmits(['select'])
 </script>
 
 <template>
@@ -38,11 +42,14 @@ const props = defineProps({
         </div>
         <!-- Lessons -->
         <ul>
-          <li v-for="lesson in section.lessons" :key="lesson.id"
-            class="flex cursor-pointer items-center gap-3 border-b border-[#F7F7F7] px-5 py-[10px] transition-colors duration-150 hover:bg-[#F0F4F8]"
+          <li v-for="lesson in section.lessons" :key="lesson.no"
+            @click="lesson.status !== 'locked' && emit('select', lesson.no)"
+            :title="lesson.status === 'locked' ? '完成前面的章節後解鎖' : ''"
+            class="flex items-center gap-3 border-b border-[#F7F7F7] px-5 py-[10px] transition-colors duration-150"
             :class="{
-              'border-l-[3px] border-l-[#1B3A5C] bg-[#EEF2F7] pl-[17px]': lesson.status === 'current',
-              'opacity-50': lesson.status === 'locked'
+              'border-l-[3px] border-l-[#1B3A5C] bg-[#EEF2F7] pl-[17px]': lesson.no === activeNo,
+              'cursor-pointer hover:bg-[#F0F4F8]': lesson.status !== 'locked',
+              'cursor-not-allowed opacity-50': lesson.status === 'locked'
             }">
             <!-- Status icon -->
             <span v-if="lesson.status === 'done'"
@@ -56,7 +63,7 @@ const props = defineProps({
             <div class="min-w-0 flex-1">
               <p class="text-[11px] text-[#888]">{{ lesson.label }}</p>
               <p class="truncate text-[12px]"
-                :class="lesson.status === 'current' ? 'font-bold text-[#1B3A5C]' : 'font-medium text-[#333]'">
+                :class="lesson.no === activeNo ? 'font-bold text-[#1B3A5C]' : 'font-medium text-[#333]'">
                 {{ lesson.title }}
               </p>
             </div>

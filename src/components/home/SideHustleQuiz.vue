@@ -2,11 +2,23 @@
 import { ref, computed, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCart } from '../../composables/useCart'
+import { getCourse } from '../../data/courses.js'
 
 const router = useRouter()
 
 const emit = defineEmits(['close'])
-const { addToCart, isInCart, cartCount } = useCart()
+const { addToCart, isInCart, isOwned, cartCount } = useCart()
+
+/* 組合包只寫課程 id，課名與價格取自課程目錄 */
+function withCatalogPrices(bundle) {
+  const courses = bundle.courses.map((c) => {
+    const { title, priceValue } = getCourse(c.id)
+    return { ...c, title, price: priceValue }
+  })
+  const originalTotal = courses.reduce((sum, c) => sum + c.price, 0)
+  const discountPrice = Math.round(originalTotal * (1 - bundle.discountPercent / 100))
+  return { ...bundle, courses, originalTotal, discountPrice }
+}
 
 /* ══ State ══ */
 const showLeaveModal = ref(false)
@@ -317,19 +329,17 @@ const careerPaths = computed(() => {
       { step: 3, title: 'UI 設計實戰', desc: '設計系統建立、元件庫開發與響應式設計', duration: '4 週', icon: 'fa-solid fa-layer-group' },
       { step: 4, title: '作品集衝刺', desc: '完成 2-3 個完整專案並建立個人品牌', duration: '3 週', icon: 'fa-solid fa-trophy' }
     ],
-    bundle: {
+    bundle: withCatalogPrices({
       name: 'UI/UX 設計師養成組合包',
       subtitle: '4 堂精選課程 · 來自「UI/UX 設計」學習路徑',
-      originalTotal: 7760,
-      discountPrice: 5432,
       discountPercent: 30,
       courses: [
-        { id: 11, title: 'UI/UX 設計基礎概論', price: 790, desc: '使用者研究、設計原則與 Figma 入門', image: 'https://placehold.co/400x200/1e1b4b/c4b5fd?text=UI%2FUX+基礎' },
-        { id: 12, title: 'Figma 介面設計入門', price: 690, desc: '從零學會 Figma，掌握 Auto Layout、元件與設計規範', image: 'https://placehold.co/400x200/312e81/a5b4fc?text=Figma' },
-        { id: 14, title: '互動原型與 Usability Testing', price: 1990, desc: '使用 Figma Prototype 建立互動流程，規劃與執行易用性測試', image: 'https://placehold.co/400x200/3b0764/d8b4fe?text=Prototype' },
-        { id: 17, title: '實戰：App 重新設計專案', price: 4290, desc: '從用戶訪談、競品分析到高保真原型，完整走過產品設計流程', image: 'https://placehold.co/400x200/581c87/f0abfc?text=App+Redesign' }
+        { id: 11, desc: '使用者研究、設計原則與 Figma 入門', image: 'https://placehold.co/400x200/1e1b4b/c4b5fd?text=UI%2FUX+基礎' },
+        { id: 12, desc: '從零學會 Figma，掌握 Auto Layout、元件與設計規範', image: 'https://placehold.co/400x200/312e81/a5b4fc?text=Figma' },
+        { id: 14, desc: '使用 Figma Prototype 建立互動流程，規劃與執行易用性測試', image: 'https://placehold.co/400x200/3b0764/d8b4fe?text=Prototype' },
+        { id: 17, desc: '從用戶訪談、競品分析到高保真原型，完整走過產品設計流程', image: 'https://placehold.co/400x200/581c87/f0abfc?text=App+Redesign' }
       ]
-    }
+    })
   }
 
   const fePath = {
@@ -358,19 +368,17 @@ const careerPaths = computed(() => {
       { step: 3, title: '進階開發技能', desc: '狀態管理、API 串接與效能優化', duration: '3 週', icon: 'fa-solid fa-rocket' },
       { step: 4, title: '實戰專案與面試', desc: '完成 2-3 個作品並準備技術面試', duration: '3 週', icon: 'fa-solid fa-briefcase' }
     ],
-    bundle: {
+    bundle: withCatalogPrices({
       name: '前端工程師養成組合包',
       subtitle: '4 堂精選課程 · 來自「前端開發」學習路徑',
-      originalTotal: 9160,
-      discountPrice: 6412,
       discountPercent: 30,
       courses: [
-        { id: 2, title: 'JavaScript 核心語法與非同步', price: 990, desc: 'ES6+、Promise、async/await 與模組化開發', image: 'https://placehold.co/400x200/1f2937/fde68a?text=JavaScript' },
-        { id: 3, title: 'React 基礎與元件開發', price: 890, desc: 'JSX 語法、元件生命週期、Props 與 State 管理', image: 'https://placehold.co/400x200/020617/86efac?text=React' },
-        { id: 5, title: 'React 狀態管理與系統架構', price: 2490, desc: 'Context、Zustand、效能優化與大型架構實戰', image: 'https://placehold.co/400x200/111827/22d3ee?text=React+State' },
-        { id: 8, title: '實戰：電商平台全端開發', price: 4790, desc: '從零打造完整電商系統——商品展示、購物車、結帳與後台管理', image: 'https://placehold.co/400x200/172554/c4b5fd?text=E-Commerce' }
+        { id: 2, desc: 'ES6+、Promise、async/await 與模組化開發', image: 'https://placehold.co/400x200/1f2937/fde68a?text=JavaScript' },
+        { id: 3, desc: 'JSX 語法、元件生命週期、Props 與 State 管理', image: 'https://placehold.co/400x200/020617/86efac?text=React' },
+        { id: 5, desc: 'Context、Zustand、效能優化與大型架構實戰', image: 'https://placehold.co/400x200/111827/22d3ee?text=React+State' },
+        { id: 8, desc: '從零打造完整電商系統——商品展示、購物車、結帳與後台管理', image: 'https://placehold.co/400x200/172554/c4b5fd?text=E-Commerce' }
       ]
-    }
+    })
   }
 
   /* Sort by match: highest first */
@@ -525,19 +533,13 @@ function addBundleToCart() {
   const path = currentPath.value
   const discount = path.bundle.discountPercent / 100
   path.bundle.courses.forEach(c => {
-    addToCart(c.id, {
-      id: c.id,
-      title: c.title,
-      price: Math.round(c.price * (1 - discount)),
-      originalPrice: c.price,
-      image: c.image
-    })
+    addToCart(c.id, { price: Math.round(c.price * (1 - discount)) })
   })
   bundleAdded.value = true
 }
 
 const allBundleInCart = computed(() => {
-  return currentPath.value.bundle.courses.every(c => isInCart(c.id))
+  return currentPath.value.bundle.courses.every(c => isInCart(c.id) || isOwned(c.id))
 })
 </script>
 

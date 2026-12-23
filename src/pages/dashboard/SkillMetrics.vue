@@ -3,7 +3,12 @@ import { ref, computed, onMounted, nextTick } from 'vue'
 import HeaderLoggedIn from '../../components/common/HeaderLoggedIn.vue'
 import Footer from '../../components/common/Footer.vue'
 import ScheduleSidebar from '../../components/schedule/ScheduleSidebar.vue'
-import { purchasedCourses, pathSkills, pathTargets, coursePathImpact } from '../../data/coursesHistory.js'
+import { pathSkills, pathTargets, coursePathImpact } from '../../data/skills.js'
+import { getCourse } from '../../data/courses.js'
+import { useLearningStore } from '../../stores/learning.js'
+
+/* 已購課程與進度一律讀學習紀錄，完成章節後分數會跟著變 */
+const learning = useLearningStore()
 
 /* ── 動畫控制 ── */
 const animated = ref(false)
@@ -29,7 +34,7 @@ const currentPathScores = computed(() => {
   const totals = {}
   for (const d of dims) totals[d.key] = 0
 
-  purchasedCourses.forEach((c) => {
+  learning.enrolledCourses.forEach((c) => {
     const impact = coursePathImpact[c.id]?.[path]
     if (!impact) return
     const weight = c.progress / 100
@@ -81,18 +86,18 @@ const pathMastery = computed(() => {
 
 /* ── KPI 數值 ── */
 const completedCount = computed(
-  () => purchasedCourses.filter((c) => c.status === 'completed').length
+  () => learning.enrolledCourses.filter((c) => c.status === 'completed').length
 )
 const inProgressCount = computed(
-  () => purchasedCourses.filter((c) => c.status === 'in-progress').length
+  () => learning.enrolledCourses.filter((c) => c.status === 'in-progress').length
 )
 const totalHours = computed(() =>
-  purchasedCourses.reduce((sum, c) => sum + c.totalHours, 0)
+  Math.round(learning.enrolledCourses.reduce((sum, c) => sum + c.doneHours, 0) * 10) / 10
 )
 
 /* ── 進行中課程（與選定路徑相關） ── */
 const pathInProgressCourses = computed(() =>
-  purchasedCourses
+  learning.enrolledCourses
     .filter((c) => {
       if (c.status !== 'in-progress') return false
       const impact = coursePathImpact[c.id]?.[selectedPath.value]
@@ -107,7 +112,7 @@ const pathInProgressCourses = computed(() =>
       const dimDef = pathSkills[selectedPath.value].dimensions.find((d) => d.key === maxKey)
       return {
         ...c,
-        remainHours: Math.round((1 - c.progress / 100) * c.totalHours * 10) / 10,
+        remainHours: Math.round((c.totalHours - c.doneHours) * 10) / 10,
         topSkillKey: maxKey,
         topSkillLabel: dimDef ? dimDef.label : maxKey,
       }
@@ -131,7 +136,7 @@ function getSmartAdvice(subSkillKey) {
   const target = pathTargets[path][subSkillKey] || 0
   const gap = Math.max(target - current, 0)
 
-  const related = purchasedCourses.filter((c) => {
+  const related = learning.enrolledCourses.filter((c) => {
     const impact = coursePathImpact[c.id]?.[path]
     return impact && (impact[subSkillKey] || 0) >= 5
   })
@@ -150,7 +155,7 @@ function getSmartAdvice(subSkillKey) {
     const gain = Math.round(impactVal * remainWeight)
     if (gain > 0) {
       potentialGain += gain
-      gainDetails.push({ title: c.title, gain, remainHours: Math.round((1 - c.progress / 100) * c.totalHours * 10) / 10 })
+      gainDetails.push({ title: c.title, gain, remainHours: Math.round((c.totalHours - c.doneHours) * 10) / 10 })
     }
   })
 
@@ -204,50 +209,50 @@ function getSmartAdvice(subSkillKey) {
 function getEstimatedImpact(courseId, subSkillKey) {
   const path = selectedPath.value
   const impactVal = coursePathImpact[courseId]?.[path]?.[subSkillKey] || 0
-  const course = purchasedCourses.find((c) => c.id === courseId)
+  const course = learning.enrolledCourses.find((c) => c.id === courseId)
   if (!course) return 0
   const remainWeight = (100 - course.progress) / 100
   return Math.round(impactVal * remainWeight)
 }
 
-/* ── 未購買的推薦課程（對齊 SearchCourses 課程 ID 與定價） ── */
+/* ── 未購買的推薦課程（課名、價格、縮圖取自課程目錄） ── */
 const unpurchasedRecommendations = {
   frontendDev: [
-    { id: 23, title: 'Vue 進階：Composition API 與 Pinia', level: '進階', price: 'NT$1,990', thumb: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400&h=225&fit=crop', reason: '你已具備前端基礎，Vue 進階可拓展框架廣度' },
-    { id: 24, title: 'Next.js 全端框架開發', level: '進階', price: 'NT$2,490', thumb: 'https://images.unsplash.com/photo-1618477388954-7852f32655ec?w=400&h=225&fit=crop', reason: '結合 React 經驗，邁向全端開發' },
-    { id: 6, title: '前端效能優化與部署', level: '進階', price: 'NT$2,290', thumb: 'https://images.unsplash.com/photo-1593720213428-28a5b9e94613?w=400&h=225&fit=crop', reason: '強化部署與效能調校，補齊上線能力' },
+    { id: 23, reason: '你已具備前端基礎，Vue 進階可拓展框架廣度' },
+    { id: 24, reason: '結合 React 經驗，邁向全端開發' },
+    { id: 6, reason: '強化部署與效能調校，補齊上線能力' },
   ],
   backendDev: [
-    { id: 44, title: 'SQL 資料庫設計與查詢', level: '基礎', price: 'NT$890', thumb: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=400&h=225&fit=crop', reason: '搭配 Node.js 學習，補強資料層知識' },
-    { id: 45, title: 'RESTful API 設計原則', level: '基礎', price: 'NT$790', thumb: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=400&h=225&fit=crop', reason: '建立 API 設計標準，提升後端開發品質' },
-    { id: 46, title: '驗證與授權：JWT、OAuth 2.0', level: '進階', price: 'NT$1,790', thumb: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=400&h=225&fit=crop', reason: '完成基礎後的下一步，學習安全認證機制' },
+    { id: 44, reason: '搭配 Node.js 學習，補強資料層知識' },
+    { id: 45, reason: '建立 API 設計標準，提升後端開發品質' },
+    { id: 46, reason: '完成基礎後的下一步，學習安全認證機制' },
   ],
   uiuxDesign: [
-    { id: 13, title: '設計原則與色彩學', level: '基礎', price: 'NT$690', thumb: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?w=400&h=225&fit=crop', reason: '強化設計美感基礎，提升介面質感' },
-    { id: 32, title: '使用者研究方法論', level: '基礎', price: 'NT$890', thumb: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?w=400&h=225&fit=crop', reason: '深入了解使用者需求，讓設計更有依據' },
-    { id: 34, title: '動態設計與微互動', level: '進階', price: 'NT$1,990', thumb: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=400&h=225&fit=crop', reason: '已有互動原型基礎，進階動態設計是自然的下一步' },
+    { id: 13, reason: '強化設計美感基礎，提升介面質感' },
+    { id: 32, reason: '深入了解使用者需求，讓設計更有依據' },
+    { id: 34, reason: '已有互動原型基礎，進階動態設計是自然的下一步' },
   ],
   graphicDesign: [
-    { id: 61, title: '平面設計基礎與排版原理', level: '基礎', price: 'NT$690', thumb: 'https://images.unsplash.com/photo-1626785774573-4b799315345d?w=400&h=225&fit=crop', reason: '建立排版基本功，提升視覺表現力' },
-    { id: 62, title: 'Adobe Illustrator 入門', level: '基礎', price: 'NT$790', thumb: 'https://images.unsplash.com/photo-1626785774573-4b799315345d?w=400&h=225&fit=crop', reason: '掌握業界主流設計工具，拓展設計產出能力' },
-    { id: 65, title: '品牌識別設計系統', level: '進階', price: 'NT$1,790', thumb: 'https://images.unsplash.com/photo-1626785774573-4b799315345d?w=400&h=225&fit=crop', reason: '具備基礎後可挑戰品牌層級設計' },
+    { id: 61, reason: '建立排版基本功，提升視覺表現力' },
+    { id: 62, reason: '掌握業界主流設計工具，拓展設計產出能力' },
+    { id: 65, reason: '具備基礎後可挑戰品牌層級設計' },
   ],
   dataScience: [
-    { id: 52, title: 'Python 程式設計入門', level: '基礎', price: 'NT$690', thumb: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=225&fit=crop', reason: '資料科學的核心語言，從 Python 開始最有效率' },
-    { id: 53, title: '統計學與資料視覺化', level: '基礎', price: 'NT$790', thumb: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=225&fit=crop', reason: '培養數據分析思維，是資料科學的基石' },
-    { id: 55, title: '機器學習基礎：Scikit-learn', level: '進階', price: 'NT$1,990', thumb: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=225&fit=crop', reason: '學完 Python 和統計後的進階選擇' },
+    { id: 52, reason: '資料科學的核心語言，從 Python 開始最有效率' },
+    { id: 53, reason: '培養數據分析思維，是資料科學的基石' },
+    { id: 55, reason: '學完 Python 和統計後的進階選擇' },
   ],
   productStrategy: [
-    { id: 70, title: '產品經理入門：角色與工作流程', level: '基礎', price: 'NT$690', thumb: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=225&fit=crop', reason: '從零開始了解產品策略，適合跨領域學習者' },
-    { id: 71, title: '市場研究與競品分析', level: '基礎', price: 'NT$790', thumb: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=225&fit=crop', reason: '強化市場敏銳度，提升產品規劃能力' },
-    { id: 73, title: '數據驅動產品決策', level: '進階', price: 'NT$1,790', thumb: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=225&fit=crop', reason: '結合數據分析與產品思維，進階必修' },
+    { id: 70, reason: '從零開始了解產品策略，適合跨領域學習者' },
+    { id: 71, reason: '強化市場敏銳度，提升產品規劃能力' },
+    { id: 73, reason: '結合數據分析與產品思維，進階必修' },
   ],
 }
 
 /* 為每個缺口推薦相關的進行中課程 */
 function getRecommendedCourses(subSkillKey) {
   const path = selectedPath.value
-  return purchasedCourses
+  return learning.enrolledCourses
     .filter((c) => {
       const impact = coursePathImpact[c.id]?.[path]
       return impact && (impact[subSkillKey] || 0) >= 5 && c.status === 'in-progress'
@@ -258,13 +263,16 @@ function getRecommendedCourses(subSkillKey) {
 /* 為路徑推薦智慧篩選後的未購買課程 */
 function getUnpurchasedCourses() {
   const path = selectedPath.value
-  const all = unpurchasedRecommendations[path] || []
-  const related = purchasedCourses.filter((c) => {
+  const all = (unpurchasedRecommendations[path] || []).map(({ id, reason }) => {
+    const { title, level, price, image } = getCourse(id)
+    return { id, title, level, price, thumb: image, reason }
+  })
+  const related = learning.enrolledCourses.filter((c) => {
     const impact = coursePathImpact[c.id]?.[path]
     return impact && Object.values(impact).some((v) => v >= 5)
   })
   const completedBasics = related.filter((c) => c.status === 'completed' && c.level === '基礎')
-  const purchasedIds = new Set(purchasedCourses.map((c) => c.id))
+  const purchasedIds = new Set(learning.enrolledCourses.map((c) => c.id))
   const available = all.filter((c) => !purchasedIds.has(c.id))
   if (completedBasics.length >= 2) {
     const advanced = available.filter((c) => c.level === '進階' || c.level === '實戰')
@@ -299,7 +307,7 @@ function levelColor(level) {
     <!-- Body -->
     <div class="flex pt-20">
       <!-- Sidebar -->
-      <ScheduleSidebar userName="小凌" :streakDays="7" activeItem="能力指標" />
+      <ScheduleSidebar userName="小凌" activeItem="能力指標" />
 
       <!-- Main content -->
       <main class="ml-[260px] flex-1 px-16 py-9">
@@ -588,7 +596,7 @@ function levelColor(level) {
                   <router-link
                     v-for="uc in getUnpurchasedCourses()"
                     :key="uc.id"
-                    :to="{ name: 'search' }"
+                    :to="{ name: 'courseDetail', params: { id: uc.id } }"
                     class="flex items-center gap-3 rounded-lg border border-amber-200 bg-white px-4 py-3 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
                   >
                     <img :src="uc.thumb" :alt="uc.title" class="h-10 w-16 rounded object-cover" />

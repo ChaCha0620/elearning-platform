@@ -117,7 +117,7 @@ const activeNav = ref('本週')
 
           <!-- Course blocks (absolutely positioned) -->
           <ScheduleCourseBlock v-for="block in courseBlocks" :key="block.id" :title="block.title"
-            :chapter="block.chapter" :timeRange="block.timeRange" :color="block.color" :style="{
+            :chapter="block.chapter" :timeRange="block.timeRange" :color="block.color" :done="block.done" :style="{
               top: (block.startSlotIndex * 72 + block.offsetPx) + 'px',
               left: `calc(56px + ${block.dayIndex} * ((100% - 56px) / 7))`,
               width: `calc((100% - 56px) / 7)`,
