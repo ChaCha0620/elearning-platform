@@ -1,8 +1,7 @@
 <script setup>
-import { nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 
 const props = defineProps({
-  courseTitle: { type: String, default: '' },
   progressPercent: { type: Number, default: 0 },
   /** 正在播放的章節流水號 */
   activeNo: { type: Number, default: 0 },
@@ -15,9 +14,18 @@ const props = defineProps({
 
 const emit = defineEmits(['select'])
 
+/* 手機先收起來，影片下面就是筆記；桌機永遠展開 */
+const open = ref(false)
+const current = computed(() => props.sections.flatMap((s) => s.lessons).find((l) => l.no === props.activeNo))
+const count = computed(() => props.sections.reduce((n, s) => n + s.totalCount, 0))
+function select(no) {
+  open.value = false
+  emit('select', no)
+}
+
 /* 只捲動清單本身，讓目前章節保持在可見範圍 */
 const list = ref(null)
-watch(() => props.activeNo, async () => {
+watch(() => [props.activeNo, open.value], async () => {
   await nextTick()
   const box = list.value
   const item = box?.querySelector('[aria-current]')
@@ -26,61 +34,42 @@ watch(() => props.activeNo, async () => {
 </script>
 
 <template>
-  <aside class="flex w-full shrink-0 flex-col border-t border-[#E5E7EB] lg:w-[300px] lg:border-l lg:border-t-0 border-[#E5E7EB] bg-white">
-    <!-- Header -->
-    <div class="border-b border-[#E5E7EB] px-5 py-4">
-      <h3 class="text-[14px] font-bold text-[#111]">{{ courseTitle }}</h3>
-      <!-- Progress bar -->
-      <div class="mt-2 flex items-center gap-2">
-        <div class="h-[4px] flex-1 overflow-hidden rounded-full bg-[#E5E7EB]">
-          <div class="h-full rounded-full bg-[#1B3A5C] transition-all" :style="{ width: progressPercent + '%' }" />
-        </div>
-        <span class="text-[11px] font-semibold text-[#1B3A5C]">{{ progressPercent }}%</span>
-      </div>
+  <aside aria-label="章節清單" class="mx-5 overflow-hidden rounded-xl border border-line md:mx-0">
+    <button type="button" :aria-expanded="open" class="flex w-full items-center gap-3 px-5 py-3.5 text-left lg:hidden" @click="open = !open">
+      <span class="flex-1"><b>章節 {{ current?.label }}</b><span class="ml-2 text-ink-2">共 {{ count }} 章，已完成 {{ progressPercent }}%</span></span>
+      <i class="fa-solid fa-chevron-down text-note transition-transform duration-150" :class="open && 'rotate-180'"></i>
+    </button>
+    <div class="hidden items-center gap-4 border-b border-line px-5 py-4 lg:flex">
+      <span class="bar flex-1"><span :style="{ width: progressPercent + '%' }"></span></span><b class="tabular-nums">{{ progressPercent }}%</b>
     </div>
-
-    <!-- Scrollable lesson list -->
-    <div ref="list" class="max-h-[420px] overflow-y-auto lg:max-h-[calc(100vh-240px)]">
-      <div v-for="(section, si) in sections" :key="si">
-        <!-- Section header -->
-        <div class="flex items-center justify-between border-b border-[#F0F0F0] px-5 py-[10px]">
-          <span class="text-[12px] font-semibold text-[#111]">{{ section.title }}</span>
-          <span class="text-[11px] text-[#666]">{{ section.completedCount }}/{{ section.totalCount }}</span>
-        </div>
-        <!-- Lessons -->
+    <div ref="list" class="max-h-[60vh] overflow-y-auto border-line pb-3 max-lg:border-t lg:block lg:max-h-[calc(100vh-220px)]" :class="!open && 'hidden'">
+      <section v-for="(section, si) in sections" :key="si">
+        <h2 class="sticky top-0 z-10 flex justify-between gap-3 bg-white px-5 pb-1.5 pt-4 text-ui">{{ section.title }}<span class="font-sans text-note font-normal text-ink-3">{{ section.completedCount }}/{{ section.totalCount }}</span></h2>
         <ul>
-          <li v-for="lesson in section.lessons" :key="lesson.no"><button type="button"
-            :disabled="lesson.status === 'locked'" :aria-current="lesson.no === activeNo ? 'true' : undefined"
-            @click="emit('select', lesson.no)"
-            :title="lesson.status === 'locked' ? '完成前面的章節後解鎖' : ''"
-            class="flex w-full items-center gap-3 border-b border-[#F7F7F7] px-5 text-left py-[10px] transition-colors duration-150"
-            :class="{
-              'border-l-[3px] border-l-[#1B3A5C] bg-[#EEF2F7] pl-[17px]': lesson.no === activeNo,
-              'cursor-pointer hover:bg-[#F0F4F8]': lesson.status !== 'locked',
-              'cursor-not-allowed opacity-70': lesson.status === 'locked'
-            }">
-            <!-- Status icon -->
-            <span v-if="lesson.status === 'done'"
-              class="grid size-[18px] shrink-0 place-items-center rounded-full bg-[#1A5C3A]">
-              <i class="fa-solid fa-check text-[8px] text-white"></i>
-            </span>
-            <span v-else-if="['current', 'preview'].includes(lesson.status)" class="size-[8px] shrink-0 rounded-full bg-[#3B82F6]" />
-            <span v-else class="size-[8px] shrink-0 rounded-full bg-[#CCC]" />
-
-            <!-- Lesson info -->
-            <div class="min-w-0 flex-1">
-              <p class="text-[11px] text-[#666]">{{ lesson.label }}</p>
-              <p class="truncate text-[12px]"
-                :class="lesson.no === activeNo ? 'font-bold text-[#1B3A5C]' : 'font-medium text-[#333]'">
-                {{ lesson.title }}
-              </p>
-            </div>
-
-            <!-- Duration -->
-            <span class="shrink-0 text-[11px] text-[#666]">{{ lesson.duration }}</span>
-          </button></li>
+          <li v-for="lesson in section.lessons" :key="lesson.no">
+            <button type="button" class="lesson" :disabled="lesson.status === 'locked'" :aria-current="lesson.no === activeNo ? 'true' : undefined"
+              :title="lesson.status === 'locked' ? '完成前面的章節後解鎖' : ''" @click="select(lesson.no)">
+              <span class="dot" :class="lesson.status" aria-hidden="true"></span>
+              <span class="min-w-0 flex-1">{{ lesson.label }} {{ lesson.title }}<span v-if="lesson.status === 'done'" class="sr-only">（已完成）</span></span>
+              <span class="shrink-0 text-note font-normal tabular-nums text-ink-3">{{ lesson.duration }}</span>
+            </button>
+          </li>
         </ul>
-      </div>
+      </section>
     </div>
   </aside>
 </template>
+
+<style scoped>
+.lesson { position: relative; display: flex; width: 100%; min-height: 44px; align-items: center; gap: 12px; padding: 8px 20px; text-align: left; transition: background-color .15s; }
+.lesson:hover:not(:disabled) { background: var(--color-paper); }
+.lesson:disabled { cursor: not-allowed; color: var(--color-ink-3); }
+.lesson[aria-current] { background: var(--color-sun-soft); font-weight: 700; }
+.lesson::before { content: ''; position: absolute; left: 25px; top: 0; bottom: 0; width: 4px; background: var(--color-line); }
+li:first-child .lesson::before { top: 50%; }
+li:last-child .lesson::before { bottom: 50%; }
+.dot { position: relative; flex-shrink: 0; width: 14px; height: 14px; border: 3px solid var(--color-line-2); border-radius: 50%; background: #fff; }
+.dot.done { border-color: var(--line); background: var(--line); }
+.dot.current, .dot.preview { border-color: var(--line); }
+.lesson[aria-current] .dot { border-color: var(--color-ink); background: var(--color-sun); }
+</style>

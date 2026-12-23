@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 
-export const AVATAR_COLORS = ['#1B3A5C', '#3672B5', '#1A5C3A', '#7C3AED', '#B45309', '#BE185D']
+export const AVATAR_COLORS = ['#16181D', '#1D5FD1', '#0A7D4F', '#C2410C', '#7A3FE0', '#D01F6E']
 
 /** 個人偏好：學習目標、頭像、收藏、職涯測驗作答 */
 export const useProfileStore = defineStore('profile', {

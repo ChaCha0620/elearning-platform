@@ -4,17 +4,18 @@ import Header from '../components/common/Header.vue'
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col bg-[#F8F9FA] pt-20">
+  <div class="flex min-h-screen flex-col pt-16">
     <Header />
-    <main class="grid flex-1 place-items-center px-4 py-20 text-center">
-      <div>
-        <p class="text-[64px] font-black leading-none text-[#3672B5]">404</p>
-        <h1 class="mt-3 text-[20px] font-black text-[#111]">找不到這個頁面</h1>
-        <p class="mt-1 text-[14px] text-[#666]">網址可能打錯，或頁面已經移動。</p>
-        <div class="mt-6 flex justify-center gap-3">
-          <router-link :to="{ name: 'home' }" class="btn">回首頁</router-link>
-          <router-link :to="{ name: 'search' }" class="btn btn-ghost">探索課程</router-link>
-        </div>
+    <main class="wrap flex-1 pb-24 pt-20 md:pt-32">
+      <!-- 線在這裡斷掉 -->
+      <div class="flex items-center" aria-hidden="true">
+        <span class="-ml-[50vw] h-3 w-[calc(50vw+30%)] bg-ink"></span><span class="-ml-2 size-12 shrink-0 rounded-full border-[10px] border-ink bg-sun"></span>
+      </div>
+      <h1 class="mt-8 display">這條線沒有這一站</h1>
+      <p class="mt-2 text-lead text-ink-2">找不到這個頁面。網址可能打錯，或頁面已經移動。</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <router-link :to="{ name: 'home' }" class="btn btn-lg">回首頁</router-link>
+        <router-link :to="{ name: 'search' }" class="btn btn-ghost btn-lg">探索課程</router-link>
       </div>
     </main>
     <Footer />

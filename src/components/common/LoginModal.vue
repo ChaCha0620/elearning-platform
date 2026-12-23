@@ -77,47 +77,47 @@ const fields = computed(() => [
 </script>
 
 <template>
-  <div class="fixed inset-0 z-[115] flex items-center justify-center overflow-y-auto bg-black/50 p-4" @mousedown.self="closeLogin">
+  <div class="overlay z-[115]" @mousedown.self="closeLogin">
     <div ref="root" role="dialog" aria-modal="true" :aria-label="isRegister ? '建立帳號' : '登入'"
-      class="relative m-auto w-full max-w-[420px] rounded-2xl bg-white p-6 shadow-2xl md:p-8">
-      <button aria-label="關閉" class="absolute right-4 top-4 grid size-10 place-items-center rounded-full text-[#5F6673] transition-colors hover:bg-[#F3F4F6]" @click="closeLogin">
-        <i class="fa-solid fa-xmark text-[18px]"></i>
+      class="dialog max-w-[440px] p-6 md:p-8">
+      <button aria-label="關閉" class="icon-btn absolute right-3 top-3" @click="closeLogin">
+        <i class="fa-solid fa-xmark"></i>
       </button>
 
-      <h2 class="mr-10 text-[24px] font-black text-[#111]">{{ isRegister ? '建立帳號' : '登入' }}</h2>
-      <p v-if="loginRequest.message" class="mt-1 text-[14px] text-[#555]">{{ loginRequest.message }}</p>
+      <h2 class="mr-10 text-h2">{{ isRegister ? '建立帳號' : '登入' }}</h2>
+      <p v-if="loginRequest.message" class="mt-1 text-ui text-ink-2">{{ loginRequest.message }}</p>
 
       <form class="mt-6 flex flex-col gap-4" novalidate @submit.prevent="submit">
         <div v-for="f in fields" :key="f.key">
-          <label :for="`login-${f.key}`" class="text-[14px] font-bold text-[#333]">{{ f.label }}</label>
+          <label :for="`login-${f.key}`" class="text-ui font-bold text-ink">{{ f.label }}</label>
           <div class="relative mt-1.5">
             <input :id="`login-${f.key}`" v-model="form[f.key]" :type="f.type" :autocomplete="f.autocomplete" :placeholder="f.placeholder" :maxlength="f.max"
               :data-autofocus="f === fields[0] ? '' : null" :aria-invalid="Boolean(errors[f.key])" :aria-describedby="errors[f.key] ? `login-${f.key}-error` : null"
               class="field" :class="f.key === 'password' && 'pr-12'" @input="delete errors[f.key]" />
             <button v-if="f.key === 'password'" type="button" :aria-label="showPassword ? '隱藏密碼' : '顯示密碼'"
-              class="absolute inset-y-0 right-0 grid w-11 place-items-center text-[#5F6673]" @click="showPassword = !showPassword">
+              class="absolute inset-y-0 right-0 grid w-11 place-items-center text-ink-3" @click="showPassword = !showPassword">
               <i class="fa-regular" :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
             </button>
           </div>
-          <p v-if="errors[f.key]" :id="`login-${f.key}-error`" role="alert" class="mt-1.5 text-[13px] font-medium text-[#B42318]">
+          <p v-if="errors[f.key]" :id="`login-${f.key}-error`" role="alert" class="mt-1.5 text-ui font-medium text-bad">
             {{ errors[f.key] }}
             <button v-if="f.key === 'email' && errors.email.includes('沒有這個帳號')" type="button" class="font-bold underline" @click="switchMode('register')">用這個 Email 註冊</button>
             <button v-else-if="f.key === 'email' && errors.email.includes('註冊過')" type="button" class="font-bold underline" @click="switchMode('login')">改成登入</button>
           </p>
         </div>
 
-        <button type="submit" :disabled="isLoading" class="btn mt-1 w-full !py-3 !text-[15px]">
-          <i v-if="isLoading" class="fa-solid fa-spinner fa-spin text-[14px]"></i>{{ isRegister ? '建立帳號' : '登入' }}
+        <button type="submit" :disabled="isLoading" class="btn mt-1 w-full">
+          <i v-if="isLoading" class="fa-solid fa-spinner fa-spin text-ui"></i>{{ isRegister ? '建立帳號' : '登入' }}
         </button>
       </form>
-      <p class="mt-4 text-center text-[14px] text-[#444]">
+      <p class="mt-4 text-center text-ui text-ink-2">
         {{ isRegister ? '已經有帳號？' : '還沒有帳號？' }}
-        <button type="button" class="font-bold text-[#3672B5] underline" @click="switchMode(isRegister ? 'login' : 'register')">{{ isRegister ? '登入' : '建立帳號' }}</button>
+        <button type="button" class="link" @click="switchMode(isRegister ? 'login' : 'register')">{{ isRegister ? '登入' : '建立帳號' }}</button>
       </p>
 
-      <div class="mt-5 border-t border-[#E4E6EA] pt-5">
-        <button type="button" class="btn btn-ghost w-full !py-3 !text-[14px]" @click="finish(DEMO_ID, '已用示範帳號登入')">使用示範帳號（已有學習紀錄）</button>
-        <p class="mt-3 text-[12px] leading-[1.7] text-[#5F6673]">帳號與學習紀錄只存在這個瀏覽器，不會上傳。請不要用你在其他網站的密碼。</p>
+      <div class="mt-5 border-t border-line pt-5">
+        <button type="button" class="btn btn-ghost w-full" @click="finish(DEMO_ID, '已用示範帳號登入')">用示範帳號逛逛</button>
+        <p class="mt-3 text-note text-ink-3">帳號與學習紀錄只存在這個瀏覽器，不會上傳。請不要用你在其他網站的密碼。</p>
       </div>
     </div>
   </div>

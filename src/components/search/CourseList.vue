@@ -22,7 +22,7 @@ function getMatchInfo(courseId) {
 </script>
 
 <template>
-  <section class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+  <section class="grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
     <CourseCard v-for="course in courses" :key="course.id" :course="course" :matchInfo="getMatchInfo(course.id)"
       @toggle="emit('toggle', $event)" @prereq="emit('prereq', $event)" />
   </section>

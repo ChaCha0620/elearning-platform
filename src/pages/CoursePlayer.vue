@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
@@ -7,10 +7,12 @@ import CourseNotFound from '../components/course/CourseNotFound.vue'
 import LessonPlaylist from '../components/player/LessonPlaylist.vue'
 import PlayerTabs from '../components/player/PlayerTabs.vue'
 import VideoPlayer from '../components/player/VideoPlayer.vue'
+import PhraseText from '../components/common/PhraseText.js'
 import { useCart } from '../composables/useCart.js'
 import { useCourseContent } from '../composables/useCourseContent.js'
 import { useToast } from '../composables/useToast.js'
 import { getQuiz } from '../data/courseQuizzes.js'
+import { getStation } from '../data/learningPaths.js'
 import { getLessonVideo } from '../data/lessonVideos.js'
 import { useLearningStore } from '../stores/learning.js'
 import { useProfileStore } from '../stores/profile.js'
@@ -39,7 +41,6 @@ const startAt = ref(0)
 const currentTime = ref(0)
 const result = ref(null)
 const player = ref(null)
-const tabs = ref(null)
 
 /* 只在換課程、換章節或擁有狀態改變時重算；看完影片使進度改變時，畫面要停在原本這一章 */
 watch(() => [route.params.id, route.query.lesson, route.query.t, owned.value], () => {
@@ -96,73 +97,61 @@ function buy() {
   addToCart(course.value.id)
   toast('已加入購物車', { action: '去結帳', onAction: () => router.push({ name: 'checkout' }) })
 }
-function askHere() {
-  tabs.value.show('qa')
-  nextTick(() => tabs.value.$el.scrollIntoView({ behavior: 'smooth' }))
-}
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col bg-[#F8F9FA] pt-20">
-    <Header />
-    <CourseNotFound v-if="!course" class="flex-1" />
+  <div class="flex min-h-screen flex-col pt-16">
+    <Header wide />
+    <CourseNotFound v-if="!course" />
 
-    <main v-else-if="lesson" class="flex flex-1 flex-col pb-10 md:px-8 lg:px-16">
-      <nav aria-label="所在位置" class="flex items-center gap-2 px-4 py-4 text-[13px] text-[#666] md:px-0">
-        <router-link :to="{ name: 'courseDetail', params: { id: course.id } }" class="font-medium transition-colors hover:text-[#1B3A5C]">
-          <i class="fa-solid fa-chevron-left mr-1 text-[11px]"></i>{{ course.title }}
-        </router-link>
-        <span class="text-[#5F6673]">/</span>
-        <span class="truncate font-semibold text-[#1B3A5C]">{{ lesson.label }}</span>
+    <main v-else-if="lesson" class="mx-auto w-full max-w-[1440px] flex-1 pb-20 md:px-10" :style="{ '--line': getStation(course.id).color }">
+      <nav aria-label="所在位置" class="flex min-w-0 items-center gap-2 px-5 py-4 text-ink-2 md:px-0">
+        <router-link :to="{ name: 'courseDetail', params: { id: course.id } }" class="truncate hover:text-ink hover:underline"><i class="fa-solid fa-arrow-left mr-2 text-note"></i>{{ course.title }}</router-link>
       </nav>
 
-      <div v-if="!owned" class="mx-4 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#1B3A5C] px-5 py-3 text-white md:mx-0">
-        <p class="text-[13px]"><b>免費試看中。</b>購買後解鎖全部 {{ course.lessonCount }} 章、筆記、作業與證書。</p>
-        <router-link v-if="isInCart(course.id)" :to="{ name: 'checkout' }" class="btn !bg-white !text-[#1B3A5C]">前往結帳</router-link>
-        <button v-else class="btn !bg-white !text-[#1B3A5C]" @click="buy">{{ course.price }} 加入購物車</button>
+      <div v-if="!owned" class="mb-4 flex flex-wrap items-center justify-between gap-3 bg-sun-soft px-5 py-3 md:rounded-xl">
+        <p><b>免費試看中。</b>購買後解鎖全部 {{ course.lessonCount }} 章、筆記、作業與證書。</p>
+        <router-link v-if="isInCart(course.id)" :to="{ name: 'checkout' }" class="btn">前往結帳</router-link>
+        <button v-else type="button" class="btn" @click="buy">{{ course.price }} 加入購物車</button>
       </div>
 
-      <div class="flex flex-col overflow-hidden border-[#E5E7EB] bg-white md:rounded-xl md:border lg:flex-row">
-        <div class="flex min-w-0 flex-1 flex-col">
+      <div class="grid items-start gap-x-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div class="min-w-0">
           <VideoPlayer :key="`${course.id}-${lessonNo}-${route.query.t || ''}`" ref="player" v-model:speed="profile.playbackSpeed"
-            :sources="video.sources" :isSample="video.isSample" :lessonLabel="`${lesson.label} · ${lesson.title}`" :instructor="course.instructor"
-            :instructorTitle="`${course.categoryLabel}講師`" :autoplay="autoplay" :startAt="startAt"
+            :sources="video.sources" :isSample="video.isSample" :autoplay="autoplay" :startAt="startAt"
             :hasNext="Boolean(following && following.status !== 'locked')" @watched="onWatched" @position="onPosition" @next="openLesson(following.no)" />
 
-          <div class="w-full max-w-[960px] px-4 pb-4 md:px-6">
+          <div class="px-5 md:px-0">
             <Transition name="page">
-              <div v-if="result" role="status" class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-[#BFE3CF] bg-[#EAFAF1] px-5 py-4 text-[13px] text-[#1A5C3A]">
-                <b class="text-[14px]"><i class="fa-solid fa-circle-check mr-1"></i>{{ result.finished ? '恭喜完成整門課程！' : '已完成本章節' }}</b>
+              <div v-if="result" role="status" class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-ok-soft px-5 py-4">
+                <b class="text-ok"><i class="fa-solid fa-circle-check mr-2"></i>{{ result.finished ? '恭喜完成整門課程！' : '已完成本章節' }}</b>
                 <span>課程進度 {{ result.from }}% → {{ result.to }}%</span>
-                <router-link v-if="result.finished" class="btn ml-auto !bg-[#1A5C3A]"
+                <router-link v-if="result.finished" class="btn ml-auto"
                   :to="{ name: getQuiz(course.id) ? 'courseQuiz' : 'certificate', params: { id: course.id } }">{{ getQuiz(course.id) ? '參加結業測驗' : '領取證書' }}</router-link>
-                <router-link v-else :to="{ name: 'skillMetrics' }" class="ml-auto font-semibold underline">查看能力指標</router-link>
+                <router-link v-else :to="{ name: 'skillMetrics' }" class="link ml-auto">查看能力指標</router-link>
               </div>
             </Transition>
 
-            <div class="flex flex-wrap items-start justify-between gap-4 py-5">
+            <div class="flex flex-wrap items-start justify-between gap-x-8 gap-y-4 py-5">
               <div class="min-w-0">
-                <h1 class="text-[20px] font-extrabold leading-7 text-[#111]">{{ lesson.label }} {{ lesson.title }}</h1>
-                <p class="mt-1 text-[13px] text-[#666]">{{ course.instructor }} · {{ lesson.duration }}
-                  <span v-if="lesson.status === 'done'" class="ml-1 font-semibold text-[#1A5C3A]">✓ 已完成</span></p>
-                <p v-if="video.isSample" class="mt-1 text-[12px] text-[#666]">目前播放的是 20 秒示範影片。</p>
+                <h1 class="text-h2">{{ lesson.label }} <PhraseText :text="lesson.title" /></h1>
+                <p class="mt-1 text-ink-2">{{ course.instructor }}・{{ lesson.duration }}<b v-if="lesson.status === 'done'" class="ml-2 text-ok">已完成</b><template v-if="video.isSample">・目前播放 20 秒示範影片</template></p>
+                <p v-if="lockHint" class="mt-1 text-ink-2">{{ lockHint }}</p>
               </div>
-              <div class="flex gap-2">
-                <button class="btn btn-ghost !px-3" :disabled="!previous || previous.status === 'locked'" @click="openLesson(previous.no)">上一章</button>
-                <button v-if="following" class="btn !px-4" :disabled="following.status === 'locked'" :title="lockHint" @click="openLesson(following.no)">
-                  <i v-if="following.status === 'locked'" class="fa-solid fa-lock text-[11px]"></i>下一章</button>
-                <button v-if="owned" class="btn btn-ghost !px-3" @click="askHere">在這章提問</button>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" class="btn btn-ghost" :disabled="!previous || previous.status === 'locked'" @click="openLesson(previous.no)">上一章</button>
+                <button v-if="following" type="button" class="btn" :disabled="following.status === 'locked'" :title="lockHint" @click="openLesson(following.no)">
+                  <i v-if="following.status === 'locked'" class="fa-solid fa-lock text-note"></i>下一章</button>
               </div>
             </div>
-
-            <p v-if="lockHint" class="-mt-2 mb-4 text-[13px] text-[#555]">{{ lockHint }}</p>
-
-            <PlayerTabs :key="`${course.id}`" ref="tabs" :course="course" :modules="modules" :lesson="lesson" :owned="owned" :currentTime="currentTime" @jump="jumpTo" />
           </div>
         </div>
-        <LessonPlaylist :courseTitle="course.title" :progressPercent="progress" :sections="modules" :activeNo="lessonNo" @select="openLesson" />
+
+        <LessonPlaylist class="lg:row-span-2" :progressPercent="progress" :sections="modules" :activeNo="lessonNo" @select="openLesson" />
+
+        <PlayerTabs :key="`${course.id}`" class="min-w-0 px-5 pt-6 md:px-0 lg:pt-2" :course="course" :modules="modules" :lesson="lesson" :owned="owned" :currentTime="currentTime" @jump="jumpTo" />
       </div>
     </main>
-    <Footer />
+    <Footer wide />
   </div>
 </template>

@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
-import CourseCover from '../common/CourseCover.vue'
+import StationCode from '../common/StationCode.vue'
+import PhraseText from '../common/PhraseText.js'
 import { useAuth } from '../../composables/useAuth.js'
 import { useLearningStore } from '../../stores/learning.js'
 
@@ -12,17 +13,13 @@ const next = computed(() => learning.nextLesson(props.course.id))
 </script>
 
 <template>
-  <section class="mx-auto w-full max-w-[1440px] px-4 pb-6 pt-8 md:px-10 lg:px-16 lg:pt-12">
-    <h1 class="text-[clamp(26px,3vw,38px)] font-black tracking-[-0.02em] text-[#111]">{{ userName }}，歡迎回來</h1>
-    <div class="mt-6 grid overflow-hidden rounded-[24px] bg-[#0D2238] text-white md:grid-cols-[minmax(0,320px)_1fr]">
-      <CourseCover :course-id="course.id" class="h-[120px] md:h-full" />
-      <div class="p-6 md:p-9">
-        <p class="text-[14px] text-white/75">{{ course.title }}・已完成 {{ course.progress }}%</p>
-        <h2 class="mt-1 text-[clamp(20px,2.2vw,28px)] font-black leading-[1.4]">{{ next.label }} {{ next.title }}</h2>
-        <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <router-link :to="{ name: 'coursePlayer', params: { id: course.id }, query: { lesson: next.no } }" class="btn !px-7 !py-3.5 !text-[15px]">{{ course.completedChapters ? '繼續上課' : '開始上課' }}</router-link>
-          <router-link :to="{ name: 'overview' }" class="text-[14px] font-bold underline underline-offset-4">看我的學習中心</router-link>
-        </div>
+  <section class="bg-sun">
+    <div class="wrap pb-10 pt-12 md:pb-14 md:pt-16">
+      <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-lead">{{ userName }}，你上次學到<span class="flex items-center gap-2"><StationCode :course-id="course.id" /><b>{{ course.title }}</b></span></p>
+      <h1 class="mt-3 display">{{ next.label }}<br class="md:hidden"> <PhraseText :text="next.title" /></h1>
+      <div class="mt-7 flex flex-wrap items-center gap-x-8 gap-y-4">
+        <router-link :to="{ name: 'coursePlayer', params: { id: course.id }, query: { lesson: next.no } }" class="btn btn-lg">{{ course.completedChapters ? '繼續上課' : '開始上課' }}</router-link>
+        <router-link :to="{ name: 'overview' }" class="link !decoration-ink/50 text-lead">看我的學習中心</router-link>
       </div>
     </div>
   </section>

@@ -1,7 +1,7 @@
 import { onBeforeUnmount, watch } from 'vue'
 
 const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])'
-const visible = (el) => el.getClientRects().length > 0
+const visible = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'
 
 /* 可能同時開兩層（測驗上面再開登入），只有最上層回應鍵盤 */
 const stack = []

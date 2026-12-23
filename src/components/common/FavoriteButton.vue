@@ -15,8 +15,8 @@ function toggle() {
 
 <template>
   <button :aria-pressed="on" :aria-label="on ? '取消收藏' : '收藏課程'"
-    class="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[15px] shadow-sm ring-1 ring-[#E4E6EA] transition-transform duration-200 hover:scale-110 active:scale-90"
+    class="grid size-10 shrink-0 place-items-center rounded-full bg-white text-ui"
     @click.prevent.stop="toggle">
-    <i class="fa-heart transition-colors" :class="on ? 'fa-solid text-[#E11D48]' : 'fa-regular text-[#555]'"></i>
+    <i class="fa-heart transition-colors" :class="on ? 'fa-solid text-bad' : 'fa-regular text-ink'"></i>
   </button>
 </template>

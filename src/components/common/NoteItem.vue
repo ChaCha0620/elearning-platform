@@ -43,25 +43,25 @@ function jump() {
 </script>
 
 <template>
-  <div class="rounded-[10px] bg-[#F8F9FB] px-4 py-3">
+  <div class="py-3">
     <form v-if="editing" @submit.prevent="save" @keydown.esc="editing = false">
       <textarea ref="input" v-model="draft" rows="3" :maxlength="NOTE_MAX" aria-label="編輯筆記" class="field" @keydown.ctrl.enter="save" @keydown.meta.enter="save"></textarea>
       <div class="mt-2 flex justify-end gap-2">
-        <button type="button" class="btn btn-ghost !py-1.5" @click="editing = false">取消</button>
-        <button class="btn !py-1.5" :disabled="!draft.trim()">儲存</button>
+        <button type="button" class="btn btn-ghost btn-sm" @click="editing = false">取消</button>
+        <button class="btn btn-sm" :disabled="!draft.trim()">儲存</button>
       </div>
     </form>
     <div v-else class="flex items-start gap-3">
-      <button class="flex min-w-0 flex-1 items-start gap-3 text-left" :aria-label="`跳到 ${formatDuration(note.seconds)}：${note.text}`" @click="jump">
-        <span class="mt-0.5 shrink-0 rounded-md bg-[#1B3A5C] px-2 py-[2px] font-mono text-[11px] font-semibold text-white">{{ formatDuration(note.seconds) }}</span>
+      <button type="button" class="group flex min-w-0 flex-1 items-start gap-3 text-left" :aria-label="`跳到 ${formatDuration(note.seconds)}：${note.text}`" @click="jump">
+        <span class="mt-0.5 shrink-0 rounded-[6px] bg-paper px-2 text-note font-bold leading-6 tabular-nums group-hover:bg-ink group-hover:text-white">{{ formatDuration(note.seconds) }}</span>
         <span class="min-w-0">
-          <span class="block whitespace-pre-line break-words text-[13px] leading-5 text-[#222]">{{ note.text }}</span>
-          <span v-if="caption" class="mt-0.5 block text-[11px] text-[#666]">{{ caption }}</span>
+          <span class="block whitespace-pre-line break-words text-ui text-ink">{{ note.text }}</span>
+          <span v-if="caption" class="mt-0.5 block text-note text-ink-2">{{ caption }}</span>
         </span>
       </button>
-      <span class="flex shrink-0 text-[12px] text-[#5F6673]">
-        <button aria-label="編輯筆記" class="grid size-7 place-items-center rounded hover:bg-[#E9EDF2] hover:text-[#1B3A5C]" @click="edit"><i class="fa-solid fa-pen"></i></button>
-        <button aria-label="刪除筆記" class="grid size-7 place-items-center rounded hover:bg-[#FEE2E2] hover:text-[#C0392B]" @click="remove"><i class="fa-solid fa-trash"></i></button>
+      <span class="flex shrink-0 text-note text-ink-3">
+        <button aria-label="編輯筆記" class="grid size-9 place-items-center rounded-lg hover:bg-paper hover:text-ink" @click="edit"><i class="fa-solid fa-pen"></i></button>
+        <button aria-label="刪除筆記" class="grid size-9 place-items-center rounded-lg hover:bg-bad-soft hover:text-bad" @click="remove"><i class="fa-solid fa-trash"></i></button>
       </span>
     </div>
   </div>

@@ -14,12 +14,12 @@ const items = [
 </script>
 
 <template>
-  <nav v-if="visible" aria-label="主要導覽"
-    class="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[#D9DDE4] bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+  <nav v-if="visible" aria-label="手機導覽"
+    class="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
     <router-link v-for="i in items" :key="i.label" :to="i.to" :aria-current="i.on() ? 'page' : undefined"
-      class="flex h-[60px] flex-col items-center justify-center gap-1 text-[12px] font-semibold"
-      :class="i.on() ? 'text-[#3672B5]' : 'text-[#555]'">
-      <i :class="i.icon" class="text-[17px]"></i>{{ i.label }}
+      class="flex h-16 flex-col items-center justify-center gap-1 border-t-[3px] text-note"
+      :class="i.on() ? 'border-ink font-bold text-ink' : 'border-transparent text-ink-2'">
+      <i :class="i.icon" class="text-lead leading-none"></i>{{ i.label }}
     </router-link>
   </nav>
 </template>

@@ -91,31 +91,24 @@ function download(file) {
   downloadFile(`${props.course.title.replace(/[\\/:*?"<>|]/g, '-')}-${file.name}`, file.build())
   toast(`已下載${file.name}`)
 }
-
-defineExpose({ show: (tab) => { active.value = tab } })
 </script>
 
 <template>
   <div>
-    <div role="tablist" class="flex gap-1 overflow-x-auto border-b border-[#E5E7EB]">
-      <button v-for="t in tabs" :key="t.value" role="tab" :aria-selected="active === t.value"
-        class="relative shrink-0 px-4 py-3 text-[14px] transition-colors duration-150"
-        :class="active === t.value ? 'font-bold text-[#1B3A5C]' : 'font-medium text-[#666] hover:text-[#222]'" @click="active = t.value">
-        {{ t.label }}
-        <span v-if="active === t.value" class="absolute inset-x-0 bottom-0 h-[2px] bg-[#1B3A5C]"></span>
-      </button>
+    <div role="tablist" aria-label="學習工具" class="flex gap-7 overflow-x-auto border-b border-line [scrollbar-width:none]">
+      <button v-for="t in tabs" :key="t.value" type="button" role="tab" :aria-selected="active === t.value" class="tab" @click="active = t.value">{{ t.label }}</button>
     </div>
 
     <Transition name="page" mode="out-in">
       <!-- 重點講義 -->
       <div v-if="active === 'handout'" key="handout" class="py-5">
         <template v-if="handout">
-          <h3 class="text-[15px] font-bold text-[#111]">這一章的重點</h3>
-          <ul class="mt-3 flex flex-col gap-2 text-[14px] leading-6 text-[#333]">
-            <li v-for="p in handout.points" :key="p" class="flex gap-2"><i class="fa-solid fa-check mt-1.5 text-[11px] text-[#1A5C3A]"></i>{{ p }}</li>
+          <h2 class="text-lead">這一章的重點</h2>
+          <ul class="mt-3 max-w-[44em] space-y-2">
+            <li v-for="p in handout.points" :key="p" class="flex gap-3"><i class="fa-solid fa-check mt-1.5 text-note"></i>{{ p }}</li>
           </ul>
-          <pre v-if="handout.code" class="mt-4 overflow-x-auto rounded-xl bg-[#0D2238] p-4 text-[12px] leading-5 text-[#DCE7F3]"><code>{{ handout.code }}</code></pre>
-          <p class="mt-4 rounded-xl bg-[#EEF2F7] px-4 py-3 text-[13px] leading-5 text-[#1B3A5C]"><b>動手練習：</b>{{ handout.practice }}</p>
+          <pre v-if="handout.code" class="on-ink mt-5 overflow-x-auto rounded-xl bg-ink p-5 text-note leading-[1.7] text-white"><code>{{ handout.code }}</code></pre>
+          <p class="mt-5 rounded-xl bg-sun-soft px-5 py-4"><b>動手練習：</b>{{ handout.practice }}</p>
         </template>
       </div>
 
@@ -125,30 +118,29 @@ defineExpose({ show: (tab) => { active.value = tab } })
           <textarea v-model="draft" rows="3" :maxlength="NOTE_MAX" aria-label="輸入筆記" placeholder="記下這一刻的重點" class="field"
             @input="onInput" @keydown.ctrl.enter="addNote" @keydown.meta.enter="addNote"></textarea>
           <div class="mt-2 flex items-center justify-between gap-3">
-            <span class="text-[12px] text-[#666]">記在 <b class="font-mono text-[#1B3A5C]">{{ formatDuration(noteTime) }}</b><span class="hidden [@media(hover:hover)]:inline"> · Ctrl / ⌘ + Enter 儲存</span></span>
-            <button class="btn !py-2" :disabled="!draft.trim()">儲存筆記</button>
+            <span class="text-note text-ink-2">記在 <b class="tabular-nums text-ink">{{ formatDuration(noteTime) }}</b><span class="hidden [@media(hover:hover)]:inline">・Ctrl / ⌘ + Enter 儲存</span></span>
+            <button class="btn" :disabled="!draft.trim()">儲存筆記</button>
           </div>
         </form>
-        <p v-else class="rounded-xl bg-[#F8F9FA] px-4 py-3 text-[13px] text-[#555]">購買課程後即可記筆記。</p>
-        <div v-if="courseNotes.length" class="flex gap-2 text-[12px]">
+        <p v-else class="text-ink-2">購買課程後即可記筆記。</p>
+        <div v-if="courseNotes.length" class="flex gap-2">
           <button v-for="s in [{ v: 'lesson', l: '這一章' }, { v: 'course', l: '整門課' }]" :key="s.v" :aria-pressed="scope === s.v"
-            class="rounded-full px-3 py-1 font-semibold" :class="scope === s.v ? 'bg-[#1B3A5C] text-white' : 'bg-[#EEF2F7] text-[#555]'" @click="scope = s.v">{{ s.l }}</button>
+            type="button" class="chip" @click="scope = s.v">{{ s.l }}</button>
         </div>
-        <TransitionGroup name="list" tag="div" class="relative flex flex-col gap-2">
+        <TransitionGroup name="list" tag="div" class="relative divide-y divide-line">
           <NoteItem v-for="n in notes" :key="n.id" :note="n" inPlayer :caption="scope === 'course' ? `章節 ${labelOf(n.lessonNo)}` : ''" @jump="emit('jump', $event)" />
         </TransitionGroup>
-        <p v-if="owned && !notes.length" class="py-4 text-center text-[13px] text-[#666]">這一章還沒有筆記</p>
+        <p v-if="owned && !notes.length" class="text-ink-2">這一章還沒有筆記</p>
       </div>
 
       <div v-else-if="active === 'qa'" key="qa" class="py-5">
         <QuestionPanel :courseId="course.id" :lessonNo="lesson.no" :canAsk="owned" />
       </div>
 
-      <ul v-else key="files" class="flex flex-col gap-3 py-5">
-        <li v-for="f in files" :key="f.name" class="flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-white px-4 py-3">
-          <i class="fa-regular fa-file-lines text-[18px] text-[#3672B5]"></i>
-          <span class="min-w-0 flex-1"><b class="block text-[13px] text-[#222]">{{ f.name }}</b><span class="text-[12px] text-[#666]">{{ f.desc }}</span></span>
-          <button class="btn btn-ghost !py-2" @click="download(f)">下載</button>
+      <ul v-else key="files" class="divide-y divide-line py-2">
+        <li v-for="f in files" :key="f.name" class="flex items-center gap-4 py-4">
+          <span class="min-w-0 flex-1"><b class="block text-ui text-ink">{{ f.name }}</b><span class="text-note text-ink-2">{{ f.desc }}</span></span>
+          <button class="btn btn-ghost" @click="download(f)">下載</button>
         </li>
       </ul>
     </Transition>

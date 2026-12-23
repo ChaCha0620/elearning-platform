@@ -50,15 +50,15 @@ export function matchesKeyword(text, keyword) {
 /* ───────────── 通用題組 ───────────── */
 
 const generalLevels = [
-  { value: 0, label: '完全新手，想從頭學起', icon: '🌱' },
-  { value: 1, label: '懂基礎，想學得更深', icon: '📖' },
-  { value: 2, label: '有經驗，想直接做專案', icon: '🚀' }
+  { value: 0, label: '完全新手，想從頭學起' },
+  { value: 1, label: '懂基礎，想學得更深' },
+  { value: 2, label: '有經驗，想直接做專案' }
 ]
 
 const timeOptions = [
-  { value: 6, label: '不到 5 小時，想先學完一門短課', icon: '🕐' },
-  { value: 8, label: '5 – 10 小時', icon: '🕑' },
-  { value: 99, label: '10 小時以上，課程長一點也沒關係', icon: '🔥' }
+  { value: 6, label: '不到 5 小時，想先學完一門短課' },
+  { value: 8, label: '5 – 10 小時' },
+  { value: 99, label: '10 小時以上，課程長一點也沒關係' }
 ]
 
 /** 課程會強化的技能：[{ key: 'frontendDev.framework', label, value }]，由高到低 */
@@ -153,7 +153,7 @@ function createGeneralQuiz(courses) {
 
   return {
     type: 'general',
-    title: '🧭 課程診斷',
+    title: '課程診斷',
     steps,
     diagnose: (answers, list) => ({ items: list.map((c) => score(c, answers)) })
   }
@@ -163,7 +163,7 @@ function createGeneralQuiz(courses) {
 
 const careerQuiz = {
   type: 'career',
-  title: '🎯 課程診斷測驗',
+  title: '課程診斷',
   steps: (answers) => [
     { id: 'field', title: '你想深耕的領域', subtitle: '選擇一個你最感興趣的方向', options: careerFields, resets: ['techs'] },
     { id: 'experience', title: '你目前的程度', subtitle: '讓我們了解你的起點', options: careerExpLevels },
@@ -230,14 +230,14 @@ const careerQuiz = {
 const CSS_WORDS = ['css', '切版', '佈局', 'tailwind', 'bootstrap', '動畫', '響應式']
 
 const CSS_GRADES = [
-  { max: 2, label: '入門', color: 'text-[#E67E22]', target: ['基礎'] },
-  { max: 5, label: '初階', color: 'text-[#3672B5]', target: ['進階'] },
-  { max: Infinity, label: '進階', color: 'text-[#1A5C3A]', target: ['進階', '實戰'] }
+  { max: 2, label: '入門', target: ['基礎'] },
+  { max: 5, label: '初階', target: ['進階'] },
+  { max: Infinity, label: '進階', target: ['進階', '實戰'] }
 ]
 
 const cssQuiz = {
   type: 'css',
-  title: '📝 CSS 能力檢測',
+  title: 'CSS 能力檢測',
   steps: () => cssQuestions.map((q, i) => ({ id: `css_${i}`, title: q.question, options: q.options, lettered: true })),
   diagnose(answers, courses) {
     const details = cssQuestions.map((q, i) => ({
@@ -263,6 +263,6 @@ const cssQuiz = {
         matchPercent: clamp((isCss ? [92, 50, 20] : [50, 25, 8])[distance] + direct)
       }
     })
-    return { correct, total: details.length, levelLabel: grade.label, levelColor: grade.color, details, items }
+    return { correct, total: details.length, levelLabel: grade.label, details, items }
   }
 }

@@ -1,20 +1,6 @@
-/** 各課程的圖示、代表色與示範問答，以課程 id 對應 courses.js */
-import { getCourse } from './courses.js'
+/** 各課程的示範問答，以課程 id 對應 courses.js */
 
 const HOUR = 3600000
-
-const colorByCategory = {
-  '前端開發': '#3672B5', '後端開發': '#1A5C3A', '資料科學': '#0E7490',
-  'UI/UX 設計': '#7C3AED', '平面設計': '#BE185D', '產品策略': '#B45309'
-}
-const iconByCategory = {
-  '前端開發': '⚛', '後端開發': '🖥', '資料科學': '📊', 'UI/UX 設計': '🎨', '平面設計': '🖌', '產品策略': '🚀'
-}
-
-export function getCourseLook(id) {
-  const label = getCourse(id)?.categoryLabel
-  return { icon: iconByCategory[label] || '📘', color: colorByCategory[label] || '#1B3A5C' }
-}
 
 /* 示範問答；hoursAgo 會換算成相對於現在的時間 */
 const seedQuestions = {

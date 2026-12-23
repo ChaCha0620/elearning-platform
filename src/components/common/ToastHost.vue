@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useCart } from '../../composables/useCart.js'
 import { useToast } from '../../composables/useToast.js'
@@ -8,12 +8,16 @@ const { toasts, dismiss } = useToast()
 /* 右下角有購物車列時往上讓開 */
 const route = useRoute()
 const { cartCount } = useCart()
-const raised = computed(() => cartCount.value > 0 && ['home', 'search'].includes(route.name))
+const raised = computed(() => cartCount.value > 0 && route.name === 'search')
+/* 已經在結帳頁，就不用再提示去結帳 */
+watch(() => route.name, (name) => {
+  if (name === 'checkout') toasts.value.filter((t) => t.action === '去結帳').forEach((t) => dismiss(t.id))
+})
 const icons = {
-  success: 'fa-solid fa-circle-check text-[#4ADE80]',
-  error: 'fa-solid fa-circle-exclamation text-[#F87171]',
-  info: 'fa-solid fa-circle-info text-[#60A5FA]',
-  award: 'fa-solid fa-trophy text-[#F5C842]'
+  success: 'fa-solid fa-check',
+  error: 'fa-solid fa-circle-exclamation',
+  info: 'fa-solid fa-circle-info',
+  award: 'fa-solid fa-trophy'
 }
 
 function run(t) {
@@ -28,11 +32,10 @@ function run(t) {
       :class="raised ? 'bottom-[156px] md:bottom-[100px]' : 'bottom-[84px] md:bottom-8'"
       class="pointer-events-none fixed inset-x-0 z-[120] flex flex-col-reverse items-center gap-2 px-4">
       <TransitionGroup name="toast">
-        <div v-for="t in toasts" :key="t.id"
-          class="flex max-w-full items-center gap-3 rounded-xl bg-[#1a1a1a] px-4 py-3 text-[13px] font-medium text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)]">
-          <i :class="icons[t.type]"></i>
+        <div v-for="t in toasts" :key="t.id" class="on-ink flex max-w-full items-center gap-3 rounded-lg bg-ink px-5 py-3.5 text-ui font-medium text-white shadow-float">
+          <i :class="icons[t.type]" class="text-sun"></i>
           <span>{{ t.message }}</span>
-          <button v-if="t.action" class="pointer-events-auto shrink-0 font-bold text-[#93C5FD] hover:underline" @click="run(t)">{{ t.action }}</button>
+          <button v-if="t.action" type="button" class="pointer-events-auto ml-2 shrink-0 font-bold text-sun underline underline-offset-4" @click="run(t)">{{ t.action }}</button>
         </div>
       </TransitionGroup>
     </div>
@@ -40,7 +43,7 @@ function run(t) {
 </template>
 
 <style scoped>
-.toast-enter-active, .toast-leave-active, .toast-move { transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
-.toast-enter-from { opacity: 0; transform: translateY(14px) scale(0.96); }
-.toast-leave-to { opacity: 0; transform: translateY(8px); }
+.toast-enter-active, .toast-leave-active, .toast-move { transition: all .2s ease; }
+.toast-enter-from { opacity: 0; transform: translateY(10px); }
+.toast-leave-to { opacity: 0; }
 </style>

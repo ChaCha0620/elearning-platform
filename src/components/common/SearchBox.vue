@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import StationCode from './StationCode.vue'
 import { courses } from '../../data/courses.js'
 import { searchCourses } from '../../utils/courseSearch.js'
 
@@ -46,27 +47,21 @@ function onFocusOut(e) {
 
 <template>
   <div role="search" class="relative" @focusin="focused = true" @focusout="onFocusOut">
-    <div
-      class="flex h-[41px] w-full items-center rounded-[8px] border border-[#C9CED6] bg-white px-3 transition-colors duration-200 focus-within:border-[#3672B5]">
-      <input v-model="text" type="text" placeholder="搜尋課程或技能" aria-label="搜尋課程" role="combobox"
-        :aria-expanded="suggestions.length > 0" aria-controls="search-suggestions" autocomplete="off"
-        class="h-full min-w-0 flex-1 border-none bg-transparent text-sm font-medium text-[#444] outline-none placeholder:text-[#8A919C]"
+    <div class="flex h-11 w-full items-center rounded-lg border border-transparent bg-paper pl-4 transition-colors focus-within:border-ink focus-within:bg-white">
+      <input v-model="text" type="text" placeholder="搜尋課程、技能或講師" aria-label="搜尋課程" role="combobox"
+        :aria-expanded="suggestions.length > 0" aria-controls="search-suggestions" autocomplete="off" enterkeyhint="search"
+        class="h-full min-w-0 flex-1 border-none bg-transparent text-[16px] outline-none placeholder:text-ink-3 focus-visible:shadow-none md:text-ui"
         @focus="focused = true" @input="focused = true" @keydown.enter="submit" @keydown.down.prevent="move(1)"
         @keydown.up.prevent="move(-1)" @keydown.esc="focused = false" />
-      <button type="button" aria-label="搜尋"
-        class="grid size-6 place-items-center text-[#5F6673] transition-transform duration-200 hover:scale-110 hover:text-[#3672B5]"
-        @click="submit">
-        <i class="fa-solid fa-magnifying-glass text-[16px]"></i>
-      </button>
+      <button type="button" aria-label="搜尋" class="grid h-full w-11 place-items-center text-ink-2 hover:text-ink" @click="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
     </div>
     <Transition name="page">
       <ul v-if="suggestions.length" id="search-suggestions" role="listbox"
-        class="absolute inset-x-0 top-full z-10 mt-1 min-w-[260px] overflow-hidden rounded-xl border border-[#E4E6EA] bg-white py-1 shadow-xl">
+        class="absolute inset-x-0 top-full z-10 mt-2 min-w-[300px] overflow-hidden rounded-xl bg-white py-2 shadow-float">
         <li v-for="(c, i) in suggestions" :key="c.id" role="option" :aria-selected="i === active">
-          <button type="button" class="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-[13px]"
-            :class="i === active ? 'bg-[#EEF2F7]' : 'hover:bg-[#F8F9FA]'" @click="openCourse(c.id)">
-            <span class="truncate font-medium text-[#222]">{{ c.title }}</span>
-            <span class="shrink-0 text-[11px] text-[#5F6673]">{{ c.categoryLabel }} · {{ c.level }}</span>
+          <button type="button" class="flex w-full items-center gap-3 px-4 py-2.5 text-left text-ui"
+            :class="i === active ? 'bg-paper' : 'hover:bg-paper'" @click="openCourse(c.id)">
+            <StationCode :course-id="c.id" /><span class="truncate font-medium">{{ c.title }}</span>
           </button>
         </li>
       </ul>

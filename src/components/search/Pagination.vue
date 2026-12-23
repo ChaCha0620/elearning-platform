@@ -19,24 +19,11 @@ function goTo(page) {
 </script>
 
 <template>
-  <nav aria-label="分頁" class="flex items-center justify-center gap-2">
-    <button type="button"
-      class="rounded-lg border border-[#E4E6EA] bg-white px-4 py-2.5 text-[13px] text-[#555555] disabled:opacity-40 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F8F9FA] hover:shadow-sm"
-      :disabled="currentPage === 1" @click="goTo(currentPage - 1)">
-      上一頁
-    </button>
-
-    <button v-for="page in totalPages" :key="page" type="button"
-      class="grid size-10 place-items-center rounded-lg border text-[13px] font-semibold transition-all duration-200 hover:-translate-y-0.5"
-      :class="page === currentPage ? 'border-[#3672B5] bg-[#3672B5] text-white shadow-md' : 'border-[#E4E6EA] bg-white text-[#555555] hover:bg-[#F8F9FA]'"
-      :aria-current="page === currentPage ? 'page' : undefined" @click="goTo(page)">
-      {{ page }}
-    </button>
-
-    <button type="button"
-      class="rounded-lg border border-[#E4E6EA] bg-white px-4 py-2.5 text-[13px] text-[#555555] disabled:opacity-40 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F8F9FA] hover:shadow-sm"
-      :disabled="currentPage === totalPages" @click="goTo(currentPage + 1)">
-      下一頁
-    </button>
+  <nav aria-label="分頁" class="flex items-center justify-center gap-1 sm:gap-2">
+    <button type="button" class="btn btn-ghost" :disabled="currentPage === 1" @click="goTo(currentPage - 1)">上一頁</button>
+    <button v-for="page in totalPages" :key="page" type="button" class="grid size-11 place-items-center max-sm:hidden rounded-lg font-bold tabular-nums"
+      :class="page === currentPage ? 'bg-ink text-white' : 'hover:bg-paper'" :aria-current="page === currentPage ? 'page' : undefined" @click="goTo(page)">{{ page }}</button>
+    <span class="px-3 tabular-nums sm:hidden">第 {{ currentPage }} / {{ totalPages }} 頁</span>
+    <button type="button" class="btn btn-ghost" :disabled="currentPage === totalPages" @click="goTo(currentPage + 1)">下一頁</button>
   </nav>
 </template>

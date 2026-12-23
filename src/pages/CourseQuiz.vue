@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
+import StepLine from '../components/common/StepLine.vue'
 import { getQuiz, passScore } from '../data/courseQuizzes.js'
 import { useAuthStore } from '../stores/auth.js'
 import { useLearningStore } from '../stores/learning.js'
@@ -43,66 +44,60 @@ function retry() {
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col bg-[#F8F9FA] pt-20">
+  <div class="flex min-h-screen flex-col pt-16">
     <Header />
-    <main class="mx-auto w-full max-w-[760px] flex-1 px-4 py-8 md:py-12">
-      <router-link :to="{ name: 'courseDetail', params: { id: route.params.id } }" class="text-[13px] font-medium text-[#666] hover:text-[#222]">
-        <i class="fa-solid fa-chevron-left mr-1 text-[11px]"></i>返回課程
-      </router-link>
+    <main class="mx-auto w-full max-w-[760px] flex-1 px-5 pb-24 pt-6 md:pt-10">
+      <router-link :to="{ name: 'courseDetail', params: { id: route.params.id } }" class="text-ink-2 hover:text-ink hover:underline"><i class="fa-solid fa-arrow-left mr-2 text-note"></i>{{ course?.title || '返回課程' }}</router-link>
 
-      <section v-if="!ready" class="panel mt-6 py-14 text-center">
-        <h1 class="text-[20px] font-black text-[#111]">{{ !course ? '尚未擁有這門課程' : questions.length ? '還不能參加測驗' : '這門課沒有結業測驗' }}</h1>
-        <p class="mt-2 text-[14px] text-[#666]">{{ !course ? '購買並上完課程後，就能參加結業測驗。' : questions.length ? `先上完全部章節，目前 ${course.completedChapters} / ${course.totalChapters} 章。` : '上完全部章節就能直接領取證書。' }}</p>
-        <router-link class="btn mt-5" :to="course ? { name: 'coursePlayer', params: { id: course.id } } : { name: 'courseDetail', params: { id: route.params.id } }">{{ course ? '繼續上課' : '查看課程' }}</router-link>
+      <section v-if="!ready" class="mt-8">
+        <h1 class="page-title">{{ !course ? '尚未擁有這門課程' : questions.length ? '還不能參加測驗' : '這門課沒有結業測驗' }}</h1>
+        <p class="page-desc">{{ !course ? '購買並上完課程後，就能參加結業測驗。' : questions.length ? `先上完全部章節，目前 ${course.completedChapters} / ${course.totalChapters} 章。` : '上完全部章節就能直接領取證書。' }}</p>
+        <router-link class="btn mt-6" :to="course ? { name: 'coursePlayer', params: { id: course.id } } : { name: 'courseDetail', params: { id: route.params.id } }">{{ course ? '繼續上課' : '查看課程' }}</router-link>
       </section>
 
       <!-- 作答 -->
       <template v-else-if="!submitted">
-        <h1 class="page-title mt-4">結業測驗</h1>
-        <p class="page-desc">{{ course.title }} · 共 {{ questions.length }} 題，答對 {{ need }} 題通過，可以重考</p>
-        <div class="mt-6 h-1.5 overflow-hidden rounded-full bg-[#E5E7EB]">
-          <div class="h-full rounded-full bg-[#3672B5] transition-all duration-500" :style="{ width: (answeredCount / questions.length) * 100 + '%' }"></div>
-        </div>
+        <h1 class="page-title mt-6">結業測驗</h1>
+        <p class="page-desc">共 {{ questions.length }} 題，答對 {{ need }} 題通過，可以重考。</p>
+        <StepLine class="mt-6" :total="questions.length" :current="index" />
         <Transition name="page" mode="out-in">
-          <fieldset :key="index" class="panel mt-5">
+          <fieldset :key="index" class="mt-8">
             <legend class="sr-only">第 {{ index + 1 }} 題</legend>
-            <p class="text-[13px] font-semibold text-[#3672B5]">第 {{ index + 1 }} / {{ questions.length }} 題</p>
-            <h2 class="mt-2 text-[18px] font-bold leading-7 text-[#111]">{{ current.question }}</h2>
-            <div class="mt-5 flex flex-col gap-3">
-              <label v-for="(o, i) in current.options" :key="o"
-                class="flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-[14px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#3672B5]"
-                :class="answers[index] === i ? 'border-[#3672B5] bg-[#EEF5FC] font-semibold text-[#1B3A5C]' : 'border-[#E4E6EA] text-[#333] hover:bg-[#F8F9FA]'">
-                <input v-model="answers[index]" type="radio" :name="`q${index}`" :value="i" class="accent-[#3672B5]" />{{ o }}
+            <h2 class="text-h2">{{ current.question }}</h2>
+            <div class="mt-6 grid gap-3">
+              <label v-for="(o, i) in current.options" :key="o" class="choice cursor-pointer has-[:checked]:border-ink has-[:checked]:bg-sun-soft has-[:checked]:font-bold has-[:checked]:shadow-[inset_0_0_0_1px_var(--color-ink)]">
+                <input v-model="answers[index]" type="radio" :name="`q${index}`" :value="i" class="size-[18px] shrink-0" />{{ o }}
               </label>
             </div>
           </fieldset>
         </Transition>
-        <div class="mt-5 flex justify-between">
-          <button class="btn btn-ghost" :disabled="index === 0" @click="index--">上一題</button>
-          <button v-if="index < questions.length - 1" class="btn" :disabled="answers[index] === undefined" @click="index++">下一題</button>
-          <button v-else class="btn" :disabled="answeredCount < questions.length" @click="submit">交卷</button>
+        <div class="mt-8 flex justify-between">
+          <button type="button" class="btn btn-ghost" :disabled="index === 0" @click="index--">上一題</button>
+          <button v-if="index < questions.length - 1" type="button" class="btn" :disabled="answers[index] === undefined" @click="index++">下一題</button>
+          <button v-else type="button" class="btn" :disabled="answeredCount < questions.length" @click="submit">交卷</button>
         </div>
       </template>
 
       <!-- 成績 -->
       <template v-else>
-        <section role="status" class="mt-5 rounded-2xl p-8 text-center" :class="passed ? 'bg-[#EAFAF1] text-[#1A5C3A]' : 'bg-[#FFF6E8] text-[#8A4B00]'">
-          <p class="text-[48px] font-black leading-none">{{ score }} / {{ questions.length }}</p>
-          <h1 class="mt-3 text-[20px] font-black">{{ passed ? '通過測驗，證書已核發' : `還差 ${need - score} 題，看完解析再試一次` }}</h1>
-          <div class="mt-5 flex justify-center gap-3">
-            <router-link v-if="learning.certificate(course.id)" :to="{ name: 'certificate', params: { id: course.id } }" class="btn !bg-[#1A5C3A]"><i class="fa-solid fa-award"></i>查看證書</router-link>
-            <button class="btn btn-ghost" @click="retry">再考一次</button>
+        <section role="status" class="mt-8">
+          <p class="display tabular-nums">{{ score }}<span class="text-h1 text-ink-2"> / {{ questions.length }}</span></p>
+          <h1 class="page-title mt-4">{{ passed ? '通過測驗，證書已核發' : `還差 ${need - score} 題，看完解析再試一次` }}</h1>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <router-link v-if="learning.certificate(course.id)" :to="{ name: 'certificate', params: { id: course.id } }" class="btn btn-lg">查看證書</router-link>
+            <button type="button" class="btn btn-lg" :class="learning.certificate(course.id) && 'btn-ghost'" @click="retry">再考一次</button>
           </div>
         </section>
-        <h2 class="mt-8 text-[16px] font-extrabold text-[#111]">解析</h2>
-        <ol class="mt-3 flex flex-col gap-3">
-          <li v-for="(q, i) in questions" :key="q.question" class="panel">
-            <p class="text-[14px] font-bold text-[#111]">
-              <i class="fa-solid mr-1.5" :class="answers[i] === q.answer ? 'fa-circle-check text-[#1A5C3A]' : 'fa-circle-xmark text-[#C0392B]'" :aria-label="answers[i] === q.answer ? '答對' : '答錯'"></i>{{ i + 1 }}. {{ q.question }}
-            </p>
-            <p v-if="answers[i] !== q.answer" class="mt-2 text-[13px] text-[#C0392B]">你的答案：{{ q.options[answers[i]] }}</p>
-            <p class="mt-1 text-[13px] font-semibold text-[#1A5C3A]">正確答案：{{ q.options[q.answer] }}</p>
-            <p class="mt-1 text-[13px] leading-5 text-[#555]">{{ q.explain }}</p>
+        <h2 class="section-title mt-14">解析</h2>
+        <ol class="mt-2 divide-y divide-line border-y border-line">
+          <li v-for="(q, i) in questions" :key="q.question" class="flex gap-4 py-5">
+            <i class="fa-solid mt-1.5" :class="answers[i] === q.answer ? 'fa-check text-ok' : 'fa-xmark text-bad'" role="img" :aria-label="answers[i] === q.answer ? '答對' : '答錯'"></i>
+            <div>
+              <p class="font-bold">{{ i + 1 }}. {{ q.question }}</p>
+              <p v-if="answers[i] !== q.answer" class="mt-1 text-bad">你的答案：{{ q.options[answers[i]] }}</p>
+              <p class="mt-1 text-ok">正確答案：{{ q.options[q.answer] }}</p>
+              <p class="mt-1 text-ink-2">{{ q.explain }}</p>
+            </div>
           </li>
         </ol>
       </template>

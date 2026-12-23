@@ -9,7 +9,7 @@ const props = defineProps({
 })
 
 /* 單一色相由淺到深：0、1、2–3、4 章以上 */
-const steps = ['#E9EDF2', '#B7D0EA', '#6C9FD3', '#2A5F9E']
+const steps = ['#E6E8EC', '#A9AFBA', '#636973', '#16181D']
 const level = (n) => (n >= 4 ? 3 : n >= 2 ? 2 : n)
 
 const columns = computed(() => {
@@ -39,13 +39,13 @@ onMounted(() => { scroller.value.scrollLeft = scroller.value.scrollWidth })
     <div ref="scroller" class="overflow-x-auto pb-1">
       <div class="flex min-w-max gap-[4px]" role="img" :aria-label="`最近 ${weeks} 週有 ${activeDays} 天完成章節`">
         <div v-for="(col, i) in columns" :key="i" class="flex w-[18px] flex-col gap-[4px]">
-          <span class="h-4 whitespace-nowrap text-[11px] text-[#666]">{{ col.month }}</span>
+          <span class="h-4 whitespace-nowrap text-note text-ink-2">{{ col.month }}</span>
           <span v-for="day in col.days" :key="day.key" :title="day.future ? '' : day.label"
             class="size-[18px] rounded-[4px]" :style="{ backgroundColor: day.future ? 'transparent' : day.color }"></span>
         </div>
       </div>
     </div>
-    <p class="mt-2 flex items-center gap-1.5 text-[11px] text-[#666]">
+    <p class="mt-2 flex items-center gap-1.5 text-note text-ink-2">
       少<span v-for="c in steps" :key="c" class="size-3 rounded-[3px]" :style="{ backgroundColor: c }"></span>多
     </p>
   </div>

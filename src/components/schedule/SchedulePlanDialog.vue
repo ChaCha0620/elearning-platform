@@ -1,10 +1,13 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { getLessons } from '../../data/curriculum.js'
+import StationCode from '../common/StationCode.vue'
+import StepLine from '../common/StepLine.vue'
+import { getStation } from '../../data/learningPaths.js'
 import { timePresets } from '../../data/timePresets.js'
 import { useDialog } from '../../composables/useDialog.js'
 import { useLearningStore } from '../../stores/learning.js'
-import { buildSchedule, shiftBlocked } from '../../utils/scheduler.js'
+import { planCourses } from '../../utils/coursePlan.js'
+import { shiftBlocked } from '../../utils/scheduler.js'
 import { addDays, mondayOf, parseDateKey, toDateKey, weeksBetween } from '../../utils/week.js'
 
 const props = defineProps({
@@ -88,48 +91,19 @@ function clearAll() {
   }
 }
 
-// Summary sentences per active day
-const daySummaries = computed(() => {
-  const names = ['週一', '週二', '週三', '週四', '週五', '週六', '週日']
-  const list = []
-  for (let d = 0; d < 7; d++) {
-    const on = hours.filter(h => timeSlots.value[d][h]).sort((a, b) => a - b)
-    if (on.length === 0) continue
-    const start = String(on[0]).padStart(2, '0') + ':00'
-    const end = String(on[on.length - 1] + 1).padStart(2, '0') + ':00'
-    list.push({ label: names[d], range: `${start}-${end}`, hours: on.length })
-  }
-  return list
-})
-
-const paceLabel = computed(() => {
-  const h = totalSelectedHours.value
-  if (h >= 10) return '密集衝刺模式'
-  if (h >= 6) return '穩定前進模式'
-  if (h >= 3) return '輕鬆入門模式'
-  return '尚未選取'
-})
-
-const estimatedUnits = computed(() => Math.round(totalSelectedHours.value * 0.7))
-
 /* ═══════════════════════════════════
    Step 2 — 選擇課程
    ═══════════════════════════════════ */
 const learning = useLearningStore()
-const palette = ['#1B3A5C', '#1A5C3A', '#7C3AED', '#B45309', '#0E7490', '#BE185D', '#3672B5', '#555555']
-
 const hasStarted = learning.enrolledCourses.some((c) => c.status === 'in-progress')
 
 /* 可排的課程＝已購買且還沒上完的課程 */
 const courses = ref(
   learning.enrolledCourses
     .filter(c => c.status !== 'completed')
-    .map((c, i) => ({
+    .map((c) => ({
       id: c.id,
       title: c.title,
-      tag: c.category,
-      tagColor: palette[i % palette.length],
-      instructor: c.instructor,
       progress: c.progress,
       remainHours: Math.round((c.totalHours - c.doneHours) * 10) / 10,
       /* 預先勾好正在上的課；都還沒開始就全部勾選 */
@@ -212,10 +186,6 @@ function getBlockAt(dayIdx, hour) {
   return currentWeekBlocks.value.find(b => b.dayIdx === dayIdx && b.startHour === hour)
 }
 
-function getShortTitle(course) {
-  return course.title.length > 10 ? `${course.title.slice(0, 9)}…` : course.title
-}
-
 /* 取得課程排課優先度（數字越小越先排），預設按選取順序 */
 function getPriority(courseId) {
   return courseWeights.value[courseId] ?? null
@@ -273,28 +243,15 @@ function clickSlot(dayIdx, hour) {
 }
 
 function smartSchedule() {
-  const { blocks, unplaced } = buildSchedule({
-    courses: priorityOrderedCourses.value.map(c => ({
-      id: c.id,
-      lessons: getLessons(c.id).filter(l => !learning.isLessonDone(c.id, l.no))
-    })),
+  const { blocks, unplaced } = planCourses({
+    courseIds: priorityOrderedCourses.value.map(c => c.id),
+    isDone: learning.isLessonDone,
     availability: timeSlots.value,
     blocked: blockedSlots.value,
     startDate,
     now: openedAt
   })
-  const byId = new Map(selectedCourses.value.map(c => [c.id, c]))
-  const clock = (h) => `${String(h).padStart(2, '0')}:00`
-  manualBlocks.value = blocks.map(b => {
-    const course = byId.get(b.courseId)
-    return {
-      ...b,
-      title: course.title,
-      shortTitle: getShortTitle(course),
-      color: course.tagColor,
-      timeRange: `${clock(b.startHour)}–${clock(b.startHour + b.span)}`
-    }
-  })
+  manualBlocks.value = blocks
   unplacedCount.value = unplaced
   currentWeekOffset.value = Math.min(currentWeekOffset.value, totalWeeks.value - 1)
 }
@@ -323,15 +280,7 @@ const step3VisibleHours = computed(() => {
   return sorted.length > 0 ? sorted : [19, 20, 21]
 })
 
-const currentWeekTotalHours = computed(() => currentWeekBlocks.value.length)
 const allWeeksTotalHours = computed(() => manualBlocks.value.length)
-
-const courseSummaries = computed(() =>
-  selectedCourses.value.map(c => {
-    const thisWeek = currentWeekBlocks.value.filter(b => b.courseId === c.id).length
-    return { ...c, thisWeek }
-  })
-)
 
 /* ═══════════════════════════════════
    Navigation
@@ -375,421 +324,123 @@ function close() {
   emit('close')
 }
 
+const clock = (h) => `${String(h).padStart(2, '0')}:00`
+const titles = ['你什麼時候有空？', '要排哪些課？', '確認課表']
+const hints = ['選一個常用時段，或直接在格子上點選、拖曳。', '已先勾選正在上的課，可以自由增減。', '那天沒空？點那一格就會空下來，後面的章節自動往後排。']
+const canGoOn = computed(() => (currentStep.value === 1 ? totalSelectedHours.value : selectedCourses.value.length) > 0)
+
 const root = ref(null)
 useDialog(root, close)
 </script>
 
 <template>
   <Teleport to="body">
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 md:p-4 backdrop-blur-sm" @mouseup="stopDrag"
-      @click.self="close">
+    <div class="overlay z-50 max-md:!p-0" @mouseup="stopDrag" @click.self="close">
       <div ref="root" role="dialog" aria-modal="true" aria-label="安排課表"
-        class="relative flex max-h-[90vh] w-full max-w-[740px] flex-col overflow-hidden rounded-[20px] border border-[#E5E7EB] bg-white shadow-[0_40px_120px_rgba(0,0,0,0.3)]"
-        :class="currentStep === 3 ? 'max-w-[860px]' : ''">
-
-        <!-- ═══ Header ═══ -->
-        <div class="shrink-0 border-b border-[#E5E7EB] px-4 pb-1 pt-5 md:px-8">
-          <!-- Title -->
-          <h2 class="text-[20px] font-extrabold leading-[30px] tracking-[-0.6px] text-[#111]">
-            <template v-if="currentStep === 1">設定每週可用時間</template>
-            <template v-else-if="currentStep === 2">選擇要排入課表的課程</template>
-            <template v-else>確認課表</template>
-          </h2>
-          <!-- Subtitle -->
-          <p class="mt-1 text-[13px] text-[#5F6673]">
-            <template v-if="currentStep === 1">套用常用時段，或直接在格線上點選、拖曳有空的時間</template>
-            <template v-else-if="currentStep === 2">已先勾選正在上的課，可以自由增減</template>
-            <template v-else>點課程方塊可以把那個時段標成沒空，後面的章節會自動往後排</template>
-          </p>
-          <!-- Step indicator -->
-          <div class="mt-3 mb-3 flex items-center">
-            <!-- Step 1 dot -->
-            <div class="flex items-center gap-[7px]">
-              <div class="flex size-[22px] items-center justify-center rounded-full"
-                :class="currentStep >= 1 ? 'bg-[#1B3A5C]' : 'bg-[#E5E7EB]'">
-                <template v-if="currentStep > 1">
-                  <i class="fa-solid fa-check text-[8px] text-white"></i>
-                </template>
-                <span v-else class="text-[11px] font-extrabold text-white">1</span>
-              </div>
-              <span class="text-[12px]"
-                :class="currentStep === 1 ? 'font-bold text-[#111]' : 'text-[#444]'">設定可用時間</span>
-            </div>
-            <div class="mx-1.5 h-[1.5px] w-3 md:mx-[10px] md:w-7" :class="currentStep >= 2 ? 'bg-[#1B3A5C]' : 'bg-[#E5E7EB]'" />
-            <!-- Step 2 dot -->
-            <div class="flex items-center gap-[7px]">
-              <div class="flex size-[22px] items-center justify-center rounded-full"
-                :class="currentStep >= 2 ? 'bg-[#1B3A5C]' : 'bg-[#E5E7EB]'">
-                <template v-if="currentStep > 2">
-                  <i class="fa-solid fa-check text-[8px] text-white"></i>
-                </template>
-                <span v-else class="text-[11px] font-extrabold"
-                  :class="currentStep >= 2 ? 'text-white' : 'text-[#5F6673]'">2</span>
-              </div>
-              <span class="text-[12px]"
-                :class="currentStep === 2 ? 'font-bold text-[#111]' : currentStep > 2 ? 'text-[#444]' : 'text-[#5F6673]'">選擇課程</span>
-            </div>
-            <div class="mx-1.5 h-[1.5px] w-3 md:mx-[10px] md:w-7" :class="currentStep >= 3 ? 'bg-[#1B3A5C]' : 'bg-[#E5E7EB]'" />
-            <!-- Step 3 dot -->
-            <div class="flex items-center gap-[7px]">
-              <div class="flex size-[22px] items-center justify-center rounded-full"
-                :class="currentStep >= 3 ? 'bg-[#1B3A5C]' : 'bg-[#E5E7EB]'">
-                <span class="text-[11px] font-extrabold"
-                  :class="currentStep >= 3 ? 'text-white' : 'text-[#5F6673]'">3</span>
-              </div>
-              <span class="text-[12px]" :class="currentStep === 3 ? 'font-bold text-[#111]' : 'text-[#5F6673]'">確認課表</span>
-            </div>
+        class="dialog flex max-h-[calc(100dvh-32px)] max-w-[860px] flex-col max-md:h-dvh max-md:max-h-none max-md:rounded-none">
+        <header class="shrink-0 px-5 pb-4 pt-5 md:px-8 md:pt-7">
+          <div class="flex items-start justify-between gap-4">
+            <h2 class="text-h2">{{ titles[currentStep - 1] }}</h2>
+            <button type="button" aria-label="關閉" class="icon-btn -mr-2 -mt-1" @click="close"><i class="fa-solid fa-xmark"></i></button>
           </div>
+          <p class="text-ink-2">{{ hints[currentStep - 1] }}</p>
+          <StepLine class="mt-4 max-w-[240px]" :total="3" :current="currentStep - 1" />
+        </header>
 
-          <!-- Close button -->
-          <button
-            class="absolute right-4 top-5 flex size-8 items-center justify-center rounded-lg bg-[#F3F4F6] text-[#5F6673] transition-colors hover:bg-[#E5E7EB] hover:text-[#333]"
-            @click="close">
-            <i class="fa-solid fa-xmark text-[11px]"></i>
-          </button>
-        </div>
-
-        <!-- ═══ Body ═══ -->
-        <div class="flex flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
-
-          <!-- ███████████████████████████████
-               STEP 1 — 時間選取
-               ███████████████████████████████ -->
+        <div class="flex-1 overflow-y-auto px-5 pb-6 md:px-8">
+          <!-- 1. 時間 -->
           <template v-if="currentStep === 1">
-            <!-- Left: Time grid -->
-            <div class="shrink-0 px-2 py-2 md:flex-1 md:shrink md:overflow-auto md:px-5" @mouseleave="stopDrag">
-              <!-- Day headers -->
-              <div class="flex select-none">
-                <div class="w-[50px] shrink-0" />
-                <div v-for="(day, di) in weekDays" :key="di" class="flex flex-1 flex-col items-center gap-[3px] py-1">
-                  <span class="text-[11px] font-bold tracking-[0.66px]"
-                    :class="di >= 5 ? 'text-[#444]' : 'text-[#444]'">{{ day }}</span>
-                  <span class="text-[11px] font-bold" :class="dayHours[di] > 0 ? 'text-[#1B3A5C]' : 'text-[#5F6673]'">
-                    {{ dayHours[di] > 0 ? dayHours[di] + '小時' : '—' }}
-                  </span>
-                </div>
-              </div>
-              <!-- Grid rows -->
-              <div class="select-none">
-                <div v-for="h in hours" :key="h" class="flex">
-                  <div class="flex w-[50px] shrink-0 items-center justify-end pr-[10px]">
-                    <span class="text-[11px] tracking-[0.2px]" :class="h % 2 === 0 ? 'text-[#5F6673]' : 'text-[#5F6673]'">
-                      {{ String(h).padStart(2, '0') }}:00
-                    </span>
-                  </div>
-                  <div v-for="(day, di) in weekDays" :key="di"
-                    class="flex-1 cursor-pointer border-b border-l border-[#F0F2F5] transition-colors" :class="[
-                      timeSlots[di][h] ? 'bg-[#3672B5]' : 'bg-[#FAFBFC] hover:bg-[#EEF2F7]'
-                    ]" style="height: 32px;" @mousedown.prevent="startDrag(di, h)" @mouseenter="enterSlot(di, h)" />
-                </div>
-              </div>
-              <!-- Legend + hint -->
-              <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5F6673]">
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-                  <span class="flex items-center gap-1"><span class="inline-block size-[10px] rounded-sm bg-[#3672B5]" /> 有空</span>
-                  <span class="flex items-center gap-1"><span
-                      class="inline-block size-[10px] rounded-sm bg-[#FAFBFC] border border-[#E5E7EB]" /> 沒空</span>
-                </div>
-                <span class="text-[12px]">可以拖曳選取一整段</span>
-              </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button v-for="p in timePresets" :key="p.key" type="button" class="chip" :aria-pressed="activePreset === p.key" :title="p.note" @click="applyPreset(p.key)">{{ p.label }}</button>
+              <button v-if="totalSelectedHours" type="button" class="link ml-1" @click="clearAll">清除</button>
             </div>
-
-            <!-- Right: Sidebar -->
-            <div class="shrink-0 bg-[#FAFBFC] px-5 py-4 max-md:order-first md:w-[230px] md:overflow-auto md:border-l md:border-[#E5E7EB]">
-              <p class="text-[13px] font-bold text-[#444]">常用時段</p>
-              <div class="mt-3 flex flex-col gap-2">
-                <button v-for="p in timePresets" :key="p.key" type="button" :aria-pressed="activePreset === p.key" @click="applyPreset(p.key)"
-                  class="flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors"
-                  :class="activePreset === p.key ? 'border-[#3672B5] bg-[#E8EFF7]' : 'border-[#E5E7EB] bg-white hover:border-[#3672B5]'">
-                  <i :class="p.icon" class="w-5 text-center text-[15px] text-[#3672B5]"></i>
-                  <span><b class="block text-[13px] text-[#111]">{{ p.label }}</b><span class="text-[12px] text-[#555]">{{ p.note }}</span></span>
-                </button>
+            <div class="mt-5 select-none" @mouseleave="stopDrag">
+              <div class="week">
+                <span></span>
+                <span v-for="(day, di) in weekDays" :key="di" class="pb-2 text-center"><b>{{ day }}</b></span>
               </div>
-              <button class="mt-3 text-[11px] text-[#5F6673] transition-colors hover:text-[#555]" @click="clearAll">×
-                清除全部時段</button>
-
-              <!-- Summary -->
-              <div class="mt-5">
-                <p class="text-[11px] font-bold text-[#5F6673]">本週摘要</p>
-                <div class="mt-3 rounded-xl border border-[#E5E7EB] bg-white p-4">
-                  <p class="text-[24px] font-black leading-[26px] tracking-[-0.96px] text-[#111]">
-                    {{ totalSelectedHours }} <span class="text-[14px] font-bold text-[#444]">小時 / 週</span>
-                  </p>
-                  <p class="mt-1 text-[11px] text-[#1B3A5C]">✓ {{ paceLabel }}</p>
-                  <p class="text-[11px] text-[#5F6673]">預估每週完成 {{ estimatedUnits }} 個單元</p>
-                </div>
-                <div v-if="daySummaries.length > 0" class="mt-3 flex flex-col gap-[6px]">
-                  <div v-for="s in daySummaries" :key="s.label"
-                    class="flex items-center justify-between rounded-lg border border-[#E5E7EB] bg-white px-3 py-2">
-                    <div class="flex items-center gap-2">
-                      <span class="text-[11px] font-bold text-[#1B3A5C]">{{ s.label }}</span>
-                      <span class="text-[11px] text-[#5F6673]">{{ s.range }}</span>
-                    </div>
-                    <span class="text-[11px] font-bold text-[#1B3A5C]">{{ s.hours }}小時</span>
-                  </div>
-                </div>
+              <div v-for="h in hours" :key="h" class="week">
+                <span class="time">{{ clock(h) }}</span>
+                <button v-for="(day, di) in weekDays" :key="di" type="button" class="cell" :class="timeSlots[di][h] && 'on'" :aria-pressed="timeSlots[di][h]" :aria-label="`週${day} ${clock(h)}`"
+                  @mousedown.prevent="startDrag(di, h)" @mouseenter="enterSlot(di, h)" @click="$event.detail === 0 && toggleSlot(di, h)"></button>
               </div>
             </div>
           </template>
 
-          <!-- ███████████████████████████████
-               STEP 2 — 選擇課程
-               ███████████████████████████████ -->
+          <!-- 2. 課程 -->
           <template v-else-if="currentStep === 2">
-            <div class="flex-1 px-4 py-3 md:overflow-auto md:px-8">
-              <p class="text-[13px] font-bold text-[#444]">還沒上完的課</p>
-              <p v-if="courses.length === 0" class="py-12 text-center text-[13px] text-[#5F6673]">
-                目前沒有未完成的課程，先到「探索課程」選一門吧
-              </p>
-              <div class="mt-3 flex flex-col gap-[10px]">
-                <div v-for="course in courses" :key="course.id"
-                  class="flex items-center gap-3 overflow-hidden rounded-[14px] border pr-4 py-1 transition-all cursor-pointer"
-                  :class="course.selected ? '' : 'border-[#E5E7EB] bg-white'"
-                  :style="course.selected ? { borderColor: course.tagColor || '#E5E7EB', backgroundColor: course.tagColor + '2B' } : {}"
-                  @click="toggleCourseSelection(course.id)">
-                  <!-- Left bar -->
-                  <div class="h-[90px] w-1 shrink-0 rounded-l-[14px]"
-                    :style="{ backgroundColor: course.selected ? (course.tagColor || '#E5E7EB') : '#E5E7EB' }" />
-                  <!-- Checkbox -->
-                  <div
-                    class="flex size-5 shrink-0 items-center justify-center rounded-[6px] border-[2px] transition-colors"
-                    :class="course.selected ? '' : 'border-[#E5E7EB] bg-white'"
-                    :style="course.selected ? { backgroundColor: course.tagColor || '#1B3A5C', borderColor: course.tagColor || '#1B3A5C' } : {}">
-                    <i v-if="course.selected" class="fa-solid fa-check text-[8px] text-white"></i>
-                  </div>
-                  <!-- Info -->
-                  <div class="flex min-w-0 flex-1 flex-col gap-[6px]">
-                    <div class="flex items-center gap-2">
-                      <p class="truncate text-[13px]"
-                        :class="course.selected ? 'font-bold text-[#111]' : 'font-medium text-[#444]'">{{ course.title
-                        }}</p>
-                      <span v-if="course.tagColor"
-                        class="shrink-0 rounded px-[7px] py-[1px] text-[11px] font-semibold text-white"
-                        :style="{ backgroundColor: course.tagColor }">{{ course.tag }}</span>
-                      <span v-else
-                        class="shrink-0 rounded bg-[#F3F4F6] px-[7px] py-[1px] text-[11px] font-semibold text-[#5F6673]">{{
-                          course.tag }}</span>
-                    </div>
-                    <p class="text-[11px] text-[#5F6673]">{{ course.instructor }} · 已完成 {{ course.progress }}%</p>
-                    <div class="flex items-center gap-[2px]">
-                      <div class="h-1 flex-1 overflow-hidden rounded-sm bg-[#E8EAF0]">
-                        <div class="h-full rounded-sm transition-all"
-                          :style="{ width: course.progress + '%', backgroundColor: course.selected ? (course.tagColor || '#C5CDD6') : '#C5CDD6' }" />
-                      </div>
-                      <span class="shrink-0 text-[11px] font-semibold"
-                        :style="{ color: course.selected ? (course.tagColor || '#BBB') : '#BBB' }">
-                        還剩 {{ course.remainHours }}小時
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <!-- Summary -->
-              <div v-if="selectedCourses.length > 0"
-                class="mt-4 rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] px-5 py-3">
-                <p class="text-[12px] text-[#555]">已選取 <span class="font-bold text-[#1B3A5C]">{{ selectedCourses.length
-                    }}</span> 門課程，共 <span class="font-bold text-[#1B3A5C]">{{ totalRemainHours.toFixed(1) }}</span>
-                  小時待完成</p>
-              </div>
+            <p v-if="!courses.length" class="empty">目前沒有未完成的課程，先選一門課吧。</p>
+            <div class="grid gap-2.5">
+              <button v-for="course in courses" :key="course.id" type="button" class="choice" :aria-pressed="course.selected" @click="toggleCourseSelection(course.id)">
+                <i class="text-lead" :class="course.selected ? 'fa-solid fa-square-check' : 'fa-regular fa-square'"></i>
+                <StationCode :course-id="course.id" />
+                <span class="min-w-0 flex-1 font-bold">{{ course.title }}</span>
+                <span class="shrink-0 text-note text-ink-2">剩 {{ course.remainHours }} 小時</span>
+              </button>
             </div>
           </template>
 
-          <!-- ███████████████████████████████
-               STEP 3 — 確認課表
-               ███████████████████████████████ -->
+          <!-- 3. 確認 -->
           <template v-else>
-            <!-- Left: scheduling grid -->
-            <div class="shrink-0 px-2 py-4 md:flex-1 md:shrink md:overflow-auto md:px-6">
-              <!-- Selected courses indicator (read-only) -->
-              <div class="flex flex-wrap items-center gap-2">
-                <p class="mr-1 text-[11px] font-bold text-[#5F6673]">已選課程</p>
-                <span v-for="c in selectedCourses" :key="c.id"
-                  class="rounded-lg border border-transparent px-3 py-[5px] text-[11px] font-bold text-white"
-                  :style="{ backgroundColor: c.tagColor || '#1B3A5C' }">
-                  {{ getShortTitle(c) }}
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" class="btn btn-ghost btn-sm" :disabled="currentWeekOffset === 0" @click="prevWeek">上週</button>
+              <button type="button" class="btn btn-ghost btn-sm" :disabled="currentWeekOffset >= totalWeeks - 1" @click="nextWeek">下週</button>
+              <p class="ml-1"><b>第 {{ currentWeekOffset + 1 }} 週，共 {{ totalWeeks }} 週</b><span class="ml-2 text-note text-ink-3">{{ weekRangeLabel }}</span></p>
+            </div>
+            <div class="mt-4">
+              <div class="week">
+                <span></span>
+                <span v-for="(day, di) in weekDays" :key="di" class="pb-2 text-center leading-tight" :class="!dayHours[di] && 'text-ink-3'"><b>{{ day }}</b><span class="block text-note">{{ getWeekDateLabel(di) }}</span></span>
+              </div>
+              <div v-for="h in step3VisibleHours" :key="h" class="week">
+                <span class="time">{{ clock(h) }}</span>
+                <template v-for="(day, di) in weekDays" :key="di">
+                  <button v-if="isBlocked(di, h)" type="button" class="cell tall off" :aria-label="`週${day} ${clock(h)} 沒空，點一下恢復`" @click="clickSlot(di, h)"><i class="fa-solid fa-xmark"></i></button>
+                  <button v-else-if="getBlockAt(di, h)" type="button" class="cell tall text-white" :style="{ background: getStation(getBlockAt(di, h).courseId).color }" :title="`${getBlockAt(di, h).title} ${getBlockAt(di, h).section}`"
+                    :aria-label="`週${day} ${clock(h)} ${getBlockAt(di, h).title}，點一下標成沒空`" @click="clickSlot(di, h)">{{ getStation(getBlockAt(di, h).courseId).code }}</button>
+                  <span v-else class="cell tall"></span>
+                </template>
+              </div>
+            </div>
+            <p v-if="unplacedCount" role="status" class="mt-3 font-bold text-warn">還有 {{ unplacedCount }} 小時的章節排不進一年內，建議增加每週時段或減少課程。</p>
+
+            <h3 class="mt-6 text-lead">{{ priorityOrderedCourses.length > 1 ? '先上哪一門' : '排入的課程' }}</h3>
+            <ol class="mt-1 divide-y divide-line">
+              <li v-for="(c, ci) in priorityOrderedCourses" :key="c.id" class="flex items-center gap-3 py-2">
+                <StationCode :course-id="c.id" /><span class="min-w-0 flex-1">{{ c.title }}</span>
+                <span v-if="priorityOrderedCourses.length > 1" class="flex shrink-0">
+                  <button type="button" class="icon-btn !size-10 !text-ui disabled:opacity-30" :aria-label="`${c.title} 往前`" :disabled="ci === 0" @click="movePriority(c.id, -1)"><i class="fa-solid fa-arrow-up"></i></button>
+                  <button type="button" class="icon-btn !size-10 !text-ui disabled:opacity-30" :aria-label="`${c.title} 往後`" :disabled="ci === priorityOrderedCourses.length - 1" @click="movePriority(c.id, 1)"><i class="fa-solid fa-arrow-down"></i></button>
                 </span>
-              </div>
-
-              <!-- Week navigation -->
-              <div class="mt-2 flex items-center gap-2">
-                <button
-                  class="rounded px-2 py-1 text-[11px] font-bold text-[#5F6673] transition-colors hover:bg-[#F0F2F5] disabled:opacity-30"
-                  :disabled="currentWeekOffset === 0" @click="prevWeek">‹ 上週</button>
-                <span class="text-[12px] font-bold text-[#1B3A5C]">第 {{ currentWeekOffset + 1 }} 週</span>
-                <button class="rounded px-2 py-1 text-[11px] font-bold text-[#5F6673] transition-colors hover:bg-[#F0F2F5]"
-                  :disabled="currentWeekOffset >= totalWeeks - 1" @click="nextWeek">下週 ›</button>
-                <span class="ml-2 text-[11px] text-[#5F6673]">{{ weekRangeLabel }}</span>
-                <span class="ml-auto text-[11px] text-[#5F6673]">共 {{ totalWeeks }} 週</span>
-              </div>
-
-              <!-- Grid -->
-              <div class="mt-3 overflow-hidden rounded-xl border border-[#E5E7EB]">
-                <!-- Header row -->
-                <div class="flex bg-[#F9FAFB]">
-                  <div class="w-[44px] shrink-0 border-b border-[#E5E7EB]" />
-                  <div v-for="(day, di) in weekDays" :key="di"
-                    class="flex flex-1 flex-col items-center gap-[2px] border-b border-l border-[#E5E7EB] py-2">
-                    <span class="text-[11px] font-bold tracking-[0.55px]"
-                      :class="dayHours[di] > 0 ? 'text-[#1B3A5C]' : 'text-[#5F6673]'">{{ day }}</span>
-                    <span class="text-[11px] text-[#5F6673]">{{ getWeekDateLabel(di) }}</span>
-                  </div>
-                </div>
-                <!-- Time rows -->
-                <div v-for="h in step3VisibleHours" :key="h" class="flex" style="height: 42px;">
-                  <div
-                    class="flex w-[44px] shrink-0 items-start justify-end border-b border-[#F0F2F5] bg-[#FAFBFC] pr-2 pt-[6px]">
-                    <span class="text-[11px] text-[#5F6673]">{{ String(h).padStart(2, '0') }}:00</span>
-                  </div>
-                  <div v-for="(day, di) in weekDays" :key="di"
-                    class="relative flex-1 border-b border-l border-[#E5E7EB] transition-colors" :class="[
-                      isSlotAvailable(di, h)
-                        ? (isBlocked(di, h) ? 'cursor-pointer bg-[#FEF2F2]' : (getBlockAt(di, h) ? 'cursor-pointer' : 'bg-[rgba(27,58,92,0.02)]'))
-                        : 'bg-[#FAFBFC]'
-                    ]" @click="clickSlot(di, h)">
-                    <!-- Blocked (X) slot -->
-                    <template v-if="isBlocked(di, h)">
-                      <div
-                        class="absolute inset-x-[2px] inset-y-[2px] flex cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-[#E5A0A0] bg-[#FEF2F2]">
-                        <span class="text-[16px] font-bold text-[#D97777]">✕</span>
-                      </div>
-                    </template>
-                    <!-- Scheduled block -->
-                    <template v-else-if="getBlockAt(di, h)">
-                      <div
-                        class="absolute inset-x-[2px] inset-y-[2px] flex cursor-pointer flex-col items-start justify-center overflow-hidden rounded-lg px-1.5 shadow-sm transition-all hover:shadow-md"
-                        :title="getBlockAt(di, h).chapter + ' › ' + getBlockAt(di, h).section"
-                        :style="{ backgroundColor: getBlockAt(di, h).color }">
-                        <p class="w-full truncate text-[11px] font-bold text-white/95">{{ getBlockAt(di, h).shortTitle }}
-                        </p>
-                        <p class="w-full truncate text-[7px] text-white/70">{{ getBlockAt(di, h).section }}</p>
-                      </div>
-                    </template>
-                  </div>
-                </div>
-              </div>
-              <p v-if="unplacedCount" class="mt-3 text-[12px] font-semibold text-[#B45309]">
-                還有 {{ unplacedCount }} 小時的章節排不進一年內，建議增加每週時段或減少課程
-              </p>
-              <!-- Legend + hint -->
-              <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5F6673]">
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-                  <span class="flex items-center gap-1"><span
-                      class="inline-block size-[10px] rounded-sm bg-[#FAFBFC] border border-[#E5E7EB]" /> 沒空</span>
-                  <template v-for="c in selectedCourses" :key="c.id">
-                    <span class="flex items-center gap-1">
-                      <span class="inline-block size-[10px] rounded-sm"
-                        :style="{ backgroundColor: c.tagColor || '#1B3A5C' }" />
-                      {{ getShortTitle(c) }}
-                    </span>
-                  </template>
-                  <span class="flex items-center gap-1"><span
-                      class="inline-block size-[10px] rounded-sm border-2 border-dashed border-[#E5A0A0] bg-[#FEF2F2]" />
-                    標成沒空</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Right: sidebar -->
-            <div class="shrink-0 border-t border-[#E5E7EB] bg-[#FAFBFC] px-5 py-4 md:w-[210px] md:overflow-auto md:border-l md:border-t-0">
-              <!-- 排課優先順序 -->
-              <p class="text-[11px] font-bold text-[#5F6673]">排課優先順序</p>
-              <div class="mt-2 flex flex-col gap-[6px]">
-                <div v-for="(c, ci) in priorityOrderedCourses" :key="'p-'+c.id"
-                  class="flex items-center gap-2 rounded-xl border bg-white px-3 py-2 transition-all"
-                  :style="{ borderColor: c.tagColor || '#E5E7EB' }">
-                  <!-- 順序號碼 -->
-                  <span class="flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold text-white"
-                    :style="{ backgroundColor: c.tagColor || '#1B3A5C' }">{{ ci + 1 }}</span>
-                  <!-- 課程名稱 -->
-                  <p class="flex-1 truncate text-[11px] font-bold text-[#111]">{{ getShortTitle(c) }}</p>
-                  <!-- 上下箭頭 -->
-                  <div class="flex flex-col gap-0">
-                    <button class="px-1 text-[11px] text-[#5F6673] transition-colors hover:text-[#1B3A5C] disabled:opacity-20"
-                      :disabled="ci === 0" @click="movePriority(c.id, -1)">
-                      <i class="fa-solid fa-chevron-up"></i>
-                    </button>
-                    <button class="px-1 text-[11px] text-[#5F6673] transition-colors hover:text-[#1B3A5C] disabled:opacity-20"
-                      :disabled="ci === priorityOrderedCourses.length - 1" @click="movePriority(c.id, 1)">
-                      <i class="fa-solid fa-chevron-down"></i>
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <p class="mt-1.5 text-[11px] text-[#5F6673] leading-[13px]">排在前面的課程會優先安排到較早的時段</p>
-
-              <!-- 排課摘要 -->
-              <p class="mt-4 text-[11px] font-bold text-[#5F6673]">排課摘要</p>
-              <div class="mt-3 rounded-xl border border-[#E5E7EB] bg-white p-4">
-                <p class="text-[11px] font-bold text-[#5F6673]">第 {{ currentWeekOffset + 1 }} 週
-                </p>
-                <p class="mt-2 text-[28px] font-black leading-[30px] tracking-[-1px] text-[#111]">
-                  {{ currentWeekTotalHours }} <span class="text-[14px] font-bold text-[#444]">小時</span>
-                </p>
-                <p class="mt-1 text-[11px] text-[#1B3A5C]">✓ 共 {{ totalWeeks }} 週，{{ allWeeksTotalHours }} 小時</p>
-              </div>
-
-              <div class="mt-4 flex flex-col gap-[10px]">
-                <div v-for="c in courseSummaries" :key="c.id"
-                  class="rounded-xl border border-[#E5E7EB] bg-white px-4 py-3">
-                  <div class="flex items-center justify-between">
-                    <p class="text-[12px] font-bold text-[#111]">{{ c.title.length > 10 ? c.title.slice(0, 10) + '…' :
-                      c.title }}
-                    </p>
-                    <span class="rounded-md px-2 py-[2px] text-[11px] font-bold text-white"
-                      :style="{ backgroundColor: c.tagColor || '#1B3A5C' }">{{ c.thisWeek }}h</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="mt-4 flex items-start gap-2 text-[11px] text-[#5F6673]">
-                <span
-                  class="mt-[1px] flex size-[14px] shrink-0 items-center justify-center rounded-full border border-[#BBB] text-[8px]">?</span>
-                <p class="leading-[15px]">臨時有事？點那一格標成沒空，後面會自動順延。</p>
-              </div>
-            </div>
+              </li>
+            </ol>
           </template>
         </div>
 
-        <!-- ═══ Footer ═══ -->
-        <div class="flex shrink-0 items-center justify-between border-t border-[#E5E7EB] px-4 py-3 md:px-8 md:py-4 flex-wrap gap-2">
-          <!-- Left info -->
-          <p class="text-[12px] text-[#1B3A5C]">
-            <template v-if="currentStep === 1">✓ 共選取 {{ totalSelectedHours }} 個小時時段</template>
-            <template v-else-if="currentStep === 2">✓ 已選 {{ selectedCourses.length }} 門課程，共 {{
-              totalRemainHours.toFixed(1) }}小時待完成</template>
-            <template v-else>✓ 共 {{ totalWeeks }} 週，{{ allWeeksTotalHours }} 小時｜第 {{ currentWeekOffset + 1 }} 週 {{
-              currentWeekTotalHours }} 小時</template>
+        <footer class="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line px-5 py-3 md:px-8">
+          <p role="status">
+            <template v-if="currentStep === 1">每週 <b>{{ totalSelectedHours }}</b> 小時</template>
+            <template v-else-if="currentStep === 2"><b>{{ selectedCourses.length }}</b> 門課，還要上 {{ totalRemainHours.toFixed(1) }} 小時</template>
+            <template v-else>共 <b>{{ totalWeeks }}</b> 週，{{ allWeeksTotalHours }} 小時</template>
           </p>
-          <!-- Buttons -->
-          <div class="flex items-center gap-3">
-            <button v-if="currentStep === 1"
-              class="rounded-lg border border-[#E5E7EB] bg-white px-5 py-[10px] text-[13px] font-semibold text-[#555] transition-colors hover:bg-[#F3F4F6]"
-              @click="close">
-              取消
-            </button>
-            <button v-if="currentStep > 1"
-              class="flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-5 py-[10px] text-[13px] font-semibold text-[#555] transition-colors hover:bg-[#F3F4F6]"
-              @click="goPrev">
-              <i class="fa-solid fa-chevron-left text-[11px]"></i>
-              上一步
-            </button>
-            <button v-if="currentStep < 3"
-              class="flex items-center gap-1 rounded-lg bg-[#3672B5] px-5 py-[10px] text-[13px] font-bold text-white transition-colors hover:bg-[#2D5F97]"
-              :disabled="(currentStep === 1 && totalSelectedHours === 0) || (currentStep === 2 && selectedCourses.length === 0)"
-              :class="{ 'opacity-40 cursor-not-allowed': (currentStep === 1 && totalSelectedHours === 0) || (currentStep === 2 && selectedCourses.length === 0) }"
-              @click="goNext">
-              下一步：{{ currentStep === 1 ? '選擇課程' : '排入課表' }}
-              <i class="fa-solid fa-chevron-right text-[11px]"></i>
-            </button>
-            <button v-if="currentStep === 3"
-              class="flex items-center gap-1 rounded-lg bg-[#3672B5] px-5 py-[10px] text-[13px] font-bold text-white transition-colors hover:bg-[#2D5F97]"
-              @click="finish">
-              <i class="fa-solid fa-check text-[11px]"></i>
-              儲存課表
-            </button>
+          <div class="ml-auto flex gap-2">
+            <button v-if="currentStep > 1" type="button" class="btn btn-ghost" @click="goPrev">上一步</button>
+            <button v-if="currentStep < 3" type="button" class="btn" :disabled="!canGoOn" @click="goNext">下一步</button>
+            <button v-else type="button" class="btn" @click="finish">儲存課表</button>
           </div>
-        </div>
+        </footer>
       </div>
     </div>
   </Teleport>
 </template>
+
+<style scoped>
+.week { display: grid; grid-template-columns: 44px repeat(7, minmax(0, 1fr)); gap: 3px; margin-bottom: 3px; }
+.time { padding-right: 6px; text-align: right; font-size: 13px; line-height: 27px; font-variant-numeric: tabular-nums; color: var(--color-ink-3); }
+.cell { display: grid; height: 27px; place-items: center; overflow: hidden; border-radius: 6px; background: var(--color-paper); font: 700 13px/1 var(--font-title); transition: background-color .1s; }
+button.cell:not(.on):not([style]):hover { background: var(--color-line); }
+.cell.on { background: var(--color-ink); }
+.cell.tall { height: 40px; }
+.week:has(.tall) .time { line-height: 40px; }
+.cell.off { background: #fff; box-shadow: inset 0 0 0 1px var(--color-line-2); color: var(--color-ink-3); }
+</style>

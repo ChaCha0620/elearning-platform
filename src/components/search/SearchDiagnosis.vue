@@ -6,6 +6,7 @@ let remembered = null
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { getQuiz, isAnswered, rankItems } from '../../utils/diagnosis.js'
+import StepLine from '../common/StepLine.vue'
 import { useDialog } from '../../composables/useDialog.js'
 import { useLearningStore } from '../../stores/learning.js'
 
@@ -125,80 +126,36 @@ const topPick = computed(() => {
 
 <template>
   <!-- 邀請 -->
-  <button v-if="phase === 'idle'" ref="startButton" type="button" @click="startQuiz"
-    class="relative block w-full overflow-hidden rounded-2xl border border-dashed border-[#C5CAD3] bg-white px-5 py-4 text-left transition-all duration-200 hover:border-[#1B3A5C]/40 hover:shadow-md md:px-6">
-    <span class="flex flex-wrap items-center justify-between gap-4">
-      <span class="flex items-center gap-4">
-        <span class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#E8EFF7] text-[18px] text-[#3672B5]"><i class="fa-solid fa-compass"></i></span>
-        <span>
-          <span class="block text-[15px] font-bold text-[#111]">不確定哪門課最適合自己？</span>
-          <span class="mt-0.5 block text-[13px] text-[#666]">回答幾個問題，從這 {{ courses.length }} 門課中找出最適合的</span>
-        </span>
-      </span>
-      <span class="shrink-0 rounded-lg bg-[#3672B5] px-5 py-2.5 text-[13px] font-semibold text-white">開始診斷</span>
-    </span>
-  </button>
+  <div v-if="phase === 'idle'" class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl bg-paper px-5 py-4">
+    <p><b>不確定選哪一門？</b>回答幾個問題，從這 {{ courses.length }} 門課中找出最適合的。</p>
+    <button ref="startButton" type="button" class="btn" @click="startQuiz">開始診斷</button>
+  </div>
 
   <!-- 測驗視窗 -->
   <Teleport to="body">
-    <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0"
-      enter-to-class="opacity-100" leave-active-class="transition duration-150 ease-in" leave-from-class="opacity-100"
-      leave-to-class="opacity-0">
-      <div v-if="phase === 'quiz'"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
-        @click.self="cancel">
-        <div ref="dialog" role="dialog" aria-modal="true" :aria-label="quiz.title"
-          class="relative flex max-h-[90vh] w-full max-w-[580px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-
+    <Transition name="page">
+      <div v-if="phase === 'quiz'" class="overlay z-50" @click.self="cancel">
+        <div ref="dialog" role="dialog" aria-modal="true" :aria-label="quiz.title" class="dialog flex max-h-[calc(100dvh-32px)] max-w-[600px] flex-col">
           <template v-if="step">
-            <div class="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-4 md:px-7 md:py-5">
-              <div>
-                <h2 class="text-[17px] font-bold text-[#111]">{{ quiz.title }}</h2>
-                <p class="mt-0.5 text-[12px] text-[#5F6673]">步驟 {{ currentStep + 1 }} / {{ steps.length }}</p>
-              </div>
-              <button type="button" aria-label="關閉" @click="cancel"
-                class="flex size-8 items-center justify-center rounded-full text-[#5F6673] transition-colors hover:bg-[#F3F4F6] hover:text-[#333]">
-                <i class="fa-solid fa-xmark text-[18px]"></i>
-              </button>
+            <div class="flex items-center justify-between py-3 pl-6 pr-3">
+              <p class="text-ink-2">{{ quiz.title }}・{{ currentStep + 1 }} / {{ steps.length }}</p>
+              <button type="button" aria-label="關閉" class="icon-btn" @click="cancel"><i class="fa-solid fa-xmark"></i></button>
             </div>
-
-            <div class="h-1 shrink-0 bg-[#E5E7EB]">
-              <div class="h-full rounded-r bg-gradient-to-r from-[#1B3A5C] to-[#3672B5] transition-all duration-500"
-                :style="{ width: ((currentStep + 1) / steps.length * 100) + '%' }"></div>
-            </div>
-
-            <div class="flex-1 overflow-y-auto px-5 py-6 md:px-7">
-              <h3 class="text-[15px] font-bold leading-relaxed text-[#111]">{{ step.title }}</h3>
-              <p v-if="step.subtitle" class="mt-1 text-[13px] text-[#5F6673]">{{ step.subtitle }}</p>
-              <div class="mt-5 flex flex-col gap-2">
-                <button v-for="o in step.options" :key="o.value" type="button" :aria-pressed="isSelected(o)"
-                  @click="select(o)"
-                  class="flex items-center gap-3 rounded-xl border px-4 py-3.5 text-left text-[14px] font-medium transition-all duration-150 md:px-5 md:py-4"
-                  :class="isSelected(o) ? 'border-[#1B3A5C] bg-[#EEF2F7] text-[#1B3A5C] shadow-sm' : 'border-[#E4E6EA] bg-white text-[#333] hover:border-[#C5CAD3] hover:bg-[#FAFBFC]'">
-                  <span v-if="step.multiple || step.lettered"
-                    class="flex size-5 shrink-0 items-center justify-center border-2 text-[11px] font-bold transition-colors"
-                    :class="[
-                      step.multiple ? 'rounded' : 'rounded-full',
-                      isSelected(o) ? 'border-[#1B3A5C] bg-[#1B3A5C] text-white' : 'border-[#D1D5DB] text-[#5F6673]'
-                    ]">
-                    <template v-if="step.lettered">{{ o.value.toUpperCase() }}</template>
-                    <i v-else-if="isSelected(o)" class="fa-solid fa-check text-[11px]"></i>
-                  </span>
-                  <span v-if="o.icon" class="text-lg">{{ o.icon }}</span>
+            <div class="flex-1 overflow-y-auto px-6 pb-6">
+              <StepLine :total="steps.length" :current="currentStep" />
+              <h2 class="mt-6 text-h2">{{ step.title }}</h2>
+              <p v-if="step.subtitle" class="mt-1 text-ink-2">{{ step.subtitle }}</p>
+              <div class="mt-5 grid gap-2.5">
+                <button v-for="o in step.options" :key="o.value" type="button" class="choice" :aria-pressed="isSelected(o)" @click="select(o)">
+                  <b v-if="step.lettered" class="font-title">{{ o.value.toUpperCase() }}</b>
+                  <i v-else-if="step.multiple" :class="isSelected(o) ? 'fa-solid fa-square-check' : 'fa-regular fa-square'"></i>
                   {{ o.label }}
                 </button>
               </div>
             </div>
-
-            <div class="flex items-center justify-between border-t border-[#E5E7EB] px-5 py-4 md:px-7">
-              <button type="button" :class="currentStep === 0 && 'invisible'" @click="goTo(currentStep - 1)"
-                class="rounded-lg border border-[#E4E6EA] px-4 py-2 text-[13px] font-medium text-[#555] transition-colors hover:bg-[#F3F4F6]">
-                ← 上一題
-              </button>
-              <button type="button" @click="nextStep" :disabled="!canGoNext"
-                class="rounded-lg bg-[#3672B5] px-5 py-2 text-[13px] font-semibold text-white transition-all duration-200 hover:bg-[#2D5F97] disabled:cursor-not-allowed disabled:opacity-30">
-                {{ isLast ? '查看結果' : '下一題 →' }}
-              </button>
+            <div class="flex items-center justify-between border-t border-line px-6 py-3">
+              <button type="button" class="btn btn-ghost" :class="currentStep === 0 && 'invisible'" @click="goTo(currentStep - 1)">上一題</button>
+              <button type="button" class="btn" :disabled="!canGoNext" @click="nextStep">{{ isLast ? '查看結果' : '下一題' }}</button>
             </div>
           </template>
         </div>
@@ -207,54 +164,27 @@ const topPick = computed(() => {
   </Teleport>
 
   <!-- 結果 -->
-  <div v-if="phase === 'result' && result" ref="panel"
-    class="overflow-hidden rounded-2xl border border-[#D4EFDF] bg-gradient-to-r from-[#EAFAF1] to-[#F0FDF4]">
-    <div class="flex flex-wrap items-start justify-between gap-3 px-5 py-5 md:px-7 md:py-6">
-      <div class="flex min-w-0 items-center gap-3">
-        <div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1A5C3A]/10 text-xl">🎉</div>
-        <div>
-          <p class="text-[16px] font-bold text-[#1A5C3A]">診斷完成！</p>
-          <p v-if="result.type === 'css'" class="mt-0.5 text-[13px] text-[#555]">
-            你答對了 <span class="font-bold text-[#1B3A5C]">{{ result.correct }}</span> / {{ result.total }} 題，CSS 程度為：
-            <span class="font-bold" :class="result.levelColor">{{ result.levelLabel }}</span>
-          </p>
-          <p v-else class="mt-0.5 text-[13px] text-[#555]">已依你的答案標註每門課的符合度，由高到低排列</p>
-        </div>
+  <section v-if="phase === 'result' && result" ref="panel" class="rounded-xl bg-sun-soft px-5 py-5 md:px-6">
+    <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+      <div>
+        <h2 class="text-h3">{{ topPick ? `最推薦：${topPick.title}` : '這些課程你都已經擁有了' }}</h2>
+        <p v-if="topPick?.reasons.length">{{ topPick.reasons.join('、') }}</p>
+        <p class="mt-1 text-ink-2">
+          <template v-if="result.type === 'css'">你答對了 {{ result.correct }} / {{ result.total }} 題，CSS 程度為：<b class="text-ink">{{ result.levelLabel }}</b>。</template>
+          <template v-if="topPick">課程已依符合度由高到低排列。</template><template v-else>換個關鍵字找新課程吧。</template>
+        </p>
       </div>
-      <button type="button" @click="reset"
-        class="shrink-0 rounded-lg border border-[#D4EFDF] bg-white px-4 py-2 text-[12px] font-medium text-[#1A5C3A] transition-colors hover:bg-[#EAFAF1]">
-        重新測驗
-      </button>
+      <button type="button" class="link" @click="reset">重新測驗</button>
     </div>
 
-    <div v-if="result.type === 'css'" class="border-t border-[#D4EFDF]/60 px-5 pb-5 md:px-7">
-      <button type="button" @click="showReview = !showReview" :aria-expanded="showReview"
-        class="mt-3 flex items-center gap-1.5 text-[12px] font-medium text-[#1A5C3A] transition-colors hover:text-[#155D33]">
-        <i class="fa-solid fa-chevron-down text-[11px] transition-transform duration-200"
-          :class="showReview ? 'rotate-180' : ''"></i>
-        {{ showReview ? '收起答題詳情' : '查看答題詳情' }}
-      </button>
-      <div v-if="showReview" class="mt-3 space-y-3">
-        <div v-for="(d, i) in result.details" :key="i" class="flex items-start gap-2 rounded-xl border px-4 py-3"
-          :class="d.isCorrect ? 'border-[#BBF7D0] bg-[#F0FDF4]' : 'border-[#FECACA] bg-[#FEF2F2]'">
-          <span class="mt-0.5 text-[13px]">{{ d.isCorrect ? '✅' : '❌' }}</span>
-          <div class="flex-1">
-            <p class="text-[12px] font-medium text-[#333]">{{ i + 1 }}. {{ d.question }}</p>
-            <p v-if="!d.isCorrect" class="mt-1 text-[11px] text-[#5F6673]">
-              正確答案：<span class="font-bold text-[#1A5C3A]">{{ d.correctAnswer.toUpperCase() }}</span>
-            </p>
-            <p class="mt-1 text-[11px] text-[#666]">💡 {{ d.explanation }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="border-t border-[#D4EFDF]/60 bg-white/60 px-5 py-4 md:px-7">
-      <p v-if="topPick" class="text-[13px] text-[#333]">
-        <span class="font-bold text-[#1A5C3A]">🏆 最推薦：{{ topPick.title }}</span>
-        <span v-if="topPick.reasons.length" class="text-[#666]">（{{ topPick.reasons.join('、') }}）</span>
-      </p>
-      <p v-else class="text-[13px] text-[#555]">這些課程你都已經擁有了，換個關鍵字找新課程吧</p>
-    </div>
-  </div>
+    <template v-if="result.type === 'css'">
+      <button type="button" class="link mt-3" :aria-expanded="showReview" @click="showReview = !showReview">{{ showReview ? '收起答題詳情' : '查看答題詳情' }}</button>
+      <ol v-if="showReview" class="mt-3 divide-y divide-ink/15">
+        <li v-for="(d, i) in result.details" :key="i" class="py-3">
+          <p class="font-bold">{{ i + 1 }}. {{ d.question }}</p>
+          <p><span :class="d.isCorrect ? 'text-ok' : 'text-bad'">{{ d.isCorrect ? '答對' : `答錯，正確答案是 ${d.correctAnswer.toUpperCase()}` }}</span>。{{ d.explanation }}</p>
+        </li>
+      </ol>
+    </template>
+  </section>
 </template>

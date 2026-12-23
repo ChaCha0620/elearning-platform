@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { courses, getCourse } from '../src/data/courses.js'
 import { getLessons } from '../src/data/curriculum.js'
-import { getPathStats, hallCategories, learningPaths, pathPrice } from '../src/data/learningPaths.js'
+import { domains as lines, getPathStats, getStation, pathPrice } from '../src/data/learningPaths.js'
 import { prerequisites } from '../src/data/prerequisites.js'
 import { coursePathImpact, pathSkills } from '../src/data/skills.js'
 import { skillRecommendations } from '../src/data/skillRecommendations.js'
@@ -36,11 +36,24 @@ describe('課程資料一致', () => {
   })
 
   it('路徑涵蓋所有課程，總價等於各課折扣價加總', () => {
-    const domains = hallCategories.flatMap((c) => c.paths.map((p) => p.domain))
-    expect(domains.sort()).toEqual(Object.keys(learningPaths).sort())
+    const domains = lines.map((l) => l.domain)
+    expect(new Set(courses.map((c) => c.category))).toEqual(new Set(domains))
     expect(domains.reduce((s, d) => s + getPathStats(d).count, 0)).toBe(courses.length)
     const sum = courses.filter((c) => c.category === domains[0]).reduce((s, c) => s + pathPrice(c), 0)
     expect(Number(getPathStats(domains[0]).bundlePrice.replace(/\D/g, ''))).toBe(sum)
+  })
+})
+
+describe('站碼', () => {
+  it('每門課都有唯一的站碼，開頭是路線代號，程度由淺到深', () => {
+    const codes = courses.map((c) => getStation(c.id).code)
+    expect(new Set(codes).size).toBe(courses.length)
+    for (const l of lines) {
+      const list = courses.filter((c) => c.category === l.domain).sort((a, b) => getStation(a.id).code.localeCompare(getStation(b.id).code))
+      expect(getStation(list[0].id).code).toBe(`${l.code}01`)
+      expect(list[0].level).toBe('基礎')
+      expect(list.at(-1).level).toBe('實戰')
+    }
   })
 })
 

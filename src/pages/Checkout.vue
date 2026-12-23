@@ -1,5 +1,5 @@
 <script setup>
-import CourseCover from '../components/common/CourseCover.vue'
+import StationCode from '../components/common/StationCode.vue'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Header from '../components/common/Header.vue'
@@ -52,159 +52,94 @@ function confirmCheckout() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#F8F9FA] pt-20">
+  <div class="flex min-h-screen flex-col pt-16">
     <Header />
-
-    <main class="mx-auto max-w-[960px] px-4 py-8 md:px-6 md:py-12">
-      <!-- Breadcrumb -->
-      <nav class="mb-4 flex items-center gap-2 text-sm text-[#666]">
-        <router-link :to="{ name: 'home' }" class="transition-colors hover:text-[#3672B5]">首頁</router-link>
-        <i class="fa-solid fa-chevron-right text-[11px]"></i>
-        <span class="text-[#555]">結帳</span>
-      </nav>
-
-      <!-- Success state -->
-      <section v-if="order" class="rounded-2xl border border-[#D4EFDF] bg-white p-8">
-        <div class="flex items-center gap-3">
-          <span class="grid size-10 shrink-0 place-items-center rounded-full bg-[#1A5C3A] text-white">
-            <i class="fa-solid fa-check"></i>
-          </span>
-          <div>
-            <h1 class="text-[24px] font-black tracking-[-0.48px] text-[#111]">購買完成</h1>
-            <p class="text-sm text-[#666]">訂單 {{ order.id }} · {{ purchased.length }} 門課程 · 實付 {{ money(order.total) }}</p>
-          </div>
+    <main class="wrap flex-1 pb-24 pt-8 md:pt-14">
+      <!-- 完成 -->
+      <section v-if="order" class="mx-auto max-w-[720px]">
+        <h1 class="page-title">購買完成</h1>
+        <p class="page-desc">訂單 {{ order.id }}，{{ purchased.length }} 門課程，實付 {{ money(order.total) }}。</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <router-link :to="{ name: 'coursePlayer', params: { id: purchased[0].id } }" class="btn btn-lg">開始上第一門課</router-link>
+          <router-link :to="{ name: 'schedule' }" class="btn btn-ghost btn-lg">安排上課時間</router-link>
         </div>
-        <ul class="mt-6 divide-y divide-[#F0F2F5]">
-          <li v-for="course in purchased" :key="course.id" class="flex items-center gap-4 py-3">
-            <CourseCover :course-id="course.id" compact class="h-12 w-20 rounded-lg" />
-            <p class="min-w-0 flex-1 truncate text-sm font-bold text-[#111]">{{ course.title }}</p>
-            <router-link :to="{ name: 'coursePlayer', params: { id: course.id } }"
-              class="shrink-0 text-sm font-semibold text-[#3672B5] hover:underline">開始上課</router-link>
+        <ul class="mt-10 divide-y divide-line border-y border-line">
+          <li v-for="course in purchased" :key="course.id" class="flex items-center gap-4 py-4">
+            <StationCode :course-id="course.id" />
+            <b class="min-w-0 flex-1">{{ course.title }}</b>
+            <router-link :to="{ name: 'coursePlayer', params: { id: course.id } }" class="link shrink-0">開始上課</router-link>
           </li>
         </ul>
-        <div class="mt-6 flex flex-wrap gap-3">
-          <router-link :to="{ name: 'coursePlayer', params: { id: purchased[0].id } }" class="btn">開始上第一門課</router-link>
-          <router-link :to="{ name: 'schedule' }" class="btn btn-ghost">安排上課時間</router-link>
-        </div>
+      </section>
+
+      <!-- 空的 -->
+      <section v-else-if="cartCount === 0">
+        <h1 class="page-title">購物車是空的</h1>
+        <p class="page-desc">{{ pendingCoupon ? `已選好「${pendingCoupon.label}」，挑好課程後會自動套用。` : '加入課程後，會在這裡計算金額。' }}</p>
+        <router-link :to="{ name: 'search' }" class="btn btn-lg mt-6">探索課程</router-link>
       </section>
 
       <template v-else>
-      <h1 class="page-title">結帳</h1>
-
-      <!-- Empty state -->
-      <div v-if="cartCount === 0" class="mt-16 flex flex-col items-center gap-4 text-center">
-        <div class="flex size-20 items-center justify-center rounded-full bg-[#F0F2F5]">
-          <i class="fa-solid fa-bag-shopping text-[32px] text-[#CCC]"></i>
-        </div>
-        <p class="text-lg font-bold text-[#555]">購物車是空的</p>
-        <p class="text-sm text-[#666]">{{ pendingCoupon ? `已選好「${pendingCoupon.label}」，挑好課程後會自動套用。` : '加入課程後，會在這裡計算金額。' }}</p>
-        <button @click="router.push({ name: 'search' })"
-          class="mt-2 rounded-lg bg-[#3672B5] px-6 py-2.5 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#2d5f97] hover:shadow-lg">
-          探索課程
-        </button>
-      </div>
-
-      <!-- Cart contents -->
-      <div v-else class="mt-8 flex flex-col gap-8 lg:flex-row">
-        <!-- Left: Course list -->
-        <div class="min-w-0 flex-1 space-y-4">
-          <div class="rounded-xl border border-[#E4E6EA] bg-white">
-            <div class="border-b border-[#E4E6EA] px-6 py-4">
-              <h2 class="text-sm font-bold text-[#111]">已選課程 ({{ cartCount }})</h2>
-            </div>
-            <div class="divide-y divide-[#F0F2F5]">
-              <div v-for="course in cartCourses" :key="course.id" class="flex items-center gap-4 px-4 py-4 md:px-6">
-                <!-- Thumbnail -->
-                <CourseCover :course-id="course.id" compact class="size-16 shrink-0 rounded-lg" />
-                <!-- Info -->
-                <div class="flex-1 min-w-0">
-                  <router-link :to="{ name: 'courseDetail', params: { id: course.id } }" class="line-clamp-2 text-sm font-bold text-[#111] hover:text-[#3672B5]">{{ course.title }}</router-link>
-                  <p class="mt-0.5 text-[13px] text-[#666]">{{ getCourse(course.id).level }}・{{ getCourse(course.id).hours }} 小時</p>
-                </div>
-                <p class="shrink-0 text-right text-sm font-extrabold text-[#111]">{{ money(course.priceValue) }}
-                  <s v-if="course.priceValue < getCourse(course.id).priceValue" class="block text-[11px] font-normal text-[#5F6673]">{{ money(getCourse(course.id).priceValue) }}</s>
-                </p>
-                <!-- Remove -->
-                <button @click="remove(course)" :aria-label="`移除 ${course.title}`"
-                  class="flex size-8 shrink-0 items-center justify-center rounded-full text-[#5F6673] transition-colors hover:bg-[#FEE2E2] hover:text-[#EF4444]">
-                  <i class="fa-solid fa-xmark text-[12px]"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <section class="rounded-xl border border-[#E4E6EA] bg-white p-5 md:p-6">
-            <h2 class="text-sm font-bold text-[#111]">折價券</h2>
-            <p v-if="!isLoggedIn" class="mt-2 text-[13px] text-[#666]">登入後可以使用成就折價券。</p>
-            <p v-else-if="!coupons.length" class="mt-2 text-[13px] text-[#666]">目前沒有可用的折價券，<router-link :to="{ name: 'achievements' }" class="font-semibold text-[#3672B5] hover:underline">解鎖成就</router-link>就能獲得。</p>
-            <div v-else class="mt-3 flex flex-col gap-2">
-              <label v-for="c in [{ name: '', label: '不使用' }, ...coupons]" :key="c.name" class="flex items-center gap-3 rounded-lg border px-4 py-2.5 text-[13px]"
-                :class="[(coupon?.name || '') === c.name ? 'border-[#3672B5] bg-[#EEF5FC]' : 'border-[#E4E6EA]', c.problem ? 'text-[#5F6673]' : 'cursor-pointer text-[#222]']">
-                <input type="radio" name="coupon" :checked="(coupon?.name || '') === c.name" :disabled="Boolean(c.problem)" class="accent-[#3672B5]" @change="couponName = c.name" />
-                <b>{{ c.label }}</b>
-                <span v-if="c.name" class="ml-auto text-right text-[12px]">{{ c.problem || `${formatDate(c.expiresAt)} 前有效` }}</span>
-              </label>
-            </div>
-          </section>
-
-          <section class="rounded-xl border border-[#E4E6EA] bg-white p-5 md:p-6">
-            <h2 class="text-sm font-bold text-[#111]">付款方式</h2>
-            <div class="mt-3 grid gap-2 sm:grid-cols-3">
-              <label v-for="m in paymentMethods" :key="m.value" class="flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-3 text-[13px] font-semibold"
-                :class="payment === m.value ? 'border-[#3672B5] bg-[#EEF5FC] text-[#1B3A5C]' : 'border-[#E4E6EA] text-[#444]'">
-                <input v-model="payment" type="radio" name="payment" :value="m.value" class="accent-[#3672B5]" /><i :class="m.icon"></i>{{ m.label }}
-              </label>
-            </div>
-          </section>
-        </div>
-
-        <!-- Right: Summary -->
-        <div class="shrink-0 lg:w-[320px]">
-          <div class="sticky top-24 space-y-4">
-            <div class="rounded-xl border border-[#E4E6EA] bg-white p-6">
-              <h3 class="text-sm font-bold text-[#111]">訂單摘要</h3>
-              <div class="mt-4 space-y-3">
-                <div class="flex items-center justify-between text-sm">
-                  <span class="text-[#666]">小計 ({{ cartCount }} 門課程)</span>
-                  <span class="text-[#111]">{{ money(totals.subtotal) }}</span>
-                </div>
-                <div class="flex items-center justify-between text-sm">
-                  <span class="text-[#666]">平台優惠 (5%)</span>
-                  <span class="text-[#0B7A55]">-{{ money(totals.platformDiscount) }}</span>
-                </div>
-                <div v-if="totals.couponDiscount" class="flex items-center justify-between text-sm">
-                  <span class="text-[#666]">{{ coupon.label }}</span>
-                  <span class="text-[#0B7A55]">-{{ money(totals.couponDiscount) }}</span>
-                </div>
-                <div class="border-t border-[#E4E6EA] pt-3">
-                  <div class="flex items-center justify-between">
-                    <span class="text-sm font-bold text-[#111]">合計</span>
-                    <span class="text-[24px] font-black tracking-[-0.48px] text-[#111]">{{ money(totals.total) }}</span>
+        <h1 class="page-title">結帳</h1>
+        <div class="mt-6 grid items-start gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div class="space-y-12">
+            <section :aria-label="`已選課程 ${cartCount} 門`">
+              <ul class="divide-y divide-line border-y border-line">
+                <li v-for="course in cartCourses" :key="course.id" class="flex items-center gap-3 py-4 sm:gap-4">
+                  <StationCode :course-id="course.id" />
+                  <div class="min-w-0 flex-1">
+                    <router-link :to="{ name: 'courseDetail', params: { id: course.id } }" class="font-bold hover:underline">{{ course.title }}</router-link>
+                    <p class="text-note text-ink-3">{{ getCourse(course.id).level }}・{{ getCourse(course.id).hours }} 小時</p>
                   </div>
-                </div>
+                  <p class="shrink-0 text-right font-bold tabular-nums">{{ money(course.priceValue) }}
+                    <s v-if="course.priceValue < getCourse(course.id).priceValue" class="block text-note font-normal text-ink-3">{{ money(getCourse(course.id).priceValue) }}</s>
+                  </p>
+                  <button type="button" :aria-label="`移除 ${course.title}`" class="icon-btn -mr-2 !text-ui text-ink-2" @click="remove(course)"><i class="fa-solid fa-xmark"></i></button>
+                </li>
+              </ul>
+              <router-link :to="{ name: 'search' }" class="link mt-4 inline-block">繼續選課</router-link>
+            </section>
+
+            <section>
+              <h2 class="section-title">折價券</h2>
+              <p v-if="!isLoggedIn" class="mt-1 text-ink-2">登入後可以使用成就折價券。</p>
+              <p v-else-if="!coupons.length" class="mt-1 text-ink-2">目前沒有可用的折價券，<router-link :to="{ name: 'achievements' }" class="link text-ink">解鎖成就</router-link>就能獲得。</p>
+              <div v-else class="mt-3 grid gap-2.5">
+                <label v-for="c in [{ name: '', label: '不使用' }, ...coupons]" :key="c.name" class="pick" :class="{ off: c.problem }">
+                  <input type="radio" name="coupon" :checked="(coupon?.name || '') === c.name" :disabled="Boolean(c.problem)" @change="couponName = c.name" />
+                  <b>{{ c.label }}</b><span v-if="c.name" class="ml-auto text-right text-note">{{ c.problem || `${formatDate(c.expiresAt)} 前有效` }}</span>
+                </label>
               </div>
+            </section>
 
-              <button @click="confirmCheckout"
-                class="mt-6 w-full rounded-lg bg-[#3672B5] py-3 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[#2d5f97] hover:shadow-lg active:translate-y-0">
-                {{ isLoggedIn ? '確認結帳' : '登入並結帳' }}
-              </button>
-
-              <p class="mt-3 text-center text-[13px] text-[#666]">
-                <i class="fa-solid fa-circle-info mr-1"></i>
-                示範環境，不會實際扣款
-              </p>
-            </div>
-
-            <button @click="router.push({ name: 'search' })"
-              class="w-full text-center text-sm font-medium text-[#3672B5] transition-colors hover:text-[#2d5f97]">
-              繼續選課
-            </button>
+            <section>
+              <h2 class="section-title">付款方式</h2>
+              <div class="mt-3 grid gap-2.5 sm:grid-cols-3">
+                <label v-for="m in paymentMethods" :key="m.value" class="pick"><input v-model="payment" type="radio" name="payment" :value="m.value" /><b>{{ m.label }}</b></label>
+              </div>
+            </section>
           </div>
+
+          <section aria-label="訂單摘要" class="rounded-xl bg-paper p-6 lg:sticky lg:top-24">
+            <dl class="space-y-2">
+              <div class="flex justify-between"><dt>{{ cartCount }} 門課程</dt><dd class="tabular-nums">{{ money(totals.subtotal) }}</dd></div>
+              <div class="flex justify-between text-ok"><dt>平台優惠 5%</dt><dd class="tabular-nums">-{{ money(totals.platformDiscount) }}</dd></div>
+              <div v-if="totals.couponDiscount" class="flex justify-between text-ok"><dt>{{ coupon.label }}</dt><dd class="tabular-nums">-{{ money(totals.couponDiscount) }}</dd></div>
+              <div class="flex items-baseline justify-between border-t border-line-2 pt-4"><dt class="font-bold">合計</dt><dd class="font-title text-h1 font-bold tabular-nums">{{ money(totals.total) }}</dd></div>
+            </dl>
+            <button type="button" class="btn btn-lg mt-5 w-full" @click="confirmCheckout">{{ isLoggedIn ? '確認結帳' : '登入並結帳' }}</button>
+            <p class="mt-3 text-center text-note text-ink-2">示範環境，不會實際扣款</p>
+          </section>
         </div>
-      </div>
       </template>
     </main>
-
     <Footer />
   </div>
 </template>
+
+<style scoped>
+.pick { display: flex; min-height: 56px; cursor: pointer; align-items: center; gap: 12px; border: 1px solid var(--color-line-2); border-radius: 8px; padding: 10px 16px; }
+.pick input { width: 18px; height: 18px; }
+.pick:has(:checked) { border-color: var(--color-ink); background: var(--color-sun-soft); box-shadow: inset 0 0 0 1px var(--color-ink); }
+.pick.off { cursor: not-allowed; background: var(--color-paper); color: var(--color-ink-3); }
+</style>

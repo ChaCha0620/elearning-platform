@@ -27,9 +27,9 @@ const closeQuiz = () => router.replace({ name: 'home' })
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col bg-[#F4F6F9]">
+  <div class="flex min-h-screen flex-col">
     <Header />
-    <main class="flex-1 pt-20">
+    <main class="flex-1 pt-16">
       <HomeContinue v-if="course" :course="course" />
       <HomeHero v-else @open-quiz="openQuiz" />
       <HomeRoutes />

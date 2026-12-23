@@ -1,5 +1,6 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed } from 'vue'
+import StationCode from '../common/StationCode.vue'
 import ScheduleCourseBlock from './ScheduleCourseBlock.vue'
 
 const props = defineProps({
@@ -16,12 +17,12 @@ const props = defineProps({
   courseBlocks: {
     type: Array,
     default: () => []
-    /* { id, dayIndex(0-6), startSlotIndex, spanSlots, title, chapter, timeRange, color } */
+    /* { id, dayIndex(0-6), startSlotIndex, spanSlots, courseId, title, chapter, timeRange } */
   },
   legends: {
     type: Array,
     default: () => []
-    /* { label, color } */
+    /* { label, courseId } */
   },
   currentWeekOffset: {
     type: Number,
@@ -39,93 +40,60 @@ const props = defineProps({
 
 const emit = defineEmits(['prev-week', 'next-week', 'this-week', 'open'])
 
-/* 窄螢幕放不下七天，先捲到今天 */
-const scroller = ref(null)
-onMounted(() => {
-  const el = scroller.value
-  const today = props.days.findIndex((d) => d.isToday)
-  if (today > 0 && el.scrollWidth > el.clientWidth) el.scrollLeft = ((el.scrollWidth - 56) / 7) * today
-})
+/* 手機放不下七天的格子，改成一天一段的清單 */
+const byDay = computed(() => props.days.map((d, i) => ({
+  ...d, blocks: props.courseBlocks.filter((b) => b.dayIndex === i).sort((a, b) => a.startSlotIndex - b.startSlotIndex)
+})).filter((d) => d.blocks.length || d.isToday))
+const ROW = 84
 </script>
 
 <template>
-  <section class="flex flex-col gap-4">
-    <!-- Toolbar -->
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <!-- Legend -->
-        <div class="flex flex-wrap items-center gap-3">
-          <div v-for="legend in legends" :key="legend.label" class="flex items-center gap-[5px]">
-            <span class="size-[10px] rounded-[2px]" :style="{ backgroundColor: legend.color }" />
-            <span class="text-[13px] text-[#444]">{{ legend.label }}</span>
-          </div>
-        </div>
-
-        <!-- Week nav -->
-        <div class="flex items-center gap-0">
-          <button
-            class="rounded-lg border border-[#E5E7EB] px-3 py-[7px] text-[12px] text-[#444] transition-colors duration-150 hover:bg-[#F8F9FA] disabled:opacity-30"
-            :disabled="currentWeekOffset === 0" @click="emit('prev-week')">
-            ‹ 上週
-          </button>
-          <button class="mx-1 rounded-lg bg-[#3672B5] px-3 py-[7px] text-[12px] font-semibold text-white transition-colors duration-150 hover:bg-[#2D5F97]"
-            title="回到本週" @click="emit('this-week')">
-            {{ currentWeekOffset === thisWeekOffset ? '本週' : `第 ${currentWeekOffset + 1} 週` }}
-          </button>
-          <button
-            class="rounded-lg border border-[#E5E7EB] px-3 py-[7px] text-[12px] text-[#444] transition-colors duration-150 hover:bg-[#F8F9FA] disabled:opacity-30"
-            :disabled="currentWeekOffset >= totalWeeks - 1" @click="emit('next-week')">
-            下週 ›
-          </button>
-        </div>
+  <section>
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div class="flex gap-2">
+        <button type="button" class="btn btn-ghost btn-sm" :disabled="currentWeekOffset === 0" @click="emit('prev-week')">上週</button>
+        <button type="button" class="btn btn-sm" :class="currentWeekOffset !== thisWeekOffset && 'btn-ghost'" title="回到本週" @click="emit('this-week')">本週</button>
+        <button type="button" class="btn btn-ghost btn-sm" :disabled="currentWeekOffset >= totalWeeks - 1" @click="emit('next-week')">下週</button>
+      </div>
+      <ul class="flex flex-wrap gap-x-5 gap-y-1.5">
+        <li v-for="legend in legends" :key="legend.courseId" class="flex items-center gap-2 text-note"><StationCode :course-id="legend.courseId" />{{ legend.label }}</li>
+      </ul>
     </div>
 
-    <!-- Calendar grid -->
-    <div class="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
-      <!-- Scrollable area (header + time rows share same scroll context for alignment) -->
-      <div ref="scroller" class="max-h-[600px] overflow-auto">
-        <div class="min-w-[720px]">
-        <!-- Day headers (sticky) -->
-        <div class="sticky top-0 z-20 grid border-b border-[#E5E7EB] bg-white"
-          :style="{ gridTemplateColumns: '56px repeat(7, 1fr)' }">
-          <!-- Empty corner -->
-          <div class="sticky left-0 z-10 border-r border-[#E5E7EB] bg-white" />
+    <!-- 手機 -->
+    <ol class="mt-5 md:hidden">
+      <li v-for="d in byDay" :key="d.dayLabel" class="border-t border-line py-4">
+        <h3 class="text-ui">{{ d.dayLabel }} {{ d.dateSuffix.slice(1) }}/{{ d.dateNum }}<span v-if="d.isToday" class="ml-2 rounded-[4px] bg-sun px-1.5 font-sans text-note">今天</span></h3>
+        <p v-if="!d.blocks.length" class="mt-1 text-ink-2">今天沒有排課。</p>
+        <button v-for="b in d.blocks" :key="b.id" type="button" class="mt-2 flex w-full items-start gap-3 rounded-lg py-1.5 text-left" @click="emit('open', b.block)">
+          <span class="w-[92px] shrink-0 tabular-nums text-ink-2">{{ b.timeRange }}</span>
+          <StationCode :course-id="b.courseId" />
+          <span class="min-w-0 flex-1">{{ b.chapter }}</span>
+          <i v-if="b.done" class="fa-solid fa-check mt-1 text-ok" role="img" aria-label="已完成"></i>
+        </button>
+      </li>
+    </ol>
 
-          <div v-for="(day, i) in days" :key="i"
-            class="flex flex-col gap-1 border-r border-[#E5E7EB] px-3 pt-[14px] pb-3 last:border-r-0"
-            :class="day.isToday ? 'bg-[#EEF2F7]' : ''">
-            <span class="text-[11px] font-semibold uppercase tracking-[0.55px]"
-              :class="day.isToday ? 'text-[#1B3A5C]' : 'text-[#5F6673]'">
-              {{ day.dayLabel }}
-            </span>
-            <span class="text-[18px] font-extrabold tracking-[-0.54px]"
-              :class="day.isToday ? 'text-[#1B3A5C]' : (i >= 5 ? 'text-[#5F6673]' : 'text-[#111]')">
-              {{ day.dateNum }}<span class="text-[11px] font-normal text-[#5F6673]">{{ day.dateSuffix }}</span>
-            </span>
-          </div>
+    <!-- 平板與桌機 -->
+    <div class="mt-5 overflow-x-auto max-md:hidden">
+      <div class="min-w-[680px]">
+        <div class="grid border-b border-line" :style="{ gridTemplateColumns: '56px repeat(7, 1fr)' }">
+          <span></span>
+          <p v-for="(day, i) in days" :key="i" class="px-2 pb-2 pt-1 text-center" :class="day.isToday && 'rounded-t-lg bg-sun font-bold'">{{ day.dayLabel }}
+            <span class="font-title text-lead font-bold">{{ day.dateNum }}</span></p>
         </div>
-
-        <!-- Time rows -->
         <div class="relative">
-          <div v-for="(slot, si) in timeSlots" :key="si" class="grid border-b border-[#F0F2F5] last:border-b-0"
-            :style="{ gridTemplateColumns: '56px repeat(7, 1fr)', height: '72px' }">
-            <!-- Time label -->
-            <div class="sticky left-0 z-10 flex items-start justify-end border-r bg-white border-[#E5E7EB] pr-[10px] pt-2">
-              <span class="text-[11px] tracking-[0.3px] text-[#5F6673]">{{ slot }}</span>
-            </div>
-            <!-- Day cells -->
-            <div v-for="di in 7" :key="di" class="border-r border-[#F0F2F5] last:border-r-0"
-              :class="days[di - 1]?.isToday ? 'bg-[#EEF2F7]/30' : ''" />
+          <div v-for="slot in timeSlots" :key="slot" class="grid border-b border-line" :style="{ gridTemplateColumns: '56px repeat(7, 1fr)', height: ROW + 'px' }">
+            <span class="pr-3 pt-1 text-right text-note tabular-nums text-ink-3">{{ slot }}</span>
+            <span v-for="di in 7" :key="di" class="border-l border-line" :class="days[di - 1]?.isToday && 'bg-sun-soft'"></span>
           </div>
-
-          <!-- Course blocks (absolutely positioned) -->
-          <ScheduleCourseBlock v-for="block in courseBlocks" :key="block.id" :title="block.title"
-            :chapter="block.chapter" :timeRange="block.timeRange" :color="block.color" :done="block.done" @click="emit('open', block.block)" :style="{
-              top: (block.startSlotIndex * 72 + block.offsetPx) + 'px',
+          <ScheduleCourseBlock v-for="block in courseBlocks" :key="block.id" :courseId="block.courseId" :title="block.title"
+            :chapter="block.chapter" :timeRange="block.timeRange" :done="block.done" @click="emit('open', block.block)" :style="{
+              top: block.startSlotIndex * ROW + 'px',
               left: `calc(56px + ${block.dayIndex} * ((100% - 56px) / 7))`,
               width: `calc((100% - 56px) / 7)`,
-              height: block.spanSlots * 72 + 'px'
+              height: block.spanSlots * ROW + 'px'
             }" />
-        </div>
         </div>
       </div>
     </div>

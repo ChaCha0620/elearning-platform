@@ -5,20 +5,18 @@ import DashboardSidebar from '../components/common/DashboardSidebar.vue'
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#F8F9FA]">
+  <div class="flex min-h-screen flex-col">
     <Header />
-    <DashboardSidebar />
-    <main class="min-h-screen px-4 pb-12 pt-[152px] md:px-8 lg:ml-[260px] lg:px-12 lg:pt-28 xl:px-16">
-      <div class="mx-auto max-w-[1120px]">
+    <div class="wrap flex-1 pb-20 pt-16 lg:grid lg:grid-cols-[168px_minmax(0,1fr)] lg:gap-14 lg:pt-28">
+      <DashboardSidebar />
+      <main class="min-w-0 pt-8 lg:pt-0">
         <router-view v-slot="{ Component }">
           <Transition name="page" mode="out-in">
             <component :is="Component" />
           </Transition>
         </router-view>
-      </div>
-    </main>
-    <div class="lg:ml-[260px]">
-      <Footer />
+      </main>
     </div>
+    <Footer />
   </div>
 </template>

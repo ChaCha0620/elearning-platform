@@ -76,43 +76,22 @@ const days = computed(() => {
 
 function buildCalendarFromBlocks(allBlocks, weekOff) {
   const blocks = allBlocks.filter(b => (b.weekOffset ?? 0) === weekOff)
-  if (blocks.length === 0) {
-    timeSlots.value = [...defaultSlots]
-    courseBlocks.value = []
-    legends.value = []
-    return
-  }
-  let minH = 24, maxH = 0
-  for (const b of blocks) {
-    if (b.startHour < minH) minH = b.startHour
-    const end = b.startHour + b.span
-    if (end > maxH) maxH = end
-  }
-  minH = Math.max(0, minH - 1)
-  maxH = Math.min(23, maxH + 1)
-  const slots = []
-  for (let h = minH; h <= maxH; h++) slots.push(String(h).padStart(2, '0') + ':00')
-  timeSlots.value = slots
+  /* 只列出整份課表用得到的時間，中間沒排課的空檔不佔畫面 */
+  const hours = [...new Set(allBlocks.map(b => b.startHour))].sort((a, b) => a - b)
+  timeSlots.value = hours.map(h => String(h).padStart(2, '0') + ':00')
   courseBlocks.value = blocks.map((b, i) => ({
     id: i + 1,
     block: b,
     dayIndex: b.dayIdx,
-    startSlotIndex: b.startHour - minH,
-    offsetPx: 0,
+    startSlotIndex: hours.indexOf(b.startHour),
     spanSlots: b.span,
-    title: b.title || b.shortTitle,
+    title: b.title,
     chapter: b.chapter || '',
     timeRange: b.timeRange,
-    color: b.color,
+    courseId: b.courseId,
     done: b.lessonNos.every(no => learning.isLessonDone(b.courseId, no))
   }))
-  const seen = new Set()
-  legends.value = blocks.filter(b => {
-    const key = b.shortTitle || b.title
-    if (seen.has(key)) return false
-    seen.add(key)
-    return true
-  }).map(b => ({ label: b.title, color: b.color }))
+  legends.value = [...new Map(blocks.map(b => [b.courseId, { label: b.title, courseId: b.courseId }])).values()]
 }
 
 function onPlanCompleted(result) {
@@ -153,9 +132,7 @@ function calendarNextWeek() {
   }
 }
 
-// Default: time slots starting from 07:00
-const defaultSlots = Array.from({ length: 17 }, (_, i) => String(i + 7).padStart(2, '0') + ':00')
-const timeSlots = ref([...defaultSlots])
+const timeSlots = ref([])
 
 /* ── Course blocks on calendar ── (empty by default, populated from plan) */
 const courseBlocks = ref([])
@@ -171,35 +148,26 @@ watch([planResult, calendarWeekOffset, () => learning.completions], () => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-5">
-    <!-- Hero -->
+  <div class="flex flex-col gap-6">
     <ScheduleHero :weekLabel="weekLabel" :description="weekSummary" :hasSchedule="hasSchedule" @plan="openDialog()" />
     <ScheduleEmpty v-if="!hasSchedule" @preset="openDialog" @custom="openDialog()" />
 
     <!-- 進度落後提醒 -->
-    <div v-if="missedCount" role="status"
-      class="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#F3D48A] bg-[#FFF9E8] px-[17px] py-[11px]">
-      <p class="text-[13px] text-[#6B4A00]">
-        <b>有 {{ missedCount }} 個時段過了還沒上，沒關係。</b>重新排課會把剩下的章節從現在往後排，已完成的不受影響。
-      </p>
-      <button class="btn" @click="openDialog()">
-        重新排課
-      </button>
+    <div v-if="missedCount" role="status" class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl bg-sun-soft px-5 py-4">
+      <p class="max-w-[40em]"><b>有 {{ missedCount }} 個時段過了還沒上，沒關係。</b>重新排課會把剩下的章節從現在往後排，已完成的不受影響。</p>
+      <button type="button" class="btn" @click="openDialog()">重新排課</button>
     </div>
 
-    <!-- Calendar -->
     <ScheduleCalendar v-if="hasSchedule" :days="days" :timeSlots="timeSlots" :courseBlocks="courseBlocks" :legends="legends"
       :currentWeekOffset="calendarWeekOffset" :totalWeeks="calendarTotalWeeks" @prev-week="calendarPrevWeek"
       @next-week="calendarNextWeek" @this-week="calendarWeekOffset = thisWeekOffset" @open="openBlock"
       :thisWeekOffset="thisWeekOffset" />
 
-    <div v-if="hasSchedule" class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D4EFDF] bg-[#EAFAF1] px-5 py-4">
-      <p class="text-[13px] text-[#1A5C3A]">
-        <b>每週 {{ planResult.weeklyHours }} 小時 · {{ planResult.courses.length }} 門課程 · 共 {{ calendarTotalWeeks }} 週。</b>點方塊可以直接上那一格的課。
-      </p>
-      <div class="flex gap-2">
-        <button class="btn btn-ghost !py-2" @click="exportICS"><i class="fa-regular fa-calendar-plus"></i>匯出行事曆</button>
-        <button class="btn btn-ghost !py-2 !text-[#C0392B]" @click="confirmingClear = true">清除課表</button>
+    <div v-if="hasSchedule" class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line pt-5">
+      <p class="text-ink-2">每週 {{ planResult.weeklyHours }} 小時，{{ planResult.courses.length }} 門課程，共 {{ calendarTotalWeeks }} 週。點時段可以直接上那一格的課。</p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn btn-ghost" @click="exportICS">匯出行事曆</button>
+        <button type="button" class="btn btn-ghost !text-bad" @click="confirmingClear = true">清除課表</button>
       </div>
     </div>
 

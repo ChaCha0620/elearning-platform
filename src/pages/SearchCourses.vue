@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Header from '../components/common/Header.vue'
 import Footer from '../components/common/Footer.vue'
+import SearchBox from '../components/common/SearchBox.vue'
 import FilterSidebar from '../components/search/FilterSidebar.vue'
 import CourseHall from '../components/search/CourseHall.vue'
 import CourseList from '../components/search/CourseList.vue'
@@ -14,7 +15,6 @@ import SearchDiagnosis from '../components/search/SearchDiagnosis.vue'
 import { useCart } from '../composables/useCart.js'
 import { useToast } from '../composables/useToast.js'
 import { courses } from '../data/courses.js'
-import { domainGroups } from '../data/learningPaths.js'
 import { filterCourses, priceRanges, searchCourses, sortByMatch, sortCourses, sortOptions } from '../utils/courseSearch.js'
 
 const ALL = '全部'
@@ -78,16 +78,11 @@ const paginatedCourses = computed(() => sortedCourses.value.slice((currentPage.v
 const search = (q) => router.push({ name: 'search', query: { q: q || undefined } })
 const clearFilters = () => setQuery({ domain: undefined, level: undefined, price: undefined })
 
-
-/* ── 進場動畫 ── */
-const ready = ref(false)
 onMounted(() => {
-  nextTick(() => {
-    if (query.value.focus) document.querySelector('header input[role="combobox"]')?.focus()
-    ready.value = true
-    /* 自動診斷只啟動一次，之後按上一頁回來不會再跳出來 */
-    if (route.query.diagnose) router.replace({ query: { ...route.query, diagnose: undefined } })
-  })
+  /* 手機的搜尋框在頁面裡，桌機的在頁首 */
+  if (query.value.focus) nextTick(() => [...document.querySelectorAll('input[role="combobox"]')].find((el) => el.offsetParent)?.focus())
+  /* 自動診斷只啟動一次，之後按上一頁回來不會再跳出來 */
+  if (route.query.diagnose) router.replace({ query: { ...route.query, diagnose: undefined } })
 })
 
 /* ── 實戰課程先修提醒 ── */
@@ -100,59 +95,52 @@ function confirmPrereqAdd(ids) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#F8F9FA] pt-20 text-[#111111]">
+  <div class="flex min-h-screen flex-col pt-16">
     <Header :keyword="searchKeyword" @search="search" />
 
-    <FilterSidebar :levels="levels" v-model:selected-level="selectedLevel" :domain-groups="domainGroups"
-      v-model:selected-domain="selectedDomain" :price-ranges="priceRanges" v-model:selected-price="selectedPrice"
-      :show-filters="isListMode" :has-filters="hasFilters" @clear="clearFilters" />
+    <main class="wrap flex-1 pb-24 pt-5 md:pt-12">
+      <SearchBox class="mb-7 md:hidden" :keyword="searchKeyword" @submit="search" />
 
-    <main
-      :class="['transition-all duration-500 ease-out lg:ml-[260px]', ready ? 'opacity-100' : 'translate-y-4 opacity-0']">
-      <section class="mx-auto w-full max-w-[1096px] space-y-6 px-4 py-6 md:px-8 lg:px-12 lg:py-8">
-        <!-- 搜尋結果與全部課程 -->
-        <template v-if="isListMode">
-          <div ref="resultsTop" class="flex scroll-mt-28 flex-wrap items-end justify-between gap-x-6 gap-y-3">
-            <div>
-              <nav aria-label="所在位置" class="text-[13px] text-[#555]"><router-link :to="{ name: 'search' }" class="hover:underline">課程大廳</router-link></nav>
-              <h1 class="mt-1 text-[26px] font-black leading-9 tracking-[-0.02em]">{{ searchKeyword ? `「${searchKeyword}」的搜尋結果` : '全部課程' }}
-                <span class="ml-1 text-[14px] font-semibold tracking-normal text-[#555]">{{ sortedCourses.length }} 門</span></h1>
-            </div>
-            <label v-if="sortedCourses.length > 1" class="flex items-center gap-2 text-[13px] text-[#555]">排序
-              <select v-model="selectedSort" class="field !w-auto !py-2 !text-[13px]">
-                <option value="default">{{ diagnosisResult ? '符合度' : searchKeyword ? '相關程度' : '預設' }}</option>
-                <option v-for="o in sortOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
-              </select>
-            </label>
+      <!-- 搜尋結果與全部課程 -->
+      <template v-if="isListMode">
+        <div ref="resultsTop" class="flex scroll-mt-24 flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <h1 class="page-title">{{ searchKeyword ? `「${searchKeyword}」的搜尋結果` : '全部課程' }}
+            <span class="ml-1 font-sans text-ui font-normal text-ink-2">{{ sortedCourses.length }} 門</span></h1>
+          <label v-if="sortedCourses.length > 1" class="flex items-center gap-2 text-ink-2"><span class="max-sm:sr-only">排序</span>
+            <select v-model="selectedSort" class="field !w-auto">
+              <option value="default">{{ diagnosisResult ? '符合度' : searchKeyword ? '相關程度' : '預設' }}</option>
+              <option v-for="o in sortOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
+            </select>
+          </label>
+        </div>
+        <p v-if="searchNote" role="status" class="mt-1 text-ink-2">{{ searchNote }}</p>
+
+        <div class="mt-6 grid gap-x-12 gap-y-6 lg:mt-8 lg:grid-cols-[190px_minmax(0,1fr)]">
+          <FilterSidebar :levels="levels" v-model:selected-level="selectedLevel" v-model:selected-domain="selectedDomain"
+            :price-ranges="priceRanges" v-model:selected-price="selectedPrice" :has-filters="hasFilters" @clear="clearFilters" />
+          <div class="min-w-0 space-y-8">
+            <SearchDiagnosis v-if="filteredCourses.length >= 2" :keyword="searchKeyword" :courses="filteredCourses"
+              :auto-start="Boolean(query.diagnose)" @result="diagnosisResult = $event"
+              @done="currentPage > 1 && setQuery({})" />
+            <template v-if="sortedCourses.length">
+              <CourseList :courses="paginatedCourses" :match-results="diagnosisResult" @toggle="toggleCart" @prereq="prereqCourse = $event" />
+              <Pagination v-if="totalPages > 1" class="pt-6" :current-page="currentPage" :total-pages="totalPages"
+                @update:current-page="currentPage = $event" />
+            </template>
+            <EmptyState v-else :has-filters="hasFilters" @clear="clearFilters" @search="search" />
           </div>
+        </div>
+      </template>
 
-          <p v-if="searchNote" role="status" class="!mt-3 text-[14px] text-[#444]">{{ searchNote }}</p>
+      <!-- 一條路線 -->
+      <LearningPathView v-else-if="selectedDomain !== ALL" :key="selectedDomain" :domain="selectedDomain"
+        @toggle="toggleCart" @prereq="prereqCourse = $event" />
 
-          <SearchDiagnosis v-if="filteredCourses.length >= 2" :keyword="searchKeyword" :courses="filteredCourses"
-            :auto-start="Boolean(query.diagnose)" @result="diagnosisResult = $event"
-            @done="currentPage > 1 && setQuery({})" />
-
-          <template v-if="sortedCourses.length">
-            <CourseList :courses="paginatedCourses" :match-results="diagnosisResult" @toggle="toggleCart" @prereq="prereqCourse = $event" />
-            <Pagination v-if="totalPages > 1" :current-page="currentPage" :total-pages="totalPages"
-              @update:current-page="currentPage = $event" />
-          </template>
-          <EmptyState v-else :has-filters="hasFilters" @clear="clearFilters" @search="search" />
-        </template>
-
-        <!-- 學習路徑 -->
-        <LearningPathView v-else-if="selectedDomain !== ALL" :key="selectedDomain" :domain="selectedDomain"
-          @toggle="toggleCart" @prereq="prereqCourse = $event" />
-
-        <!-- 課程大廳 -->
-        <CourseHall v-else @toggle="toggleCart" @prereq="prereqCourse = $event" />
-      </section>
+      <!-- 路線總覽 -->
+      <CourseHall v-else @toggle="toggleCart" @prereq="prereqCourse = $event" />
     </main>
 
-    <div class="lg:ml-[260px]">
-      <Footer />
-    </div>
-
+    <Footer />
     <PrereqModal v-if="prereqCourse" :course="prereqCourse" @cancel="prereqCourse = null" @confirm="confirmPrereqAdd" />
   </div>
 </template>

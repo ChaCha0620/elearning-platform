@@ -1,12 +1,12 @@
 /** 「實戰」關鍵字的職涯診斷題目；keywords 用來比對課程內容 */
 export const careerFields = [
-  { value: 'frontend', label: '前端開發', icon: '💻', categories: ['前端開發 (Front-end)'], keywords: ['前端', 'front-end', 'html', 'css', 'javascript', 'react', 'vue'] },
-  { value: 'backend', label: '後端開發', icon: '🖥️', categories: ['後端開發 (Back-end)'], keywords: ['後端', 'back-end', 'node', 'express', 'api'] },
-  { value: 'fullstack', label: '全端開發', icon: '🔗', categories: ['前端開發 (Front-end)', '後端開發 (Back-end)'], keywords: ['全端', '前端', '後端', 'react', 'vue', 'node', 'next', 'nuxt'] },
-  { value: 'uiux', label: 'UI / UX 設計', icon: '🎨', categories: ['UI/UX 設計'], keywords: ['ui', 'ux', '設計', 'figma', '原型', 'prototype'] },
-  { value: 'data', label: '資料科學', icon: '📊', categories: ['資料科學 (Data Science)'], keywords: ['資料科學', 'data', 'python', '數據', '機器學習'] },
-  { value: 'graphic', label: '平面設計', icon: '🖌️', categories: ['平面設計 (Graphic Design)'], keywords: ['平面設計', 'graphic', 'illustrator', 'photoshop', '品牌'] },
-  { value: 'product', label: '產品管理', icon: '📋', categories: ['產品策略 (Product Strategy)'], keywords: ['產品', 'product', '策略'] }
+  { value: 'frontend', label: '前端開發', categories: ['前端開發 (Front-end)'], keywords: ['前端', 'front-end', 'html', 'css', 'javascript', 'react', 'vue'] },
+  { value: 'backend', label: '後端開發', categories: ['後端開發 (Back-end)'], keywords: ['後端', 'back-end', 'node', 'express', 'api'] },
+  { value: 'fullstack', label: '全端開發', categories: ['前端開發 (Front-end)', '後端開發 (Back-end)'], keywords: ['全端', '前端', '後端', 'react', 'vue', 'node', 'next', 'nuxt'] },
+  { value: 'uiux', label: 'UI / UX 設計', categories: ['UI/UX 設計'], keywords: ['ui', 'ux', '設計', 'figma', '原型', 'prototype'] },
+  { value: 'data', label: '資料科學', categories: ['資料科學 (Data Science)'], keywords: ['資料科學', 'data', 'python', '數據', '機器學習'] },
+  { value: 'graphic', label: '平面設計', categories: ['平面設計 (Graphic Design)'], keywords: ['平面設計', 'graphic', 'illustrator', 'photoshop', '品牌'] },
+  { value: 'product', label: '產品管理', categories: ['產品策略 (Product Strategy)'], keywords: ['產品', 'product', '策略'] }
 ]
 
 export const careerTechOptions = {
@@ -76,10 +76,10 @@ export const careerTechOptions = {
 }
 
 export const careerExpLevels = [
-  { value: 'beginner', label: '完全新手，還沒接觸過', icon: '🌱', weight: 0 },
-  { value: 'student', label: '學過一點，做過簡單練習', icon: '📖', weight: 1 },
-  { value: 'junior', label: '有基礎能力，想做完整專案', icon: '🚀', weight: 2 },
-  { value: 'mid', label: '有工作經驗，想深化特定技術', icon: '⚡', weight: 3 }
+  { value: 'beginner', label: '完全新手，還沒接觸過', weight: 0 },
+  { value: 'student', label: '學過一點，做過簡單練習', weight: 1 },
+  { value: 'junior', label: '有基礎能力，想做完整專案', weight: 2 },
+  { value: 'mid', label: '有工作經驗，想深化特定技術', weight: 3 }
 ]
 
 export const careerGoals = [
@@ -95,10 +95,10 @@ export const careerScenarios = [
     title: '情境題 (1/4)',
     subtitle: '如果你有一週時間做 Side Project，你比較想做哪一類？',
     options: [
-      { value: 'ui', label: '品牌形象網站或作品集，注重視覺與體驗', icon: '🎨', keywords: ['landing', '品牌', '官網', 'ui', '設計', '作品集', '視覺'] },
-      { value: 'webapp', label: '一個有會員系統、資料庫的完整 Web App', icon: '🔐', keywords: ['電商', '聊天', '系統', '管理', '登入', 'kanban', '訂位', 'saas'] },
-      { value: 'tool', label: '串接 API 的實用小工具（天氣、匯率、翻譯等）', icon: '🔌', keywords: ['api', '串接', 'cms', '部落格', '工具'] },
-      { value: 'game', label: '互動遊戲或動態視覺化作品', icon: '🎮', keywords: ['遊戲', 'canvas', '動畫', 'animation', '互動', 'gsap'] }
+      { value: 'ui', label: '品牌形象網站或作品集，注重視覺與體驗', keywords: ['landing', '品牌', '官網', 'ui', '設計', '作品集', '視覺'] },
+      { value: 'webapp', label: '一個有會員系統、資料庫的完整 Web App', keywords: ['電商', '聊天', '系統', '管理', '登入', 'kanban', '訂位', 'saas'] },
+      { value: 'tool', label: '串接 API 的實用小工具（天氣、匯率、翻譯等）', keywords: ['api', '串接', 'cms', '部落格', '工具'] },
+      { value: 'game', label: '互動遊戲或動態視覺化作品', keywords: ['遊戲', 'canvas', '動畫', 'animation', '互動', 'gsap'] }
     ]
   },
   {
@@ -106,10 +106,10 @@ export const careerScenarios = [
     title: '情境題 (2/4)',
     subtitle: '你更重視作品的哪個面向？',
     options: [
-      { value: 'visual', label: '視覺細膩，動畫流暢，讓人眼前一亮', icon: '✨', keywords: ['動畫', 'animation', 'gsap', 'motion', '視覺', 'landing', 'css'] },
-      { value: 'functional', label: '功能完整，架構清晰，像真正上線的產品', icon: '🏗️', keywords: ['電商', '管理', 'cms', 'saas', '儀表板', '系統', '架構'] },
-      { value: 'practical', label: '實用至上，能解決真實場景的需求', icon: '🛠️', keywords: ['訂位', '點餐', '學習', '社群', '聊天', '工具'] },
-      { value: 'scalable', label: '可擴展，支援多人協作與團隊開發', icon: '📐', keywords: ['typescript', '測試', 'ci/cd', '架構', '設計系統', '效能'] }
+      { value: 'visual', label: '視覺細膩，動畫流暢，讓人眼前一亮', keywords: ['動畫', 'animation', 'gsap', 'motion', '視覺', 'landing', 'css'] },
+      { value: 'functional', label: '功能完整，架構清晰，像真正上線的產品', keywords: ['電商', '管理', 'cms', 'saas', '儀表板', '系統', '架構'] },
+      { value: 'practical', label: '實用至上，能解決真實場景的需求', keywords: ['訂位', '點餐', '學習', '社群', '聊天', '工具'] },
+      { value: 'scalable', label: '可擴展，支援多人協作與團隊開發', keywords: ['typescript', '測試', 'ci/cd', '架構', '設計系統', '效能'] }
     ]
   },
   {
@@ -117,10 +117,10 @@ export const careerScenarios = [
     title: '情境題 (3/4)',
     subtitle: '當你學一門新技術時，你更傾向哪種學習方式？',
     options: [
-      { value: 'follow', label: '跟著老師一步步做完整專案，邊做邊學', icon: '📺', keywords: ['實戰', '專案', '入門', '基礎'] },
-      { value: 'concept', label: '先搞懂觀念原理，再自己動手實作', icon: '📚', keywords: ['觀念', '原理', '進階', '架構'] },
-      { value: 'tinker', label: '直接看範例 Code、動手改，從錯誤中學習', icon: '🧪', keywords: ['實戰', '進階', '效能', '部署'] },
-      { value: 'doc', label: '閱讀官方文件，搭配小範例反覆練習', icon: '📖', keywords: ['typescript', 'api', '文件', '基礎'] }
+      { value: 'follow', label: '跟著老師一步步做完整專案，邊做邊學', keywords: ['實戰', '專案', '入門', '基礎'] },
+      { value: 'concept', label: '先搞懂觀念原理，再自己動手實作', keywords: ['觀念', '原理', '進階', '架構'] },
+      { value: 'tinker', label: '直接看範例 Code、動手改，從錯誤中學習', keywords: ['實戰', '進階', '效能', '部署'] },
+      { value: 'doc', label: '閱讀官方文件，搭配小範例反覆練習', keywords: ['typescript', 'api', '文件', '基礎'] }
     ]
   },
   {
@@ -128,11 +128,11 @@ export const careerScenarios = [
     title: '情境題 (4/4)',
     subtitle: '以下哪個真實場景的挑戰最吸引你去解決？',
     options: [
-      { value: 'rwd', label: '一個在手機上跑版的電商頁面，需要重做響應式佈局', icon: '📱', keywords: ['css', '響應式', 'rwd', '切版', '佈局', 'tailwind', 'bootstrap'] },
-      { value: 'perf', label: '一個載入很慢的 SPA，需要做效能優化與 Code Splitting', icon: '⚡', keywords: ['效能', '優化', 'vite', 'webpack', 'lazy', 'ssr', '部署'] },
-      { value: 'collab', label: '一個多人協作的後台系統，需要規劃元件架構與狀態管理', icon: '🧩', keywords: ['元件', '狀態', 'pinia', 'redux', 'vue', 'react', '架構', '設計系統'] },
-      { value: 'fullstack-challenge', label: '一個從零到部署的全端專案，前後端都要自己來', icon: '🚀', keywords: ['全端', 'next', 'nuxt', 'express', '部署', 'api', '資料庫', '實戰'] },
-      { value: 'ux', label: '一個使用者反饋很差的 App，需要重新設計操作流程', icon: '🎯', keywords: ['ui', 'ux', '設計', 'figma', '使用者', '原型', '訪談'] }
+      { value: 'rwd', label: '一個在手機上跑版的電商頁面，需要重做響應式佈局', keywords: ['css', '響應式', 'rwd', '切版', '佈局', 'tailwind', 'bootstrap'] },
+      { value: 'perf', label: '一個載入很慢的 SPA，需要做效能優化與 Code Splitting', keywords: ['效能', '優化', 'vite', 'webpack', 'lazy', 'ssr', '部署'] },
+      { value: 'collab', label: '一個多人協作的後台系統，需要規劃元件架構與狀態管理', keywords: ['元件', '狀態', 'pinia', 'redux', 'vue', 'react', '架構', '設計系統'] },
+      { value: 'fullstack-challenge', label: '一個從零到部署的全端專案，前後端都要自己來', keywords: ['全端', 'next', 'nuxt', 'express', '部署', 'api', '資料庫', '實戰'] },
+      { value: 'ux', label: '一個使用者反饋很差的 App，需要重新設計操作流程', keywords: ['ui', 'ux', '設計', 'figma', '使用者', '原型', '訪談'] }
     ]
   }
 ]

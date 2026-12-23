@@ -1,50 +1,13 @@
 /**
- * 能力指標定義：技能維度、各路徑目標分數、每門課對技能的加分
- *
- * ── 技能維度設計說明 ──────────────────────────────────────────
- * 維度對齊平台課程大廳的「探索領域」分類，分成：
- *   工程技術 (Engineering)：前端開發、後端開發、資料科學
- *   設計創意 (Design)：UI/UX 設計、平面設計、產品策略
- * ──────────────────────────────────────────────────────────────
+ * 能力指標定義：六個方向各自的技能、目標分數，以及每門課對技能的加分。
+ * 方向的順序與名稱對齊六條學習路線（learningPaths.js）。
  */
 
-/* ── 技能維度分組定義（對齊課程大廳側欄分類） ── */
-export const skillGroups = [
-  {
-    label: "工程技術",
-    sublabel: "Engineering",
-    color: "#3672B5",
-    icon: "fa-solid fa-code",
-    dimensions: [
-      { key: "frontendDev", label: "前端開發" },
-      { key: "backendDev", label: "後端開發" },
-      { key: "dataScience", label: "資料科學" },
-    ],
-  },
-  {
-    label: "設計創意",
-    sublabel: "Design",
-    color: "#8B5CF6",
-    icon: "fa-solid fa-palette",
-    dimensions: [
-      { key: "uiuxDesign", label: "UI/UX 設計" },
-      { key: "graphicDesign", label: "平面設計" },
-      { key: "productStrategy", label: "產品策略" },
-    ],
-  },
-];
-
-/* ── 方便查表的 flat label map ── */
-export const skillLabels = Object.fromEntries(
-  skillGroups.flatMap((g) => g.dimensions.map((d) => [d.key, d.label])),
-);
-
-/* ── 路徑技能細項定義（每條路徑獨立的子技能維度） ── */
+/* ── 每個方向的技能 ── */
 export const pathSkills = {
   frontendDev: {
     label: "前端開發",
-    color: "#3672B5",
-    icon: "fa-solid fa-code",
+    color: "#1D5FD1",
     dimensions: [
       { key: "htmlCss", label: "HTML / CSS 切版" },
       { key: "javascript", label: "JavaScript 語法與邏輯" },
@@ -56,8 +19,7 @@ export const pathSkills = {
   },
   backendDev: {
     label: "後端開發",
-    color: "#3672B5",
-    icon: "fa-solid fa-server",
+    color: "#0A7D4F",
     dimensions: [
       { key: "nodeBasic", label: "Node.js 伺服器基礎" },
       { key: "apiDesign", label: "RESTful API 設計" },
@@ -68,8 +30,7 @@ export const pathSkills = {
   },
   dataScience: {
     label: "資料科學",
-    color: "#3672B5",
-    icon: "fa-solid fa-chart-line",
+    color: "#C2410C",
     dimensions: [
       { key: "python", label: "Python 程式設計" },
       { key: "statistics", label: "統計學與機率" },
@@ -80,8 +41,7 @@ export const pathSkills = {
   },
   uiuxDesign: {
     label: "UI/UX 設計",
-    color: "#8B5CF6",
-    icon: "fa-solid fa-pen-nib",
+    color: "#7A3FE0",
     dimensions: [
       { key: "figma", label: "Figma 工具操作" },
       { key: "uxResearch", label: "使用者研究與訪談" },
@@ -93,8 +53,7 @@ export const pathSkills = {
   },
   graphicDesign: {
     label: "平面設計",
-    color: "#8B5CF6",
-    icon: "fa-solid fa-palette",
+    color: "#D01F6E",
     dimensions: [
       { key: "typography", label: "排版與字體設計" },
       { key: "colorTheory", label: "色彩理論與應用" },
@@ -105,8 +64,7 @@ export const pathSkills = {
   },
   productStrategy: {
     label: "產品策略",
-    color: "#8B5CF6",
-    icon: "fa-solid fa-bullseye",
+    color: "#8A6100",
     dimensions: [
       { key: "pmBasic", label: "產品管理基礎" },
       { key: "marketResearch", label: "市場研究與競品分析" },

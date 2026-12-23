@@ -1,3 +1,7 @@
+import { getCourse } from './courses.js'
+import { planCourses } from '../utils/coursePlan.js'
+import { mondayOf, toDateKey } from '../utils/week.js'
+
 /**
  * 示範帳號的初始學習紀錄，只在瀏覽器還沒有任何紀錄時使用一次。
  * 日期以第一次開啟網站的當天往回推：近 6 天每天都有學習，所以當天再完成
@@ -64,4 +68,25 @@ export function createDemoNotes(now = new Date()) {
     id: `demo-${i + 1}`, courseId, lessonNo, seconds, text,
     createdAt: new Date(now.getTime() - (demoNotes.length - i) * 86400000).toISOString()
   }))
+}
+
+/* 每週二、四晚上與週六上午有空，先上正在學的三門課 */
+const demoHours = { 1: [19, 20], 3: [19, 20], 5: [10, 11] }
+const demoPlanCourses = [15, 5, 12]
+
+export function createDemoPlan(now = new Date()) {
+  const { completions } = createDemoLearning(now)
+  const availability = Array.from({ length: 7 }, (_, d) =>
+    Object.fromEntries(Array.from({ length: 17 }, (_, i) => [i + 7, Boolean(demoHours[d]?.includes(i + 7))])))
+  const startDate = mondayOf(now)
+  return {
+    startDate: toDateKey(startDate),
+    weeklyHours: Object.values(demoHours).flat().length,
+    courses: demoPlanCourses.map((id) => ({ id, title: getCourse(id).title })),
+    blocks: planCourses({ courseIds: demoPlanCourses, isDone: (id, no) => Boolean(completions[id]?.[no]), availability, startDate, now }).blocks,
+    savedTimeSlots: availability,
+    savedSelectedCourseIds: [...demoPlanCourses],
+    savedBlockedSlots: [],
+    savedCourseWeights: Object.fromEntries(demoPlanCourses.map((id, i) => [id, i + 1]))
+  }
 }

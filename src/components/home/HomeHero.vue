@@ -13,13 +13,14 @@ const quizLabel = computed(() => {
 </script>
 
 <template>
-  <section class="mx-auto grid w-full max-w-[1440px] items-end gap-x-16 gap-y-6 px-4 pb-10 pt-10 md:px-10 lg:grid-cols-[1.5fr_1fr] lg:px-16 lg:pb-14 lg:pt-16">
-    <h1 class="text-[clamp(40px,6vw,84px)] font-black leading-[1.14] tracking-[-0.03em] text-[#111]">
-      找出你下一步<br>該學什麼。
-    </h1>
-    <div>
-      <p class="max-w-[24em] text-[17px] leading-[1.8] text-[#444]">回答 8 個問題，找到適合的方向，再照著路線一站一站學。</p>
-      <button type="button" class="btn mt-6 !px-7 !py-4 !text-[16px]" @click="$emit('open-quiz')">{{ quizLabel }}</button>
+  <section class="bg-sun">
+    <div class="wrap pb-10 pt-10 md:pb-14 md:pt-16">
+      <!-- 標題剛好排滿一行（手機兩行），字級跟著容器寬度走 -->
+      <div class="@container"><h1 class="text-[16.4cqw] font-extrabold leading-[1.16] md:whitespace-nowrap md:text-[9.96cqw]">找出你下一步<br class="md:hidden">該學什麼</h1></div>
+      <div class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4 md:mt-8">
+        <button type="button" class="btn btn-lg" @click="$emit('open-quiz')">{{ quizLabel }}</button>
+        <p class="text-lead">回答 8 個問題，知道適合的方向，再一站一站往前學。</p>
+      </div>
     </div>
   </section>
 </template>

@@ -38,22 +38,22 @@ function withdraw() {
 
 <template>
   <Teleport to="body">
-    <div class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-sm" @mousedown.self="emit('close')">
-      <form ref="root" role="dialog" aria-modal="true" :aria-label="module.assignment" novalidate class="m-auto w-full max-w-[540px] rounded-2xl bg-white p-6 shadow-2xl" @submit.prevent="submit">
-        <h3 class="text-[18px] font-bold text-[#111]">{{ module.assignment }}</h3>
-        <p class="mt-1 text-[13px] text-[#666]">單元 {{ module.index }}：{{ module.title }}<template v-if="saved"> · 已於 {{ formatDate(saved.submittedAt) }} 繳交</template></p>
-        <ul class="mt-4 rounded-xl bg-[#F8F9FA] p-4 text-[13px] leading-6 text-[#444]">
-          <li v-for="c in checklist" :key="c"><i class="fa-regular fa-square-check mr-2 text-[#3672B5]"></i>{{ c }}</li>
+    <div class="overlay z-[100]" @mousedown.self="emit('close')">
+      <form ref="root" role="dialog" aria-modal="true" :aria-label="module.assignment" novalidate class="dialog max-w-[560px] p-6 md:p-7" @submit.prevent="submit">
+        <h2 class="text-h3">{{ module.assignment }}</h2>
+        <p class="mt-1 text-ui text-ink-2">單元 {{ module.index }}：{{ module.title }}<template v-if="saved">・已於 {{ formatDate(saved.submittedAt) }} 繳交</template></p>
+        <ul class="mt-4 list-disc space-y-1 rounded-lg bg-paper py-4 pl-9 pr-4 text-ink-2">
+          <li v-for="c in checklist" :key="c">{{ c }}</li>
         </ul>
-        <label class="mt-4 block text-[13px] font-medium text-[#555]">作業說明
-          <textarea data-autofocus v-model="form.text" rows="5" maxlength="2000" class="field mt-1.5" placeholder="做了什麼、怎麼做、學到什麼"></textarea>
+        <label class="mt-4 block text-ui font-bold">作業說明
+          <textarea data-autofocus v-model="form.text" rows="5" maxlength="2000" class="field mt-1.5 font-normal" placeholder="做了什麼、怎麼做、學到什麼"></textarea>
         </label>
-        <label class="mt-3 block text-[13px] font-medium text-[#555]">成果連結（選填）
-          <input v-model="form.link" type="url" class="field mt-1.5" placeholder="https://github.com/…" />
+        <label class="mt-3 block text-ui font-bold">成果連結（選填）
+          <input v-model="form.link" type="url" class="field mt-1.5 font-normal" placeholder="https://github.com/…" />
         </label>
-        <p v-if="error" role="alert" class="mt-3 text-[13px] font-medium text-[#C0392B]">{{ error }}</p>
+        <p v-if="error" role="alert" class="mt-3 text-ui font-medium text-bad">{{ error }}</p>
         <div class="mt-5 flex gap-3">
-          <button v-if="saved" type="button" class="btn btn-ghost !text-[#C0392B]" @click="withdraw">撤回</button>
+          <button v-if="saved" type="button" class="btn btn-ghost !text-bad" @click="withdraw">撤回</button>
           <button type="button" class="btn btn-ghost ml-auto" @click="emit('close')">取消</button>
           <button class="btn">{{ saved ? '更新作業' : '繳交作業' }}</button>
         </div>
