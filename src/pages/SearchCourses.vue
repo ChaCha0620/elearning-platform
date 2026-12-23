@@ -12,16 +12,18 @@ import Pagination from '../components/search/Pagination.vue'
 import PrereqModal from '../components/search/PrereqModal.vue'
 import SearchDiagnosis from '../components/search/SearchDiagnosis.vue'
 import { useCart } from '../composables/useCart.js'
+import { useToast } from '../composables/useToast.js'
 import { courses } from '../data/courses.js'
 import { domainGroups } from '../data/learningPaths.js'
-import { filterCourses, priceRanges, sortByMatch, sortCourses, sortOptions } from '../utils/courseSearch.js'
+import { filterCourses, priceRanges, searchCourses, sortByMatch, sortCourses, sortOptions } from '../utils/courseSearch.js'
 
 const ALL = '全部'
 const PAGE_SIZE = 9
 const levels = [ALL, '基礎', '進階', '實戰']
 const availableDomains = new Set(courses.map((c) => c.category))
 
-const { toggleCart } = useCart()
+const { addToCart, toggleCart } = useCart()
+const { toast } = useToast()
 const route = useRoute()
 const router = useRouter()
 const diagnosisResult = ref(null)
@@ -59,6 +61,7 @@ const filteredCourses = computed(() =>
     price: selectedPrice.value
   })
 )
+const searchNote = computed(() => (searchKeyword.value ? searchCourses(courses, searchKeyword.value).note : ''))
 const sortedCourses = computed(() => (selectedSort.value === 'default'
   ? sortByMatch(filteredCourses.value, diagnosisResult.value?.items)
   : sortCourses(filteredCourses.value, selectedSort.value)))
@@ -89,9 +92,10 @@ onMounted(() => {
 
 /* ── 實戰課程先修提醒 ── */
 const prereqCourse = ref(null)
-function confirmPrereqAdd() {
-  toggleCart(prereqCourse.value.id)
+function confirmPrereqAdd(ids) {
+  ids.forEach((id) => addToCart(id))
   prereqCourse.value = null
+  toast(ids.length > 1 ? `已加入 ${ids.length} 門課` : '已加入購物車', { action: '去結帳', onAction: () => router.push({ name: 'checkout' }) })
 }
 </script>
 
@@ -114,13 +118,15 @@ function confirmPrereqAdd() {
               <h1 class="mt-1 text-[26px] font-black leading-9 tracking-[-0.02em]">{{ searchKeyword ? `「${searchKeyword}」的搜尋結果` : '全部課程' }}
                 <span class="ml-1 text-[14px] font-semibold tracking-normal text-[#555]">{{ sortedCourses.length }} 門</span></h1>
             </div>
-            <label v-if="sortedCourses.length" class="flex items-center gap-2 text-[13px] text-[#555]">排序
+            <label v-if="sortedCourses.length > 1" class="flex items-center gap-2 text-[13px] text-[#555]">排序
               <select v-model="selectedSort" class="field !w-auto !py-2 !text-[13px]">
-                <option value="default">{{ diagnosisResult ? '符合度' : '預設' }}</option>
+                <option value="default">{{ diagnosisResult ? '符合度' : searchKeyword ? '相關程度' : '預設' }}</option>
                 <option v-for="o in sortOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
               </select>
             </label>
           </div>
+
+          <p v-if="searchNote" role="status" class="!mt-3 text-[14px] text-[#444]">{{ searchNote }}</p>
 
           <SearchDiagnosis v-if="filteredCourses.length >= 2" :keyword="searchKeyword" :courses="filteredCourses"
             :auto-start="Boolean(query.diagnose)" @result="diagnosisResult = $event"

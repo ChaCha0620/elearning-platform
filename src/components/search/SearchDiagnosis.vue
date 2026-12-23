@@ -6,6 +6,7 @@ let remembered = null
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { getQuiz, isAnswered, rankItems } from '../../utils/diagnosis.js'
+import { useDialog } from '../../composables/useDialog.js'
 import { useLearningStore } from '../../stores/learning.js'
 
 const props = defineProps({
@@ -20,6 +21,8 @@ const learning = useLearningStore()
 
 const phase = ref('idle') // idle → quiz → result
 const panel = ref(null)
+const dialog = ref(null)
+const startButton = ref(null)
 const quiz = ref(null)
 const answers = ref({})
 const currentStep = ref(0)
@@ -90,6 +93,13 @@ function reset() {
   emit('result', null)
 }
 
+/* 中途關閉：答案清掉，焦點回到開始的按鈕 */
+function cancel() {
+  reset()
+  nextTick(() => startButton.value?.focus({ preventScroll: true }))
+}
+useDialog(dialog, cancel)
+
 watch(() => props.keyword, reset)
 /* 改了篩選條件就用同一組答案重算，新出現的課程也會有符合度 */
 watch(() => props.courses, () => {
@@ -115,7 +125,7 @@ const topPick = computed(() => {
 
 <template>
   <!-- 邀請 -->
-  <button v-if="phase === 'idle'" type="button" @click="startQuiz"
+  <button v-if="phase === 'idle'" ref="startButton" type="button" @click="startQuiz"
     class="relative block w-full overflow-hidden rounded-2xl border border-dashed border-[#C5CAD3] bg-white px-5 py-4 text-left transition-all duration-200 hover:border-[#1B3A5C]/40 hover:shadow-md md:px-6">
     <span class="flex flex-wrap items-center justify-between gap-4">
       <span class="flex items-center gap-4">
@@ -136,8 +146,8 @@ const topPick = computed(() => {
       leave-to-class="opacity-0">
       <div v-if="phase === 'quiz'"
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
-        @click.self="reset">
-        <div role="dialog" aria-modal="true" :aria-label="quiz.title"
+        @click.self="cancel">
+        <div ref="dialog" role="dialog" aria-modal="true" :aria-label="quiz.title"
           class="relative flex max-h-[90vh] w-full max-w-[580px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
 
           <template v-if="step">
@@ -146,7 +156,7 @@ const topPick = computed(() => {
                 <h2 class="text-[17px] font-bold text-[#111]">{{ quiz.title }}</h2>
                 <p class="mt-0.5 text-[12px] text-[#5F6673]">步驟 {{ currentStep + 1 }} / {{ steps.length }}</p>
               </div>
-              <button type="button" aria-label="關閉" @click="reset"
+              <button type="button" aria-label="關閉" @click="cancel"
                 class="flex size-8 items-center justify-center rounded-full text-[#5F6673] transition-colors hover:bg-[#F3F4F6] hover:text-[#333]">
                 <i class="fa-solid fa-xmark text-[18px]"></i>
               </button>

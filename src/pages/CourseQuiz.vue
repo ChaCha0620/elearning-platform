@@ -1,9 +1,10 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
 import { getQuiz, passScore } from '../data/courseQuizzes.js'
+import { useAuthStore } from '../stores/auth.js'
 import { useLearningStore } from '../stores/learning.js'
 
 const route = useRoute()
@@ -13,8 +14,14 @@ const course = computed(() => learning.enrolledCourse(route.params.id))
 const questions = computed(() => getQuiz(route.params.id) || [])
 const ready = computed(() => course.value?.status === 'completed' && questions.value.length > 0)
 
-const index = ref(0)
-const answers = ref([])
+/* 作答暫存在這個分頁：重新整理或切出去再回來，都接著原本那一題 */
+const draftKey = `xyd-quiz-${useAuthStore().userId}-${route.params.id}`
+const draft = JSON.parse(sessionStorage.getItem(draftKey) || 'null')
+const index = ref(draft?.index ?? 0)
+const answers = ref(draft?.answers.map((a) => a ?? undefined) ?? [])
+watch([index, answers], () => {
+  if (answers.value.length) sessionStorage.setItem(draftKey, JSON.stringify({ index: index.value, answers: answers.value }))
+}, { deep: true })
 const submitted = ref(false)
 const current = computed(() => questions.value[index.value])
 const answeredCount = computed(() => questions.value.filter((_, i) => answers.value[i] !== undefined).length)
@@ -24,6 +31,7 @@ const passed = computed(() => score.value >= need.value)
 
 function submit() {
   submitted.value = true
+  sessionStorage.removeItem(draftKey)
   learning.saveQuizResult(course.value.id, score.value, questions.value.length, passed.value)
   window.scrollTo({ top: 0 })
 }

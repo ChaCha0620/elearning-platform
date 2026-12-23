@@ -45,6 +45,9 @@ const tabs = ref(null)
 watch(() => [route.params.id, route.query.lesson, route.query.t, owned.value], () => {
   if (route.name !== 'coursePlayer' || !course.value) return
   lessonNo.value = resolveLessonNo()
+  /* 連結指到還沒解鎖的章節時，說明為什麼看到的是另一章 */
+  const wanted = lessons.value.find((l) => l.no === Number(route.query.lesson))
+  if (wanted && wanted.no !== lessonNo.value) toast(`${wanted.label} 還沒解鎖，先看 ${lessons.value.find((l) => l.no === lessonNo.value).label}`)
   const asked = Number(route.query.t)
   startAt.value = asked > 0 ? asked : learning.positions[`${course.value.id}-${lessonNo.value}`] || 0
   currentTime.value = startAt.value

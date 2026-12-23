@@ -9,11 +9,17 @@ const demoAccount = { id: DEMO_ID, email: DEMO_LOGIN.account, name: '小凌' }
 
 const normalize = (email) => String(email).trim().toLowerCase()
 
-export function validateAccount({ name, email, password }) {
-  if (!String(name || '').trim()) return '請輸入暱稱'
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalize(email))) return 'Email 格式不正確'
-  return validatePassword(password)
+/** 每個欄位各自的錯誤：{ name?, email?, password? }；全部正確時是空物件 */
+export function accountErrors({ name, email, password }) {
+  const errors = {
+    name: String(name || '').trim() ? '' : '請輸入暱稱',
+    email: !normalize(email) ? '請輸入 Email' : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalize(email)) ? '' : 'Email 格式不正確',
+    password: validatePassword(password)
+  }
+  return Object.fromEntries(Object.entries(errors).filter(([, v]) => v))
 }
+
+export const validateAccount = (form) => Object.values(accountErrors(form))[0] || ''
 
 export function validatePassword(password) {
   return String(password || '').length < 8 ? '密碼至少需要 8 個字元' : ''
@@ -29,6 +35,7 @@ export const useAuthStore = defineStore('auth', {
         ? { ...demoAccount, name: state.demoName }
         : state.accounts.find((a) => a.id === state.userId) || null,
     isLoggedIn() { return Boolean(this.account) },
+    hasAccount: (state) => (email) => normalize(email) === DEMO_LOGIN.account || state.accounts.some((a) => a.email === normalize(email)),
     isDemo: (state) => state.userId === DEMO_ID,
     userName() { return this.account?.name || '' }
   },

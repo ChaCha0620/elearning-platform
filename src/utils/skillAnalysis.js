@@ -53,6 +53,18 @@ export function getHelpfulCourses(path, skillKey, enrolled) {
   return enrolled.filter((c) => c.status === 'in-progress' && (impactOf(c.id, path)[skillKey] || 0) >= 5).slice(0, 2)
 }
 
+/** 還沒買的課裡，最能補這一項的入門課；分數相近時選程度低的 */
+export function getCourseForGap(path, skillKey, enrolled) {
+  const owned = new Set(enrolled.map((c) => c.id))
+  const order = { 基礎: 0, 進階: 1, 實戰: 2 }
+  return Object.keys(coursePathImpact)
+    .map((id) => getCourse(id))
+    .filter((c) => c && !owned.has(c.id))
+    .map((c) => ({ id: c.id, title: c.title, level: c.level, price: c.price, gain: impactOf(c.id, path)[skillKey] || 0 }))
+    .filter((c) => c.gain >= 5)
+    .sort((a, b) => b.gain - a.gain - (order[b.level] - order[a.level]) * 12)[0] || null
+}
+
 /** 尚未購買的推薦課程：已完成兩門以上基礎課時優先推薦進階與實戰 */
 export function getPathRecommendations(path, enrolled) {
   const owned = new Set(enrolled.map((c) => c.id))

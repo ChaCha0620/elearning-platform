@@ -12,7 +12,7 @@ import { useRewardsStore } from '../../stores/rewards.js'
 import { useScheduleStore } from '../../stores/schedule.js'
 import { isQuizComplete, rankCareers } from '../../utils/careerQuiz.js'
 import { formatDate } from '../../utils/format.js'
-import { getAgenda } from '../../utils/agenda.js'
+import { getAgenda, getMissed } from '../../utils/agenda.js'
 import { getLessons } from '../../data/curriculum.js'
 import { getCourse } from '../../data/courses.js'
 
@@ -34,6 +34,7 @@ const goalPercent = computed(() => Math.min(100, Math.round((weekHours.value / p
 
 /* 今天的課；今天沒有就顯示下一個排定的時段 */
 const agenda = computed(() => getAgenda(schedule.currentPlan, learning))
+const missedCount = computed(() => getMissed(schedule.currentPlan, learning).length)
 
 const direction = computed(() => (isQuizComplete(profile.quiz?.answers) ? rankCareers(profile.quiz.answers)[0] : null))
 const usableCoupons = computed(() => rewards.coupons.filter((c) => c.status === 'usable'))
@@ -133,6 +134,9 @@ const popularStarters = popularBeginnerCourses.slice(0, 3)
           <h2 class="panel-title">{{ agenda.isToday ? '今天的課' : '接下來的課' }}</h2>
           <router-link :to="{ name: 'schedule' }" class="text-[12px] font-medium text-[#3672B5] hover:underline">完整課表</router-link>
         </div>
+        <router-link v-if="missedCount" :to="{ name: 'schedule' }" class="mt-3 flex items-center justify-between gap-3 rounded-xl bg-[#FFF9E8] px-4 py-3 text-[13px] text-[#6B4A00]">
+          <span>有 {{ missedCount }} 個時段過了還沒上，可以從今天重新排。</span><b class="shrink-0">重新排課 →</b>
+        </router-link>
         <ul v-if="agenda.items.length" class="mt-4 flex flex-col gap-2">
           <li v-for="item in agenda.items" :key="item.key">
             <button class="flex w-full items-center gap-3 rounded-xl border border-[#E4E6EA] px-4 py-3 text-left transition-colors hover:bg-[#F8F9FA]"

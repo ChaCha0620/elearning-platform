@@ -3,6 +3,7 @@ import CourseCover from '../common/CourseCover.vue'
 import { ref, computed, nextTick, onBeforeUnmount, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCart } from '../../composables/useCart'
+import { useDialog } from '../../composables/useDialog.js'
 import { useToast } from '../../composables/useToast.js'
 import { useProfileStore } from '../../stores/profile.js'
 import { isQuizComplete, quizQuestions as questions, rankCareers } from '../../utils/careerQuiz.js'
@@ -123,22 +124,23 @@ const bundleOriginal = computed(() => bundleToBuy.value.reduce((s, c) => s + c.p
 const bundlePrice = computed(() => bundleToBuy.value.reduce((s, c) => s + c.discounted, 0))
 const allBundleInCart = computed(() => bundleToBuy.value.every((c) => isInCart(c.id)))
 
-function onKey(e) {
-  if (e.key === 'Escape') leave()
-}
+const root = ref(null)
+const scroller = ref(null)
+useDialog(root, leave)
+/* 換題、換畫面都從最上面開始看 */
+const toTop = () => { if (scroller.value) scroller.value.scrollTop = 0 }
+
 onMounted(() => {
-  document.addEventListener('keydown', onKey)
   if (finished) showView('pathSelect')
 })
 onBeforeUnmount(() => {
   clearTimeout(advanceTimer)
-  document.removeEventListener('keydown', onKey)
 })
 </script>
 
 <template>
   <Teleport to="body">
-    <div class="fixed inset-0 z-[100] flex flex-col bg-[#F8F9FA]">
+    <div ref="root" role="dialog" aria-modal="true" aria-label="方向測驗" class="fixed inset-0 z-[100] flex flex-col bg-[#F8F9FA]">
 
       <!-- ═══ Top Header ═══ -->
       <header class="shrink-0 border-b border-[#E4E6EA] bg-white">
@@ -167,12 +169,12 @@ onBeforeUnmount(() => {
       </header>
 
       <!-- ═══ Content ═══ -->
-      <main class="flex-1 overflow-y-auto">
-        <Transition name="view-fade" mode="out-in">
+      <main ref="scroller" class="flex-1 overflow-y-auto">
+        <Transition name="view-fade" mode="out-in" @before-enter="toTop">
 
           <!-- ─── Quiz View ─── -->
           <div v-if="currentView === 'quiz'" key="quiz">
-            <Transition :name="slideDir" mode="out-in">
+            <Transition :name="slideDir" mode="out-in" @before-enter="toTop">
               <div :key="currentQuestion" class="mx-auto w-full max-w-[900px] px-4 md:px-10 py-10">
                 <!-- Stage badge + Tag -->
                 <div class="mb-2 flex items-center gap-2">

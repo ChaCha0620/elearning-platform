@@ -34,6 +34,7 @@ const subtotal = computed(() => prices.value.reduce((s, p) => s + p, 0))
 const coupons = computed(() => rewards.coupons
   .filter((c) => c.status === 'usable')
   .map((c) => ({ ...c, problem: couponProblem(c, subtotal.value) })))
+const pendingCoupon = computed(() => coupons.value.find((c) => c.name === couponName.value))
 const coupon = computed(() => coupons.value.find((c) => c.name === couponName.value && !c.problem) || null)
 const totals = computed(() => calculateTotals(prices.value, coupon.value))
 
@@ -65,7 +66,7 @@ function confirmCheckout() {
       <!-- Success state -->
       <section v-if="order" class="rounded-2xl border border-[#D4EFDF] bg-white p-8">
         <div class="flex items-center gap-3">
-          <span class="grid size-10 place-items-center rounded-full bg-[#1A5C3A] text-white">
+          <span class="grid size-10 shrink-0 place-items-center rounded-full bg-[#1A5C3A] text-white">
             <i class="fa-solid fa-check"></i>
           </span>
           <div>
@@ -82,9 +83,8 @@ function confirmCheckout() {
           </li>
         </ul>
         <div class="mt-6 flex flex-wrap gap-3">
-          <router-link :to="{ name: 'schedule' }" class="btn">安排上課時間</router-link>
-          <router-link :to="{ name: 'myCourses' }" class="btn btn-ghost">前往我的課程</router-link>
-          <router-link :to="{ name: 'settings' }" class="btn btn-ghost">查看訂單紀錄</router-link>
+          <router-link :to="{ name: 'coursePlayer', params: { id: purchased[0].id } }" class="btn">開始上第一門課</router-link>
+          <router-link :to="{ name: 'schedule' }" class="btn btn-ghost">安排上課時間</router-link>
         </div>
       </section>
 
@@ -97,7 +97,7 @@ function confirmCheckout() {
           <i class="fa-solid fa-bag-shopping text-[32px] text-[#CCC]"></i>
         </div>
         <p class="text-lg font-bold text-[#555]">購物車是空的</p>
-        <p class="text-sm text-[#666]">快去探索課程，找到適合你的學習路徑吧！</p>
+        <p class="text-sm text-[#666]">{{ pendingCoupon ? `已選好「${pendingCoupon.label}」，挑好課程後會自動套用。` : '加入課程後，會在這裡計算金額。' }}</p>
         <button @click="router.push({ name: 'search' })"
           class="mt-2 rounded-lg bg-[#3672B5] px-6 py-2.5 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#2d5f97] hover:shadow-lg">
           探索課程
@@ -118,7 +118,7 @@ function confirmCheckout() {
                 <CourseCover :course-id="course.id" compact class="size-16 shrink-0 rounded-lg" />
                 <!-- Info -->
                 <div class="flex-1 min-w-0">
-                  <p class="truncate text-sm font-bold text-[#111]">{{ course.title }}</p>
+                  <router-link :to="{ name: 'courseDetail', params: { id: course.id } }" class="line-clamp-2 text-sm font-bold text-[#111] hover:text-[#3672B5]">{{ course.title }}</router-link>
                   <p class="mt-0.5 text-[13px] text-[#666]">{{ getCourse(course.id).level }}・{{ getCourse(course.id).hours }} 小時</p>
                 </div>
                 <p class="shrink-0 text-right text-sm font-extrabold text-[#111]">{{ money(course.priceValue) }}

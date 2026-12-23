@@ -1,10 +1,11 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import NoteItem from '../common/NoteItem.vue'
 import QuestionPanel from '../common/QuestionPanel.vue'
 import { useToast } from '../../composables/useToast.js'
 import { formatDuration } from '../../data/curriculum.js'
 import { getHandout } from '../../data/lessonHandouts.js'
+import { useAuthStore } from '../../stores/auth.js'
 import { NOTE_MAX, useNotesStore } from '../../stores/notes.js'
 import { downloadFile } from '../../utils/format.js'
 import { notesToMarkdown } from '../../utils/notesExport.js'
@@ -22,16 +23,23 @@ const store = useNotesStore()
 const { toast } = useToast()
 
 const handout = computed(() => getHandout(props.course.id, props.lesson.no))
+/* 沒有講義的課不顯示空的分頁 */
 const tabs = computed(() => [
-  { value: 'handout', label: '重點講義' },
+  ...(handout.value ? [{ value: 'handout', label: '重點講義' }] : []),
   { value: 'notes', label: `筆記 ${courseNotes.value.length || ''}` },
   { value: 'qa', label: '討論區' },
   { value: 'files', label: '下載' }
 ])
 const active = ref(handout.value ? 'handout' : props.owned ? 'notes' : 'qa')
 
+/* 換到沒有講義的章節時，不停在空分頁 */
+watch(handout, (h) => { if (!h && active.value === 'handout') active.value = props.owned ? 'notes' : 'qa' })
+
 /* ── 筆記 ── */
-const draft = ref('')
+/* 還沒儲存的字暫存在這個分頁，重新整理或不小心離開都還在 */
+const draftKey = `xyd-note-${useAuthStore().userId}-${props.course.id}`
+const draft = ref(sessionStorage.getItem(draftKey) || '')
+watch(draft, (v) => { if (v) sessionStorage.setItem(draftKey, v); else sessionStorage.removeItem(draftKey) })
 const scope = ref('lesson')
 const courseNotes = computed(() => store.forCourse(props.course.id))
 const notes = computed(() => (scope.value === 'lesson' ? courseNotes.value.filter((n) => n.lessonNo === props.lesson.no) : courseNotes.value))
@@ -109,7 +117,6 @@ defineExpose({ show: (tab) => { active.value = tab } })
           <pre v-if="handout.code" class="mt-4 overflow-x-auto rounded-xl bg-[#0D2238] p-4 text-[12px] leading-5 text-[#DCE7F3]"><code>{{ handout.code }}</code></pre>
           <p class="mt-4 rounded-xl bg-[#EEF2F7] px-4 py-3 text-[13px] leading-5 text-[#1B3A5C]"><b>動手練習：</b>{{ handout.practice }}</p>
         </template>
-        <p v-else class="py-6 text-center text-[13px] text-[#666]">這門課還沒有文字講義，可以先用筆記整理重點。</p>
       </div>
 
       <!-- 筆記 -->
@@ -118,7 +125,7 @@ defineExpose({ show: (tab) => { active.value = tab } })
           <textarea v-model="draft" rows="3" :maxlength="NOTE_MAX" aria-label="輸入筆記" placeholder="記下這一刻的重點" class="field"
             @input="onInput" @keydown.ctrl.enter="addNote" @keydown.meta.enter="addNote"></textarea>
           <div class="mt-2 flex items-center justify-between gap-3">
-            <span class="text-[12px] text-[#666]">記在 <b class="font-mono text-[#1B3A5C]">{{ formatDuration(noteTime) }}</b> · Ctrl / ⌘ + Enter 儲存</span>
+            <span class="text-[12px] text-[#666]">記在 <b class="font-mono text-[#1B3A5C]">{{ formatDuration(noteTime) }}</b><span class="hidden [@media(hover:hover)]:inline"> · Ctrl / ⌘ + Enter 儲存</span></span>
             <button class="btn !py-2" :disabled="!draft.trim()">儲存筆記</button>
           </div>
         </form>

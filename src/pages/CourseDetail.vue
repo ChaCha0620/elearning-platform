@@ -121,10 +121,14 @@ function openPlayer(no) {
 
 /* 實戰課先提醒先修課，與搜尋頁一致 */
 const showPrereq = ref(false)
-function buy() {
-  if (course.value.module === '實戰' && !showPrereq.value) return (showPrereq.value = true)
+function add(ids) {
   showPrereq.value = false
-  addToCart(course.value.id)
+  ids.forEach((id) => addToCart(id))
+  toast(ids.length > 1 ? `已加入 ${ids.length} 門課` : '已加入購物車', { action: '去結帳', onAction: () => router.push({ name: 'checkout' }) })
+}
+function buy() {
+  if (course.value.module === '實戰') showPrereq.value = true
+  else add([course.value.id])
 }
 
 const openAssignment = ref(null)
@@ -229,6 +233,6 @@ function selectAssignment(index) {
       </template>
     </div>
     <AssignmentDialog v-if="assignmentModule" :courseId="course.id" :module="assignmentModule" @close="openAssignment = null" />
-    <PrereqModal v-if="showPrereq" :course="course" @cancel="showPrereq = false" @confirm="buy" />
+    <PrereqModal v-if="showPrereq" :course="course" @cancel="showPrereq = false" @confirm="add" />
   </div>
 </template>

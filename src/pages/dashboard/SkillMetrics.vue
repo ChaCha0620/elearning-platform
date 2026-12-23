@@ -1,13 +1,14 @@
 <script setup>
 import CourseCover from '../../components/common/CourseCover.vue'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import SkillRadar from '../../components/skill/SkillRadar.vue'
 import { pathSkills } from '../../data/skills.js'
 import { useLearningStore } from '../../stores/learning.js'
 import { useProfileStore } from '../../stores/profile.js'
 import { isQuizComplete, rankCareers } from '../../utils/careerQuiz.js'
 import {
-  getEstimatedGain, getGapAdvice, getHelpfulCourses, getPathDimensions,
+  getCourseForGap, getEstimatedGain, getGapAdvice, getHelpfulCourses, getPathDimensions,
   getPathMastery, getPathRecommendations, getTopGaps
 } from '../../utils/skillAnalysis.js'
 
@@ -20,7 +21,14 @@ const pathList = Object.entries(pathSkills).map(([key, val]) => ({ key, ...val }
 const { quiz } = useProfileStore()
 const strongest = () => pathList.map((p) => ({ key: p.key, score: getPathMastery(getPathDimensions(p.key, enrolled.value)) }))
   .sort((a, b) => b.score - a.score)[0].key
-const selectedPath = ref(isQuizComplete(quiz?.answers) ? rankCareers(quiz.answers)[0].key : strongest())
+const fallback = isQuizComplete(quiz?.answers) ? rankCareers(quiz.answers)[0].key : strongest()
+/* 選的方向放在網址，重新整理或按上一頁都還在 */
+const route = useRoute()
+const router = useRouter()
+const selectedPath = computed({
+  get: () => (pathSkills[route.query.path] ? route.query.path : fallback),
+  set: (path) => router.replace({ query: { path } })
+})
 const currentPathInfo = computed(() => pathSkills[selectedPath.value])
 
 const pathDimensions = computed(() => getPathDimensions(selectedPath.value, enrolled.value))
@@ -39,7 +47,8 @@ const gaps = computed(() => topGaps.value.map((gap) => {
   const best = getHelpfulCourses(selectedPath.value, gap.key, enrolled.value)
     .map((course) => ({ course, gain: getEstimatedGain(course, selectedPath.value, gap.key) }))
     .filter((c) => c.gain > 0).sort((a, b) => b.gain - a.gain)[0]
-  return { ...gap, best, advice: best ? '' : getGapAdvice(selectedPath.value, gap, enrolled.value) }
+  const toBuy = best ? null : getCourseForGap(selectedPath.value, gap.key, enrolled.value)
+  return { ...gap, best, toBuy, advice: best || toBuy ? '' : getGapAdvice(selectedPath.value, gap, enrolled.value) }
 }))
 </script>
 
@@ -93,6 +102,11 @@ const gaps = computed(() => topGaps.value.map((gap) => {
           <router-link v-if="gap.best" :to="{ name: 'coursePlayer', params: { id: gap.best.course.id } }" class="group mt-4 flex flex-1 items-center gap-3 rounded-[12px] border border-[#D9DDE4] p-3 transition-colors hover:border-[#3672B5]">
             <CourseCover :course-id="gap.best.course.id" compact class="h-11 w-14 shrink-0 rounded-[8px]" />
             <span class="min-w-0 flex-1 text-[13px] leading-5"><b class="block text-[#111]">{{ gap.best.course.title }}</b><span class="text-[#1A5C3A]">上完可以 +{{ gap.best.gain }} 分</span></span>
+            <i class="fa-solid fa-chevron-right text-[12px] text-[#5F6673] transition-transform group-hover:translate-x-1"></i>
+          </router-link>
+          <router-link v-else-if="gap.toBuy" :to="{ name: 'courseDetail', params: { id: gap.toBuy.id } }" class="group mt-4 flex flex-1 items-center gap-3 rounded-[12px] border border-[#D9DDE4] p-3 transition-colors hover:border-[#3672B5]">
+            <CourseCover :course-id="gap.toBuy.id" compact class="h-11 w-14 shrink-0 rounded-[8px]" />
+            <span class="min-w-0 flex-1 text-[13px] leading-5"><b class="block text-[#111]">{{ gap.toBuy.title }}</b><span class="text-[#5F6673]">{{ gap.toBuy.price }}・</span><span class="text-[#1A5C3A]">上完可以 +{{ gap.toBuy.gain }} 分</span></span>
             <i class="fa-solid fa-chevron-right text-[12px] text-[#5F6673] transition-transform group-hover:translate-x-1"></i>
           </router-link>
           <p v-else class="mt-3 text-[13px] leading-[1.7] text-[#555]">{{ gap.advice }}</p>

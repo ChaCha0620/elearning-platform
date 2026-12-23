@@ -12,6 +12,21 @@
   box-sizing: border-box;
 }
 
+/* 開視窗時背後不捲動；補上捲軸原本的寬度，版面才不會左右跳 */
+html.has-dialog {
+  overflow: hidden;
+  padding-right: var(--scrollbar, 0);
+}
+
+html.has-dialog #app header {
+  right: var(--scrollbar, 0);
+}
+
+[role='dialog']:focus,
+[role='alertdialog']:focus {
+  outline: none;
+}
+
 body {
   margin: 0;
   background: #f8f9fa;

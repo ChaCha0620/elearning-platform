@@ -1,5 +1,6 @@
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
+import { useDialog } from '../../composables/useDialog.js'
 import { useToast } from '../../composables/useToast.js'
 import { useLearningStore } from '../../stores/learning.js'
 import { formatDate } from '../../utils/format.js'
@@ -15,8 +16,8 @@ const { toast } = useToast()
 const saved = computed(() => props.module.submission)
 const form = reactive({ text: saved.value?.text || '', link: saved.value?.link || '' })
 const error = ref('')
-const input = ref(null)
-onMounted(() => input.value.focus())
+const root = ref(null)
+useDialog(root, () => emit('close'))
 
 const checklist = ['能說明你解決了什麼問題', '附上可以打開的成果連結', '寫下一個遇到的困難與解法']
 
@@ -37,15 +38,15 @@ function withdraw() {
 
 <template>
   <Teleport to="body">
-    <div class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-sm" @mousedown.self="emit('close')" @keydown.esc="emit('close')">
-      <form role="dialog" aria-modal="true" :aria-label="module.assignment" novalidate class="m-auto w-full max-w-[540px] rounded-2xl bg-white p-6 shadow-2xl" @submit.prevent="submit">
+    <div class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-sm" @mousedown.self="emit('close')">
+      <form ref="root" role="dialog" aria-modal="true" :aria-label="module.assignment" novalidate class="m-auto w-full max-w-[540px] rounded-2xl bg-white p-6 shadow-2xl" @submit.prevent="submit">
         <h3 class="text-[18px] font-bold text-[#111]">{{ module.assignment }}</h3>
         <p class="mt-1 text-[13px] text-[#666]">單元 {{ module.index }}：{{ module.title }}<template v-if="saved"> · 已於 {{ formatDate(saved.submittedAt) }} 繳交</template></p>
         <ul class="mt-4 rounded-xl bg-[#F8F9FA] p-4 text-[13px] leading-6 text-[#444]">
           <li v-for="c in checklist" :key="c"><i class="fa-regular fa-square-check mr-2 text-[#3672B5]"></i>{{ c }}</li>
         </ul>
         <label class="mt-4 block text-[13px] font-medium text-[#555]">作業說明
-          <textarea ref="input" v-model="form.text" rows="5" maxlength="2000" class="field mt-1.5" placeholder="做了什麼、怎麼做、學到什麼"></textarea>
+          <textarea data-autofocus v-model="form.text" rows="5" maxlength="2000" class="field mt-1.5" placeholder="做了什麼、怎麼做、學到什麼"></textarea>
         </label>
         <label class="mt-3 block text-[13px] font-medium text-[#555]">成果連結（選填）
           <input v-model="form.link" type="url" class="field mt-1.5" placeholder="https://github.com/…" />

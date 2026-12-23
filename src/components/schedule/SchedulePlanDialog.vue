@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue'
 import { getLessons } from '../../data/curriculum.js'
 import { timePresets } from '../../data/timePresets.js'
+import { useDialog } from '../../composables/useDialog.js'
 import { useLearningStore } from '../../stores/learning.js'
 import { buildSchedule, shiftBlocked } from '../../utils/scheduler.js'
 import { addDays, mondayOf, parseDateKey, toDateKey, weeksBetween } from '../../utils/week.js'
@@ -373,13 +374,16 @@ if (currentStep.value === 3) {
 function close() {
   emit('close')
 }
+
+const root = ref(null)
+useDialog(root, close)
 </script>
 
 <template>
   <Teleport to="body">
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 md:p-4 backdrop-blur-sm" @mouseup="stopDrag"
       @click.self="close">
-      <div
+      <div ref="root" role="dialog" aria-modal="true" aria-label="安排課表"
         class="relative flex max-h-[90vh] w-full max-w-[740px] flex-col overflow-hidden rounded-[20px] border border-[#E5E7EB] bg-white shadow-[0_40px_120px_rgba(0,0,0,0.3)]"
         :class="currentStep === 3 ? 'max-w-[860px]' : ''">
 

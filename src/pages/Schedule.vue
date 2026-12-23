@@ -9,7 +9,7 @@ import SchedulePlanDialog from '../components/schedule/SchedulePlanDialog.vue'
 import { useScheduleStore } from '../stores/schedule.js'
 import { useLearningStore } from '../stores/learning.js'
 import { useToast } from '../composables/useToast.js'
-import { blockLesson, blockStart, toICS } from '../utils/agenda.js'
+import { blockLesson, getMissed, toICS } from '../utils/agenda.js'
 import { downloadFile } from '../utils/format.js'
 import { addDays, isoWeek, mondayOf, parseDateKey, toDateKey, weeksBetween } from '../utils/week.js'
 
@@ -58,14 +58,7 @@ const calendarTotalWeeks = computed(() => {
 })
 
 /* 時段已過但章節還沒完成 */
-const missedCount = computed(() => {
-  const now = new Date()
-  return (planResult.value?.blocks || []).filter(b => {
-    const end = blockStart(planResult.value, b)
-    end.setHours(b.startHour + b.span)
-    return end < now && !b.lessonNos.every(no => learning.isLessonDone(b.courseId, no))
-  }).length
-})
+const missedCount = computed(() => getMissed(planResult.value, learning).length)
 
 const days = computed(() => {
   const dayLabels = ['週一', '週二', '週三', '週四', '週五', '週六', '週日']
@@ -185,11 +178,11 @@ watch([planResult, calendarWeekOffset, () => learning.completions], () => {
 
     <!-- 進度落後提醒 -->
     <div v-if="missedCount" role="status"
-      class="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#FCA5A5] bg-[#FEF2F2] px-[17px] py-[11px]">
-      <p class="text-[13px] text-[#991B1B]">
-        <span class="font-bold">有 {{ missedCount }} 個時段已過、章節還沒完成。</span>重新排課會從現在開始安排剩下的章節。
+      class="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#F3D48A] bg-[#FFF9E8] px-[17px] py-[11px]">
+      <p class="text-[13px] text-[#6B4A00]">
+        <b>有 {{ missedCount }} 個時段過了還沒上，沒關係。</b>重新排課會把剩下的章節從現在往後排，已完成的不受影響。
       </p>
-      <button class="shrink-0 rounded-lg bg-[#991B1B] px-3 py-1.5 text-[12px] font-semibold text-white" @click="openDialog()">
+      <button class="btn" @click="openDialog()">
         重新排課
       </button>
     </div>

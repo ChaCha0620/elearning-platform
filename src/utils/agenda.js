@@ -13,6 +13,15 @@ const isDone = (block, learning) => block.lessonNos.every((no) => learning.isLes
 export const blockLesson = (block, learning) =>
   block.lessonNos.find((no) => !learning.isLessonDone(block.courseId, no)) ?? block.lessonNos[0]
 
+/** 時間已過、章節卻還沒完成的時段 */
+export function getMissed(plan, learning, now = new Date()) {
+  return (plan?.blocks || []).filter((b) => {
+    const end = blockStart(plan, b)
+    end.setHours(b.startHour + b.span)
+    return end < now && learning.isOwned(b.courseId) && !isDone(b, learning)
+  })
+}
+
 /** 今天的時段；今天沒有排課時，回傳接下來最近的 3 個未完成時段 */
 export function getAgenda(plan, learning, now = new Date()) {
   const view = (b) => {
@@ -23,6 +32,7 @@ export function getAgenda(plan, learning, now = new Date()) {
     }
   }
   const blocks = (plan?.blocks || []).filter((b) => learning.isOwned(b.courseId))
+    .sort((a, b) => blockStart(plan, a) - blockStart(plan, b))
   const today = toDateKey(now)
   const todays = blocks.filter((b) => toDateKey(blockStart(plan, b)) === today)
   if (todays.length) return { isToday: true, items: todays.map(view) }

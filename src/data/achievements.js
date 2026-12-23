@@ -107,7 +107,11 @@ const rules = [
   {
     name: '連續學習 7 天', symbol: '🔥', courseIds: [],
     description: '連續 7 天都有完成章節',
-    evaluate: reachCount(7, '天', (l) => l.longestStreak),
+    evaluate: (l) => {
+      if (l.longestStreak >= 7) return { progress: 100, remainText: '' }
+      const n = l.currentStreak
+      return { progress: Math.floor((n / 7) * 100), remainText: n ? `目前連續 ${n} 天，再 ${7 - n} 天就達成` : '完成一章就開始計算連續天數' }
+    },
     rewardLabel: '學習動力徽章', rewardNote: '成就永久保留'
   }
 ]
