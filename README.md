@@ -34,6 +34,10 @@ npm run dev
 | `npm run preview` | 預覽建置結果 |
 | `npm test` | 執行單元測試 |
 
+## 部署
+
+推送到 `main` 後，GitHub Actions 會執行測試、建置並發布到 GitHub Pages（`.github/workflows/deploy.yml`）。首次使用前，需在儲存庫的 Settings → Pages 將 Source 設為 GitHub Actions。
+
 ## 技術
 
 Vue 3（Composition API）、Vue Router、Pinia、Tailwind CSS 4、Vite、Vitest。雷達圖以 SVG 自行繪製，未使用圖表套件。
