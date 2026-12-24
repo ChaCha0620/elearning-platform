@@ -203,6 +203,15 @@ button:not(:disabled) {
 }
 
 @media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #fff;
+  }
+
   .no-print {
     display: none !important;
   }

@@ -12,8 +12,10 @@ const emit = defineEmits(['select', 'assignment'])
 const allOpen = ref(false)
 const summary = computed(() => {
   const chapters = props.units.reduce((n, u) => n + u.totalCount, 0)
-  const assignments = props.units.filter((u) => u.assignment).length
-  return [`共 ${props.units.length} 個單元`, `${chapters} 個章節`, assignments && `${assignments} 份作業`].filter(Boolean).join(' · ')
+  const count = (test) => props.units.filter((u) => u.assignment && test(u.assignment.kind)).length
+  const homework = count((kind) => kind === '作業')
+  const works = count((kind) => kind !== '作業')
+  return [`共 ${props.units.length} 個單元`, `${chapters} 個章節`, homework && `${homework} 份作業`, works && `${works} 件作品`].filter(Boolean).join(' · ')
 })
 /* 一開始只展開最需要看的：上課中看目前的單元，還沒買看第一個 */
 const firstOpen = (u) => u.status === 'current' || (!props.owned && u.index === 1)

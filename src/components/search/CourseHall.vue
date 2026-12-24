@@ -22,7 +22,7 @@ const totals = [
   { icon: 'fa-solid fa-clock', value: courses.reduce((sum, c) => sum + c.hours, 0), label: '小時內容' },
   { icon: 'fa-solid fa-road', value: domains.length, label: '個學習領域' }
 ]
-const promises = ['基礎、進階、實戰都能單獨選', '自己搭的組合也有優惠', '上完課並通過測驗可領證書']
+const promises = ['基礎、進階、實戰都能單獨選', '自己搭的組合也有優惠', '上完課、通過驗收可領證書']
 
 const ways = [
   { value: 'interest', icon: 'fa-solid fa-layer-group', title: '依興趣選', desc: '從想學的領域開始，挑你要的程度與主題' },

@@ -50,7 +50,7 @@ function onFocusOut(e) {
       class="flex h-[41px] w-full items-center rounded-[8px] border border-[#999999] bg-white pl-3 transition-colors duration-200 focus-within:border-[#3672B5] focus-within:ring-2 focus-within:ring-[#3672B5]/20 md:pl-5">
       <input v-model="text" type="text" placeholder="搜尋課程、技能或講師" aria-label="搜尋課程、技能或講師" role="combobox"
         :aria-expanded="suggestions.length > 0" aria-controls="search-suggestions" autocomplete="off" enterkeyhint="search"
-        class="h-full min-w-0 flex-1 border-none bg-transparent text-[16px] font-medium text-[#444] !outline-none placeholder:text-[#6E6E6E] md:text-sm"
+        class="h-full min-w-0 flex-1 border-none bg-transparent text-[16px] font-medium text-ellipsis text-[#444] !outline-none placeholder:text-[#6E6E6E] md:text-sm"
         @focus="focused = true" @input="focused = true" @keydown.enter="submit" @keydown.down.prevent="move(1)"
         @keydown.up.prevent="move(-1)" @keydown.esc="focused = false" />
       <button type="button" aria-label="搜尋"

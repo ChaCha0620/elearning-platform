@@ -7,7 +7,7 @@
  *   seed(userId)     該帳號第一次使用時的初始資料（示範帳號用）
  *   migrate(saved)   把舊格式轉成目前格式
  */
-import { watch } from 'vue'
+import { reactive, watch } from 'vue'
 import { DEMO_ID, useAuthStore } from './auth.js'
 
 const PREFIX = 'xueyidian:'
@@ -21,11 +21,15 @@ function read(key) {
   }
 }
 
+/** 目前存不進去的 key（空間滿了，或瀏覽器不讓網站存資料）；照常運作，由 App.vue 提醒使用者 */
+export const unsaved = reactive(new Set())
+
 function write(key, state) {
   try {
     localStorage.setItem(key, JSON.stringify(state))
+    unsaved.delete(key)
   } catch {
-    /* 隱私模式或容量已滿：照常運作，只是不會保存 */
+    unsaved.add(key)
   }
 }
 

@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
 import NextCourses from '../components/course/NextCourses.vue'
+import { useFinalStep } from '../composables/useFinalStep.js'
 import { getQuiz, passScore } from '../data/courseQuizzes.js'
 import { getCourse } from '../data/courses.js'
 import { useLearningStore } from '../stores/learning.js'
@@ -12,8 +13,20 @@ const route = useRoute()
 const learning = useLearningStore()
 
 const course = computed(() => learning.enrolledCourse(route.params.id))
-const questions = computed(() => getQuiz(route.params.id) || [])
+const attempt = ref(0)
+const questions = computed(() => getQuiz(route.params.id, attempt.value) || [])
 const ready = computed(() => course.value?.status === 'completed' && questions.value.length > 0)
+
+/* 還不能考的時候，說明原因並帶去該去的地方 */
+const { finalOf } = useFinalStep()
+const blocked = computed(() => {
+  const params = { id: route.params.id }
+  const { type, name, hint, label, to } = finalOf(route.params.id)
+  if (!course.value) return { title: '尚未擁有這門課程', text: `加入並上完課程後，就能${type === 'work' ? '繳交' : '參加'}${name}。`, label: '查看課程', to: { name: 'courseDetail', params } }
+  const title = type === 'work' ? '這門課用專案成果驗收' : '還不能參加測驗'
+  if (course.value.status !== 'completed') return { title, text: `先上完全部章節，目前 ${course.value.completedChapters} / ${course.value.totalChapters} 章。`, label: '繼續上課', to: { name: 'coursePlayer', params } }
+  return { title, text: `不用考試。${hint}。`, label, to }
+})
 
 const index = ref(0)
 const answers = ref([])
@@ -32,6 +45,7 @@ function submit() {
 function retry() {
   answers.value = []
   index.value = 0
+  attempt.value++
   submitted.value = false
 }
 </script>
@@ -45,9 +59,9 @@ function retry() {
       </router-link>
 
       <section v-if="!ready" class="panel mt-6 py-14 text-center">
-        <h1 class="text-[20px] font-black text-[#111]">{{ !course ? '尚未擁有這門課程' : questions.length ? '還不能參加測驗' : '這門課沒有結業測驗' }}</h1>
-        <p class="mt-2 text-[14px] text-[#666]">{{ !course ? '加入並上完課程後，就能參加結業測驗。' : questions.length ? `先上完全部章節，目前 ${course.completedChapters} / ${course.totalChapters} 章。` : '上完全部章節就能直接領取證書。' }}</p>
-        <router-link class="btn mt-5" :to="course ? { name: 'coursePlayer', params: { id: course.id } } : { name: 'courseDetail', params: { id: route.params.id } }">{{ course ? '繼續上課' : '查看課程' }}</router-link>
+        <h1 class="text-[20px] font-black text-[#111]">{{ blocked.title }}</h1>
+        <p class="mt-2 text-[14px] text-[#666]">{{ blocked.text }}</p>
+        <router-link class="btn mt-5" :to="blocked.to">{{ blocked.label }}</router-link>
       </section>
 
       <!-- 作答 -->

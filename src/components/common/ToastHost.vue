@@ -18,7 +18,7 @@ function run(t) {
 <template>
   <Teleport to="body">
     <div role="status" aria-live="polite"
-      class="pointer-events-none fixed inset-x-0 top-24 z-[120] flex flex-col items-center gap-2 px-4">
+      class="no-print pointer-events-none fixed inset-x-0 top-24 z-[120] flex flex-col items-center gap-2 px-4">
       <TransitionGroup name="toast">
         <div v-for="t in toasts" :key="t.id"
           class="pointer-events-auto flex max-w-full items-center gap-3 rounded-xl bg-[#1a1a1a] px-4 py-3 text-[13px] font-medium text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)]">

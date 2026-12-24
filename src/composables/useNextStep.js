@@ -1,11 +1,11 @@
 import { computed } from 'vue'
-import { getQuiz } from '../data/courseQuizzes.js'
 import { courses } from '../data/courses.js'
 import { useLearningStore } from '../stores/learning.js'
 import { useScheduleStore } from '../stores/schedule.js'
 import { getAgenda } from '../utils/agenda.js'
 import { getCoursesForGap } from '../utils/skillAnalysis.js'
 import { useDirection } from './useDirection.js'
+import { useFinalStep } from './useFinalStep.js'
 import { useFit } from './useFit.js'
 
 const link = (name, id, label) => ({ label, to: { name, params: { id } } })
@@ -16,6 +16,7 @@ export function useNextStep() {
   const schedule = useScheduleStore()
   const { decided, path, domain } = useDirection()
   const { user, rank } = useFit()
+  const { finalStep } = useFinalStep()
 
   const watchLesson = (course, no, label) => ({ label, to: { name: 'coursePlayer', params: { id: course.id }, query: { lesson: no } } })
 
@@ -52,9 +53,10 @@ export function useNextStep() {
       }
     }
 
-    const exam = owned.find((c) => getQuiz(c.id) && !learning.certificate(c.id))
-    if (exam) {
-      return { kicker: '課都上完了', title: `「${exam.title}」的結業測驗`, text: '通過之後就能領完課證書，考不過可以再試。', actions: [link('courseQuiz', exam.id, '參加測驗')] }
+    const last = owned.find((c) => finalStep(c.id))
+    if (last) {
+      const { name, label, hint, to } = finalStep(last.id)
+      return { kicker: '課都上完了', title: `「${last.title}」的${name}`, text: hint, actions: [{ label, to }] }
     }
     const next = getCoursesForGap(path.value, { enrolled: owned, user: user.value, count: 1 })[0]
     return next

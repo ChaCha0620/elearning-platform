@@ -32,6 +32,7 @@ export const useProfileStore = defineStore('profile', {
    * known       [courseId]             自己標記「已經會了」的課
    * selfSkills  { '領域.能力': 分數 }    測驗或自評的能力，作為能力分數的起點
    * tips        [名稱]                 按過「知道了」、不再顯示的提示
+   * portfolio   { intro, contact, hidden: ['課程-單元'] }  作品集上的介紹、聯絡方式與不放進去的作品
    */
   state: () => ({
     weeklyGoal: 5,
@@ -42,7 +43,8 @@ export const useProfileStore = defineStore('profile', {
     prefs: null,
     known: [],
     selfSkills: {},
-    tips: []
+    tips: [],
+    portfolio: { intro: '', contact: '', hidden: [] }
   }),
   /* 示範帳號小凌是想跨到前端的設計師 */
   seed: (userId) => (userId === DEMO_ID ? { prefs: { domains: ['frontendDev', 'uiuxDesign'], level: null, levels: { frontendDev: 1, uiuxDesign: 1 }, skills: [], interests: [], hints: [], source: 'demo' } } : null),

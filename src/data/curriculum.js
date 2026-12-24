@@ -96,12 +96,12 @@ const authoredLessons = {
     {
       title: 'Context API 實戰',
       lessons: ['Context 的設計哲學', 'useContext 深度整合', 'Context 效能最佳化', '效能優化：memo 與 useMemo', '多層 Context 架構設計'],
-      assignment: '作業：重構購物車狀態'
+      assignment: '重構購物車狀態'
     },
     {
       title: 'Redux Toolkit 實戰',
       lessons: ['Redux Toolkit 快速入門', 'Store 與 Slice 設計', 'createSlice 與非同步 Thunk', 'Selector 與記憶化', 'RTK Query 資料快取', 'Redux DevTools 除錯'],
-      assignment: '作業：todo app 狀態重構'
+      assignment: 'todo app 狀態重構'
     },
     {
       title: 'Zustand 輕量狀態',
@@ -140,10 +140,20 @@ function buildOutline(course) {
   const extra = course.lessonCount % titles.length
   return titles.map((title, i) => ({
     title,
-    /* 實戰課的最後一個單元要交專案成果 */
-    assignment: course.level === '實戰' && i === titles.length - 1 ? `專案成果：${course.title.replace(/^實戰：/, '')}` : '',
     lessons: pickPatterns(base + (i < extra ? 1 : 0)).map((p) => `${title}：${p}`)
   }))
+}
+
+/*
+ * 單元的作業 { kind, title, required }
+ * 每門課的最後一個單元都留下一件作品：實戰課用它驗收（required），其他課想放進作品集再交。
+ * 已經有作業的課（authoredLessons）以作業當作品。
+ */
+function assignmentOf(course, mod, isLast, hasOwn) {
+  if (mod.assignment) return { kind: '作業', title: mod.assignment, required: false }
+  if (!isLast || hasOwn) return null
+  const required = course.level === '實戰'
+  return { kind: required ? '專案成果' : '練習作品', title: course.work, required }
 }
 
 /* 長短略有差異，但全部加總等於課程總時數 */
@@ -161,7 +171,7 @@ export function formatDuration(seconds) {
 const cache = new Map()
 
 /**
- * 取得課程大綱：[{ index, title, assignment?, lessons: [{ no, label, title, seconds, duration, moduleTitle }] }]
+ * 取得課程大綱：[{ index, title, assignment, lessons: [{ no, label, title, seconds, duration, moduleTitle }] }]
  * no 是整門課的流水號（1 起算），也是學習紀錄用的 key。
  */
 export function getCurriculum(courseId) {
@@ -171,10 +181,12 @@ export function getCurriculum(courseId) {
 
   const seconds = lessonSeconds(course)
   let no = 0
-  const modules = buildOutline(course).map((mod, mi) => ({
+  const outline = buildOutline(course)
+  const hasOwn = outline.some((mod) => mod.assignment)
+  const modules = outline.map((mod, mi) => ({
     index: mi + 1,
     title: mod.title,
-    assignment: mod.assignment || '',
+    assignment: assignmentOf(course, mod, mi === outline.length - 1, hasOwn),
     lessons: mod.lessons.map((title, li) => {
       no++
       return {
@@ -194,3 +206,6 @@ export function getCurriculum(courseId) {
 export function getLessons(courseId) {
   return getCurriculum(courseId).flatMap((m) => m.lessons)
 }
+
+/** 課程怎麼驗收：實戰課回傳要交專案成果的單元；其他課考結業測驗，回傳 null */
+export const finalWorkUnit = (courseId) => getCurriculum(courseId).find((m) => m.assignment?.required) || null

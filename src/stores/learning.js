@@ -1,8 +1,7 @@
 import { defineStore } from 'pinia'
 import { getCourse } from '../data/courses.js'
-import { getLessons } from '../data/curriculum.js'
+import { finalWorkUnit, getCurriculum, getLessons } from '../data/curriculum.js'
 import { createDemoLearning } from '../data/demoLearning.js'
-import { getQuiz } from '../data/courseQuizzes.js'
 import { mondayOf, toDateKey } from '../utils/week.js'
 import { DEMO_ID } from './auth.js'
 
@@ -22,17 +21,24 @@ function activeDays(completions) {
   return [...days].sort((a, b) => a - b)
 }
 
+/* 改版前只有這些課有結業測驗，其他課上完就有證書；已經拿到的證書改版後仍然有效 */
+const HAD_QUIZ = [1, 2, 3, 4, 5, 7, 11, 12, 14, 15, 43, 52, 61, 70]
+const keepCerts = (saved) => (saved.enrolledIds || []).filter((id) =>
+  !HAD_QUIZ.includes(id) && Object.keys(saved.completions?.[id] || {}).length >= (getCourse(id)?.lessonCount ?? Infinity))
+
 export const useLearningStore = defineStore('learning', {
   persist: 'user',
+  migrate: (saved) => (saved.earlyCerts ? saved : { ...saved, earlyCerts: keepCerts(saved) }),
   /*
    * enrolledIds: number[]                             已擁有的課程
    * completions: { [courseId]: { [lessonNo]: ISO } }  完成的章節與時間
    * 進度、狀態、連續天數、能力分數全部由這兩項推算，不另外存。
    * positions:   { '課程-章節': 秒 }                   上次看到哪裡
    * quizzes:     { [courseId]: { score, total, passedAt } }  測驗最佳成績
-   * assignments: { '課程-單元': { text, link, submittedAt } }
+   * assignments: { '課程-單元': { text, link, image, submittedAt } }  作業與作品；image 是縮小過的 data URL
+   * earlyCerts:  [courseId]                         改版前就拿到的證書
    */
-  state: () => ({ enrolledIds: [], completions: {}, positions: {}, quizzes: {}, assignments: {} }),
+  state: () => ({ enrolledIds: [], completions: {}, positions: {}, quizzes: {}, assignments: {}, earlyCerts: [] }),
   seed: (userId) => (userId === DEMO_ID ? createDemoLearning() : null),
   getters: {
     isOwned: (state) => (id) => state.enrolledIds.includes(Number(id)),
@@ -137,17 +143,27 @@ export const useLearningStore = defineStore('learning', {
         .sort((a, b) => lastAt(b).localeCompare(lastAt(a)))[0] || null
     },
 
-    /** 完課證書：上完全部章節；有結業測驗的課還要通過測驗 */
+    /** 完課證書：上完全部章節，而且通過驗收（實戰課交專案成果，其他課考結業測驗） */
     certificate() {
       return (id) => {
         const course = this.enrolledCourse(id)
         if (!course || course.status !== 'completed') return null
-        const finishedAt = Object.values(this.completions[id]).sort().at(-1)
-        const passedAt = this.quizzes[id]?.passedAt
-        if (getQuiz(id) && !passedAt) return null
-        const issuedAt = passedAt && passedAt > finishedAt ? passedAt : finishedAt
-        return { course, issuedAt, no: `XYD-${String(id).padStart(3, '0')}-${issuedAt.slice(0, 10).replaceAll('-', '')}` }
+        const unit = finalWorkUnit(course.id)
+        const passedAt = unit ? this.assignments[`${course.id}-${unit.index}`]?.submittedAt : this.quizzes[course.id]?.passedAt
+        if (!passedAt && !this.earlyCerts.includes(course.id)) return null
+        const finishedAt = Object.values(this.completions[course.id]).sort().at(-1)
+        const issuedAt = passedAt > finishedAt ? passedAt : finishedAt
+        const by = !passedAt ? '' : unit ? 'work' : 'quiz'
+        return { course, issuedAt, by, no: `XYD-${String(course.id).padStart(3, '0')}-${issuedAt.slice(0, 10).replaceAll('-', '')}` }
       }
+    },
+
+    /** 已購課程的作業與作品；ready 表示那個單元已經上完，可以動手做了 */
+    works() {
+      return this.enrolledCourses.flatMap((course) => getCurriculum(course.id).filter((u) => u.assignment).map((unit) => {
+        const key = `${course.id}-${unit.index}`
+        return { key, course, unit, ...unit.assignment, submission: this.assignments[key] || null, ready: unit.lessons.every((l) => this.isLessonDone(course.id, l.no)) }
+      }))
     }
   },
   actions: {
@@ -161,6 +177,7 @@ export const useLearningStore = defineStore('learning', {
       this.enrolledIds = this.enrolledIds.filter((i) => i !== id)
       delete this.completions[id]
       delete this.quizzes[id]
+      this.earlyCerts = this.earlyCerts.filter((i) => i !== id)
       for (const map of [this.positions, this.assignments]) {
         for (const key of Object.keys(map)) if (key.startsWith(`${id}-`)) delete map[key]
       }
@@ -178,14 +195,20 @@ export const useLearningStore = defineStore('learning', {
       if (seconds > 0) this.positions[key] = Math.floor(seconds)
       else delete this.positions[key]
     },
-    submitAssignment(courseId, moduleIndex, { text, link }) {
+    /** 繳交或更新，回傳可以復原的函式；日期記第一次繳交，之後修改內容不會改變證書 */
+    submitAssignment(courseId, moduleIndex, { text, link = '', image = '' }) {
       if (!this.isOwned(courseId)) return
-      this.assignments[`${courseId}-${moduleIndex}`] = {
-        text: text.trim(), link: link.trim(), submittedAt: new Date().toISOString()
-      }
+      const key = `${courseId}-${moduleIndex}`
+      const old = this.assignments[key]
+      this.assignments[key] = { text: text.trim(), link: link.trim(), image, submittedAt: old?.submittedAt || new Date().toISOString() }
+      return () => { if (old) this.assignments[key] = old; else delete this.assignments[key] }
     },
+    /** 撤回；回傳可以復原的函式 */
     withdrawAssignment(courseId, moduleIndex) {
-      delete this.assignments[`${courseId}-${moduleIndex}`]
+      const key = `${courseId}-${moduleIndex}`
+      const old = this.assignments[key]
+      delete this.assignments[key]
+      return () => { if (old && this.isOwned(courseId)) this.assignments[key] = old }
     },
     /** 只保留最佳成績；通過時間記第一次通過 */
     saveQuizResult(courseId, score, total, passed) {

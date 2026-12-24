@@ -11,9 +11,9 @@ import PlayerTabs from '../components/player/PlayerTabs.vue'
 import VideoPlayer from '../components/player/VideoPlayer.vue'
 import { useAddCourse } from '../composables/useAddCourse.js'
 import { useCourseContent } from '../composables/useCourseContent.js'
+import { useFinalStep } from '../composables/useFinalStep.js'
 import { useFit } from '../composables/useFit.js'
 import { useToast } from '../composables/useToast.js'
-import { getQuiz } from '../data/courseQuizzes.js'
 import { getDomain } from '../data/domains.js'
 import { getInstructor } from '../data/instructors.js'
 import { getHandout } from '../data/lessonHandouts.js'
@@ -30,6 +30,7 @@ const profile = useProfileStore()
 const { user } = useFit()
 const { isInCart, toggle } = useAddCourse()
 const { toast } = useToast()
+const { finalStep } = useFinalStep()
 
 const { course, enrolled, progress, nextLesson, modules } = useCourseContent(() => route.params.id)
 const lessons = computed(() => modules.value.flatMap((m) => m.lessons))
@@ -88,10 +89,13 @@ function onWatched() {
   const from = progress.value
   const before = scores()
   if (!learning.completeLesson(course.value.id, lessonNo.value)) return
+  const { assignment, completedCount, totalCount, submission } = unit.value
+  const finished = enrolled.value.status === 'completed'
   result.value = {
-    from, to: progress.value, finished: enrolled.value.status === 'completed',
+    from, to: progress.value, finished,
     gains: scores().map((d, i) => ({ label: d.label, from: before[i].current, to: d.current })).filter((d) => d.to > d.from),
-    homework: unit.value.completedCount === unit.value.totalCount && unit.value.assignment && !unit.value.submission
+    /* 整門課上完時，實戰課的專案成果已經是上面那顆按鈕 */
+    homework: completedCount === totalCount && assignment && !submission && !(finished && assignment.required)
   }
 }
 const homeworkOpen = ref(false)
@@ -143,7 +147,7 @@ function jumpTo(note) {
         <div class="min-w-0">
           <VideoPlayer :key="`${course.id}-${lessonNo}-${route.query.t || ''}`" ref="player" v-model:speed="profile.playbackSpeed"
             :sources="video.sources" :is-sample="video.isSample" :lesson-label="`${lesson.label} · ${lesson.title}`" :instructor="course.instructor"
-            :instructor-title="getInstructor(course.instructor).focus" :autoplay="autoplay" :start-at="startAt" :notes="lessonNotes" :can-note="owned" :cover="cover"
+            :instructor-title="getInstructor(course.instructor).focus" :autoplay="autoplay" :start-at="startAt" :notes="lessonNotes" :can-note="owned" :cover="cover" :unfinished="owned && lesson.status !== 'done'"
             :has-next="Boolean(following && following.status !== 'locked')" @watched="onWatched" @position="onPosition" @next="openLesson(following.no)" @note="tabs.writeNote($event)" />
 
           <div class="px-4 md:px-6">
@@ -153,9 +157,9 @@ function jumpTo(note) {
                   <b class="text-[14px]"><i class="fa-solid fa-circle-check mr-1.5"></i>{{ result.finished ? '恭喜完成整門課程！' : '已完成本章節' }}</b>
                   <span>課程進度 {{ result.from }}% → {{ result.to }}%</span>
                   <router-link v-if="result.gains.length" :to="{ name: 'skillMetrics' }" class="underline-offset-2 hover:underline"><i class="fa-solid fa-bolt mr-1 text-[11px]"></i>{{ result.gains.map((g) => `${g.label} ${g.from} → ${g.to} 分`).join('、') }}</router-link>
-                  <router-link v-if="result.finished" class="btn ml-auto !bg-[#1A5C3A]" :to="{ name: getQuiz(course.id) ? 'courseQuiz' : 'certificate', params: { id: course.id } }">{{ getQuiz(course.id) ? '參加結業測驗' : '領取證書' }}</router-link>
+                  <router-link v-if="result.finished" class="btn ml-auto !bg-[#1A5C3A]" :to="finalStep(course.id)?.to || { name: 'certificate', params: { id: course.id } }">{{ finalStep(course.id)?.label || '查看證書' }}</router-link>
                 </div>
-                <p v-if="result.homework && !unit.submission" class="mt-2.5 flex flex-wrap items-center gap-x-3 border-t border-[#BFE3CF] pt-2.5">這個單元也上完了，趁記得的時候寫{{ unit.assignment }}<button type="button" class="min-h-9 font-bold underline underline-offset-2" @click="homeworkOpen = true">現在就寫</button></p>
+                <p v-if="result.homework && !unit.submission" class="mt-2.5 flex flex-wrap items-center gap-x-3 border-t border-[#BFE3CF] pt-2.5">這個單元也上完了，趁記得的時候做{{ unit.assignment.kind }}「{{ unit.assignment.title }}」<button type="button" class="min-h-9 font-bold underline underline-offset-2" @click="homeworkOpen = true">現在就交</button></p>
               </div>
             </Transition>
 

@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import FavoriteButton from '../components/common/FavoriteButton.vue'
 import LevelTag from '../components/common/LevelTag.vue'
 import { useAddCourse } from '../composables/useAddCourse.js'
-import { getQuiz } from '../data/courseQuizzes.js'
+import { useFinalStep } from '../composables/useFinalStep.js'
 import { getCourse } from '../data/courses.js'
 import { useLearningStore } from '../stores/learning.js'
 import { useProfileStore } from '../stores/profile.js'
@@ -17,6 +17,7 @@ const learning = useLearningStore()
 const profile = useProfileStore()
 const schedule = useScheduleStore()
 const { toggle, isInCart, isOwned } = useAddCourse()
+const { finalStep } = useFinalStep()
 
 const statusText = { 'in-progress': '進行中', 'not-started': '尚未開始', completed: '已完成' }
 const statusStyle = {
@@ -103,7 +104,7 @@ const start = (course) => router.push({ name: 'coursePlayer', params: { id: cour
           </div>
           <div class="relative mt-auto flex gap-2 [&>*]:flex [&>*]:min-h-10 [&>*]:flex-1 [&>*]:items-center [&>*]:justify-center [&>*]:gap-1.5 [&>*]:rounded-lg [&>*]:text-[14px] [&>*]:font-medium [&>*]:transition-colors">
             <router-link v-if="learning.certificate(course.id)" :to="{ name: 'certificate', params: { id: course.id } }" class="bg-[#EAFAF1] !font-semibold text-[#1A5C3A] hover:bg-[#D4EFE1]"><i class="fa-solid fa-award"></i>查看證書</router-link>
-            <router-link v-else-if="course.status === 'completed' && getQuiz(course.id)" :to="{ name: 'courseQuiz', params: { id: course.id } }" class="bg-[#1B3A5C] !font-semibold text-white hover:bg-[#14304D]">參加結業測驗</router-link>
+            <router-link v-else-if="finalStep(course.id)" :to="finalStep(course.id).to" class="bg-[#1B3A5C] !font-semibold text-white hover:bg-[#14304D]">{{ finalStep(course.id).label }}</router-link>
             <button type="button" class="bg-[#F3F5F8] text-[#2D5F97] hover:bg-[#E4EBF4]" @click="start(course)">{{ { completed: '複習', 'not-started': '開始學習 →' }[course.status] || '繼續學習 →' }}</button>
           </div>
         </div>

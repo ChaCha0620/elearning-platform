@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
@@ -21,8 +21,8 @@ import QAPanel from '../components/course/QAPanel.vue'
 import ReviewPanel from '../components/course/ReviewPanel.vue'
 import TopicLevels from '../components/course/TopicLevels.vue'
 import { useCourseContent } from '../composables/useCourseContent.js'
+import { useFinalStep } from '../composables/useFinalStep.js'
 import { useToast } from '../composables/useToast.js'
-import { getQuiz } from '../data/courseQuizzes.js'
 import { useLearningStore } from '../stores/learning.js'
 import { useRewardsStore } from '../stores/rewards.js'
 
@@ -57,10 +57,12 @@ const sections = computed(() => {
 const nextLabel = computed(() => (nextLesson.value ? `第 ${nextLesson.value.no} 章` : ''))
 const ctaVisible = ref(true)
 
-/* 上完之後：測驗 → 證書 */
-const quiz = computed(() => getQuiz(course.value.id))
+/* 上完之後：驗收（測驗或專案成果）→ 證書；作品還沒交的話，順便提醒可以收進作品集 */
+const { finalOf } = useFinalStep()
+const final = computed(() => finalOf(course.value.id))
 const quizResult = computed(() => learning.quizzes[course.value.id])
 const certificate = computed(() => learning.certificate(course.value.id))
+const spareWork = computed(() => modules.value.find((m) => m.assignment && !m.assignment.required && !m.submission))
 
 const achievement = computed(() => rewards.badges.find((b) => b.status === 'locked' && b.courseIds.includes(course.value.id)))
 
@@ -72,8 +74,16 @@ const openUnit = ref(null)
 const assignmentUnit = computed(() => modules.value.find((m) => m.index === openUnit.value))
 function openAssignment(index) {
   if (enrolled.value) openUnit.value = index
-  else toast('加入課程後就能繳交作業', { type: 'info' })
+  else toast('加入課程後就能繳交作業與作品', { type: 'info' })
 }
+function closeAssignment() {
+  openUnit.value = null
+  if (route.query.work) router.replace({ query: { ...route.query, work: undefined } })
+}
+/* 從其他頁的「繳交專案成果」過來時，直接打開那一份 */
+watch(() => route.query.work, (index) => {
+  if (index && enrolled.value && modules.value.some((m) => m.index === Number(index) && m.assignment)) openUnit.value = Number(index)
+}, { immediate: true })
 </script>
 
 <template>
@@ -100,11 +110,13 @@ function openAssignment(index) {
       <template v-if="enrolled">
         <section v-if="enrolled.status === 'completed'" class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#BFE3CF] bg-[#EAFAF1] px-6 py-5">
           <div>
-            <h2 class="text-[16px] font-extrabold text-[#1A5C3A]">{{ certificate ? '證書已核發' : '章節全部完成，只差結業測驗' }}</h2>
-            <p class="mt-1 text-[13px] text-[#2F5D45]">{{ certificate ? `編號 ${certificate.no}` : `${quiz.length} 題選擇題，答對 80% 即可領取證書${quizResult ? `（最佳成績 ${quizResult.score}/${quizResult.total}）` : ''}` }}</p>
+            <h2 class="text-[16px] font-extrabold text-[#1A5C3A]">{{ certificate ? '證書已核發' : `章節全部完成，只差${final.name}` }}</h2>
+            <p class="mt-1 text-[13px] text-[#2F5D45]">{{ certificate ? `編號 ${certificate.no}` : final.hint }}<template v-if="!certificate && quizResult">（最佳成績 {{ quizResult.score }}/{{ quizResult.total }}）</template></p>
+            <p v-if="certificate && spareWork" class="text-[13px] text-[#2F5D45]">做好「{{ spareWork.assignment.title }}」了嗎？<button type="button" class="min-h-9 font-bold underline underline-offset-2" @click="openAssignment(spareWork.index)">放進我的作品</button></p>
           </div>
           <div class="flex gap-3">
-            <router-link v-if="quiz" :to="{ name: 'courseQuiz', params: { id: course.id } }" class="btn" :class="{ 'btn-ghost': certificate }">{{ quizResult ? '再考一次' : '開始測驗' }}</router-link>
+            <router-link v-if="final.type === 'quiz'" :to="final.to" class="btn" :class="{ 'btn-ghost': certificate }">{{ quizResult ? '再考一次' : '開始測驗' }}</router-link>
+            <router-link v-else :to="final.to" class="btn" :class="{ 'btn-ghost': certificate }">{{ certificate?.by === 'work' ? '看專案成果' : final.label }}</router-link>
             <router-link v-if="certificate" :to="{ name: 'certificate', params: { id: course.id } }" class="btn !bg-[#1A5C3A]"><i class="fa-solid fa-award"></i>查看證書</router-link>
           </div>
         </section>
@@ -143,6 +155,6 @@ function openAssignment(index) {
     </main>
 
     <Footer />
-    <AssignmentDialog v-if="assignmentUnit" :course-id="course.id" :module="assignmentUnit" @close="openUnit = null" />
+    <AssignmentDialog v-if="assignmentUnit" :course-id="course.id" :module="assignmentUnit" @close="closeAssignment" />
   </div>
 </template>

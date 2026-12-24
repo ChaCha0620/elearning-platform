@@ -18,6 +18,8 @@ const props = defineProps({
   /** 這一章的筆記；在進度條上標出位置 */
   notes: { type: Array, default: () => [] },
   canNote: { type: Boolean, default: false },
+  /** 這一章還沒完成：拉到最後時要說明為什麼不算看完 */
+  unfinished: { type: Boolean, default: false },
   /** 開播前的封面：{ unit, title, code } */
   cover: { type: Object, default: null }
 })
@@ -38,7 +40,7 @@ const hasError = ref(false)
 const currentTime = ref(0)
 const duration = ref(0)
 const resolution = ref('')
-let reported = false
+const reported = ref(false)
 
 const percent = computed(() => (duration.value ? (currentTime.value / duration.value) * 100 : 0))
 const markers = computed(() => props.notes.filter((n) => n.seconds <= duration.value).map((n) => ({ ...n, left: (n.seconds / duration.value) * 100 })))
@@ -54,8 +56,8 @@ function onProgress() {
   if (!video.value) return
   currentTime.value = video.value.currentTime
   emit('position', currentTime.value, duration.value)
-  if (!reported && duration.value && playedSeconds() >= duration.value * WATCHED_RATIO) {
-    reported = true
+  if (!reported.value && duration.value && playedSeconds() >= duration.value * WATCHED_RATIO) {
+    reported.value = true
     emit('watched')
   }
 }
@@ -182,7 +184,8 @@ defineExpose({ seekTo: jumpTo, getTime: () => currentTime.value })
       </div>
 
       <!-- Ended -->
-      <div v-else-if="isEnded" class="absolute inset-0 z-10 flex items-center justify-center gap-3 bg-black/60">
+      <div v-else-if="isEnded" class="absolute inset-0 z-10 flex flex-wrap content-center items-center justify-center gap-3 bg-black/75 px-4 pb-12 pt-8 md:pb-0 md:pt-0">
+        <p v-if="unfinished && !reported" role="status" class="w-full text-center text-[13px] leading-5 text-white">剛剛跳過了一部分，看過九成才算完成這一章</p>
         <button @click="seekTo(0); togglePlay()"
           class="rounded-[10px] border border-white/30 px-5 py-[10px] text-[13px] font-semibold text-white transition-colors hover:bg-white/10">
           <i class="fa-solid fa-rotate-left mr-1 text-[11px]"></i> 重看一次
@@ -208,8 +211,9 @@ defineExpose({ seekTo: jumpTo, getTime: () => currentTime.value })
         </span>
       </div>
 
-      <!-- 底部：進度條與控制列 -->
-      <div class="absolute inset-x-0 bottom-0 z-20 flex flex-col gap-1.5 bg-gradient-to-t from-black/[0.88] via-black/40 via-60% to-transparent px-3 pb-2 pt-10 md:gap-[10px] md:px-4 md:pb-3">
+      <!-- 底部：進度條與控制列；漸層的空白處不攔截點擊，手機上才按得到中間的按鈕 -->
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col gap-1.5 px-3 pb-2 pt-10 *:pointer-events-auto md:gap-[10px] md:px-4 md:pb-3"
+        :class="{ 'bg-gradient-to-t from-black/[0.88] via-black/40 via-60% to-transparent': !isEnded }">
         <div class="relative -my-1 flex h-6 items-center">
           <input type="range" min="0" :max="duration || 0" step="0.1" :value="currentTime" aria-label="影片進度" :aria-valuetext="formatDuration(currentTime)"
             class="h-6 w-full cursor-pointer appearance-none accent-white"
@@ -235,11 +239,11 @@ defineExpose({ seekTo: jumpTo, getTime: () => currentTime.value })
           <button @click="jumpTo(currentTime + 10)" class="ctrl" aria-label="快轉 10 秒">
             <i class="fa-solid fa-forward text-[12px]"></i>
           </button>
-          <button @click="toggleMute" class="ctrl" :aria-label="isMuted ? '取消靜音' : '靜音'">
+          <button @click="toggleMute" class="ctrl max-[359px]:hidden!" :aria-label="isMuted ? '取消靜音' : '靜音'">
             <i class="fa-solid text-[12px]" :class="isMuted ? 'fa-volume-xmark' : 'fa-volume-high'"></i>
           </button>
           <span class="ml-1 whitespace-nowrap font-mono text-[12px] text-white/80 md:ml-2">
-            {{ formatDuration(currentTime) }} / {{ formatDuration(duration) }}
+            {{ formatDuration(currentTime) }}<span class="max-[359px]:hidden!"> / {{ formatDuration(duration) }}</span>
           </span>
 
           <span class="flex-1"></span>

@@ -12,6 +12,7 @@ import { useDiagnosis } from './composables/useDiagnosis.js'
 import { useLogin } from './composables/useLogin.js'
 import { usePrefsDialog } from './composables/usePrefsDialog.js'
 import { useToast } from './composables/useToast.js'
+import { unsaved } from './stores/persist.js'
 import { useRewardsStore } from './stores/rewards.js'
 
 /* 題庫比較大，打開程度測驗時才載入 */
@@ -35,6 +36,11 @@ watch([userId, () => rewards.unlockedNames.join()], async ([id], [prevId]) => {
   toast(`解鎖成就：${names.join('、')}`, {
     type: 'award', action: '查看獎勵', onAction: () => router.push({ name: 'achievements' })
   })
+}, { immediate: true })
+
+/* 存不進瀏覽器時提醒一次，不要等到重新整理才發現紀錄不見了 */
+watch(() => unsaved.size, (n, before = 0) => {
+  if (n > before) toast('這個瀏覽器目前存不了資料，關掉分頁後新的紀錄會消失', { type: 'error', group: 'storage', duration: 8000 })
 }, { immediate: true })
 
 /* 先修提醒、選課條件與程度測驗是針對當下那一頁開的，換頁就收起來 */

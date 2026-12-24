@@ -1,9 +1,11 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
 import { useAuth } from '../composables/useAuth.js'
+import { useFinalStep } from '../composables/useFinalStep.js'
+import { useToast } from '../composables/useToast.js'
 import { useLearningStore } from '../stores/learning.js'
 import { formatDate } from '../utils/format.js'
 
@@ -11,7 +13,13 @@ const route = useRoute()
 const learning = useLearningStore()
 const { userName } = useAuth()
 const cert = computed(() => learning.certificate(route.params.id))
+const { finalOf } = useFinalStep()
+/* 存成 PDF 時，分頁標題就是預設檔名 */
+watchEffect(() => { if (route.name === 'certificate' && cert.value) document.title = `完課證書-${cert.value.course.title}` })
 const print = () => window.print()
+/* 已經在看證書了，「查看證書」的提示就不用再留著 */
+const { dismissGroup } = useToast()
+onMounted(() => dismissGroup('certificate'))
 </script>
 
 <template>
@@ -30,7 +38,7 @@ const print = () => window.print()
           <h1 class="mt-6 text-[30px] font-black tracking-[8px] text-[#1B3A5C] md:text-[40px]">完課證書</h1>
           <p class="mt-8 text-[15px] text-[#555]">茲證明</p>
           <p class="mt-3 text-[28px] font-black text-[#111]">{{ userName }}</p>
-          <p class="mt-5 text-[15px] text-[#555]">已完成以下課程的全部章節<template v-if="learning.quizzes[cert.course.id]?.passedAt">，並通過結業測驗</template></p>
+          <p class="mt-5 text-[15px] text-[#555]">已完成以下課程的全部章節<template v-if="cert.by">，並{{ cert.by === 'work' ? '繳交專案成果' : '通過結業測驗' }}</template></p>
           <p class="mx-auto mt-3 max-w-[560px] text-[22px] font-black leading-8 text-[#1B3A5C]">{{ cert.course.title }}</p>
           <p class="mt-2 text-[13px] text-[#666]">{{ cert.course.totalChapters }} 個章節 · {{ cert.course.totalHours }} 小時 · {{ cert.course.level }}</p>
           <div class="mt-12 flex flex-wrap justify-between gap-4 border-t border-[#E4E6EA] pt-5 text-left text-[13px] text-[#555]">
@@ -43,7 +51,7 @@ const print = () => window.print()
       </article>
       <section v-else class="panel py-14 text-center">
         <h1 class="text-[20px] font-black text-[#111]">還沒有這門課的證書</h1>
-        <p class="mt-2 text-[14px] text-[#666]">上完全部章節並通過結業測驗後就會核發。</p>
+        <p class="mt-2 text-[14px] text-[#666]">上完全部章節，再{{ finalOf(route.params.id).type === 'work' ? '繳交專案成果' : '通過結業測驗' }}就會核發。</p>
         <router-link :to="{ name: 'courseDetail', params: { id: route.params.id } }" class="btn mt-5">查看課程進度</router-link>
       </section>
     </main>

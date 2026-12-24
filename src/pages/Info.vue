@@ -23,6 +23,7 @@ watchEffect(() => { if (route.name === 'info' && page.value) document.title = `$
         <p class="mt-2 text-[16px] leading-7 text-[#444]">{{ page.lead }}</p>
         <section v-for="b in page.blocks" :key="b.h" class="mt-8">
           <h2 class="text-[18px] font-extrabold text-[#111]">{{ b.h }}</h2>
+          <img v-if="b.logo" src="/image.png" alt="學易點的 Logo：一隻拿著筆的貓" class="float-right mb-2 ml-5 mt-2 h-[92px] w-auto sm:h-[120px]" />
           <ul v-if="b.list" class="mt-2 list-disc pl-5 text-[15px] leading-7 text-[#444]"><li v-for="t in b.list" :key="t">{{ t }}</li></ul>
           <p v-for="t in b.p" :key="t" class="mt-2 text-[15px] leading-7 text-[#444]">{{ t }}</p>
           <router-link v-if="b.link" :to="b.link.to" class="mt-1 inline-flex min-h-10 items-center text-[14px] font-semibold text-[#3672B5] hover:underline">{{ b.link.label }} →</router-link>

@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import LessonRow from './LessonRow.vue'
 
-/** 一個單元：章節、作業，以及全部完成時的提示 */
+/** 一個單元：章節、作業或作品，以及全部完成時的提示 */
 const props = defineProps({
   unit: { type: Object, required: true },
   owned: { type: Boolean, default: false },
@@ -15,7 +15,7 @@ watch(() => props.open, (v) => { isOpen.value = v })
 
 const meta = computed(() => [
   `${props.unit.totalCount} 支影片`,
-  props.unit.assignment && '1 份作業',
+  props.unit.assignment && (props.unit.assignment.kind === '作業' ? '1 份作業' : '1 件作品'),
   props.owned && props.unit.status !== 'done' && props.unit.completedCount && `已看 ${props.unit.completedCount} 支`
 ].filter(Boolean).join(' · '))
 
@@ -49,8 +49,8 @@ const badge = {
           :class="unit.submission ? 'border-[#9BD1B3] bg-[#F3FAF6] hover:bg-[#EAF6EF]' : 'border-[#C9D3DE] bg-[#F7F9FB] hover:bg-[#EEF2F7]'" @click="emit('assignment', unit.index)">
           <span class="grid size-9 shrink-0 place-items-center rounded-[10px] bg-white"><i class="fa-solid fa-pen-to-square text-[14px]" :class="unit.submission ? 'text-[#1A5C3A]' : 'text-[#1B3A5C]'"></i></span>
           <span class="min-w-0 flex-1">
-            <span class="block text-[14px] font-bold text-[#222]">{{ unit.assignment }}</span>
-            <span class="block text-[12px] text-[#666]">不影響課程進度，隨時都能繳交</span>
+            <span class="block text-[14px] font-bold text-[#222]">{{ unit.assignment.kind }}：{{ unit.assignment.title }}</span>
+            <span class="block text-[12px] text-[#666]">{{ unit.assignment.required ? '這門課用它驗收，繳交後就有證書' : '不影響課程進度，隨時都能繳交' }}</span>
           </span>
           <span v-if="owned" class="shrink-0 rounded-[6px] px-[10px] py-[5px] text-[12px] font-bold" :class="unit.submission ? 'bg-[#D4EFE1] text-[#1A5C3A]' : 'bg-white text-[#1B3A5C]'">{{ unit.submission ? '✓ 已繳交' : '待繳交' }}<i class="fa-solid fa-chevron-right ml-1 text-[10px]"></i></span>
         </button>

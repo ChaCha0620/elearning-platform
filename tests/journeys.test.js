@@ -2,9 +2,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createApp, nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
-import { getQuiz, passScore, quizCourseIds } from '../src/data/courseQuizzes.js'
-import { getCourse } from '../src/data/courses.js'
-import { getLessons } from '../src/data/curriculum.js'
+import { getQuiz, passScore, quizBank } from '../src/data/courseQuizzes.js'
+import { courses, getCourse } from '../src/data/courses.js'
+import { finalWorkUnit, getCurriculum, getLessons } from '../src/data/curriculum.js'
 import { getHandout } from '../src/data/lessonHandouts.js'
 import { DEMO_ID, useAuthStore } from '../src/stores/auth.js'
 import { useCartStore } from '../src/stores/cart.js'
@@ -164,6 +164,62 @@ it('註冊 → 購買 → 上課 → 測驗 → 證書 → 折價券折抵下一
   expect(second.id).not.toBe(first.id)
 })
 
+it('實戰課用專案成果驗收：交了才有證書，修改內容不會換日期，撤回可以復原', async () => {
+  await signUp('a@example.com')
+  const learning = useLearningStore()
+  const course = courses.find((c) => c.level === '實戰')
+  learning.enroll([course.id])
+  const unit = finalWorkUnit(course.id)
+  expect(unit.assignment).toMatchObject({ kind: '專案成果', title: course.work, required: true })
+  finish(course.id)
+  learning.saveQuizResult(course.id, 5, 5, true)
+  expect(learning.certificate(course.id)).toBeNull()
+
+  const work = (text) => ({ text, link: 'https://example.com', image: '' })
+  learning.submitAssignment(course.id, unit.index, work('第一版'))
+  const cert = learning.certificate(course.id)
+  expect(cert.by).toBe('work')
+  learning.submitAssignment(course.id, unit.index, work('第二版'))
+  expect(learning.certificate(course.id).issuedAt).toBe(cert.issuedAt)
+  expect(learning.works.find((w) => w.submission).submission.text).toBe('第二版')
+
+  const undo = learning.withdrawAssignment(course.id, unit.index)
+  expect(learning.certificate(course.id)).toBeNull()
+  undo()
+  expect(learning.certificate(course.id).no).toBe(cert.no)
+})
+
+it('改版前就拿到的證書仍然有效；還沒上完或考試沒過的不會憑空出現', async () => {
+  await signUp('a@example.com')
+  const [project, basic] = [courses.find((c) => c.level === '實戰').id, 13]
+  const learning = useLearningStore()
+  learning.enroll([project, basic, 1, 20])
+  for (const id of [project, basic, 1]) finish(id)
+  /* 以前存的資料沒有 earlyCerts */
+  const key = Object.keys(localStorage).find((k) => k.startsWith('xueyidian:learning:'))
+  const old = JSON.parse(localStorage.getItem(key))
+  delete old.earlyCerts
+  localStorage.setItem(key, JSON.stringify(old))
+  openPage()
+  const after = useLearningStore()
+  expect(after.certificate(project)).toBeTruthy()
+  expect(after.certificate(basic)).toBeTruthy()
+  expect(after.certificate(1)).toBeNull()
+  expect(after.certificate(20)).toBeNull()
+  after.drop(project)
+  after.enroll([project])
+  expect(after.certificate(project)).toBeNull()
+})
+
+it('每門課都留下一件作品；已經有作業的課以作業當作品', () => {
+  for (const c of courses) {
+    const list = getCurriculum(c.id).filter((u) => u.assignment)
+    expect(list.length, c.title).toBeGreaterThan(0)
+    if (c.id !== 5) expect(list.map((u) => u.assignment.title)).toEqual([c.work])
+  }
+  expect(getCurriculum(5).filter((u) => u.assignment).map((u) => u.assignment.kind)).toEqual(['作業', '作業'])
+})
+
 it('筆記：新增、編輯、刪除後復原、匯出', async () => {
   await signUp('a@example.com')
   const notes = useNotesStore()
@@ -225,15 +281,34 @@ describe('課表', () => {
 })
 
 describe('內容', () => {
-  it('每題都有四個不重複的選項、合法的正解與解析', () => {
-    for (const id of quizCourseIds) {
-      expect(getCourse(id)).toBeTruthy()
-      for (const q of getQuiz(id)) {
-        expect(new Set(q.options).size).toBe(4)
-        expect(q.options[q.answer]).toBeTruthy()
-        expect(q.explain).toBeTruthy()
-      }
+  it('基礎與進階課都有 5 題結業測驗；實戰課沒有測驗，改交專案成果', () => {
+    for (const c of courses) {
+      expect(quizBank[c.id]?.length ?? 0, c.title).toBe(c.level === '實戰' ? 0 : 5)
+      expect(Boolean(finalWorkUnit(c.id)), c.title).toBe(c.level === '實戰')
     }
+    expect(passScore(5)).toBe(4)
+  })
+  it('每題都有四個不重複的選項與解析，正解的位置和長度都猜不出來', () => {
+    const all = Object.values(quizBank).flat()
+    for (const [question, options, explain] of all) {
+      expect(new Set(options).size, question).toBe(4)
+      expect(explain, question).toBeTruthy()
+    }
+    expect(new Set(all.map(([question]) => question)).size).toBe(all.length)
+    const longest = all.filter(([, o]) => o[0].length > Math.max(...o.slice(1).map((x) => x.length))).length
+    expect(longest / all.length).toBeLessThan(0.3)
+    const at = [0, 0, 0, 0]
+    for (const id of Object.keys(quizBank)) getQuiz(id).forEach((q, i) => {
+      expect(q.options[q.answer]).toBe(quizBank[id][i][1][0])
+      at[q.answer]++
+    })
+    expect(Math.min(...at) / all.length).toBeGreaterThan(0.15)
+  })
+  it('重考時選項會換位置，正解仍然正確', () => {
+    const order = (attempt) => getQuiz(1, attempt).map((q) => q.options.join())
+    expect(order(1)).toEqual(order(1))
+    expect(order(1)).not.toEqual(order(0))
+    getQuiz(1, 3).forEach((q, i) => expect(q.options[q.answer]).toBe(quizBank[1][i][1][0]))
   })
   it('課程 5 每一章都有講義', () => {
     getLessons(5).forEach((l) => expect(getHandout(5, l.no).points.length).toBeGreaterThan(0))

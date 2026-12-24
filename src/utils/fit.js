@@ -59,16 +59,21 @@ export function baseScore(path, key, { prefs, selfSkills = {} } = {}) {
   return selfSkills[`${path}.${key}`] ?? (isStated(prefs, path) ? LEVEL_BASE[levelIn(prefs, path)] : 0) ?? 0
 }
 
+/** 這門課主要教的能力 { id, key, impact }：加分最多的，以及有它一半以上的；其他只是順便用到 */
+export function mainSkills(course) {
+  const { key: path } = getDomain(course.category)
+  const impact = Object.entries(coursePathImpact[course.id]?.[path] || {})
+  const most = Math.max(0, ...impact.map(([, n]) => n))
+  return impact.filter(([, n]) => n >= most / 2).sort((a, b) => b[1] - a[1]).map(([key, n]) => ({ id: `${path}.${key}`, key, impact: n }))
+}
+
 /** 對這門課來說的程度：主要的能力評過分就看分數，沒評過就看這個領域整體的程度 */
 export function levelFor(course, { prefs, selfSkills = {}, dimensionsOf } = {}) {
   const { key: path } = getDomain(course.category)
-  const impact = coursePathImpact[course.id]?.[path] || {}
-  /* 主要的能力：加分最多的，以及有它一半以上的；其他只是順便用到 */
-  const most = Math.max(0, ...Object.values(impact))
-  const used = dimensionsOf?.(path).filter((d) => impact[d.key] && impact[d.key] >= most / 2) || []
-  if (!used.some((d) => selfSkills[`${path}.${d.key}`] != null)) return levelIn(prefs, path)
-  const weight = used.reduce((s, d) => s + impact[d.key], 0)
-  return levelOfScore(used.reduce((s, d) => s + impact[d.key] * d.current, 0) / weight)
+  const skills = mainSkills(course)
+  if (!dimensionsOf || !skills.some((s) => selfSkills[s.id] != null)) return levelIn(prefs, path)
+  const now = Object.fromEntries(dimensionsOf(path).map((d) => [d.key, d.current]))
+  return levelOfScore(skills.reduce((sum, s) => sum + s.impact * now[s.key], 0) / skills.reduce((sum, s) => sum + s.impact, 0))
 }
 
 /** 'frontendDev.javascript' → 能力名稱 */

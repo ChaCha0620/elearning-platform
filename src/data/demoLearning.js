@@ -12,6 +12,12 @@ const enrolledIds = [1, 2, 4, 5, 7, 11, 12, 14, 43, 15]
 const finished = [[1, 18], [2, 24], [4, 15], [14, 18]]
 const ongoing = [[5, 12], [11, 3], [12, 8], [43, 5], [15, 2]]
 
+/* ['課程-單元', 說明] */
+const demoWorks = [
+  ['1-5', '把以前做過的展覽主視覺，變成一頁真的能打開的活動網頁。\n先用語義化標籤分好區塊，桌機用 Grid 排三欄，手機收成一欄。圖片原本會變形，後來固定比例再裁切才解決。'],
+  ['14-4', '替健身房的預約流程做可以點的原型，找五個人試用。\n第一輪有四個人找不到「取消預約」，所以把它從設定頁移到預約卡片上；第二輪每個人都找得到。']
+]
+
 const PER_DAY = 3
 
 const expand = (list) => list.flatMap(([id, count]) => Array.from({ length: count }, (_, i) => [id, i + 1]))
@@ -35,14 +41,17 @@ export function createDemoLearning(now = new Date()) {
   record(recent.slice(0, split), (session) => 18 - session * 3)
   record(recent.slice(split), (session) => 6 - session)
 
+  /* 已經收進「我的作品」的兩件；其他課的作品留給使用者自己試 */
+  const lastAt = (id) => Object.values(completions[id]).sort().at(-1)
+  const assignments = Object.fromEntries(demoWorks.map(([key, text]) => [key, { text, link: '', image: '', submittedAt: lastAt(key.split('-')[0]) }]))
+
   /* 課程 1、2 已通過結業測驗；4、14 上完了但還沒考，可以實際體驗領證書 */
-  const passedAt = (id) => Object.values(completions[id]).sort().at(-1)
   const quizzes = {
-    1: { score: 5, total: 5, passedAt: passedAt(1) },
-    2: { score: 4, total: 5, passedAt: passedAt(2) }
+    1: { score: 5, total: 5, passedAt: lastAt(1) },
+    2: { score: 4, total: 5, passedAt: lastAt(2) }
   }
 
-  return { enrolledIds: [...enrolledIds], completions, quizzes }
+  return { enrolledIds: [...enrolledIds], completions, quizzes, assignments }
 }
 
 /* [課程 id, 章節流水號, 秒, 內容]；示範影片只有 20 秒，時間點都落在影片長度內 */

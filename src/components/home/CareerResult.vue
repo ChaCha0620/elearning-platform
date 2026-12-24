@@ -168,11 +168,11 @@ onMounted(() => setTimeout(() => { grown.value = true }, 400))
             <p class="mt-0.5 text-[13px] text-white/90">已經會的就取消，想多學的往下加選</p>
           </div>
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <button type="button" class="min-h-9 text-[13px] font-semibold text-white underline underline-offset-4 hover:no-underline" @click="openLevelTest(career.key)">不確定程度？測測看</button>
-          <div role="radiogroup" aria-label="你現在的程度" class="flex rounded-lg bg-white/15 p-1">
-            <button v-for="l in userLevels" :key="l.value" type="button" role="radio" :aria-checked="level === l.value" :title="l.desc" @click="profile.updatePrefs({ levels: { [career.key]: l.value } })"
-              class="min-h-9 rounded-md px-3.5 text-[13px] font-semibold transition-all" :class="level === l.value ? 'bg-white text-[#1B3A5C] shadow-sm' : 'text-white hover:bg-white/10'">{{ l.label }}</button>
-          </div>
+            <button type="button" class="min-h-9 text-[13px] font-semibold text-white underline underline-offset-4 hover:no-underline" @click="openLevelTest(career.key)">不確定程度？測測看</button>
+            <div role="radiogroup" aria-label="你現在的程度" class="flex rounded-lg bg-white/15 p-1">
+              <button v-for="l in userLevels" :key="l.value" type="button" role="radio" :aria-checked="level === l.value" :title="l.desc" @click="profile.updatePrefs({ levels: { [career.key]: l.value } })"
+                class="min-h-9 rounded-md px-3.5 text-[13px] font-semibold transition-all" :class="level === l.value ? 'bg-white text-[#1B3A5C] shadow-sm' : 'text-white hover:bg-white/10'">{{ l.label }}</button>
+            </div>
           </div>
         </div>
 

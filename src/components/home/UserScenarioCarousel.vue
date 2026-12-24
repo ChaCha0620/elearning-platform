@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useOnboarding } from '../../composables/useOnboarding.js'
 import { useLearningStore } from '../../stores/learning.js'
@@ -51,9 +51,11 @@ const scenarios = [
 ]
 const total = scenarios.length
 
-/* 一開始就停在符合使用者狀態的那一張：已經有課 → 在學、設過條件 → 有目標、其他 → 沒方向 */
-const start = useLearningStore().enrolledIds.length ? 2 : hasPrefs(useProfileStore().prefs) ? 1 : 0
-const current = ref(start)
+/* 停在符合使用者狀態的那一張：已經有課 → 在學、設過條件 → 有目標、其他 → 沒方向 */
+const learning = useLearningStore()
+const profile = useProfileStore()
+const stage = computed(() => (learning.enrolledIds.length ? 2 : hasPrefs(profile.prefs) ? 1 : 0))
+const current = ref(stage.value)
 const direction = ref('next')
 let busy = false
 
@@ -64,6 +66,11 @@ function show(index, dir) {
   current.value = index
   setTimeout(() => { busy = false }, 420)
 }
+/* 登入、登出或改了條件之後，跟著換到新的階段 */
+watch(stage, (to) => {
+  direction.value = to > current.value ? 'next' : 'prev'
+  current.value = to
+})
 const goTo = (i) => show(i, i > current.value ? 'next' : 'prev')
 const next = () => show((current.value + 1) % total, 'next')
 const prev = () => show((current.value - 1 + total) % total, 'prev')
