@@ -2,8 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import FavoriteButton from '../common/FavoriteButton.vue'
 import { useAddCourse } from '../../composables/useAddCourse.js'
-import { useProfileStore } from '../../stores/profile.js'
-import { weeksFor } from '../../utils/fit.js'
+import { useOutlook } from '../../composables/useOutlook.js'
 
 const props = defineProps({
   course: { type: Object, required: true },
@@ -15,7 +14,6 @@ const props = defineProps({
 /* cta-visible：購買按鈕捲出畫面時，改由底部的購買列接手 */
 const emit = defineEmits(['play', 'preview', 'cta-visible'])
 
-const profile = useProfileStore()
 const { toggle, isInCart } = useAddCourse()
 const inCart = computed(() => isInCart(props.course.id))
 
@@ -23,7 +21,8 @@ const statusText = { completed: '已完成', 'in-progress': '進行中', 'not-st
 const status = computed(() => (props.enrolled ? statusText[props.enrolled.status] : '尚未購買'))
 const done = computed(() => props.enrolled?.completedChapters ?? 0)
 const progress = computed(() => props.enrolled?.progress ?? 0)
-const hoursLeft = computed(() => Math.round((props.course.hours - (props.enrolled?.doneHours ?? 0)) * 10) / 10)
+const outlookOf = useOutlook()
+const outlook = computed(() => (props.enrolled && props.nextLabel ? outlookOf(props.enrolled) : null))
 
 const cta = ref(null)
 let observer = null
@@ -107,10 +106,11 @@ onBeforeUnmount(() => observer?.disconnect())
           </div>
         </div>
 
-        <div class="rounded-[10px] border border-white/10 bg-white/[0.07] p-4 text-center">
-          <p class="text-[12px] text-white/75">{{ enrolled && hoursLeft ? '預估完課時間' : '課程時數' }}</p>
-          <p class="mt-0.5 text-[18px] font-black tracking-[-0.54px] text-white">{{ hoursLeft || course.hours }} 小時</p>
-          <p v-if="hoursLeft" class="mt-0.5 text-[12px] text-white/70">每週 {{ profile.weeklyGoal }} 小時，約 {{ weeksFor(hoursLeft, profile.weeklyGoal) }} 週</p>
+        <div v-if="outlook" class="rounded-[10px] border border-white/10 bg-white/[0.07] p-4 text-center">
+          <p class="text-[12px] text-white/75">預估完課時間</p>
+          <p class="mt-0.5 text-[18px] font-black tracking-[-0.54px] text-white">{{ outlook.left }}</p>
+          <router-link v-if="outlook.link" :to="outlook.to" class="-mb-2 inline-block py-2 text-[12px] font-semibold text-[#93C5FD] hover:underline">{{ outlook.link }}</router-link>
+          <p v-else class="mt-0.5 text-[12px] text-white/70">{{ outlook.note }}</p>
         </div>
       </div>
     </div>

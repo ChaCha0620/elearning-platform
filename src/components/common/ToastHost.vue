@@ -1,6 +1,10 @@
 <script setup>
+import { watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useToast } from '../../composables/useToast.js'
 
+const route = useRoute()
+const router = useRouter()
 const { toasts, dismiss } = useToast()
 const icons = {
   success: 'fa-solid fa-circle-check text-[#4ADE80]',
@@ -13,6 +17,10 @@ function run(t) {
   t.onAction?.()
   dismiss(t.id)
 }
+
+watch(() => route.path, (path) => {
+  for (const t of toasts.value) if (t.to && router.resolve(t.to).path === path) dismiss(t.id)
+})
 </script>
 
 <template>
@@ -24,7 +32,8 @@ function run(t) {
           class="pointer-events-auto flex max-w-full items-center gap-3 rounded-xl bg-[#1a1a1a] px-4 py-3 text-[13px] font-medium text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)]">
           <i :class="icons[t.type]"></i>
           <span>{{ t.message }}</span>
-          <button v-if="t.action" class="shrink-0 font-bold text-[#93C5FD] hover:underline" @click="run(t)">{{ t.action }}</button>
+          <router-link v-if="t.to" :to="t.to" class="shrink-0 font-bold text-[#93C5FD] hover:underline" @click="dismiss(t.id)">{{ t.action }}</router-link>
+          <button v-else-if="t.action" class="shrink-0 font-bold text-[#93C5FD] hover:underline" @click="run(t)">{{ t.action }}</button>
         </div>
       </TransitionGroup>
     </div>

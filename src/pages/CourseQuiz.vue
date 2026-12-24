@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
@@ -7,14 +7,20 @@ import NextCourses from '../components/course/NextCourses.vue'
 import { useFinalStep } from '../composables/useFinalStep.js'
 import { getQuiz } from '../data/courseQuizzes.js'
 import { getCourse } from '../data/courses.js'
+import { useAuthStore } from '../stores/auth.js'
 import { useLearningStore } from '../stores/learning.js'
+import { readDraft, saveDraft } from '../utils/draft.js'
+import { focusOn } from '../utils/focus.js'
 import { passScore } from '../utils/quizOptions.js'
 
 const route = useRoute()
 const learning = useLearningStore()
 
 const course = computed(() => learning.enrolledCourse(route.params.id))
-const attempt = ref(0)
+/* 答到一半離開，回來可以接著答 */
+const draftKey = `xyd-quiz-${useAuthStore().userId}-${route.params.id}`
+const draft = JSON.parse(readDraft(draftKey) || '{}')
+const attempt = ref(draft.attempt || 0)
 const questions = computed(() => getQuiz(route.params.id, attempt.value) || [])
 const ready = computed(() => course.value?.status === 'completed' && questions.value.length > 0)
 
@@ -29,8 +35,8 @@ const blocked = computed(() => {
   return { title, text: `不用考試。${hint}。`, label, to }
 })
 
-const index = ref(0)
-const answers = ref([])
+const answers = ref(draft.answers || [])
+const index = ref(Math.min(answers.value.length, questions.value.length - 1))
 const submitted = ref(false)
 const current = computed(() => questions.value[index.value])
 const answeredCount = computed(() => questions.value.filter((_, i) => answers.value[i] !== undefined).length)
@@ -38,23 +44,33 @@ const score = computed(() => questions.value.filter((q, i) => answers.value[i] =
 const need = computed(() => passScore(questions.value.length))
 const passed = computed(() => score.value >= need.value)
 
-function submit() {
-  submitted.value = true
-  learning.saveQuizResult(course.value.id, score.value, questions.value.length, passed.value)
+watch(answers, (list) => saveDraft(draftKey, list.length ? JSON.stringify({ attempt: attempt.value, answers: list }) : ''), { deep: true })
+
+/* 交卷與重考都換了整個畫面，從最上面的標題接著看 */
+const root = ref(null)
+async function show(result) {
+  submitted.value = result
   window.scrollTo({ top: 0 })
+  await nextTick()
+  focusOn(root.value.querySelector('h1'))
+}
+function submit() {
+  learning.saveQuizResult(course.value.id, score.value, questions.value.length, passed.value)
+  saveDraft(draftKey, '')
+  show(true)
 }
 function retry() {
   answers.value = []
   index.value = 0
   attempt.value++
-  submitted.value = false
+  show(false)
 }
 </script>
 
 <template>
   <div class="flex min-h-screen flex-col bg-[#F8F9FA] pt-20">
     <Header />
-    <main class="mx-auto w-full max-w-[760px] flex-1 px-4 py-8 md:py-12">
+    <main ref="root" class="mx-auto w-full max-w-[760px] flex-1 px-4 py-8 md:py-12">
       <router-link :to="{ name: 'courseDetail', params: { id: route.params.id } }" class="inline-flex min-h-9 items-center text-[13px] font-medium text-[#555] hover:text-[#111]">
         <i class="fa-solid fa-chevron-left mr-1 text-[11px]"></i>返回課程
       </router-link>
@@ -72,7 +88,7 @@ function retry() {
         <div class="mt-6 h-1.5 overflow-hidden rounded-full bg-[#E5E7EB]">
           <div class="h-full rounded-full bg-[#3672B5] transition-all duration-500" :style="{ width: (answeredCount / questions.length) * 100 + '%' }"></div>
         </div>
-        <Transition name="page" mode="out-in">
+        <Transition name="page" mode="out-in" @enter="(el) => focusOn(el.querySelector('h2'))">
           <fieldset :key="index" class="panel mt-5">
             <legend class="sr-only">第 {{ index + 1 }} 題</legend>
             <p class="text-[13px] font-semibold text-[#3672B5]">第 {{ index + 1 }} / {{ questions.length }} 題</p>
@@ -95,14 +111,14 @@ function retry() {
 
       <!-- 成績 -->
       <template v-else>
-        <section role="status" class="mt-5 rounded-2xl p-8 text-center" :class="passed ? 'bg-[#EAFAF1] text-[#1A5C3A]' : 'bg-[#FFF6E8] text-[#8A4B00]'">
+        <section class="mt-5 rounded-2xl p-8 text-center" :class="passed ? 'bg-[#EAFAF1] text-[#1A5C3A]' : 'bg-[#FFF6E8] text-[#8A4B00]'">
           <p class="text-[48px] font-black leading-none">{{ score }} / {{ questions.length }}</p>
           <h1 class="mt-3 text-[20px] font-black">{{ passed ? '通過測驗，證書已核發' : `還差 ${need - score} 題，看完解析再試一次` }}</h1>
           <div class="mt-5 flex justify-center gap-3">
             <router-link v-if="learning.certificate(course.id)" :to="{ name: 'certificate', params: { id: course.id } }" class="btn !bg-[#1A5C3A]"><i class="fa-solid fa-award"></i>查看證書</router-link>
             <button class="btn btn-ghost" @click="retry">再考一次</button>
           </div>
-          <p v-if="passed" class="mt-5 text-[13px]">接下來可以<router-link :to="{ name: 'skillMetrics' }" class="font-bold underline underline-offset-2">看能力增加了多少</router-link>，或<router-link :to="{ name: 'search', query: { by: 'gap' } }" class="font-bold underline underline-offset-2">依缺口選下一門課</router-link></p>
+          <router-link v-if="passed" :to="{ name: 'skillMetrics' }" class="mt-4 inline-block min-h-9 py-2 text-[13px] font-bold underline underline-offset-2">看能力增加了多少</router-link>
         </section>
         <NextCourses v-if="passed" class="mt-6" :course="getCourse(course.id)" />
         <h2 class="mt-8 text-[16px] font-extrabold text-[#111]">解析</h2>

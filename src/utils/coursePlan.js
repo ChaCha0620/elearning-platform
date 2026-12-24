@@ -28,16 +28,16 @@ export const studyOrder = (courses) => [
   ...inOrder(courses.filter((c) => c.status === 'not-started'))
 ]
 
+/** 補上顯示用的課名與時間 */
+export const labelBlock = (b) => ({ ...b, title: getCourse(b.courseId).title, timeRange: rangeOf(b.startHour, b.span) })
+
 /** courseIds 依優先順序排好；isDone(courseId, lessonNo) 回傳該章節是否已完成。其餘參數見 buildSchedule */
 export function planCourses({ courseIds, isDone, ...options }) {
   const { blocks, unplaced } = buildSchedule({
     courses: courseIds.map((id) => ({ id, lessons: getLessons(id).filter((l) => !isDone(id, l.no)) })),
     ...options
   })
-  return {
-    unplaced,
-    blocks: blocks.map((b) => ({ ...b, title: getCourse(b.courseId).title, timeRange: rangeOf(b.startHour, b.span) }))
-  }
+  return { unplaced, blocks: blocks.map(labelBlock) }
 }
 
 /** 從存好的課表取出排課設定，並把時段換算到本週 */

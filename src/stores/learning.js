@@ -62,6 +62,7 @@ export const useLearningStore = defineStore('learning', {
           level: c.level,
           totalHours: c.hours,
           doneHours: doneSeconds / 3600,
+          hoursLeft: c.hours - doneSeconds / 3600,
           totalChapters: c.lessonCount,
           completedChapters: done,
           progress: Math.round((done / c.lessonCount) * 100),
@@ -133,14 +134,6 @@ export const useLearningStore = defineStore('learning', {
         }
       }
       return seconds / 3600
-    },
-
-    /** 最近一次有完成章節、而且還沒上完的課程 */
-    recentCourse() {
-      const lastAt = (c) => Object.values(this.completions[c.id] || {}).sort().at(-1) || ''
-      return this.enrolledCourses
-        .filter((c) => c.status !== 'completed')
-        .sort((a, b) => lastAt(b).localeCompare(lastAt(a)))[0] || null
     },
 
     /** 完課證書：上完全部章節，而且通過驗收（實戰課交專案成果，其他課考結業測驗） */

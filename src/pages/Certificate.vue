@@ -1,11 +1,10 @@
 <script setup>
-import { computed, onMounted, watchEffect } from 'vue'
+import { computed, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
 import { useAuth } from '../composables/useAuth.js'
 import { useFinalStep } from '../composables/useFinalStep.js'
-import { useToast } from '../composables/useToast.js'
 import { useLearningStore } from '../stores/learning.js'
 import { formatDate } from '../utils/format.js'
 
@@ -17,9 +16,6 @@ const { finalOf } = useFinalStep()
 /* 存成 PDF 時，分頁標題就是預設檔名 */
 watchEffect(() => { if (route.name === 'certificate' && cert.value) document.title = `完課證書-${cert.value.course.title}` })
 const print = () => window.print()
-/* 已經在看證書了，「查看證書」的提示就不用再留著 */
-const { dismissGroup } = useToast()
-onMounted(() => dismissGroup('certificate'))
 </script>
 
 <template>

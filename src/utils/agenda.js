@@ -10,17 +10,25 @@ const isDone = (block, learning) => block.lessonNos.every((no) => learning.isLes
 export const blockLesson = (block, learning) =>
   block.lessonNos.find((no) => !learning.isLessonDone(block.courseId, no)) ?? block.lessonNos[0]
 
+/** 課表上第一個還沒上完的時段 */
+export const nextBlock = (plan, learning) => plan?.blocks.find((b) => learning.isOwned(b.courseId) && !isDone(b, learning))
+
 /** 時間已過、章節卻還沒完成的時段 */
 export function getMissed(plan, learning, now = new Date()) {
   return (plan?.blocks || []).filter((b) => blockEnd(plan, b) < now && learning.isOwned(b.courseId) && !isDone(b, learning))
 }
 
-/** 某門課照課表會在哪一天上完；沒排進課表，或有錯過的時段（排定的日期已經不準）就回傳 null */
+/** 明天以後、但章節已經提前上完的時段；後面要有課可以往前移才算（自己挪過的位置不會動） */
+export function getAhead(plan, learning, now = new Date()) {
+  const later = (plan?.blocks || []).filter((b) => toDateKey(blockStart(plan, b)) > toDateKey(now) && learning.isOwned(b.courseId))
+  const last = later.findLastIndex((b) => !b.pinned && !isDone(b, learning))
+  return later.slice(0, last + 1).filter((b) => isDone(b, learning))
+}
+
+/** 某門課照課表會在哪一天上完；已經上完、沒排進課表，或有錯過的時段（排定的日期已經不準）就回傳 null */
 export function finishOf(plan, courseId, learning, now = new Date()) {
-  const blocks = (plan?.blocks || []).filter((b) => b.courseId === courseId)
-  if (getMissed({ ...plan, blocks }, learning, now).length) return null
-  const last = Math.max(...blocks.map((b) => blockEnd(plan, b)))
-  return last > now ? new Date(last) : null
+  const ends = (plan?.blocks || []).filter((b) => b.courseId === courseId && !isDone(b, learning)).map((b) => blockEnd(plan, b))
+  return ends.length && ends.every((end) => end > now) ? new Date(Math.max(...ends)) : null
 }
 
 /** 今天的時段；今天沒有排課時，回傳接下來最近的 3 個未完成時段 */

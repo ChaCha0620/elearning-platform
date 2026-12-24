@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { createApp, nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { useFinalStep } from '../src/composables/useFinalStep.js'
+import { useOutlook } from '../src/composables/useOutlook.js'
+import { useUpNext } from '../src/composables/useUpNext.js'
 import { getQuiz, quizBank } from '../src/data/courseQuizzes.js'
 import { courses, getCourse } from '../src/data/courses.js'
 import { finalWorkUnit, getCurriculum, getLessons } from '../src/data/curriculum.js'
@@ -17,13 +19,16 @@ import { useOrdersStore } from '../src/stores/orders.js'
 import { persistPlugin } from '../src/stores/persist.js'
 import { useProfileStore } from '../src/stores/profile.js'
 import { useRewardsStore } from '../src/stores/rewards.js'
+import { useScheduleStore } from '../src/stores/schedule.js'
 import { deleteAccount, enterAccount, leaveAccount } from '../src/stores/session.js'
 import { getAgenda, toICS } from '../src/utils/agenda.js'
 import { quizQuestions } from '../src/data/careerQuiz.js'
 import { isQuizComplete, rankCareers } from '../src/utils/careerQuiz.js'
+import { emptyWeek, makePlan, planCourses } from '../src/utils/coursePlan.js'
 import { notesToMarkdown } from '../src/utils/notesExport.js'
 import { passScore } from '../src/utils/quizOptions.js'
 import { calculateTotals, couponProblem, nextTier } from '../src/utils/pricing.js'
+import { mondayOf } from '../src/utils/week.js'
 
 function openPage() {
   const pinia = createPinia().use(persistPlugin)
@@ -286,6 +291,52 @@ it('討論區：同一瀏覽器的帳號看得到彼此；只能刪自己的；�
   community.saveReview(3, 4, '好')
   community.saveReview(3, 5, '更好')
   expect(community.reviewsFor(3)).toHaveLength(1)
+})
+
+describe('接下來上什麼', () => {
+  /* 每天 19–21 點，照 courseIds 的順序排 */
+  function savePlan(courseIds) {
+    const availability = emptyWeek()
+    availability.forEach((day) => { day[19] = day[20] = true })
+    const learning = useLearningStore()
+    const isDone = (id, no) => learning.isLessonDone(id, no)
+    const now = new Date()
+    const settings = { startDate: mondayOf(now), span: 1, courseIds, availability, blocked: [] }
+    useScheduleStore().savePlan(makePlan({ ...settings, blocks: planCourses({ ...settings, isDone, now }).blocks }, { isDone, now }))
+  }
+
+  it('照課表的下一格；沒有排課就接著上最近上過的，再來由基礎到實戰', async () => {
+    await signUp('a@example.com')
+    const learning = useLearningStore()
+    const next = useUpNext()
+    expect(next.value).toBeNull()
+    learning.enroll([5, 1, 2])
+    expect(next.value.id).toBe(1)
+    learning.completeLesson(5, 1)
+    expect(next.value.id).toBe(5)
+    savePlan([2, 5])
+    expect(next.value.id).toBe(2)
+    finish(2)
+    expect(next.value.id).toBe(5)
+    finish(5)
+    expect(next.value.id).toBe(1)
+  })
+
+  it('還剩多少、哪天上完：有課表照課表，沒有課表照每週目標，不到一小時就說幾分鐘', async () => {
+    await signUp('a@example.com')
+    const learning = useLearningStore()
+    useProfileStore().weeklyGoal = 4
+    const outlook = useOutlook()
+    const of = (id) => outlook(learning.enrolledCourse(id))
+    learning.enroll([1, 2])
+    expect(of(1)).toEqual({ left: `${getCourse(1).hours} 小時`, note: '每週 4 小時，約 2 週上完' })
+    const lessons = getLessons(1)
+    lessons.slice(0, -1).forEach((l) => learning.completeLesson(1, l.no))
+    expect(of(1)).toEqual({ left: `${Math.round(lessons.at(-1).seconds / 60)} 分鐘`, note: '每週 4 小時，一週內上完' })
+    savePlan([1])
+    expect(of(1).note).toMatch(/^照課表 \d+\/\d+ 上完$/)
+    expect(of(2)).toMatchObject({ link: '排進課表', to: { name: 'schedule', query: { plan: 2 } } })
+  })
 })
 
 describe('課表', () => {

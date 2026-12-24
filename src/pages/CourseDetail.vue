@@ -126,16 +126,18 @@ watch(() => route.query.work, (index) => {
           </div>
         </section>
 
-        <div class="mt-10 grid gap-7 lg:grid-cols-[2fr_1fr]">
+        <div class="mt-10 grid gap-7 max-lg:grid-cols-1 max-lg:gap-5 lg:grid-cols-[2fr_1fr]">
           <div class="flex min-w-0 flex-col gap-8">
             <CourseCurriculum :units="modules" :final="enrolled.status === 'completed' ? null : final" owned @select="openPlayer" @quiz="quizIndex = $event" @assignment="openAssignment" />
             <ReviewPanel :course="course" :progress="progress" owned />
           </div>
-          <aside class="flex min-w-0 flex-col gap-4">
+          <!-- 上完的課，接下來上什麼比較重要：排到最前面，手機也先看到 -->
+          <aside class="flex min-w-0 flex-col gap-4 max-lg:contents">
+            <NextCourses v-if="enrolled.status === 'completed'" class="max-lg:-order-1" :course="course" />
             <AchievementCard v-if="achievement" :badge="achievement" />
             <NotesPanel :course-id="course.id" />
             <QAPanel :course-id="course.id" can-ask />
-            <NextCourses :course="course" />
+            <NextCourses v-if="enrolled.status !== 'completed'" :course="course" />
           </aside>
         </div>
       </template>

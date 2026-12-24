@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getLessons } from '../src/data/curriculum.js'
-import { blockStart, finishOf, getMissed } from '../src/utils/agenda.js'
+import { blockStart, finishOf, getAhead, getMissed } from '../src/utils/agenda.js'
 import { emptyWeek, makePlan, planCourses, replan, studyOrder } from '../src/utils/coursePlan.js'
 import { checkMove, moveBlock, postponeBlock, sameSlot } from '../src/utils/planEdit.js'
 import { overlaps } from '../src/utils/scheduler.js'
@@ -131,6 +131,28 @@ describe('重新排課', () => {
     expect(next.courses.map((c) => c.color)).toEqual(before.courses.map((c) => c.color))
   })
 
+  it('提前上完：後面的課可以往前移，挪過的空位也讓出來', () => {
+    const learning = (isLessonDone) => ({ isOwned: () => true, isLessonDone })
+    const moved = moveBlock(plan(), plan().blocks.filter((b) => b.courseId === 1).at(-1), slot(1, 4, 21), { isDone: nobody, now: NOW })
+    expect(getAhead(moved, learning(nobody), NOW)).toEqual([])
+    /* 今天的時段只是早點上完，不算超前 */
+    expect(getAhead(moved, learning(doneUntil({ 1: moved.blocks[0].lessonNos.at(-1) })), NOW)).toEqual([])
+
+    const isDone = doneUntil({ 1: 99 })
+    const ahead = moved.blocks.filter((b) => b.courseId === 1 && blockStart(moved, b).getDate() !== NOW.getDate())
+    expect(getAhead(moved, learning(isDone), NOW)).toEqual(ahead)
+    const next = replan(moved, { isDone, now: NOW })
+    expectSound(next, isDone)
+    expect(next.blocks[0]).toMatchObject({ ...slot(0, 0, 19), courseId: 2 })
+    expect(getAhead(next, learning(isDone), NOW)).toEqual([])
+    /* 全部上完，或先上完的排在最後面，就沒有課可以往前移 */
+    expect(getAhead(moved, learning(() => true), NOW)).toEqual([])
+    expect(getAhead(plan(), learning(doneUntil({ 2: 99 })), NOW)).toEqual([])
+    /* 後面只剩自己挪過的位置，也不會移動 */
+    const fixed = { ...moved, blocks: moved.blocks.map((b) => ({ ...b, pinned: b.courseId === 2 })) }
+    expect(getAhead(fixed, learning(isDone), NOW)).toEqual([])
+  })
+
   it('隔了幾週才回來，起始日換成本週', () => {
     const later = new Date(2026, 5, 24, 9)
     const next = replan(plan(), { isDone: nobody, now: later })
@@ -147,7 +169,7 @@ describe('重新排課', () => {
   })
 })
 
-it('每門課上完的日期；沒排進課表或已經過了就沒有', () => {
+it('每門課上完的日期；已經上完、沒排進課表或有錯過的就沒有', () => {
   const p = plan()
   const last = p.blocks.filter((b) => b.courseId === 1).at(-1)
   const learning = (isLessonDone = nobody) => ({ isOwned: () => true, isLessonDone })
@@ -159,7 +181,8 @@ it('每門課上完的日期；沒排進課表或已經過了就沒有', () => {
   /* 錯過第一格之後，原本的日期就不準了；補上完又恢復 */
   const nextDay = new Date(2026, 5, 2, 9)
   expect(finishOf(p, 1, learning(), nextDay)).toBeNull()
-  expect(finishOf(p, 1, learning(doneUntil({ 1: 99 })), nextDay).getDate()).toBe(blockStart(p, last).getDate())
+  expect(finishOf(p, 1, learning(doneUntil({ 1: p.blocks[1].lessonNos.at(-1) })), nextDay).getDate()).toBe(blockStart(p, last).getDate())
+  expect(finishOf(p, 1, learning(doneUntil({ 1: 99 })), nextDay)).toBeNull()
 })
 
 it('上到一半的先排，其餘由基礎到實戰', () => {

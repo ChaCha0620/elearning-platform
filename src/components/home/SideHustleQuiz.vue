@@ -10,6 +10,7 @@ import { useDialog } from '../../composables/useDialog.js'
 import { quizQuestions as questions } from '../../data/careerQuiz.js'
 import { useProfileStore } from '../../stores/profile.js'
 import { isQuizComplete, prefsFromCareer, rankCareers } from '../../utils/careerQuiz.js'
+import { focusOn } from '../../utils/focus.js'
 
 const emit = defineEmits(['close'])
 const router = useRouter()
@@ -60,11 +61,11 @@ function select(value) {
   save()
 }
 
-/* 換題、換頁後從最上面開始看，螢幕報讀器也會接著念新的題目 */
+/* 換題、換頁後從最上面開始看，焦點放到新的標題，螢幕報讀器會接著念 */
 function toTop() {
   nextTick(() => {
     main.value?.scrollTo({ top: 0 })
-    setTimeout(() => document.getElementById('quiz-title')?.focus({ preventScroll: true }), 380)
+    setTimeout(() => focusOn(main.value?.querySelector('h2')), 380)
   })
 }
 function next() {

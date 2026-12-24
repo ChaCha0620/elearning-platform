@@ -10,7 +10,7 @@ import { useFit } from '../../composables/useFit.js'
 import { getLessons } from '../../data/curriculum.js'
 import { domains, getDomain } from '../../data/domains.js'
 import { useLearningStore } from '../../stores/learning.js'
-import { timeAgo } from '../../utils/format.js'
+import { duration, timeAgo } from '../../utils/format.js'
 import { getCoursesForGap, getEstimatedGain, getGapAdvice, getHelpfulCourses, getPathInProgress, getPathMastery, getTopGaps, skillLevels } from '../../utils/skillAnalysis.js'
 
 /* 分數一律由學習紀錄與自評算出，完成章節後會跟著變 */
@@ -136,7 +136,7 @@ onMounted(() => requestAnimationFrame(() => { animated.value = true }))
           <span class="min-w-0 flex-1">
             <span class="block text-[14px] font-bold leading-5 text-[#111] group-hover:text-[#2D5F97]">{{ c.title }}</span>
             <span class="mt-1.5 flex items-center gap-2 text-[12px] text-[#666]"><LevelTag :level="c.level" />{{ c.category }}</span>
-            <span class="mt-2 flex justify-between text-[12px] text-[#555]"><span>完成 {{ c.progress }}%</span><span class="text-[#666]">剩餘 {{ c.hoursLeft }} 小時</span></span>
+            <span class="mt-2 flex justify-between text-[12px] text-[#555]"><span>完成 {{ c.progress }}%</span><span class="text-[#666]">剩餘 {{ duration(c.hoursLeft) }}</span></span>
             <span class="mt-1 block h-1.5 overflow-hidden rounded-full bg-[#E5E7EB]"><span class="block h-full rounded-full bg-[#3672B5]" :style="{ width: c.progress + '%' }"></span></span>
             <span class="mt-2 inline-flex items-center rounded-md bg-[#EEF2F7] px-2 py-0.5 text-[12px] font-semibold text-[#2D5F97]"><i class="fa-solid fa-bolt mr-1 text-[10px]"></i>強化：{{ c.boost }}</span>
           </span>

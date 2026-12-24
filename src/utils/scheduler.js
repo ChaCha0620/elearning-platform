@@ -71,7 +71,7 @@ export function fillSlots(slots, courses) {
  */
 export function buildSchedule({ courses, availability, blocked = [], pins = [], span = 1, startDate, now }) {
   const packed = courses.map((c) => ({ id: c.id, packs: packLessons(c.lessons, span) }))
-  const kept = pins.filter((p) => packed.some((c) => c.id === p.courseId) && slotTime(startDate, p) >= now).map((p) => ({ ...p, span }))
+  const kept = pins.filter((p) => packed.some((c) => c.id === p.courseId && c.packs.length) && slotTime(startDate, p) >= now).map((p) => ({ ...p, span }))
   const closed = [...blocked, ...kept]
   const week = availability.flatMap((day, dayIdx) => Object.keys(day).map(Number).filter((h) => day[h]).map((startHour) => ({ dayIdx, startHour, span })))
   const slots = [...kept]

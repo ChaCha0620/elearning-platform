@@ -3,7 +3,7 @@ import { coursePathImpact, pathSkills } from '../src/data/skills.js'
 import { getCoursesForGap, getEstimatedGain, getGapAdvice, getPathDimensions, getPathMastery, getTopGaps, toStartingPoints } from '../src/utils/skillAnalysis.js'
 
 const enrolled = (id, progress, extra = {}) => ({
-  id, title: `課程${id}`, level: '基礎', progress, totalHours: 10, doneHours: progress / 10,
+  id, title: `課程${id}`, level: '基礎', progress, hoursLeft: 10 - progress / 10,
   status: progress === 0 ? 'not-started' : progress === 100 ? 'completed' : 'in-progress', ...extra
 })
 const framework = (list) => getPathDimensions('frontendDev', list).find((d) => d.key === 'framework')

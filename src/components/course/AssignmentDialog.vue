@@ -1,6 +1,6 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { useDialog } from '../../composables/useDialog.js'
 import { useToast } from '../../composables/useToast.js'
 import { getCourse } from '../../data/courses.js'
@@ -19,7 +19,6 @@ const props = defineProps({
 })
 const emit = defineEmits(['close'])
 const route = useRoute()
-const router = useRouter()
 const learning = useLearningStore()
 const { toast } = useToast()
 
@@ -81,11 +80,11 @@ function submit() {
   saveDraft(draftKey, '')
   emit('close')
   if (!hadCert && learning.certificate(props.courseId)) {
-    return toast('專案成果已繳交，證書核發了', { type: 'award', group: 'certificate', action: '查看證書', onAction: () => router.push({ name: 'certificate', params: { id: props.courseId } }) })
+    return toast('專案成果已繳交，證書核發了', { type: 'award', action: '查看證書', to: { name: 'certificate', params: { id: props.courseId } } })
   }
   const message = `${noun.value}已${isUpdate ? '更新' : '繳交'}`
   if (route.name === 'achievements') toast(message)
-  else toast(message, { action: '看我的作品', onAction: () => router.push({ name: 'achievements', query: { tab: 'works' } }) })
+  else toast(message, { action: '看我的作品', to: { name: 'achievements', query: { tab: 'works' } } })
 }
 
 function withdraw() {

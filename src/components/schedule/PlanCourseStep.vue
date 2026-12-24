@@ -1,4 +1,6 @@
 <script setup>
+import { duration } from '../../utils/format.js'
+
 defineProps({
   /** 還沒上完的已購課程，依建議的順序 */
   courses: { type: Array, required: true },
@@ -29,7 +31,7 @@ defineEmits(['toggle'])
           <span class="mt-1 block text-[12px] text-[#666]">{{ c.instructor }} · 已完成 {{ c.progress }}%</span>
           <span class="mt-1.5 flex items-center gap-2.5">
             <span class="h-1 flex-1 overflow-hidden rounded-sm bg-[#DDE2E9]"><span class="block h-full rounded-sm transition-all" :style="{ width: c.progress + '%', backgroundColor: c.color }"></span></span>
-            <span class="shrink-0 text-[12px] font-semibold text-[#444]">還剩 {{ c.hoursLeft }} 小時</span>
+            <span class="shrink-0 text-[12px] font-semibold text-[#444]">還剩 {{ duration(c.hoursLeft) }}</span>
           </span>
         </span>
       </label>

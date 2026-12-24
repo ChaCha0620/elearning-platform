@@ -35,7 +35,7 @@ watch([userId, () => rewards.unlockedNames.join()], async ([id], [prevId]) => {
   if (id !== prevId || !names.length) return
   await nextTick()
   toast(`解鎖成就：${names.join('、')}`, {
-    type: 'award', action: '查看獎勵', onAction: () => router.push({ name: 'achievements' })
+    type: 'award', action: '查看獎勵', to: { name: 'achievements' }
   })
 }, { immediate: true })
 

@@ -1,5 +1,8 @@
 export const money = (n) => 'NT$' + n.toLocaleString('en-US')
 
+/** 2.5 小時；不到一小時就說幾分鐘 */
+export const duration = (hours) => (hours < 1 ? `${Math.max(1, Math.round(hours * 60))} 分鐘` : `${Math.round(hours * 10) / 10} 小時`)
+
 export function formatDate(value) {
   const d = new Date(value)
   return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`

@@ -7,6 +7,7 @@ import { getCoursesForGap } from '../utils/skillAnalysis.js'
 import { useDirection } from './useDirection.js'
 import { useFinalStep } from './useFinalStep.js'
 import { useFit } from './useFit.js'
+import { useUpNext } from './useUpNext.js'
 
 const link = (name, id, label) => ({ label, to: { name, params: { id } } })
 
@@ -17,6 +18,7 @@ export function useNextStep() {
   const { decided, path, domain } = useDirection()
   const { user, rank } = useFit()
   const { finalStep } = useFinalStep()
+  const upNext = useUpNext()
 
   const watchLesson = (course, no, label) => ({ label, to: { name: 'coursePlayer', params: { id: course.id }, query: { lesson: no } } })
 
@@ -40,7 +42,7 @@ export function useNextStep() {
 
     const agenda = getAgenda(schedule.plan, learning)
     const session = agenda.isToday && agenda.items.find((i) => !i.done)
-    const current = session ? learning.enrolledCourse(session.courseId) : learning.recentCourse
+    const current = session ? learning.enrolledCourse(session.courseId) : upNext.value
     if (current) {
       const lesson = learning.nextLesson(current.id)
       const kicker = session ? `今天 ${session.timeRange}`

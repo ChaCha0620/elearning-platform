@@ -1,5 +1,7 @@
-import { emptyWeek, makePlan, planCourses } from '../utils/coursePlan.js'
+import { emptyWeek, labelBlock, makePlan, planCourses } from '../utils/coursePlan.js'
+import { packLessons } from '../utils/scheduler.js'
 import { mondayOf } from '../utils/week.js'
+import { getLessons } from './curriculum.js'
 
 /**
  * 示範帳號的初始學習紀錄，只在瀏覽器還沒有任何紀錄時使用一次。
@@ -92,5 +94,12 @@ export function createDemoPlan(now = new Date()) {
   const availability = emptyWeek()
   for (const [d, hours] of Object.entries(demoHours)) for (const h of hours) availability[d][h] = true
   const settings = { startDate: mondayOf(now), span: 1, courseIds: [...demoPlanCourses], availability, blocked: [] }
-  return makePlan({ ...settings, blocks: planCourses({ ...settings, isDone, now }).blocks }, { isDone, now })
+
+  /* 這週前幾天的時段都照著上完了：把最近上完的章節由後往前填回去 */
+  const past = Object.entries(demoHours).filter(([d]) => d < (now.getDay() + 6) % 7)
+    .flatMap(([d, hours]) => hours.map((startHour) => ({ weekOffset: 0, dayIdx: Number(d), startHour, span: 1 })))
+  const packs = [5, 12].flatMap((courseId) => packLessons(getLessons(courseId).filter((l) => isDone(courseId, l.no))).map((pack) => ({ courseId, ...pack })))
+  const finished = past.map((slot, i) => labelBlock({ ...packs.at(i - past.length), ...slot }))
+
+  return makePlan({ ...settings, blocks: [...finished, ...planCourses({ ...settings, isDone, now }).blocks] }, { isDone, now })
 }

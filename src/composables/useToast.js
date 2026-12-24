@@ -13,13 +13,13 @@ function dismissGroup(group) {
 }
 
 /**
- * toast('已儲存')；要能復原時：toast('已刪除', { action: '復原', onAction })
+ * toast('已儲存')；要能復原時：toast('已刪除', { action: '復原', onAction })；要帶去別頁時用 to，到了那一頁就收起來
  * 同一個 group 只留最新一則
  */
-function toast(message, { type = 'success', action = '', onAction = null, group = '', duration = action ? 6000 : 2600 } = {}) {
+function toast(message, { type = 'success', action = '', onAction = null, to = null, group = '', duration = action ? 6000 : 2600 } = {}) {
   const id = nextId++
   if (group) dismissGroup(group)
-  toasts.value = [...toasts.value.slice(-2), { id, message, type, action, onAction, group }]
+  toasts.value = [...toasts.value.slice(-2), { id, message, type, action, onAction, to, group }]
   setTimeout(() => dismiss(id), duration)
 }
 

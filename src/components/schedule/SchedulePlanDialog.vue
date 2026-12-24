@@ -33,7 +33,7 @@ const saved = props.plan && settingsOf(props.plan, now)
 
 /* 可排的課程＝已購買而且還沒上完的課程：上到一半的排前面，其餘由基礎到實戰 */
 const courses = withColors(studyOrder(learning.enrolledCourses).map((c) => ({
-  ...c, hoursLeft: Math.round((c.totalHours - c.doneHours) * 10) / 10, color: props.plan?.courses.find((x) => x.id === c.id)?.color
+  ...c, color: props.plan?.courses.find((x) => x.id === c.id)?.color
 })))
 const byId = new Map(courses.map((c) => [c.id, c]))
 /* 剛買的排在最前面，不用往下捲就看得到已經勾好 */

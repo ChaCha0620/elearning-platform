@@ -5,19 +5,17 @@ import FavoriteButton from '../components/common/FavoriteButton.vue'
 import LevelTag from '../components/common/LevelTag.vue'
 import { useAddCourse } from '../composables/useAddCourse.js'
 import { useFinalStep } from '../composables/useFinalStep.js'
+import { useOutlook } from '../composables/useOutlook.js'
 import { getCourse } from '../data/courses.js'
 import { useLearningStore } from '../stores/learning.js'
 import { useProfileStore } from '../stores/profile.js'
-import { useScheduleStore } from '../stores/schedule.js'
-import { finishOf } from '../utils/agenda.js'
-import { weeksFor } from '../utils/fit.js'
 
 const router = useRouter()
 const learning = useLearningStore()
 const profile = useProfileStore()
-const schedule = useScheduleStore()
 const { toggle, isInCart, isOwned } = useAddCourse()
 const { finalStep } = useFinalStep()
+const outlook = useOutlook()
 
 const statusText = { 'in-progress': '進行中', 'not-started': '尚未開始', completed: '已完成' }
 const statusStyle = {
@@ -43,17 +41,6 @@ const sorters = {
 const courses = computed(() =>
   learning.enrolledCourses.filter((c) => tab.value === 'all' || c.status === tab.value).sort(sorters[sort.value]))
 const favorites = computed(() => profile.favorites.map(getCourse).filter(Boolean))
-
-/* 還剩多少、什麼時候會上完：看得到終點，才不會只看到一大串還沒上的章節 */
-function outlook(c) {
-  const left = Math.max(0.1, Math.round((c.totalHours - c.doneHours) * 10) / 10)
-  const at = finishOf(schedule.plan, c.id, learning)
-  if (at) return { left, note: `照課表 ${at.getMonth() + 1}/${at.getDate()} 上完` }
-  if (!schedule.plan) return { left, note: `每週 ${profile.weeklyGoal} 小時，約 ${weeksFor(left, profile.weeklyGoal)} 週` }
-  /* 排過但錯過了，就到課表頁一鍵重排；還沒排的直接帶著這門課去排 */
-  const planned = schedule.plan.savedSelectedCourseIds.includes(c.id)
-  return { left, link: planned ? '課表要重新排' : '排進課表', query: planned ? {} : { plan: c.id } }
-}
 
 const start = (course) => router.push({ name: 'coursePlayer', params: { id: course.id } })
 </script>
@@ -99,7 +86,7 @@ const start = (course) => router.push({ name: 'coursePlayer', params: { id: cour
               <div class="h-full rounded-full transition-all duration-500" :class="course.status === 'completed' ? 'bg-[#1A5C3A]' : 'bg-[#3672B5]'" :style="{ width: course.progress + '%' }"></div>
             </div>
             <p v-if="course.status !== 'completed'" class="mt-2 text-[12px] leading-[18px] text-[#555]">
-              還剩 {{ outlook(course).left }} 小時・<router-link v-if="outlook(course).link" :to="{ name: 'schedule', query: outlook(course).query }" class="relative -my-2 py-2 font-semibold text-[#3672B5] hover:underline">{{ outlook(course).link }}</router-link><template v-else>{{ outlook(course).note }}</template>
+              還剩 {{ outlook(course).left }}・<router-link v-if="outlook(course).link" :to="outlook(course).to" class="relative -my-2 py-2 font-semibold text-[#3672B5] hover:underline">{{ outlook(course).link }}</router-link><template v-else>{{ outlook(course).note }}</template>
             </p>
           </div>
           <div class="relative mt-auto flex gap-2 [&>*]:flex [&>*]:min-h-10 [&>*]:flex-1 [&>*]:items-center [&>*]:justify-center [&>*]:gap-1.5 [&>*]:rounded-lg [&>*]:text-[14px] [&>*]:font-medium [&>*]:transition-colors">

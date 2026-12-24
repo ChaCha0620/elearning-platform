@@ -1,27 +1,24 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import LevelTag from '../common/LevelTag.vue'
 import { useCart } from '../../composables/useCart.js'
 import { useDiagnosis } from '../../composables/useDiagnosis.js'
 import { useFit } from '../../composables/useFit.js'
-import { useToast } from '../../composables/useToast.js'
 import { courses, levels } from '../../data/courses.js'
 import { getDomain } from '../../data/domains.js'
 import { useProfileStore } from '../../stores/profile.js'
 import { inOrder, levelIn, suggestModules, userLevels, weeksFor } from '../../utils/fit.js'
+import { focusOn } from '../../utils/focus.js'
 import { money } from '../../utils/format.js'
 import { calculateTotals, nextTier, tierOf } from '../../utils/pricing.js'
 
 const props = defineProps({ career: { type: Object, required: true } })
 const emit = defineEmits(['back', 'restart', 'close'])
 
-const router = useRouter()
 const profile = useProfileStore()
 const { addToCart, isInCart, isOwned } = useCart()
 const { user, fit, prereqs } = useFit()
 const { openLevelTest } = useDiagnosis()
-const { toast } = useToast()
 
 const domain = computed(() => getDomain(props.career.key))
 const level = computed(() => levelIn(profile.prefs, props.career.key) ?? 0)
@@ -65,9 +62,12 @@ const tier = computed(() => tierOf(plan.value.length))
 const next = computed(() => nextTier(plan.value.length))
 const waiting = computed(() => plan.value.filter((c) => !isInCart(c.id)))
 
-function addAll() {
+/* 按鈕會換成「已加入購物車・去結帳」，焦點接到去結帳 */
+const buy = ref(null)
+async function addAll() {
   waiting.value.forEach((c) => addToCart(c.id))
-  toast('整組課程已加入購物車', { action: '去結帳', onAction: () => router.push({ name: 'checkout' }) })
+  await nextTick()
+  focusOn(buy.value?.querySelector('a'))
 }
 
 const grown = ref(false)
@@ -231,7 +231,7 @@ onMounted(() => setTimeout(() => { grown.value = true }, 400))
               <p class="mt-1 text-[24px] font-black text-[#1B3A5C]">{{ money(totals.total) }}</p>
               <p class="mt-1 text-[12px] text-[#666]">{{ plan.length }} 門共 {{ totalHours }} 小時<template v-if="next">，再選 {{ next.count - plan.length }} 門全部打 {{ next.label }}</template></p>
             </div>
-            <div class="flex flex-wrap items-center gap-3 max-sm:w-full">
+            <div ref="buy" role="status" class="flex flex-wrap items-center gap-3 max-sm:w-full">
               <span v-if="plan.length && !waiting.length" class="flex min-h-12 items-center gap-2 rounded-xl bg-[#D4EFE1] px-5 text-[14px] font-bold text-[#1A5C3A]"><i class="fa-solid fa-check"></i> 已加入購物車</span>
               <button v-else type="button" :disabled="!plan.length" @click="addAll"
                 class="flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-[14px] font-bold transition-all duration-300 max-sm:w-full"

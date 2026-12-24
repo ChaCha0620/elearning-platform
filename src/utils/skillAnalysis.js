@@ -2,6 +2,7 @@
 import { courses } from '../data/courses.js'
 import { coursePathImpact, pathSkills, pathTargets } from '../data/skills.js'
 import { baseScore, gapGains, rankByFit } from './fit.js'
+import { duration } from './format.js'
 
 const impactOf = (courseId, path) => coursePathImpact[courseId]?.[path] || {}
 
@@ -58,8 +59,6 @@ export function getTopGaps(dimensions) {
   return dimensions.filter((d) => d.gap > 0).sort((a, b) => b.gap - a.gap).slice(0, 3)
 }
 
-const remainHours = (c) => Math.round((c.totalHours - c.doneHours) * 10) / 10
-
 /** 完成剩餘進度後，該能力預估還會增加的分數；base 是自評的起點分數 */
 export function getEstimatedGain(course, path, skillKey, base = 0) {
   return Math.round(((impactOf(course.id, path)[skillKey] || 0) * (100 - course.progress) * (100 - base)) / 10000)
@@ -70,7 +69,7 @@ export function getPathInProgress(path, enrolled) {
   return enrolled.filter((c) => c.status === 'in-progress').flatMap((c) => {
     const impact = impactOf(c.id, path)
     const top = pathSkills[path].dimensions.reduce((a, b) => ((impact[b.key] || 0) > (impact[a.key] || 0) ? b : a))
-    return impact[top.key] >= 5 ? [{ ...c, hoursLeft: remainHours(c), boost: top.label }] : []
+    return impact[top.key] >= 5 ? [{ ...c, boost: top.label }] : []
   })
 }
 
@@ -124,7 +123,7 @@ export function getGapAdvice(path, dimension, enrolled) {
     const gain = getEstimatedGain(c, path, subSkillKey, base)
     if (gain > 0) {
       potentialGain += gain
-      gainDetails.push({ title: c.title, gain, remainHours: remainHours(c) })
+      gainDetails.push({ title: c.title, gain, left: duration(c.hoursLeft) })
     }
   })
 
@@ -137,13 +136,13 @@ export function getGapAdvice(path, dimension, enrolled) {
   }
 
   if (inProgress.length > 0 && completedBasics.length === 0) {
-    const detail = gainDetails.map((d) => `「${d.title}」完成後預估 +${d.gain} 分（剩餘 ${d.remainHours} 小時）`).join('；')
+    const detail = gainDetails.map((d) => `「${d.title}」完成後預估 +${d.gain} 分（剩餘 ${d.left}）`).join('；')
     return `目前缺口 ${gap} 分。${detail}。建議先完成進行中的課程，打好根基再進入進階內容。`
   }
 
   if (completedBasics.length > 0 && completedAdvanced.length === 0) {
     if (inProgress.length > 0) {
-      const detail = gainDetails.map((d) => `「${d.title}」→ 預估 +${d.gain} 分（剩 ${d.remainHours} 小時）`).join('；')
+      const detail = gainDetails.map((d) => `「${d.title}」→ 預估 +${d.gain} 分（剩 ${d.left}）`).join('；')
       const afterGain = Math.min(current + potentialGain, 100)
       const remainGap = Math.max(target - afterGain, 0)
       return `你已完成 ${completedBasics.length} 門基礎課程。${detail}。完成後預估可達 ${afterGain} 分${remainGap > 0 ? `，仍差 ${remainGap} 分須透過進階課程補足` : '，即可達標'}。`
@@ -162,7 +161,7 @@ export function getGapAdvice(path, dimension, enrolled) {
   }
 
   if (inProgress.length > 0) {
-    const detail = gainDetails.map((d) => `「${d.title}」→ +${d.gain} 分（剩 ${d.remainHours} 小時）`).join('；')
+    const detail = gainDetails.map((d) => `「${d.title}」→ +${d.gain} 分（剩 ${d.left}）`).join('；')
     const afterGain = Math.min(current + potentialGain, 100)
     return `目前 ${current} 分，缺口 ${gap} 分。${detail}。全數完成後預估可達 ${afterGain} 分。`
   }
