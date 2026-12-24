@@ -21,6 +21,11 @@ const { isLoggedIn } = useAuth()
 const { cartCount } = useCart()
 const { openLogin } = useLogin()
 
+/* 在首頁登入：先看到自己的課表；在其他頁登入就留在原地，不打斷正在看的東西 */
+function login() {
+  openLogin({ onSuccess: router.currentRoute.value.name === 'home' ? () => router.push({ name: 'schedule' }) : null })
+}
+
 function handleSearch(value) {
   if (!value.trim()) return
   if (router.currentRoute.value.name === 'search') emit('search', value)
@@ -50,7 +55,7 @@ function handleSearch(value) {
         <slot name="links">
           <router-link :to="{ name: 'search' }"
             class="hidden text-sm font-medium tracking-[0.14px] text-[#555] transition-colors duration-200 hover:text-[#1B3A5C] md:inline">探索課程</router-link>
-          <router-link v-if="isLoggedIn" :to="{ name: 'overview' }"
+          <router-link v-if="isLoggedIn" :to="{ name: 'schedule' }"
             class="hidden text-sm font-medium tracking-[0.14px] text-[#555] transition-colors duration-200 hover:text-[#1B3A5C] lg:inline">學習中心</router-link>
         </slot>
 
@@ -61,8 +66,8 @@ function handleSearch(value) {
             class="absolute -right-0.5 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#C93A2B] px-1 text-[11px] font-bold leading-none text-white shadow-sm">{{ cartCount }}</span>
         </router-link>
 
-        <BaseButton v-if="!isLoggedIn" class="max-md:!hidden" label="登入 / 註冊" @click="openLogin()" />
-        <HeaderMenu />
+        <BaseButton v-if="!isLoggedIn" class="max-md:!hidden" label="登入 / 註冊" @click="login" />
+        <HeaderMenu @login="login" />
       </nav>
     </div>
   </header>

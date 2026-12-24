@@ -1,12 +1,15 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import LevelTag from '../../components/common/LevelTag.vue'
+import StudyHeatmap from '../../components/common/StudyHeatmap.vue'
 import SkillRadar from '../../components/skill/SkillRadar.vue'
 import SkillRater from '../../components/skill/SkillRater.vue'
 import { useDirection } from '../../composables/useDirection.js'
 import { useFit } from '../../composables/useFit.js'
+import { getLessons } from '../../data/curriculum.js'
 import { domains, getDomain } from '../../data/domains.js'
 import { useLearningStore } from '../../stores/learning.js'
+import { timeAgo } from '../../utils/format.js'
 import { getCoursesForGap, getEstimatedGain, getGapAdvice, getHelpfulCourses, getPathInProgress, getPathMastery, getTopGaps, skillLevels } from '../../utils/skillAnalysis.js'
 
 /* 分數一律由學習紀錄與自評算出，完成章節後會跟著變 */
@@ -35,6 +38,12 @@ const levelStyle = { 入門: 'bg-slate-100 text-slate-600', 初學: 'bg-purple-5
 const levelGuide = skillLevels.map((l, i) => ({ label: l.label, range: i ? `${l.min}–${skillLevels[i - 1].min - 1}` : `${l.min}+` })).reverse()
 const statusOf = (d) => (d.current >= d.target ? '已達標' : d.pct >= 70 ? '接近目標，再加把勁' : d.pct >= 40 ? '持續學習中' : '建議開始探索此領域')
 const pctStyle = (pct) => (pct >= 80 ? 'bg-emerald-50 text-emerald-700' : pct >= 50 ? 'bg-blue-50 text-blue-700' : 'bg-[#FFF1E0] text-[#92500A]')
+
+/* 學習歷程：每天上了幾章，以及最近完成的章節 */
+const history = computed(() => enrolled.value
+  .flatMap((c) => Object.entries(learning.completions[c.id] || {}).map(([no, at]) => ({ course: c, no: Number(no), at })))
+  .sort((a, b) => b.at.localeCompare(a.at)).slice(0, 5)
+  .map((h) => ({ ...h, lesson: getLessons(h.course.id).find((l) => l.no === h.no) })).filter((h) => h.lesson))
 
 /* 進場後才把進度條拉到目標寬度，產生動畫 */
 const animated = ref(false)
@@ -171,6 +180,27 @@ onMounted(() => requestAnimationFrame(() => { animated.value = true }))
             </router-link>
           </div>
         </article>
+      </div>
+    </section>
+
+    <section v-if="history.length" class="panel">
+      <h2 class="text-[18px] font-bold text-[#111]">學習歷程</h2>
+      <p class="mt-1 text-[14px] text-[#666]">本月完成 <b class="text-[#111]">{{ learning.completedThisMonth }}</b> 章，最長連續 <b class="text-[#111]">{{ learning.longestStreak }}</b> 天。</p>
+      <div class="mt-5 grid gap-x-10 gap-y-6 xl:grid-cols-[minmax(0,420px)_1fr]">
+        <div>
+          <h3 class="mb-2 text-[13px] font-bold text-[#444]">每天完成的章節</h3>
+          <StudyHeatmap :counts="learning.dailyCounts" />
+        </div>
+        <div>
+          <h3 class="mb-2 text-[13px] font-bold text-[#444]">最近完成</h3>
+          <ol class="border-l-2 border-[#E4E6EA]">
+            <li v-for="h in history" :key="`${h.course.id}-${h.no}`" class="relative pb-3.5 pl-5 last:pb-0">
+              <span class="absolute -left-[6px] top-[5px] size-2.5 rounded-full border-2 border-white bg-[#1A5C3A]"></span>
+              <p class="text-[13px] font-semibold leading-5 text-[#222]">{{ h.lesson.label }} {{ h.lesson.title }}</p>
+              <p class="text-[12px] text-[#666]">{{ h.course.title }} · {{ timeAgo(h.at) }}</p>
+            </li>
+          </ol>
+        </div>
       </div>
     </section>
   </div>

@@ -19,7 +19,7 @@ const topic = computed(() => topicOf(props.course))
     <dl class="mt-4 space-y-4 text-[14px] leading-[21px]">
       <div class="flex gap-3">
         <dt class="grid size-9 shrink-0 place-items-center rounded-lg bg-[#EEF2F7] text-[13px] text-[#1B3A5C]"><i class="fa-regular fa-clock" aria-hidden="true"></i><span class="sr-only">時間</span></dt>
-        <dd class="text-[#333]"><b class="font-bold text-[#111]">每週 {{ hours }} 小時，約 {{ weeksFor(course.hours, hours) }} 週</b><span class="block text-[13px] text-[#666]">共 {{ course.hours }} 小時、{{ course.lessonCount }} 章 · <button type="button" class="-my-2 py-2 font-semibold text-[#3672B5] hover:underline" @click="openPrefs()">改我的時間</button></span></dd>
+        <dd class="text-[#333]"><b class="font-bold text-[#111]">每週 {{ hours }} 小時，約 {{ weeksFor(course.hours, hours) }} 週</b><span class="block text-[13px] text-[#666]">{{ course.lessonCount }} 章，每章約 {{ course.lessonMinutes }} 分鐘 · <button type="button" class="-my-2 py-2 font-semibold text-[#3672B5] hover:underline" @click="openPrefs()">改我的時間</button></span></dd>
       </div>
       <div class="flex gap-3">
         <dt class="grid size-9 shrink-0 place-items-center rounded-lg bg-[#EEF2F7] text-[13px] text-[#1B3A5C]"><i class="fa-solid fa-hammer" aria-hidden="true"></i><span class="sr-only">上課方式</span></dt>

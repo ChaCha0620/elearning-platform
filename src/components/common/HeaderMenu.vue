@@ -4,15 +4,14 @@ import { useRouter } from 'vue-router'
 import BaseButton from './BaseButton.vue'
 import UserAvatar from './UserAvatar.vue'
 import { useAuth } from '../../composables/useAuth.js'
-import { useLogin } from '../../composables/useLogin.js'
 import { useToast } from '../../composables/useToast.js'
 import { dashboardNav } from '../../data/dashboardNav.js'
 import { useLearningStore } from '../../stores/learning.js'
 
 /* 登入後是頭像選單；手機沒有位置放連結，未登入也用同一個選單收起來 */
+const emit = defineEmits(['login'])
 const router = useRouter()
 const { isLoggedIn, userName, logout } = useAuth()
-const { openLogin } = useLogin()
 const { toast } = useToast()
 const learning = useLearningStore()
 const open = ref(false)
@@ -25,7 +24,7 @@ const itemClass = 'flex items-center gap-2 rounded-[10px] px-[14px] py-[11px] te
 
 function login() {
   open.value = false
-  openLogin()
+  emit('login')
 }
 
 function handleLogout() {

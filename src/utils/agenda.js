@@ -1,11 +1,8 @@
-/** 課表相關的純函式：今日待辦、匯出行事曆 */
-import { addDays, parseDateKey, toDateKey } from './week.js'
+/** 課表相關的純函式：今日待辦、上完的日期、匯出行事曆 */
+import { parseDateKey, slotTime, toDateKey } from './week.js'
 
-export function blockStart(plan, block) {
-  const at = addDays(parseDateKey(plan.startDate), block.weekOffset * 7 + block.dayIdx)
-  at.setHours(block.startHour)
-  return at
-}
+export const blockStart = (plan, block) => slotTime(parseDateKey(plan.startDate), block)
+export const blockEnd = (plan, block) => new Date(blockStart(plan, block).getTime() + block.span * 3600000)
 
 const isDone = (block, learning) => block.lessonNos.every((no) => learning.isLessonDone(block.courseId, no))
 
@@ -15,11 +12,15 @@ export const blockLesson = (block, learning) =>
 
 /** 時間已過、章節卻還沒完成的時段 */
 export function getMissed(plan, learning, now = new Date()) {
-  return (plan?.blocks || []).filter((b) => {
-    const end = blockStart(plan, b)
-    end.setHours(b.startHour + b.span)
-    return end < now && learning.isOwned(b.courseId) && !isDone(b, learning)
-  })
+  return (plan?.blocks || []).filter((b) => blockEnd(plan, b) < now && learning.isOwned(b.courseId) && !isDone(b, learning))
+}
+
+/** 某門課照課表會在哪一天上完；沒排進課表，或有錯過的時段（排定的日期已經不準）就回傳 null */
+export function finishOf(plan, courseId, learning, now = new Date()) {
+  const blocks = (plan?.blocks || []).filter((b) => b.courseId === courseId)
+  if (getMissed({ ...plan, blocks }, learning, now).length) return null
+  const last = Math.max(...blocks.map((b) => blockEnd(plan, b)))
+  return last > now ? new Date(last) : null
 }
 
 /** 今天的時段；今天沒有排課時，回傳接下來最近的 3 個未完成時段 */
@@ -49,10 +50,9 @@ export function toICS(plan, now = new Date()) {
   const stamp = now.toISOString().replace(/[-:]|\.\d+/g, '')
   const events = plan.blocks.map((b) => {
     const start = blockStart(plan, b)
-    const end = new Date(start.getTime() + b.span * 3600000)
     return [
       'BEGIN:VEVENT', `UID:${icsTime(start)}-${b.courseId}@xueyidian`, `DTSTAMP:${stamp}`,
-      `DTSTART:${icsTime(start)}`, `DTEND:${icsTime(end)}`,
+      `DTSTART:${icsTime(start)}`, `DTEND:${icsTime(blockEnd(plan, b))}`,
       `SUMMARY:${icsText(plan.courses.find((c) => c.id === b.courseId)?.title || b.title)}`,
       `DESCRIPTION:${icsText(b.chapter)}`, 'END:VEVENT'
     ].join('\r\n')

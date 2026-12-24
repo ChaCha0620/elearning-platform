@@ -88,14 +88,20 @@ describe('cart', () => {
   })
 })
 
-it('沒有起始日的舊課表仍從原本的日期算起', () => {
-  const schedule = useScheduleStore()
-  expect(schedule.currentPlan).toBeNull()
-  /* 每一版存下來的課表都有 courses，但早期的沒有顏色 */
-  const old = { blocks: [], courses: [{ id: 3, title: 'A' }, { id: 5, title: 'B' }] }
-  schedule.savePlan(old)
-  expect(schedule.currentPlan.startDate).toBe('2026-03-30')
-  expect(new Set(schedule.currentPlan.courses.map((c) => c.color)).size).toBe(2)
-  schedule.savePlan({ ...old, startDate: '2026-12-21' })
-  expect(schedule.currentPlan.startDate).toBe('2026-12-21')
+it('舊版存下來的課表：補上起始日、每格長度、顏色與優先順序', () => {
+  const saved = {
+    courses: [{ id: 3, title: 'A' }, { id: 5, title: 'B' }], blocks: [],
+    savedTimeSlots: [{ 19: true }], savedSelectedCourseIds: [3, 5], savedCourseWeights: { 3: 2, 5: 1 },
+    savedBlockedSlots: [{ dayIdx: 0, hour: 19, weekOffset: 1 }]
+  }
+  const open = (plan) => {
+    localStorage.setItem('xueyidian:schedule:guest', JSON.stringify({ plan }))
+    openPage()
+    return useScheduleStore().plan
+  }
+  const plan = open(saved)
+  expect(plan).toMatchObject({ startDate: '2026-03-30', span: 1, savedSelectedCourseIds: [5, 3], savedBlockedSlots: [{ dayIdx: 0, startHour: 19, weekOffset: 1 }] })
+  expect(new Set(plan.courses.map((c) => c.color)).size).toBe(2)
+  expect(open({ ...plan, startDate: '2026-12-21', span: 0.5 })).toEqual({ ...plan, startDate: '2026-12-21', span: 0.5 })
+  expect(open(null)).toBeNull()
 })

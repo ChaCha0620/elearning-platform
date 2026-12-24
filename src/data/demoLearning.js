@@ -1,6 +1,5 @@
-import { getCourse } from './courses.js'
-import { emptyWeek, planCourses } from '../utils/coursePlan.js'
-import { mondayOf, toDateKey } from '../utils/week.js'
+import { emptyWeek, makePlan, planCourses } from '../utils/coursePlan.js'
+import { mondayOf } from '../utils/week.js'
 
 /**
  * 示範帳號的初始學習紀錄，只在瀏覽器還沒有任何紀錄時使用一次。
@@ -73,22 +72,15 @@ export function createDemoNotes(now = new Date()) {
   }))
 }
 
-/* 每週二、四晚上與週六上午有空，共 5 小時；先上正在學的三門課 */
+/* 每週二、四晚上與週六上午有空，共 5 小時；先上完快結束的基礎課，再上兩門進階 */
 const demoHours = { 1: [19, 20], 3: [19, 20], 5: [10] }
-const demoPlanCourses = [15, 5, 12]
+const demoPlanCourses = [12, 5, 15]
 
 export function createDemoPlan(now = new Date()) {
   const { completions } = createDemoLearning(now)
+  const isDone = (id, no) => Boolean(completions[id]?.[no])
   const availability = emptyWeek()
   for (const [d, hours] of Object.entries(demoHours)) for (const h of hours) availability[d][h] = true
-  const startDate = mondayOf(now)
-  return {
-    startDate: toDateKey(startDate),
-    weeklyHours: Object.values(demoHours).flat().length,
-    courses: demoPlanCourses.map((id) => ({ id, title: getCourse(id).title })),
-    blocks: planCourses({ courseIds: demoPlanCourses, isDone: (id, no) => Boolean(completions[id]?.[no]), availability, startDate, now }).blocks,
-    savedTimeSlots: availability,
-    savedSelectedCourseIds: [...demoPlanCourses],
-    savedBlockedSlots: []
-  }
+  const settings = { startDate: mondayOf(now), span: 1, courseIds: [...demoPlanCourses], availability, blocked: [] }
+  return makePlan({ ...settings, blocks: planCourses({ ...settings, isDone, now }).blocks }, { isDone, now })
 }

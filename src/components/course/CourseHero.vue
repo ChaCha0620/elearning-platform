@@ -51,7 +51,7 @@ onBeforeUnmount(() => observer?.disconnect())
         </div>
 
         <h1 class="text-balance text-[26px] font-black leading-[1.25] tracking-[-0.98px] text-white md:text-[28px]">{{ course.title }}</h1>
-        <p class="text-[13px] text-white/75">講師：{{ course.instructor }} · 共 {{ course.lessonCount }} 章 · 約 {{ course.hours }} 小時</p>
+        <p class="text-[13px] text-white/75">講師：{{ course.instructor }} · 約 {{ course.hours }} 小時 · {{ course.lessonCount }} 章，每章約 {{ course.lessonMinutes }} 分鐘</p>
 
         <template v-if="!enrolled">
           <p class="max-w-[620px] text-[14px] leading-[23px] text-white/80">{{ course.description }}</p>

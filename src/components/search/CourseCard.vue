@@ -90,11 +90,12 @@ const frameworkClass = computed(() => frameworkStyles[props.course.framework] ||
       <p v-if="reason" class="mt-2.5 rounded-md px-2.5 py-1.5 text-[12px] leading-[17px]"
         :class="reason.ok ? 'bg-[#EEF2F7] text-[#1B3A5C]' : 'bg-[#FFF9EC] text-[#7A5008]'">{{ reason.ok ? '✓' : '!' }} {{ reason.text }}</p>
 
-      <!-- 選課前最想知道的三件事，固定放在同一個位置方便比較 -->
+      <!-- 選課前最想知道的四件事，固定放在同一個位置方便比較 -->
       <dl class="mt-3 space-y-1 border-t border-[#F0F2F5] pt-3 text-[12px] leading-[18px]">
         <div class="flex gap-2"><dt class="shrink-0 text-[#6E6E6E]">適合</dt><dd class="text-[#333]">{{ course.suits[0] }}</dd></div>
         <div class="flex gap-2"><dt class="shrink-0 text-[#6E6E6E]">先修</dt><dd :class="prereq.warn ? 'font-medium text-[#8A5A00]' : 'text-[#333]'">{{ prereq.text }}</dd></div>
-        <div class="flex gap-2"><dt class="shrink-0 text-[#6E6E6E]">講師</dt><dd class="text-[#333]">{{ course.instructor }} · {{ course.meta }}</dd></div>
+        <div class="flex gap-2"><dt class="shrink-0 text-[#6E6E6E]">講師</dt><dd class="text-[#333]">{{ course.instructor }}</dd></div>
+        <div class="flex gap-2"><dt class="shrink-0 text-[#6E6E6E]">時間</dt><dd class="text-[#333]">{{ course.hours }} 小時，每章約 {{ course.lessonMinutes }} 分鐘</dd></div>
       </dl>
 
       <div class="mt-auto pt-3">

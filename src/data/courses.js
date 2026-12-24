@@ -45,7 +45,8 @@ export const courses = Object.entries(catalog).flatMap(([category, list]) =>
     category,
     categoryLabel: category.replace(/\s*\(.*\)$/, ''),
     provider: '學易點 官方',
-    meta: `${c.hours} 小時 · ${c.lessonCount} 單元`,
+    /** 平均一章幾分鐘：決定能不能用零碎時間學 */
+    lessonMinutes: Math.round((c.hours * 60) / c.lessonCount),
     price: formatPrice(c.priceValue),
     image: `https://images.unsplash.com/photo-${photo}?w=640&h=320&fit=crop&auto=format&q=80`
   }))

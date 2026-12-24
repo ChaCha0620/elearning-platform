@@ -83,8 +83,8 @@ function openAssignment(index) {
     <CourseNotFound v-if="!course" class="flex-1" />
 
     <main v-else :key="course.id" class="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-14 pt-5 md:px-10 lg:px-16">
-      <router-link :to="{ name: enrolled ? 'overview' : 'search' }" class="inline-flex min-h-9 items-center gap-[7px] text-[13px] font-medium text-[#555] transition-colors duration-200 hover:text-[#111]">
-        <i class="fa-solid fa-chevron-left text-[12px]"></i>{{ enrolled ? '返回學習總覽' : '返回探索課程' }}
+      <router-link :to="{ name: enrolled ? 'schedule' : 'search' }" class="inline-flex min-h-9 items-center gap-[7px] text-[13px] font-medium text-[#555] transition-colors duration-200 hover:text-[#111]">
+        <i class="fa-solid fa-chevron-left text-[12px]"></i>{{ enrolled ? '返回我的課表' : '返回探索課程' }}
       </router-link>
       <nav aria-label="所在位置" class="flex flex-wrap items-center gap-x-[6px] text-[13px]">
         <router-link v-if="enrolled" :to="{ name: 'myCourses' }" class="-my-2 py-2 text-[#555] hover:underline">已購課程</router-link>

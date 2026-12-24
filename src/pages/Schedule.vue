@@ -2,27 +2,33 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ConfirmDialog from '../components/common/ConfirmDialog.vue'
+import BlockDialog from '../components/schedule/BlockDialog.vue'
+import NextStepBar from '../components/schedule/NextStepBar.vue'
 import ScheduleCalendar from '../components/schedule/ScheduleCalendar.vue'
 import ScheduleHero from '../components/schedule/ScheduleHero.vue'
 import SchedulePlanDialog from '../components/schedule/SchedulePlanDialog.vue'
+import StarterSteps from '../components/schedule/StarterSteps.vue'
 import { useToast } from '../composables/useToast.js'
 import { useLearningStore } from '../stores/learning.js'
 import { useProfileStore } from '../stores/profile.js'
 import { useScheduleStore } from '../stores/schedule.js'
-import { blockLesson, blockStart, getMissed, toICS } from '../utils/agenda.js'
-import { HOURS, WEEKDAYS } from '../utils/coursePlan.js'
+import { blockLesson, blockStart, finishOf, getMissed, toICS } from '../utils/agenda.js'
+import { WEEKDAYS, clock, replan } from '../utils/coursePlan.js'
 import { downloadFile } from '../utils/format.js'
+import { checkMove, moveBlock, postponeBlock, sameSlot } from '../utils/planEdit.js'
 import { addDays, isoWeek, mondayOf, parseDateKey, toDateKey, weeksBetween } from '../utils/week.js'
 
+/* 登入後的第一頁：這週有哪些課、下一步是什麼，並可以直接微調時段 */
 const route = useRoute()
 const router = useRouter()
 const learning = useLearningStore()
 const profile = useProfileStore()
 const schedule = useScheduleStore()
-const { toast } = useToast()
+const { toast, dismissGroup } = useToast()
 
 const now = new Date()
-const plan = computed(() => schedule.currentPlan)
+const plan = computed(() => schedule.plan)
+const isDone = (id, no) => learning.isLessonDone(id, no)
 const unfinished = computed(() => learning.enrolledCourses.filter((c) => c.status !== 'completed'))
 /* 已經買了、但還沒排進課表的課 */
 const unplanned = computed(() => (plan.value ? unfinished.value.filter((c) => !plan.value.courses.some((x) => x.id === c.id)) : []))
@@ -39,31 +45,31 @@ const days = computed(() => WEEKDAYS.map((name, i) => {
 
 const blocksOf = (w) => (plan.value?.blocks || []).filter((b) => b.weekOffset === w)
 const blocks = computed(() => blocksOf(week.value).map((b) => ({
-  ...b, color: plan.value.courses.find((c) => c.id === b.courseId).color, done: b.lessonNos.every((no) => learning.isLessonDone(b.courseId, no))
+  ...b, color: plan.value.courses.find((c) => c.id === b.courseId)?.color, done: b.lessonNos.every((no) => isDone(b.courseId, no))
 })))
-const hours = computed(() => {
-  const used = HOURS.filter((h) => plan.value?.blocks.some((b) => b.startHour === h))
-  return used.length ? used : HOURS.slice(-6)
-})
 
 /* ── 標題區 ── */
 const weekLabel = computed(() => { const { year, week: n } = isoWeek(now); return `${year} 年 第 ${n} 週` })
 const description = computed(() => {
-  if (!plan.value) return unfinished.value.length ? '選好每週有空的時段，系統會把章節排進去。' : '目前沒有要上的課，先選一門再來安排時間。'
+  if (!plan.value) return unfinished.value.length ? '選好每週有空的時段，系統會把章節排進去。' : '先選一門想學的課，再把它排進每週的時間裡。'
   const titles = [...new Set(blocksOf(thisWeek.value).map((b) => b.title))]
   if (!titles.length) return '這週沒有排課。'
   return `本週目標：${titles.slice(0, 2).join(' + ')}${titles.length > 2 ? ` 等 ${titles.length} 門課` : ''}`
 })
 const stats = computed(() => [
-  { label: '本週學習', value: blocksOf(thisWeek.value).length, unit: '小時', note: plan.value ? `目標 ${profile.weeklyGoal} 小時` : '尚未設定' },
+  {
+    label: '本週學習', value: Math.round(learning.hoursThisWeek * 10) / 10, unit: '小時',
+    note: `目標 ${profile.weeklyGoal} 小時`, percent: Math.round((learning.hoursThisWeek / profile.weeklyGoal) * 100)
+  },
   { label: '完成單元', value: learning.completedThisMonth, unit: '', note: '本月累計' },
   { label: '連續學習', value: learning.currentStreak, unit: '天', note: `最長 ${learning.longestStreak} 天` }
 ])
-const action = computed(() => (!unfinished.value.length ? '先選一門課' : plan.value ? '編輯安排學習時間' : '開始安排學習時間'))
+const action = computed(() => (!unfinished.value.length ? '' : plan.value ? '編輯安排學習時間' : '開始安排學習時間'))
 
 /* ── 排課視窗 ── */
 const dialog = ref(null)
 function openDialog(preselect = []) {
+  dismissGroup('schedule')
   if (unfinished.value.length) dialog.value = { preselect }
   else router.push({ name: 'search' })
 }
@@ -71,9 +77,9 @@ function save(result) {
   dialog.value = null
   schedule.savePlan(result)
   profile.setWeeklyHours(result.weeklyHours)
-  week.value = result.blocks[0]?.weekOffset ?? 0
+  week.value = result.blocks.find((b) => blockStart(result, b) > now)?.weekOffset ?? 0
   window.scrollTo({ top: 0, behavior: 'smooth' })
-  toast(`學習計畫已建立，共 ${result.blocks.length} 個時段`)
+  toast('課表已儲存，每週照著上就好', { group: 'schedule' })
 }
 /* 結帳後過來：直接打開視窗並勾好剛買的課 */
 onMounted(() => {
@@ -82,23 +88,60 @@ onMounted(() => {
   router.replace({ query: {} })
 })
 
-/* 時段已過但章節還沒完成 */
+/* ── 微調：拖曳、換時段、順延都會立刻儲存，也都能復原 ── */
+const editing = ref(null)
+function edit(block) {
+  dismissGroup('schedule')
+  editing.value = block
+}
+const dayLabel = (d) => `${d.getMonth() + 1}/${d.getDate()}（${WEEKDAYS[(d.getDay() + 6) % 7]}）`
+function apply(next, message) {
+  const previous = plan.value
+  editing.value = null
+  schedule.savePlan(next)
+  toast(message, { group: 'schedule', action: '復原', onAction: () => undo(previous) })
+}
+function undo(previous) {
+  /* 重新排過或清除的課表，第一週不一樣，翻回今天所在的那一週 */
+  const sameWeeks = plan.value?.startDate === previous.startDate
+  schedule.savePlan(previous)
+  if (!sameWeeks) week.value = thisWeek.value
+}
+function move(block, to) {
+  const { swap } = checkMove(plan.value, block, to)
+  const at = swap || to
+  const next = moveBlock(plan.value, block, to, { isDone })
+  const reordered = next.blocks.find((b) => sameSlot(b, at)).lessonNos[0] !== block.lessonNos[0]
+  apply(next, `${swap ? `已和「${swap.title}」互換` : `已改到 ${dayLabel(blockStart(next, at))}${clock(at.startHour)}`}${reordered ? '，章節仍照順序上' : ''}`)
+  week.value = at.weekOffset
+}
+function postpone(block) {
+  apply(postponeBlock(plan.value, block, { isDone }), '這一格空下來了，後面的章節往後順延')
+}
+/* 錯過的時段：從現在重新排一次 */
 const missed = computed(() => getMissed(plan.value, learning, now).length)
-const finishDate = computed(() => { const last = plan.value?.blocks.at(-1); if (!last) return ''; const d = blockStart(plan.value, last); return `${d.getMonth() + 1}/${d.getDate()}` })
+function catchUp() {
+  const next = replan(plan.value, { isDone })
+  apply(next, '已從現在重新安排剩下的章節')
+  week.value = 0
+}
+
+/* 離現在最近、會先上完的那門課，比一個很遠的總日期更有感 */
+const milestones = computed(() => (missed.value ? [] : plan.value?.courses || [])
+  .map((c) => ({ ...c, at: finishOf(plan.value, c.id, learning, now) })).filter((c) => c.at).sort((a, b) => a.at - b.at))
 
 /* 點課表方塊直接上那一格的課 */
 const openBlock = (b) => router.push({ name: 'coursePlayer', params: { id: b.courseId }, query: { lesson: blockLesson(b, learning) } })
 
 function exportICS() {
   downloadFile('學易點課表.ics', toICS(plan.value), 'text/calendar;charset=utf-8')
-  toast('已下載行事曆檔，可匯入 Google 日曆或 Apple 行事曆')
+  toast('已下載行事曆檔，可匯入 Google 日曆或 Apple 行事曆', { group: 'schedule' })
 }
 const clearing = ref(false)
 function clearPlan() {
   clearing.value = false
-  schedule.clearPlan()
+  apply(null, '課表已清除')
   week.value = 0
-  toast('課表已清除')
 }
 </script>
 
@@ -106,37 +149,40 @@ function clearPlan() {
   <div class="flex flex-col gap-5">
     <ScheduleHero :week-label="weekLabel" :description="description" :stats="stats" :has-schedule="!!plan" :action="action" @plan="openDialog()" />
 
-    <div v-if="missed" role="status" class="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#FCA5A5] bg-[#FEF2F2] px-[17px] py-2.5">
-      <p class="min-w-0 flex-1 basis-[240px] text-[13px] text-[#991B1B]"><b>有 {{ missed }} 個時段已經過了，章節還沒上完。</b>重新排課會從現在開始安排剩下的章節。</p>
-      <button type="button" class="min-h-9 shrink-0 rounded-lg bg-[#991B1B] px-3.5 text-[13px] font-semibold text-white hover:bg-[#7F1616]" @click="openDialog()">重新排課</button>
+    <NextStepBar v-if="learning.enrolledIds.length" />
+
+    <div v-if="missed" role="status" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[10px] border border-[#FCA5A5] bg-[#FEF2F2] px-[17px] py-2.5">
+      <p class="min-w-0 flex-1 basis-[240px] text-[13px] text-[#991B1B]"><b>有 {{ missed }} 個時段過了還沒上完。</b>沒關係，從現在重新安排剩下的章節就好。</p>
+      <div class="flex shrink-0 items-center gap-1">
+        <button type="button" class="min-h-9 rounded-lg bg-[#991B1B] px-3.5 text-[13px] font-semibold text-white hover:bg-[#7F1616]" @click="catchUp">從現在重新排</button>
+        <button type="button" class="min-h-9 rounded-lg px-3 text-[13px] font-medium text-[#991B1B] hover:underline" @click="openDialog()">自己調整</button>
+      </div>
     </div>
-    <div v-else-if="plan && !profile.tips.includes('schedule')" class="flex items-center justify-between gap-3 rounded-[10px] border border-[#F5D87A] bg-[#FFFBEC] px-[17px] py-1.5">
-      <p class="text-[13px] text-[#7A5008]"><b>提示：</b>點課程方塊可以直接上那一格的課；想調整課程或時段，按上方的「編輯安排學習時間」。</p>
-      <button type="button" class="min-h-9 shrink-0 text-[13px] font-medium text-[#7A5008] hover:underline" @click="profile.tips.push('schedule')">知道了 ×</button>
+    <div v-else-if="plan && !profile.tips.includes('drag')" class="flex items-center justify-between gap-3 rounded-[10px] border border-[#F5D87A] bg-[#FFFBEC] px-[17px] py-1.5">
+      <p class="text-[13px] text-[#7A5008]">
+        <span class="max-md:hidden [@media(hover:none)]:hidden"><b>拖曳提示：</b>直接在行事曆上拖曳方塊就能微調時間，系統會自動儲存；點一下方塊可以直接上那一格的課。</span>
+        <span class="md:[@media(hover:hover)]:hidden"><b>提示：</b>點一下方塊直接上課；按右邊的「⋯」可以換時段，或這次沒空先順延。</span>
+      </p>
+      <button type="button" class="min-h-9 shrink-0 text-[13px] font-medium text-[#7A5008] hover:underline" @click="profile.tips.push('drag')">知道了 ×</button>
     </div>
 
-    <ScheduleCalendar :days="days" :hours="hours" :blocks="blocks" :week="week" :weeks="weeks" :this-week="thisWeek" @go="week = $event" @open="openBlock">
-      <div v-if="!blocks.length" class="absolute inset-0 grid place-items-center p-4">
-        <div class="max-w-[320px] rounded-2xl border border-[#E5E7EB] bg-white/95 px-6 py-6 text-center shadow-[0_8px_30px_rgba(27,58,92,0.08)]">
-          <template v-if="plan">
-            <p class="text-[15px] font-bold text-[#111]">這一週沒有排課</p>
-            <button v-if="week !== plan.blocks[0]?.weekOffset && plan.blocks.length" type="button" class="btn btn-ghost mt-4" @click="week = plan.blocks.find((b) => b.weekOffset > week)?.weekOffset ?? plan.blocks.at(-1).weekOffset">看最近有課的一週</button>
-          </template>
-          <template v-else>
-            <p class="text-[15px] font-bold text-[#111]">{{ unfinished.length ? '還沒有安排學習時間' : '還沒有要上的課' }}</p>
-            <p class="mt-1.5 text-[13px] leading-[20px] text-[#666]">{{ unfinished.length ? `你有 ${unfinished.length} 門課還沒上完，三個步驟就能排好。` : '選好課之後，就能把它排進每週的時間裡。' }}</p>
-            <button type="button" class="btn mt-4" @click="openDialog()">{{ action }}</button>
-          </template>
+    <ScheduleCalendar :plan="plan" :days="days" :blocks="blocks" :week="week" :weeks="weeks" :this-week="thisWeek" @go="week = $event" @open="openBlock" @adjust="edit" @move="move">
+      <div v-if="!blocks.length" class="absolute inset-0 grid place-items-center p-3">
+        <div v-if="plan" class="max-w-[320px] rounded-2xl border border-[#E5E7EB] bg-white px-6 py-6 text-center shadow-[0_8px_30px_rgba(27,58,92,0.08)]">
+          <p class="text-[15px] font-bold text-[#111]">這一週沒有排課</p>
+          <button v-if="week !== plan.blocks[0]?.weekOffset && plan.blocks.length" type="button" class="btn btn-ghost pointer-events-auto mt-4" @click="week = plan.blocks.find((b) => b.weekOffset > week)?.weekOffset ?? plan.blocks.at(-1).weekOffset">看最近有課的一週</button>
         </div>
+        <StarterSteps v-else class="pointer-events-auto" @plan="openDialog()" />
       </div>
     </ScheduleCalendar>
 
     <div v-if="plan" class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl border border-[#BFE3CF] bg-[#EAFAF1] px-5 py-4">
       <div class="flex min-w-0 items-start gap-3">
         <span class="mt-px grid size-6 shrink-0 place-items-center rounded-full bg-[#1A5C3A] text-[12px] text-white"><i class="fa-solid fa-check"></i></span>
-        <div class="text-[13px] text-[#1A5C3A]">
-          <p class="font-bold">學習計畫：每週 {{ plan.weeklyHours }} 小時、{{ plan.courses.length }} 門課程<template v-if="finishDate">，預計 {{ finishDate }} 上完</template></p>
-          <p v-if="unplanned.length" class="mt-0.5">還有 {{ unplanned.length }} 門已購課程沒排進來。<button type="button" class="-my-1 py-1 font-bold underline underline-offset-2" @click="openDialog(unplanned.map((c) => c.id))">一起排進課表</button></p>
+        <div class="text-[13px] leading-5 text-[#1A5C3A]">
+          <p class="font-bold">學習計畫：每週 {{ plan.weeklyHours }} 小時、{{ plan.savedSelectedCourseIds.length }} 門課程</p>
+          <p v-if="milestones.length">{{ dayLabel(milestones[0].at) }}上完「{{ milestones[0].title }}」<template v-if="milestones.length > 1">，{{ dayLabel(milestones.at(-1).at) }}全部上完</template></p>
+          <p v-if="unplanned.length">還有 {{ unplanned.length }} 門已購課程沒排進來。<button type="button" class="-my-1 py-1 font-bold underline underline-offset-2" @click="openDialog(unplanned.map((c) => c.id))">一起排進課表</button></p>
         </div>
       </div>
       <div class="flex gap-2">
@@ -145,6 +191,7 @@ function clearPlan() {
       </div>
     </div>
 
+    <BlockDialog v-if="editing" :plan="plan" :block="editing" @close="editing = null" @move="move(editing, $event)" @postpone="postpone(editing)" @open="openBlock(editing)" />
     <SchedulePlanDialog v-if="dialog" :plan="plan" :preselect="dialog.preselect" @close="dialog = null" @save="save" />
     <ConfirmDialog v-if="clearing" title="清除整份課表？" body="學習進度不會受影響，之後可以重新安排。" action="清除課表" @confirm="clearPlan" @cancel="clearing = false" />
   </div>

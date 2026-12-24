@@ -26,7 +26,7 @@ const groups = computed(() =>
     const lessons = getLessons(id)
     const notes = store.forCourse(id)
     return {
-      id, title: course.title, icon: topicOf(course).icon, color: schedule.currentPlan?.courses.find((c) => c.id === id)?.color,
+      id, title: course.title, icon: topicOf(course).icon, color: schedule.plan?.courses.find((c) => c.id === id)?.color,
       progress: learning.enrolledCourse(id)?.progress ?? 0, count: notes.length,
       chapters: [...new Set(notes.map((n) => n.lessonNo))].map((no) => {
         const lesson = lessons.find((l) => l.no === no)

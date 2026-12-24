@@ -8,7 +8,7 @@ test('示範帳號的課表只排還沒完成的章節，而且都在現在之�
   const plan = createDemoPlan(now)
   const { completions } = createDemoLearning(now)
   expect(plan.startDate).toBe('2026-12-21')
-  expect(plan.blocks[0]).toMatchObject({ courseId: 15, title: '設計系統建構與管理', timeRange: '19:00–20:00', dayIdx: 3 })
+  expect(plan.blocks[0]).toMatchObject({ courseId: 12, title: 'Figma 介面設計入門', timeRange: '19:00–20:00', dayIdx: 3 })
   for (const b of plan.blocks) {
     expect(blockStart(plan, b) > now).toBe(true)
     expect(b.lessonNos.some((no) => completions[b.courseId]?.[no])).toBe(false)

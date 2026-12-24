@@ -1,16 +1,17 @@
 /** 自動排課（純函式）：把未完成的章節依優先順序填進每週可用時段 */
-import { addDays } from './week.js'
+import { slotTime } from './week.js'
 
-/* 每格 1 小時，容許 5% 超出，讓剛好略長的章節組合仍放得進同一格 */
-const SLOT_SECONDS = 3600 * 1.05
+/* 每格容許 5% 超出，讓剛好略長的章節組合仍放得進同一格 */
+const TOLERANCE = 1.05
 const MAX_WEEKS = 52
 
-/** 把章節依序裝進 1 小時的時段；一格可放多個短章節 */
-export function packLessons(lessons) {
+/** 把章節依序裝進時段；一格可放多個短章節。hours 是每一格的長度（小時） */
+export function packLessons(lessons, hours = 1) {
+  const limit = hours * 3600 * TOLERANCE
   const slots = []
   let seconds = 0
   for (const lesson of lessons) {
-    if (!slots.length || seconds + lesson.seconds > SLOT_SECONDS) {
+    if (!slots.length || seconds + lesson.seconds > limit) {
       slots.push([])
       seconds = 0
     }
@@ -28,39 +29,61 @@ export function packLessons(lessons) {
   })
 }
 
+const inTime = (a, b) => a.weekOffset - b.weekOffset || a.dayIdx - b.dayIdx || a.startHour - b.startHour
+/** 依時間先後排好（不更動原本的陣列） */
+export const byTime = (slots) => [...slots].sort(inTime)
+
+/** 兩個時段有沒有重疊；沒有寫長度的以 1 小時計 */
+export const overlaps = (a, b) => a.weekOffset === b.weekOffset && a.dayIdx === b.dayIdx
+  && a.startHour < b.startHour + (b.span || 1) && b.startHour < a.startHour + (a.span || 1)
+
+/**
+ * 依序把內容放進時段。
+ * slots 依時間先後；有 courseId 的是使用者自己挪過去的，留給那門課，其餘照優先順序往下排。
+ * courses 是 [{ id, packs }]，依優先順序。
+ */
+export function fillSlots(slots, courses) {
+  const queue = new Map(courses.map((c) => [c.id, [...c.packs]]))
+  const reserved = new Map(courses.map((c) => [c.id, slots.filter((s) => s.courseId === c.id).length]))
+  let left = courses.reduce((n, c) => n + c.packs.length, 0)
+  const blocks = []
+  for (const { courseId, ...slot } of slots) {
+    if (!left) break
+    if (courseId) reserved.set(courseId, reserved.get(courseId) - 1)
+    const id = courseId ?? courses.find((c) => queue.get(c.id).length > reserved.get(c.id))?.id
+    const pack = queue.get(id)?.shift()
+    if (!pack) continue
+    left--
+    blocks.push({ courseId: id, ...pack, ...slot, ...(courseId && { pinned: true }) })
+  }
+  return { blocks, unplaced: left }
+}
+
 /**
  * @param {Array<{id:number, lessons:Array}>} courses 已依優先順序排好的課程與未完成章節
  * @param {Array<Object<number, boolean>>} availability availability[星期 0–6][小時] = 是否可用
- * @param {Array<{dayIdx,hour,weekOffset}>} blocked 使用者封鎖的時段
+ * @param {Array<{weekOffset,dayIdx,startHour}>} blocked 使用者封鎖的時段
+ * @param {Array<{weekOffset,dayIdx,startHour,courseId}>} pins 使用者自己挪過去的時段，不受每週可用時間限制
+ * @param {number} span 每一格的長度（小時）
  * @param {Date} startDate 第一週的週一
  * @param {Date} now 早於此刻的時段不排
  * @returns {{ blocks: Array, unplaced: number }} unplaced：超過上限週數而排不進去的時段數
  */
-export function buildSchedule({ courses, availability, blocked = [], startDate, now }) {
-  const queue = courses.flatMap((c) => packLessons(c.lessons).map((s) => ({ courseId: c.id, ...s })))
-  const week = availability.flatMap((day, dayIdx) =>
-    Object.keys(day).map(Number).filter((h) => day[h]).sort((a, b) => a - b).map((hour) => ({ dayIdx, hour }))
-  )
-  const blockedKeys = new Set(blocked.map((s) => `${s.weekOffset}-${s.dayIdx}-${s.hour}`))
-  const blocks = []
-  if (!week.length) return { blocks, unplaced: queue.length }
-
-  for (let weekOffset = 0; weekOffset < MAX_WEEKS && blocks.length < queue.length; weekOffset++) {
-    for (const { dayIdx, hour } of week) {
-      if (blocks.length === queue.length) break
-      if (blockedKeys.has(`${weekOffset}-${dayIdx}-${hour}`)) continue
-      const at = addDays(startDate, weekOffset * 7 + dayIdx)
-      at.setHours(hour)
-      if (at < now) continue
-      blocks.push({ ...queue[blocks.length], dayIdx, startHour: hour, span: 1, weekOffset })
+export function buildSchedule({ courses, availability, blocked = [], pins = [], span = 1, startDate, now }) {
+  const packed = courses.map((c) => ({ id: c.id, packs: packLessons(c.lessons, span) }))
+  const kept = pins.filter((p) => packed.some((c) => c.id === p.courseId) && slotTime(startDate, p) >= now).map((p) => ({ ...p, span }))
+  const closed = [...blocked, ...kept]
+  const week = availability.flatMap((day, dayIdx) => Object.keys(day).map(Number).filter((h) => day[h]).map((startHour) => ({ dayIdx, startHour, span })))
+  const slots = [...kept]
+  for (let weekOffset = 0; weekOffset < MAX_WEEKS; weekOffset++) {
+    for (const s of week) {
+      const slot = { ...s, weekOffset }
+      if (slotTime(startDate, slot) >= now && !closed.some((c) => overlaps(slot, { span, ...c }))) slots.push(slot)
     }
   }
-  return { blocks, unplaced: queue.length - blocks.length }
+  return fillSlots(byTime(slots), packed)
 }
 
-/** 重新編輯舊課表時，封鎖時段跟著換算到新的起始週；已經過去的週次捨棄 */
-export function shiftBlocked(blocked, weeks) {
-  return blocked
-    .map((s) => ({ ...s, weekOffset: s.weekOffset - weeks }))
-    .filter((s) => s.weekOffset >= 0)
-}
+/** 重新編輯舊課表時，時段跟著換算到新的起始週；已經過去的週次捨棄 */
+export const shiftSlots = (slots, weeks) =>
+  slots.map((s) => ({ ...s, weekOffset: s.weekOffset - weeks })).filter((s) => s.weekOffset >= 0)

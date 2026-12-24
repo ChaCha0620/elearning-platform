@@ -144,13 +144,15 @@ function onConfirm() {
       <p class="mt-1 text-[13px] text-[#666]">全站的適配度都照這些條件計算，隨時可以改。</p>
       <div class="mt-4 flex max-w-[520px] items-center gap-4">
         <label for="weekly" class="shrink-0 text-[13px] font-medium text-[#555]">每週學習目標</label>
-        <input id="weekly" type="range" min="1" max="30" :value="profile.weeklyGoal" class="h-9 min-w-0 flex-1 accent-[#3672B5]" @input="profile.setWeeklyHours(Number($event.target.value))" />
-        <span class="w-[72px] text-right text-[18px] font-black text-[#111]">{{ profile.weeklyGoal }} 小時</span>
+        <input id="weekly" type="range" min="0.5" max="30" step="0.5" :value="profile.weeklyGoal" class="h-9 min-w-0 flex-1 accent-[#3672B5]" @input="profile.setWeeklyHours(Number($event.target.value))" />
+        <span class="w-[84px] shrink-0 text-right text-[18px] font-black text-[#111]">{{ profile.weeklyGoal }} 小時</span>
       </div>
       <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-[#F8F9FA] px-4 py-2.5 text-[13px] text-[#444]">
         <p class="min-w-0 flex-1 basis-[240px]">{{ hasPrefs(profile.prefs) ? describePrefs(profile.prefs).join('、') : '還沒設定想學的方向與程度' }}</p>
-        <button type="button" class="min-h-9 font-semibold text-[#3672B5] hover:underline" @click="openPrefs()">{{ hasPrefs(profile.prefs) ? '修改' : '設定條件' }}</button>
-        <button v-if="hasPrefs(profile.prefs)" type="button" class="min-h-9 font-semibold text-[#666] hover:underline" @click="profile.clearPrefs(); toast('已清除選課條件')">清除</button>
+        <span class="flex gap-4">
+          <button type="button" class="min-h-9 font-semibold text-[#3672B5] hover:underline" @click="openPrefs()">{{ hasPrefs(profile.prefs) ? '修改' : '設定條件' }}</button>
+          <button v-if="hasPrefs(profile.prefs)" type="button" class="min-h-9 font-semibold text-[#666] hover:underline" @click="profile.clearPrefs(); toast('已清除選課條件')">清除</button>
+        </span>
       </div>
       <template v-if="known.length">
         <h3 class="mt-5 text-[13px] font-medium text-[#555]">標記為「我已經會了」的課</h3>

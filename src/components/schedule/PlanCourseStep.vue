@@ -1,6 +1,6 @@
 <script setup>
 defineProps({
-  /** 還沒上完的已購課程，依學習順序 */
+  /** 還沒上完的已購課程，依建議的順序 */
   courses: { type: Array, required: true },
   selected: { type: Array, required: true },
   /** 剛買的課程 id */
@@ -11,7 +11,7 @@ defineEmits(['toggle'])
 
 <template>
   <div class="flex-1 overflow-y-auto px-4 py-4 md:px-8">
-    <h3 class="text-[12px] font-bold text-[#666]">{{ fresh.length ? '剛買的課已經勾好，其他已購課程依學習順序排列' : '你的已購課程，依學習順序排列' }}</h3>
+    <h3 class="text-[12px] font-bold text-[#666]">{{ fresh.length ? '剛買的課已經勾好，其他已購課程列在下面' : '上到一半的排在前面，其餘由基礎到實戰' }}</h3>
     <div class="mt-3 space-y-2.5">
       <label v-for="c in courses" :key="c.id" class="relative flex cursor-pointer items-center gap-3.5 overflow-hidden rounded-[14px] border py-3.5 pl-5 pr-4 transition-all has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#3672B5]"
         :class="!selected.includes(c.id) && 'border-[#E5E7EB] bg-white hover:border-[#C5CDD6]'" :style="selected.includes(c.id) ? { borderColor: c.color, backgroundColor: c.color + '1F' } : null">

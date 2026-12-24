@@ -23,7 +23,8 @@ const form = reactive({
   hours: saved?.hours ?? null
 })
 
-const hourOptions = [3, 5, 8, 12]
+/* 排過課表的人，每週時數不一定剛好是這幾個 */
+const hourOptions = [...new Set([3, 5, 8, 12, saved?.hours].filter(Boolean))].sort((a, b) => a - b)
 const chosenDomains = computed(() => domains.filter((d) => form.domains.includes(d.key)))
 const ready = computed(() => form.domains.length > 0 || form.level != null)
 

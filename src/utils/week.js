@@ -27,6 +27,13 @@ export function weeksBetween(a, b) {
   return Math.round((mondayOf(b) - mondayOf(a)) / (7 * 86400000))
 }
 
+/** 課表的一格是什麼時候：monday 是第 0 週的週一，startHour 可以是半小時（19.5 → 19:30） */
+export function slotTime(monday, { weekOffset, dayIdx, startHour }) {
+  const at = addDays(monday, weekOffset * 7 + dayIdx)
+  at.setHours(0, startHour * 60)
+  return at
+}
+
 /** ISO 8601 週次與所屬年份（年初、年底的週次可能屬於相鄰年份） */
 export function isoWeek(date) {
   const thursday = addDays(mondayOf(date), 3)

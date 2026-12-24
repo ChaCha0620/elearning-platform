@@ -7,11 +7,20 @@ function dismiss(id) {
   toasts.value = toasts.value.filter((t) => t.id !== id)
 }
 
-/** toast('已儲存')；要能復原時：toast('已刪除', { action: '復原', onAction }) */
-function toast(message, { type = 'success', action = '', onAction = null, duration = action ? 6000 : 2600 } = {}) {
+/** 收掉同一組的提示：例如又改了一次課表，前一則「復原」就不再適用 */
+function dismissGroup(group) {
+  toasts.value = toasts.value.filter((t) => t.group !== group)
+}
+
+/**
+ * toast('已儲存')；要能復原時：toast('已刪除', { action: '復原', onAction })
+ * 同一個 group 只留最新一則
+ */
+function toast(message, { type = 'success', action = '', onAction = null, group = '', duration = action ? 6000 : 2600 } = {}) {
   const id = nextId++
-  toasts.value = [...toasts.value.slice(-2), { id, message, type, action, onAction }]
+  if (group) dismissGroup(group)
+  toasts.value = [...toasts.value.slice(-2), { id, message, type, action, onAction, group }]
   setTimeout(() => dismiss(id), duration)
 }
 
-export const useToast = () => ({ toasts, toast, dismiss })
+export const useToast = () => ({ toasts, toast, dismiss, dismissGroup })

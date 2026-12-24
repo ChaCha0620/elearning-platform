@@ -10,7 +10,7 @@ import { useFit } from './useFit.js'
 
 const link = (name, id, label) => ({ label, to: { name, params: { id } } })
 
-/** 學習總覽的「下一步」：依目前的狀態，只挑一件最該做的事 */
+/** 課表上方的「下一步」：依目前的狀態，只挑一件最該做的事 */
 export function useNextStep() {
   const learning = useLearningStore()
   const schedule = useScheduleStore()
@@ -37,14 +37,17 @@ export function useNextStep() {
       }
     }
 
-    const agenda = getAgenda(schedule.currentPlan, learning)
+    const agenda = getAgenda(schedule.plan, learning)
     const session = agenda.isToday && agenda.items.find((i) => !i.done)
     const current = session ? learning.enrolledCourse(session.courseId) : learning.recentCourse
     if (current) {
       const lesson = learning.nextLesson(current.id)
+      const kicker = session ? `今天 ${session.timeRange}`
+        : agenda.isToday ? '今天的課上完了，想多學一點就上這章'
+        : schedule.plan ? `今天沒有排課，有空的話上一章就好，約 ${Math.max(1, Math.round(lesson.seconds / 60))} 分鐘`
+        : current.completedChapters ? '繼續學習' : '開始學習'
       return {
-        kicker: session ? `今天 ${session.timeRange}` : current.completedChapters ? '繼續學習' : '開始學習',
-        title: current.title, text: `下一章：${lesson.label} ${lesson.title}（${lesson.duration}）`, course: current,
+        kicker, title: current.title, text: `下一章：${lesson.label} ${lesson.title}（${lesson.duration}）`, course: current,
         actions: [watchLesson(current, lesson.no, '上課')]
       }
     }

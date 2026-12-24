@@ -1,5 +1,5 @@
+/** 學習中心的選單；第一項「我的課表」就是登入後的首頁 */
 export const dashboardNav = [
-  { label: '學習總覽', icon: 'fa-solid fa-house', route: 'overview' },
   { label: '我的課表', icon: 'fa-regular fa-calendar-days', route: 'schedule' },
   { label: '已購課程', icon: 'fa-solid fa-book-open', route: 'myCourses' },
   { label: '筆記總覽', icon: 'fa-regular fa-note-sticky', route: 'allNotes' },

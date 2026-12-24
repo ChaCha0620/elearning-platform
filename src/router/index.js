@@ -19,7 +19,7 @@ const routes = [
     component: () => import('../pages/Dashboard.vue'),
     meta: { requiresAuth },
     children: [
-      { path: '', name: 'overview', component: () => import('../pages/dashboard/Overview.vue'), meta: { title: '學習總覽' } },
+      { path: '', redirect: { name: 'schedule' } },
       { path: 'schedule', name: 'schedule', component: () => import('../pages/Schedule.vue'), meta: { title: '我的課表' } },
       { path: 'my-courses', name: 'myCourses', component: () => import('../pages/MyCourses.vue'), meta: { title: '已購課程' } },
       { path: '/all-notes', name: 'allNotes', component: () => import('../pages/AllNotes.vue'), meta: { title: '筆記總覽' } },
