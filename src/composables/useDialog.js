@@ -1,4 +1,5 @@
 import { onBeforeUnmount, watch } from 'vue'
+import { focusOn } from '../utils/focus.js'
 
 const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])'
 const visible = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'
@@ -32,13 +33,15 @@ export function closeTopDialog() {
 }
 
 /**
- * 視窗的共同行為：焦點移進視窗並留在裡面、Esc 關閉、背後的頁面不跟著捲動、關閉後焦點回到原處。
+ * 視窗的共同行為：焦點移進視窗並留在裡面、Esc 關閉、背後的頁面不跟著捲動、關閉後焦點回到原處；
+ * 打開它的按鈕已經不在了（例如刪掉的筆記），就放在最近還在的那一層，從旁邊接著走。
  * root 是視窗最外層元素的 ref；視窗內可用 data-autofocus 指定一開始的焦點。
  * inUrl 表示開關寫在網址裡（例如 ?quiz=1），按上一頁本來就會關。
  */
 export function useDialog(root, close, { inUrl = false } = {}) {
   let entry = null
   let opener = document.activeElement
+  let trail = []
 
   function leave() {
     if (!entry) return
@@ -48,13 +51,15 @@ export function useDialog(root, close, { inUrl = false } = {}) {
       document.removeEventListener('keydown', onKeydown)
       document.documentElement.classList.remove('has-dialog')
     }
-    if (opener?.isConnected && opener !== document.body) opener.focus({ preventScroll: true })
+    focusOn(trail.find((el) => el.isConnected))
   }
 
   watch(root, (el) => {
     if (!el) return leave()
     if (entry) { entry.el = el; return }
     if (document.activeElement !== document.body && !el.contains(document.activeElement)) opener = document.activeElement
+    trail = []
+    for (let at = opener; at && at !== document.body && at.id !== 'app'; at = at.parentElement) trail.push(at)
     if (!stack.length) {
       const html = document.documentElement
       html.style.setProperty('--scrollbar', `${window.innerWidth - html.clientWidth}px`)
@@ -64,9 +69,7 @@ export function useDialog(root, close, { inUrl = false } = {}) {
     entry = { el, close, inUrl }
     stack.push(entry)
     if (el.contains(document.activeElement)) return
-    const target = el.querySelector('[data-autofocus]') || el
-    if (target === el) el.setAttribute('tabindex', '-1')
-    target.focus({ preventScroll: true })
+    focusOn(el.querySelector('[data-autofocus]') || el)
   }, { flush: 'post' })
 
   onBeforeUnmount(leave)

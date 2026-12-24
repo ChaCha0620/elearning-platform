@@ -6,6 +6,8 @@ import { parseDateKey, slotTime } from './week.js'
 
 export const slotOf = ({ weekOffset, dayIdx, startHour }) => ({ weekOffset, dayIdx, startHour })
 export const sameSlot = (a, b) => a.weekOffset === b.weekOffset && a.dayIdx === b.dayIdx && a.startHour === b.startHour
+/** 畫面上找得到那一格的識別碼 */
+export const slotId = (s) => `${s.weekOffset}-${s.dayIdx}-${s.startHour}`
 const contentOf = ({ lessonNos, chapter, section }) => ({ lessonNos, chapter, section })
 const place = (block, slot) => ({ ...block, ...slotOf(slot), timeRange: rangeOf(slot.startHour, block.span) })
 

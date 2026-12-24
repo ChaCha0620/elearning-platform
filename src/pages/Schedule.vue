@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ConfirmDialog from '../components/common/ConfirmDialog.vue'
 import BlockDialog from '../components/schedule/BlockDialog.vue'
@@ -15,7 +15,7 @@ import { useScheduleStore } from '../stores/schedule.js'
 import { blockLesson, blockStart, finishOf, getMissed, toICS } from '../utils/agenda.js'
 import { WEEKDAYS, clock, replan } from '../utils/coursePlan.js'
 import { downloadFile } from '../utils/format.js'
-import { checkMove, moveBlock, postponeBlock, sameSlot } from '../utils/planEdit.js'
+import { checkMove, moveBlock, postponeBlock, sameSlot, slotId } from '../utils/planEdit.js'
 import { addDays, isoWeek, mondayOf, parseDateKey, toDateKey, weeksBetween } from '../utils/week.js'
 
 /* 登入後的第一頁：這週有哪些課、下一步是什麼，並可以直接微調時段 */
@@ -95,28 +95,39 @@ function edit(block) {
   editing.value = block
 }
 const dayLabel = (d) => `${d.getMonth() + 1}/${d.getDate()}（${WEEKDAYS[(d.getDay() + 6) % 7]}）`
-function apply(next, message) {
+/* 方塊換了位置，焦點跟過去：看得到移到哪裡，鍵盤使用者也能接著調整 */
+async function follow(slot) {
+  await nextTick()
+  const button = [...document.querySelectorAll(`[data-slot="${slotId(slot)}"]`)].find((el) => el.offsetParent)
+  button?.focus({ preventScroll: true })
+  button?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+}
+function apply(next, message, block) {
   const previous = plan.value
   editing.value = null
   schedule.savePlan(next)
-  toast(message, { group: 'schedule', action: '復原', onAction: () => undo(previous) })
+  toast(message, { group: 'schedule', action: '復原', onAction: () => undo(previous, block) })
 }
-function undo(previous) {
+function undo(previous, block) {
   /* 重新排過或清除的課表，第一週不一樣，翻回今天所在的那一週 */
   const sameWeeks = plan.value?.startDate === previous.startDate
   schedule.savePlan(previous)
   if (!sameWeeks) week.value = thisWeek.value
+  if (block) follow(block)
 }
 function move(block, to) {
   const { swap } = checkMove(plan.value, block, to)
   const at = swap || to
   const next = moveBlock(plan.value, block, to, { isDone })
   const reordered = next.blocks.find((b) => sameSlot(b, at)).lessonNos[0] !== block.lessonNos[0]
-  apply(next, `${swap ? `已和「${swap.title}」互換` : `已改到 ${dayLabel(blockStart(next, at))}${clock(at.startHour)}`}${reordered ? '，章節仍照順序上' : ''}`)
+  apply(next, `${swap ? `已和「${swap.title}」互換` : `已改到 ${dayLabel(blockStart(next, at))}${clock(at.startHour)}`}${reordered ? '，章節仍照順序上' : ''}`, block)
   week.value = at.weekOffset
+  follow(at)
 }
 function postpone(block) {
-  apply(postponeBlock(plan.value, block, { isDone }), '這一格空下來了，後面的章節往後順延')
+  const next = postponeBlock(plan.value, block, { isDone })
+  apply(next, '這一格空下來了，後面的章節往後順延', block)
+  follow(next.blocks.find((b) => b.courseId === block.courseId && b.lessonNos.includes(block.lessonNos[0])))
 }
 /* 錯過的時段：從現在重新排一次 */
 const missed = computed(() => getMissed(plan.value, learning, now).length)
@@ -182,7 +193,7 @@ function clearPlan() {
         <div class="text-[13px] leading-5 text-[#1A5C3A]">
           <p class="font-bold">學習計畫：每週 {{ plan.weeklyHours }} 小時、{{ plan.savedSelectedCourseIds.length }} 門課程</p>
           <p v-if="milestones.length">{{ dayLabel(milestones[0].at) }}上完「{{ milestones[0].title }}」<template v-if="milestones.length > 1">，{{ dayLabel(milestones.at(-1).at) }}全部上完</template></p>
-          <p v-if="unplanned.length">還有 {{ unplanned.length }} 門已購課程沒排進來。<button type="button" class="-my-1 py-1 font-bold underline underline-offset-2" @click="openDialog(unplanned.map((c) => c.id))">一起排進課表</button></p>
+          <p v-if="unplanned.length">還有 {{ unplanned.length }} 門已購課程沒排進來。<button type="button" class="-my-2 py-2 font-bold underline underline-offset-2" @click="openDialog(unplanned.map((c) => c.id))">一起排進課表</button></p>
         </div>
       </div>
       <div class="flex gap-2">

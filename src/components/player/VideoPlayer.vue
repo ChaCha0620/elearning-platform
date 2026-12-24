@@ -221,7 +221,7 @@ defineExpose({ seekTo: jumpTo, getTime: () => currentTime.value })
             @input="jumpTo(Number($event.target.value))" />
           <!-- 筆記的位置，點一下就跳過去 -->
           <button v-for="n in markers" :key="n.id" type="button" :aria-label="`跳到筆記 ${formatDuration(n.seconds)}：${n.text}`"
-            class="group/mark absolute top-1/2 grid size-5 -translate-x-1/2 -translate-y-1/2 place-items-center" :style="{ left: n.left + '%' }" @click="jumpTo(n.seconds)">
+            class="group/mark absolute top-1/2 grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center" :style="{ left: n.left + '%' }" @click="jumpTo(n.seconds)">
             <span class="size-[9px] rounded-full border-2 border-white bg-[#3B82F6] transition-transform duration-150 group-hover/mark:scale-150"></span>
             <span class="pointer-events-none absolute bottom-6 hidden w-max max-w-[220px] rounded-md bg-black/85 px-2.5 py-1.5 text-left text-[12px] leading-[17px] text-white group-hover/mark:block group-focus-visible/mark:block"
               :class="n.left < 20 ? 'left-0' : n.left > 80 ? 'right-0' : ''"><b class="font-mono">{{ formatDuration(n.seconds) }}</b> <span class="line-clamp-2">{{ n.text }}</span></span>

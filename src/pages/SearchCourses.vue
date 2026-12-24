@@ -125,7 +125,7 @@ onBeforeUnmount(endTour)
 
     <TourTip :show="isTourStep(1) && !enough" :step="1" arrow="up" class="fixed left-1/2 top-[84px] -translate-x-1/2" @end="endTour">
       <template v-if="keyword">「{{ keyword }}」的課程太少，不需要診斷。換一個主題試試，例如 <b class="text-[#93C5FD]">React</b> 或 <b class="text-[#93C5FD]">品牌</b></template>
-      <template v-else>在上方搜尋列輸入想學的主題，例如 <b class="text-[#93C5FD]">React</b>、<b class="text-[#93C5FD]">品牌</b> 或 <b class="text-[#93C5FD]">css</b>，然後按下 Enter 送出</template>
+      <template v-else>在上方搜尋列輸入想學的主題，例如 <b class="text-[#93C5FD]">React</b>、<b class="text-[#93C5FD]">品牌</b> 或 <b class="text-[#93C5FD]">css</b>，再按 Enter 或放大鏡</template>
     </TourTip>
 
     <FilterSidebar :mode="mode" :filters="filters" :has-prefs="hasPrefs" :active-count="activeCount" @change="changeFilters" @clear="clearFilters" />

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import { courses } from '../src/data/courses.js'
+import { domains, topicOf } from '../src/data/domains.js'
 import { searchCourses } from '../src/utils/courseSearch.js'
 
 const find = (kw) => searchCourses(courses, kw)
@@ -8,6 +9,25 @@ const first = (kw) => find(kw).items[0]?.title
 test('一般人的說法找得到課', () => {
   for (const kw of ['網頁設計', '寫程式', '不會程式', '零基礎', '資料分析', 'python 資料分析', '後端工程師', '接案', '轉職', 'react hooks', 'sql 入門', '便宜', '陳建宏']) {
     expect(find(kw).items.length, kw).toBeGreaterThan(0)
+  }
+})
+
+test('網站上寫的領域、主題與職務，都搜得到對應的課', () => {
+  for (const { label, topics } of domains) {
+    expect(find(label).items.length, label).toBeGreaterThan(0)
+    for (const topic of topics) {
+      const own = courses.filter((c) => topicOf(c) === topic)
+      const byTopic = find(topic.name).items
+      expect(own.every((c) => byTopic.includes(c)), topic.name).toBe(true)
+      for (const job of topic.jobs) {
+        const items = find(job).items
+        expect(own.every((c) => items.includes(c)), job).toBe(true)
+        /* 對應這個職務的課排在最前面，從基礎開始 */
+        expect(topicOf(items[0]).jobs, job).toContain(job)
+        const matched = items.filter((c) => topicOf(c).jobs.includes(job)).map((c) => ['基礎', '進階', '實戰'].indexOf(c.level))
+        expect(matched, job).toEqual([...matched].sort())
+      }
+    }
   }
 })
 

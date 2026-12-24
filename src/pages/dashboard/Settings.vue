@@ -128,7 +128,8 @@ function onConfirm() {
             <button class="btn h-[42px]" :disabled="name.trim() === account?.name">儲存</button>
           </form>
           <p class="mt-3 text-[13px] text-[#666]">登入帳號：{{ account?.email }}</p>
-          <div class="mt-4 flex items-center gap-2" role="radiogroup" aria-label="頭像顏色">
+          <p id="avatar-label" class="mt-4 text-[13px] text-[#666]">頭像顏色</p>
+          <div class="mt-2 flex items-center gap-2" role="radiogroup" aria-labelledby="avatar-label">
             <button v-for="(c, i) in AVATAR_COLORS" :key="c" role="radio" :aria-checked="profile.avatarColor === c" :aria-label="`頭像顏色 ${i + 1}`"
               class="grid size-9 place-items-center rounded-full text-[12px] text-white transition-transform hover:scale-110" :style="{ backgroundColor: c }"
               @click="profile.avatarColor = c">

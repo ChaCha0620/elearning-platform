@@ -3,7 +3,8 @@ import { computed, nextTick, ref, watch } from 'vue'
 
 const props = defineProps({
   courseTitle: { type: String, default: '' },
-  progressPercent: { type: Number, default: 0 },
+  /** 還沒擁有課程（試看）時傳 null，不顯示進度 */
+  progressPercent: { type: Number, default: null },
   /** 正在播放的章節流水號 */
   activeNo: { type: Number, default: 0 },
   /** [{ title, completedCount, totalCount, lessons: [{ no, label, title, duration, status }] }] */
@@ -42,7 +43,7 @@ watch(() => [props.activeNo, open.value], async () => {
           <span class="shrink-0 text-[13px] font-semibold text-[#3672B5]">{{ open ? '收合' : '換章節' }}<i class="fa-solid fa-chevron-down ml-1.5 text-[11px] transition-transform duration-200" :class="open && 'rotate-180'"></i></span>
         </button>
         <h2 class="mt-1.5 text-[14px] font-bold leading-5 text-[#111] max-lg:hidden">{{ courseTitle }}</h2>
-        <div class="mt-2 flex items-center gap-2">
+        <div v-if="progressPercent !== null" class="mt-2 flex items-center gap-2">
           <span class="h-[4px] flex-1 overflow-hidden rounded-full bg-[#E5E7EB]"><span class="block h-full rounded-full bg-[#1B3A5C] transition-all duration-500" :style="{ width: progressPercent + '%' }"></span></span>
           <b class="text-[12px] text-[#1B3A5C]">{{ progressPercent }}%</b>
         </div>
@@ -50,7 +51,7 @@ watch(() => [props.activeNo, open.value], async () => {
 
       <div ref="list" class="min-h-0 overflow-y-auto border-[#E5E7EB] max-lg:max-h-[60vh] max-lg:border-t lg:block" :class="!open && 'hidden'">
         <section v-for="section in sections" :key="section.title">
-          <h3 class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#F0F0F0] bg-white px-5 py-[10px] text-[13px] font-semibold text-[#111]">{{ section.title }}<span class="shrink-0 text-[12px] font-normal text-[#666]">{{ section.completedCount }}/{{ section.totalCount }}</span></h3>
+          <h3 class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#F0F0F0] bg-white px-5 py-[10px] text-[13px] font-semibold text-[#111]">{{ section.title }}<span class="shrink-0 text-[12px] font-normal text-[#666]">{{ progressPercent === null ? `${section.totalCount} 章` : `${section.completedCount}/${section.totalCount}` }}</span></h3>
           <ul>
             <li v-for="lesson in section.lessons" :key="lesson.no">
               <button type="button" :aria-current="lesson.no === activeNo ? 'true' : undefined" :aria-disabled="lesson.status === 'locked'"

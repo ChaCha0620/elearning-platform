@@ -1,4 +1,4 @@
-/** 題庫的第一個選項都是正解；出題時依題號固定打散，同一題每次看到的順序都一樣 */
+/** 測驗共用：題庫的第一個選項都是正解，出題時依題號固定打散，同一題每次看到的順序都一樣 */
 function hash(text) {
   let h = 2166136261
   for (const ch of text) h = Math.imul(h ^ ch.codePointAt(0), 16777619)
@@ -21,3 +21,29 @@ export function shuffleOptions(options, seed) {
   }
   return { options: order.map((i) => options[i]), answer: order.indexOf(0) }
 }
+
+const LETTERS = ['a', 'b', 'c', 'd']
+
+/** 題庫的一題 [題目, 選項, 解析] 換成測驗視窗（QuizDialog）的一步 */
+export function toStep([title, options, explanation], id, seed = id) {
+  const shuffled = shuffleOptions(options, seed)
+  return {
+    id, title, explanation, lettered: true,
+    options: shuffled.options.map((label, i) => ({ value: LETTERS[i], label })),
+    answer: LETTERS[shuffled.answer]
+  }
+}
+
+export const pick = (options, value) => options.find((o) => o.value === value)
+
+/** 批改後的一題：題目、你的答案、正解與解析（QuizReview 用） */
+export const reviewOf = ({ title, options, answer, explanation }, value) => ({
+  question: title,
+  yours: pick(options, value)?.label || '沒有作答',
+  answer: pick(options, answer).label,
+  isCorrect: value === answer,
+  explanation
+})
+
+/** 答對八成算通過 */
+export const passScore = (total) => Math.ceil(total * 0.8)

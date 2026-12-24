@@ -59,7 +59,7 @@ const groups = computed(() => levels
         <span class="rounded-md px-2 py-0.5 text-xs font-medium" :style="{ color: group.color, background: group.tint }">{{ group.courses.length }} 堂</span>
         <span class="text-[13px] text-[#666]">{{ group.desc }}</span>
       </div>
-      <CourseList :courses="group.courses" :top-id="ranking.top" />
+      <CourseList :courses="group.courses" :top-id="ranking.top" row />
     </section>
     <button v-if="level !== '全部'" type="button" class="btn btn-ghost" @click="emit('clear-level')">顯示其他程度的課程</button>
   </div>

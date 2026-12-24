@@ -9,10 +9,10 @@ const props = defineProps({
 })
 
 const WIDTH = 460
-const HEIGHT = 350
+const HEIGHT = 376
 const CX = WIDTH / 2
 const CY = HEIGHT / 2
-const RADIUS = 112
+const RADIUS = 128
 const RINGS = [25, 50, 75, 100]
 
 const active = ref(null)
@@ -25,8 +25,10 @@ function point(index, value) {
 const polygon = (valueOf) =>
   props.dimensions.map((d, i) => { const p = point(i, valueOf(d)); return `${p.x.toFixed(1)},${p.y.toFixed(1)}` }).join(' ')
 
-/* 太長的技能名稱在空白處折成兩行，避免超出圖表 */
-function wrap(label) {
+/* 太長的技能名稱折成兩行，避免超出圖表：有空白就從空白斷開，左右兩側的中文名稱從「與」斷開 */
+function wrap(label, onSide) {
+  const and = label.indexOf('與')
+  if (onSide && label.length > 6 && and > 0 && !label.includes(' ')) return [label.slice(0, and), label.slice(and)]
   if (label.length <= 9) return [label]
   const spaces = [...label.matchAll(/ /g)].map((m) => m.index).filter((i) => label[i + 1] !== '/' && label[i - 1] !== '/')
   if (!spaces.length) return [label]
@@ -40,7 +42,7 @@ const axes = computed(() =>
     const end = point(i, 100)
     const label = point(i, 114)
     const dx = label.x - CX
-    const lines = wrap(d.label)
+    const lines = wrap(d.label, Math.abs(dx) >= 1)
     return {
       ...d,
       end,
@@ -61,7 +63,7 @@ const summary = computed(() =>
 </script>
 
 <template>
-  <figure class="relative mx-auto w-full max-w-[480px]">
+  <figure class="relative mx-auto w-full max-w-[500px]">
     <svg :viewBox="`0 0 ${WIDTH} ${HEIGHT}`" class="h-auto w-full overflow-visible" role="img" :aria-label="summary">
       <!-- 刻度環與軸線 -->
       <polygon v-for="r in RINGS" :key="r" :points="polygon(() => r)" fill="none" stroke="#E5E7EB" stroke-width="1" />

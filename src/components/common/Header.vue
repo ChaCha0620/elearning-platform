@@ -6,6 +6,7 @@ import SearchBox from './SearchBox.vue'
 import { useAuth } from '../../composables/useAuth.js'
 import { useCart } from '../../composables/useCart.js'
 import { useLogin } from '../../composables/useLogin.js'
+import { focusOn } from '../../utils/focus.js'
 
 /*
  * 全站共用的頁首外框。插槽讓不同情境換掉中間的內容：
@@ -26,6 +27,8 @@ function login() {
   openLogin({ onSuccess: router.currentRoute.value.name === 'home' ? () => router.push({ name: 'schedule' }) : null })
 }
 
+const skip = () => focusOn(document.querySelector('main'))
+
 function handleSearch(value) {
   if (!value.trim()) return
   if (router.currentRoute.value.name === 'search') emit('search', value)
@@ -35,6 +38,8 @@ function handleSearch(value) {
 
 <template>
   <header class="no-print fixed inset-x-0 top-0 z-30 border-b border-[#D9DDE4] bg-[#F8F9FA]">
+    <!-- 用鍵盤的人第一次按 Tab 才會看到 -->
+    <button type="button" class="sr-only focus:not-sr-only focus:absolute! focus:left-4! focus:top-5! focus:z-10 focus:rounded-lg focus:bg-[#1B3A5C]! focus:px-4! focus:py-2.5! focus:text-sm focus:font-semibold focus:text-white" @click="skip">跳到主要內容</button>
     <div class="mx-auto flex h-20 w-full max-w-[1440px] items-center justify-between gap-3 px-4 md:gap-6 md:px-10 lg:px-16">
       <div class="flex shrink-0 items-center gap-3 md:gap-4">
         <slot name="start" />

@@ -82,9 +82,9 @@ const boxClass = (on) => ['grid size-3.5 shrink-0 place-items-center rounded-[4p
                 <p class="text-[11px] text-[#6E6E6E]">{{ group.en }}</p>
               </div>
             </div>
-            <div class="ml-5 space-y-0.5 pl-2.5">
+            <div class="ml-5 space-y-0.5">
               <button v-for="d in group.domains" :key="d.key" type="button" :aria-current="filters.domain === d.name ? 'true' : undefined" @click="pickDomain(d.name)"
-                :class="[rowClass, filters.domain === d.name ? 'bg-[#EEF2F7] font-semibold text-[#1B3A5C]' : 'text-[#555] hover:bg-[#F8F9FA]']">{{ d.name }}</button>
+                :class="[rowClass, 'whitespace-nowrap pr-1! tracking-[-0.1px]', filters.domain === d.name ? 'bg-[#EEF2F7] font-semibold text-[#1B3A5C]' : 'text-[#555] hover:bg-[#F8F9FA]']">{{ d.name }}</button>
             </div>
           </div>
         </nav>

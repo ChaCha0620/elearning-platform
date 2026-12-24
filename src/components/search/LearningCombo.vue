@@ -109,7 +109,7 @@ const domainText = computed(() => [...new Set(combo.value.map((c) => getDomain(c
         </div>
       </template>
       <p v-else-if="level != null" class="text-[13px] text-[#555]">這個領域適合你的課都已經擁有了，可以直接從地圖挑其他程度的模組。</p>
-      <p v-else class="text-[13px] leading-[21px] text-[#555]">先選右上角的程度，會標出每門課的適配度，並建議一組起點。也可以跳過，直接從地圖挑。</p>
+      <p v-else class="text-[13px] leading-[21px] text-[#555]">先選你的程度，會標出每門課的適配度，並建議一組起點。也可以跳過，直接從地圖挑。</p>
     </div>
   </section>
 </template>

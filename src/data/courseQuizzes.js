@@ -10,13 +10,9 @@ import graphic from './quizzes/graphic.js'
 import product from './quizzes/product.js'
 import uiux from './quizzes/uiux.js'
 
-export const PASS_RATIO = 0.8
-
 export const quizBank = { ...frontend, ...uiux, ...backend, ...data, ...graphic, ...product }
 
 /** attempt 是第幾次作答：重考時選項會換位置，不能只記得上次按哪一個 */
 export const getQuiz = (courseId, attempt = 0) =>
   quizBank[courseId]?.map(([question, options, explain], i) =>
     ({ question, explain, ...shuffleOptions(options, `${courseId}-${i}-${attempt}`) })) || null
-
-export const passScore = (total) => Math.ceil(total * PASS_RATIO)

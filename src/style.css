@@ -83,9 +83,8 @@ body.has-purchase-bar footer {
   outline-offset: 2px;
 }
 
-/* 視窗打開時焦點先放在視窗本身，不需要外框 */
-[role='dialog']:focus-visible,
-[role='alertdialog']:focus-visible {
+/* 由程式放上去的焦點（視窗本身、換頁後的標題）不需要外框 */
+[tabindex='-1']:focus-visible {
   outline: none;
 }
 

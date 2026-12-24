@@ -17,9 +17,7 @@ import { placementBank } from '../data/diagnosis/placement.js'
 import { domains, getDomain } from '../data/domains.js'
 import { coursePathImpact, pathSkills } from '../data/skills.js'
 import { levelOfScore, skillLabel, userLevels } from './fit.js'
-import { shuffleOptions } from './quizOptions.js'
-
-const pick = (options, value) => options.find((o) => o.value === value)
+import { pick, reviewOf, toStep } from './quizOptions.js'
 
 export function getQuiz(keyword, courses) {
   const kw = keyword.toLowerCase().replace(/\s/g, '')
@@ -33,29 +31,14 @@ export function isAnswered(step, answers) {
   return step.multiple ? Boolean(value?.length) : value != null
 }
 
-/* 批改後的一題：題目、你的答案、正解與解析 */
-const reviewOf = ({ title, options, answer, explanation }, value) => ({
-  question: title,
-  yours: pick(options, value)?.label || '沒有作答',
-  answer: pick(options, answer).label,
-  isCorrect: value === answer,
-  explanation
-})
-
 /* ───────────── 程度測驗 ───────────── */
 
-const LETTERS = ['a', 'b', 'c', 'd']
 const UNSURE = { value: 'unsure', label: '不確定，先跳過', mark: '?' }
 
 /* 每項能力的 [基礎題, 進階題] */
-const questionsOf = (path) => pathSkills[path].dimensions.map(({ key }) => placementBank[path][key].map(([title, options, explanation], stage) => {
-  const id = `${path}.${key}.${stage}`
-  const shuffled = shuffleOptions(options, id)
-  return {
-    id, title, explanation, lettered: true, isTest: true,
-    options: [...shuffled.options.map((label, i) => ({ value: LETTERS[i], label })), UNSURE],
-    answer: LETTERS[shuffled.answer]
-  }
+const questionsOf = (path) => pathSkills[path].dimensions.map(({ key }) => placementBank[path][key].map((question, stage) => {
+  const step = toStep(question, `${path}.${key}.${stage}`)
+  return { ...step, isTest: true, options: [...step.options, UNSURE] }
 }))
 
 /** 先考每項能力的基礎題，答對的再考進階；答錯或不確定的就不往下考 */

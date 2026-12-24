@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { courses, getCourse, levelRank } from '../src/data/courses.js'
 import { domains, getDomain } from '../src/data/domains.js'
-import { describePrefs, fitOf, inOrder, levelFor, levelIn, matchesKeyword, missingPrereqs, prereqStatus, rankByFit, suggestModules } from '../src/utils/fit.js'
+import { describePrefs, fitOf, inOrder, levelFor, levelIn, mainSkills, matchesKeyword, missingPrereqs, prereqStatus, rankByFit, suggestModules } from '../src/utils/fit.js'
 import { getPathDimensions } from '../src/utils/skillAnalysis.js'
 
 /* 組出一位使用者：選課條件＋已擁有的課 */
@@ -172,6 +172,15 @@ describe('程度', () => {
     expect(textOf(next, done)).toBe('先修都學完了，剛好接著學')
     expect(fitOf(next, done).percent).toBeGreaterThanOrEqual(80)
   })
+})
+
+it('課程主要教的能力：加分最多的排第一，順便用到的不列', () => {
+  for (const c of courses) {
+    const skills = mainSkills(c)
+    expect(skills.length, c.title).toBeGreaterThan(0)
+    skills.forEach((s) => expect(s.impact, c.title).toBeGreaterThanOrEqual(skills[0].impact / 2))
+  }
+  expect(mainSkills(getCourse(2))[0].id).toBe('frontendDev.javascript')
 })
 
 it('英文關鍵字以單字比對', () => {

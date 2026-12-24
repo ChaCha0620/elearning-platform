@@ -34,7 +34,7 @@ export const useLearningStore = defineStore('learning', {
    * completions: { [courseId]: { [lessonNo]: ISO } }  完成的章節與時間
    * 進度、狀態、連續天數、能力分數全部由這兩項推算，不另外存。
    * positions:   { '課程-章節': 秒 }                   上次看到哪裡
-   * quizzes:     { [courseId]: { score, total, passedAt } }  測驗最佳成績
+   * quizzes:     { [courseId]: { score, total, passedAt } }  結業測驗的最佳成績；單元測驗的 key 是 '課程-單元'
    * assignments: { '課程-單元': { text, link, image, submittedAt } }  作業與作品；image 是縮小過的 data URL
    * earlyCerts:  [courseId]                         改版前就拿到的證書
    */
@@ -178,7 +178,7 @@ export const useLearningStore = defineStore('learning', {
       delete this.completions[id]
       delete this.quizzes[id]
       this.earlyCerts = this.earlyCerts.filter((i) => i !== id)
-      for (const map of [this.positions, this.assignments]) {
+      for (const map of [this.positions, this.assignments, this.quizzes]) {
         for (const key of Object.keys(map)) if (key.startsWith(`${id}-`)) delete map[key]
       }
     },

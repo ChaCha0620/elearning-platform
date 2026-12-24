@@ -45,10 +45,11 @@ export function createDemoLearning(now = new Date()) {
   const lastAt = (id) => Object.values(completions[id]).sort().at(-1)
   const assignments = Object.fromEntries(demoWorks.map(([key, text]) => [key, { text, link: '', image: '', submittedAt: lastAt(key.split('-')[0]) }]))
 
-  /* 課程 1、2 已通過結業測驗；4、14 上完了但還沒考，可以實際體驗領證書 */
+  /* 課程 1、2 已通過結業測驗；4、14 上完了但還沒考，可以實際體驗領證書。'5-1' 是單元測驗 */
   const quizzes = {
     1: { score: 5, total: 5, passedAt: lastAt(1) },
-    2: { score: 4, total: 5, passedAt: lastAt(2) }
+    2: { score: 4, total: 5, passedAt: lastAt(2) },
+    '5-1': { score: 4, total: 5, passedAt: completions[5][5] }
   }
 
   return { enrolledIds: [...enrolledIds], completions, quizzes, assignments }

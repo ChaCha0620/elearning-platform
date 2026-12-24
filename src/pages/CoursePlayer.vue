@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
@@ -21,6 +21,8 @@ import { getLessonVideo } from '../data/lessonVideos.js'
 import { useLearningStore } from '../stores/learning.js'
 import { useNotesStore } from '../stores/notes.js'
 import { useProfileStore } from '../stores/profile.js'
+
+const UnitQuizDialog = defineAsyncComponent(() => import('../components/course/UnitQuizDialog.vue'))
 
 const route = useRoute()
 const router = useRouter()
@@ -82,25 +84,31 @@ function onPosition(time, duration) {
   if (Math.floor(seconds) !== (learning.positions[key] || 0)) learning.savePosition(course.value.id, lessonNo.value, seconds)
 }
 
-/* 看完一章：進度、能力分數、作業一次交代清楚 */
+/* 看完一章：進度、能力分數、接著能做的事一次交代清楚 */
 function onWatched() {
   if (!owned.value) return
   const scores = () => user.value.dimensionsOf(getDomain(course.value.category).key)
   const from = progress.value
   const before = scores()
   if (!learning.completeLesson(course.value.id, lessonNo.value)) return
-  const { assignment, completedCount, totalCount, submission } = unit.value
-  const finished = enrolled.value.status === 'completed'
   result.value = {
-    from, to: progress.value, finished,
-    gains: scores().map((d, i) => ({ label: d.label, from: before[i].current, to: d.current })).filter((d) => d.to > d.from),
-    /* 整門課上完時，實戰課的專案成果已經是上面那顆按鈕 */
-    homework: completedCount === totalCount && assignment && !submission && !(finished && assignment.required)
+    from, to: progress.value, finished: enrolled.value.status === 'completed',
+    gains: scores().map((d, i) => ({ label: d.label, from: before[i].current, to: d.current })).filter((d) => d.to > d.from)
   }
 }
-const homeworkOpen = ref(false)
+/* 這個單元上完、還沒做的事：先測驗，再做作業 */
+const task = computed(() => {
+  const { status, quiz, quizResult, assignment, submission } = unit.value
+  if (!result.value || status !== 'done') return null
+  if (quiz && !quizResult) return { type: 'quiz', text: `做單元測驗「${quiz.title}」`, action: `測 ${quiz.count} 題` }
+  /* 整門課上完時，實戰課的專案成果已經是上面那顆按鈕 */
+  if (!assignment || submission || (result.value.finished && assignment.required)) return null
+  return { type: 'work', text: `做${assignment.kind}「${assignment.title}」`, action: '現在就交' }
+})
+const opened = ref('')
 
 function openLesson(no) {
+  opened.value = ''
   if (no === lessonNo.value) return
   autoplay.value = true
   router.push({ query: { lesson: no } })
@@ -159,7 +167,7 @@ function jumpTo(note) {
                   <router-link v-if="result.gains.length" :to="{ name: 'skillMetrics' }" class="underline-offset-2 hover:underline"><i class="fa-solid fa-bolt mr-1 text-[11px]"></i>{{ result.gains.map((g) => `${g.label} ${g.from} → ${g.to} 分`).join('、') }}</router-link>
                   <router-link v-if="result.finished" class="btn ml-auto !bg-[#1A5C3A]" :to="finalStep(course.id)?.to || { name: 'certificate', params: { id: course.id } }">{{ finalStep(course.id)?.label || '查看證書' }}</router-link>
                 </div>
-                <p v-if="result.homework && !unit.submission" class="mt-2.5 flex flex-wrap items-center gap-x-3 border-t border-[#BFE3CF] pt-2.5">這個單元也上完了，趁記得的時候做{{ unit.assignment.kind }}「{{ unit.assignment.title }}」<button type="button" class="min-h-9 font-bold underline underline-offset-2" @click="homeworkOpen = true">現在就交</button></p>
+                <p v-if="task" class="mt-2.5 flex flex-wrap items-center gap-x-3 border-t border-[#BFE3CF] pt-2.5">這個單元也上完了，趁記得的時候{{ task.text }}<button type="button" class="min-h-9 font-bold underline underline-offset-2" @click="opened = task.type">{{ task.action }}</button></p>
               </div>
             </Transition>
 
@@ -183,12 +191,13 @@ function jumpTo(note) {
           </div>
         </div>
 
-        <LessonPlaylist :key="course.id" class="lg:col-start-2 lg:row-span-2 lg:row-start-1" :course-title="course.title" :progress-percent="progress" :sections="modules" :active-no="lessonNo" @select="openLesson" @locked="explainLock" />
+        <LessonPlaylist :key="course.id" class="lg:col-start-2 lg:row-span-2 lg:row-start-1" :course-title="course.title" :progress-percent="owned ? progress : null" :sections="modules" :active-no="lessonNo" @select="openLesson" @locked="explainLock" />
 
         <PlayerTabs :key="course.id" ref="tabs" class="min-w-0 px-4 md:px-6 max-lg:pt-2" :course="course" :modules="modules" :lesson="lesson" :owned="owned" :current-time="currentTime" @jump="jumpTo" />
       </div>
     </main>
     <Footer />
-    <AssignmentDialog v-if="homeworkOpen" :course-id="course.id" :module="unit" @close="homeworkOpen = false" />
+    <AssignmentDialog v-if="opened === 'work'" :course-id="course.id" :module="unit" @close="opened = ''" />
+    <UnitQuizDialog v-if="opened === 'quiz'" :course-id="course.id" :unit="unit" @close="opened = ''" @open="openLesson" />
   </div>
 </template>

@@ -1,4 +1,6 @@
 <script setup>
+import { slotId } from '../../utils/planEdit.js'
+
 /** 手機放不下七天的格子，改成一天一段的清單 */
 defineProps({
   /** [{ label, date, isToday, items: [{ key, timeRange, title, chapter, color, done, blocked }] }] */
@@ -28,7 +30,7 @@ defineEmits(['pick', 'adjust'])
           <i v-if="b.done" class="fa-solid fa-circle-check shrink-0" role="img" aria-label="已完成"></i>
           <span class="sr-only">{{ b.blocked ? '' : action }}</span>
         </button>
-        <button v-if="adjustable && !b.done && !b.blocked" type="button" :aria-label="`調整 ${d.label} ${b.timeRange} ${b.title}`" class="grid w-12 shrink-0 place-items-center border-l border-white/20 text-[15px] text-white active:bg-white/15" @click="$emit('adjust', b)"><i class="fa-solid fa-ellipsis"></i></button>
+        <button v-if="adjustable && !b.done && !b.blocked" type="button" :aria-label="`調整 ${d.label} ${b.timeRange} ${b.title}`" :data-slot="slotId(b)" class="scroll-my-36 grid w-12 shrink-0 place-items-center border-l border-white/20 text-[15px] text-white active:bg-white/15" @click="$emit('adjust', b)"><i class="fa-solid fa-ellipsis"></i></button>
       </div>
     </li>
   </ol>

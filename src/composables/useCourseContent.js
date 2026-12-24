@@ -33,6 +33,7 @@ export function useCourseContent(courseId) {
         completedCount,
         totalCount: lessons.length,
         submission: learning.assignments[`${course.value.id}-${mod.index}`] || null,
+        quizResult: learning.quizzes[`${course.value.id}-${mod.index}`] || null,
         status:
           completedCount === lessons.length ? 'done' : lessons.some((l) => l.status === 'current') ? 'current' : 'locked'
       }

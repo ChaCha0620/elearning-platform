@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
@@ -25,6 +25,8 @@ import { useFinalStep } from '../composables/useFinalStep.js'
 import { useToast } from '../composables/useToast.js'
 import { useLearningStore } from '../stores/learning.js'
 import { useRewardsStore } from '../stores/rewards.js'
+
+const UnitQuizDialog = defineAsyncComponent(() => import('../components/course/UnitQuizDialog.vue'))
 
 /*
  * 同一門課有兩種樣子：
@@ -69,6 +71,9 @@ const achievement = computed(() => rewards.badges.find((b) => b.status === 'lock
 function openPlayer(no) {
   router.push({ name: 'coursePlayer', params: { id: course.value.id }, query: no ? { lesson: no } : {} })
 }
+
+const quizIndex = ref(null)
+const quizUnit = computed(() => modules.value.find((m) => m.index === quizIndex.value))
 
 const openUnit = ref(null)
 const assignmentUnit = computed(() => modules.value.find((m) => m.index === openUnit.value))
@@ -123,7 +128,7 @@ watch(() => route.query.work, (index) => {
 
         <div class="mt-10 grid gap-7 lg:grid-cols-[2fr_1fr]">
           <div class="flex min-w-0 flex-col gap-8">
-            <CourseCurriculum :units="modules" owned @select="openPlayer" @assignment="openAssignment" />
+            <CourseCurriculum :units="modules" :final="enrolled.status === 'completed' ? null : final" owned @select="openPlayer" @quiz="quizIndex = $event" @assignment="openAssignment" />
             <ReviewPanel :course="course" :progress="progress" owned />
           </div>
           <aside class="flex min-w-0 flex-col gap-4">
@@ -141,7 +146,7 @@ watch(() => route.query.work, (index) => {
           <CourseFit :course="course" />
           <CourseAudience :course="course" />
           <CourseOutcomes class="max-lg:order-2" :course="course" />
-          <CourseCurriculum class="max-lg:order-4" :units="modules" @select="openPlayer" @assignment="openAssignment" />
+          <CourseCurriculum class="max-lg:order-4" :units="modules" :final="final" @select="openPlayer" @quiz="quizIndex = $event" @assignment="openAssignment" />
           <ReviewPanel class="max-lg:order-6" :course="course" :progress="progress" />
         </div>
         <aside class="flex min-w-0 flex-col gap-5 max-lg:contents">
@@ -156,5 +161,6 @@ watch(() => route.query.work, (index) => {
 
     <Footer />
     <AssignmentDialog v-if="assignmentUnit" :course-id="course.id" :module="assignmentUnit" @close="closeAssignment" />
+    <UnitQuizDialog v-if="quizUnit" :course-id="course.id" :unit="quizUnit" @close="quizIndex = null" @open="openPlayer" />
   </div>
 </template>

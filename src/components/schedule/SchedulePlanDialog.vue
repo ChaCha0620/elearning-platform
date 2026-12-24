@@ -7,6 +7,7 @@ import { useDialog } from '../../composables/useDialog.js'
 import { useLearningStore } from '../../stores/learning.js'
 import { useProfileStore } from '../../stores/profile.js'
 import { HOURS, emptyWeek, makePlan, planCourses, settingsOf, studyOrder, withColors } from '../../utils/coursePlan.js'
+import { focusOn } from '../../utils/focus.js'
 import { sameSlot } from '../../utils/planEdit.js'
 import { overlaps } from '../../utils/scheduler.js'
 import { mondayOf } from '../../utils/week.js'
@@ -99,6 +100,9 @@ const steps = [
 ]
 const canGo = (n) => n === 1 || (sessions.value > 0 && (n === 2 || selected.value.length > 0))
 const step = ref(!saved ? 1 : props.preselect.length || !selected.value.length ? 2 : 3)
+/* 換步驟後從這一步的內容開始，不停在頁尾的按鈕上 */
+const panel = ref(null)
+watch(step, () => focusOn(panel.value?.$el), { flush: 'post' })
 const week = ref(0)
 /* 進到確認步驟時：拿掉已經不在可用時段裡的封鎖，並翻到第一個有課的週次 */
 watch(step, (n) => {
@@ -138,9 +142,9 @@ function save() {
           <button type="button" aria-label="關閉" class="absolute right-4 top-4 grid size-9 place-items-center rounded-lg bg-[#F3F4F6] text-[#666] transition-colors hover:bg-[#E5E7EB] hover:text-[#333]" @click="emit('close')"><i class="fa-solid fa-xmark text-[13px]"></i></button>
         </header>
 
-        <PlanTimeStep v-if="step === 1" v-model="slots" v-model:span="span" :lessons-per-hour="lessonsPerHour" :weekly-goal="profile.weeklyGoal" />
-        <PlanCourseStep v-else-if="step === 2" :courses="listed" :fresh="preselect" :selected="selected" @toggle="toggle" />
-        <PlanConfirmStep v-else v-model:week="week" :courses="chosen" :slots="slots" :span="span" :blocked="blocked" v-bind="result" :start-date="startDate" @toggle-block="toggleBlock" @move="move" />
+        <PlanTimeStep v-if="step === 1" ref="panel" role="group" aria-labelledby="plan-title" v-model="slots" v-model:span="span" :lessons-per-hour="lessonsPerHour" :weekly-goal="profile.weeklyGoal" />
+        <PlanCourseStep v-else-if="step === 2" ref="panel" role="group" aria-labelledby="plan-title" :courses="listed" :fresh="preselect" :selected="selected" @toggle="toggle" />
+        <PlanConfirmStep v-else ref="panel" role="group" aria-labelledby="plan-title" v-model:week="week" :courses="chosen" :slots="slots" :span="span" :blocked="blocked" v-bind="result" :start-date="startDate" @toggle-block="toggleBlock" @move="move" />
 
         <footer class="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[#E5E7EB] px-4 py-3 md:px-8 md:py-4">
           <p class="text-[12px] text-[#1B3A5C]" aria-live="polite">

@@ -5,9 +5,10 @@ import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
 import NextCourses from '../components/course/NextCourses.vue'
 import { useFinalStep } from '../composables/useFinalStep.js'
-import { getQuiz, passScore } from '../data/courseQuizzes.js'
+import { getQuiz } from '../data/courseQuizzes.js'
 import { getCourse } from '../data/courses.js'
 import { useLearningStore } from '../stores/learning.js'
+import { passScore } from '../utils/quizOptions.js'
 
 const route = useRoute()
 const learning = useLearningStore()

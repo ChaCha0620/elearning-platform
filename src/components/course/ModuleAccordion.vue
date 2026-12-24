@@ -2,22 +2,40 @@
 import { computed, ref, watch } from 'vue'
 import LessonRow from './LessonRow.vue'
 
-/** 一個單元：章節、作業或作品，以及全部完成時的提示 */
+/** 一個單元：章節、單元測驗、作業或作品，以及全部完成時的提示 */
 const props = defineProps({
   unit: { type: Object, required: true },
   owned: { type: Boolean, default: false },
   open: { type: Boolean, default: false }
 })
-const emit = defineEmits(['select', 'assignment'])
+const emit = defineEmits(['select', 'quiz', 'assignment'])
 
 const isOpen = ref(props.open)
 watch(() => props.open, (v) => { isOpen.value = v })
 
 const meta = computed(() => [
   `${props.unit.totalCount} 支影片`,
+  props.unit.quiz && '1 份測驗',
   props.unit.assignment && (props.unit.assignment.kind === '作業' ? '1 份作業' : '1 件作品'),
   props.owned && props.unit.status !== 'done' && props.unit.completedCount && `已看 ${props.unit.completedCount} 支`
 ].filter(Boolean).join(' · '))
+
+/* 章節之外的事；都不影響章節解鎖 */
+const tasks = computed(() => {
+  const { quiz, quizResult, assignment, submission } = props.unit
+  return [
+    quiz && {
+      event: 'quiz', icon: 'fa-circle-question', title: `單元測驗：${quiz.title}`, done: Boolean(quizResult?.passedAt),
+      note: `${quiz.count} 題，${props.owned ? '測測看自己記得多少' : '先看看自己跟不跟得上'}`,
+      badge: quizResult ? `答對 ${quizResult.score} / ${quizResult.total}` : props.owned ? '待測驗' : '試試看'
+    },
+    assignment && {
+      event: 'assignment', icon: 'fa-pen-to-square', title: `${assignment.kind}：${assignment.title}`, done: Boolean(submission),
+      note: assignment.required ? '這門課用它驗收，繳交後就有證書' : '不影響課程進度，隨時都能繳交',
+      badge: submission ? '已繳交' : props.owned && '待繳交'
+    }
+  ].filter(Boolean)
+})
 
 const badge = {
   done: { text: '已完成', class: 'bg-[#D4EFE1] text-[#1A5C3A]' },
@@ -45,14 +63,14 @@ const badge = {
       <div class="flex flex-col gap-1">
         <LessonRow v-for="l in unit.lessons" :key="l.no" :lesson="l" :lock-reason="owned ? '看完前面的章節就會解鎖' : '加入課程後就能觀看'" @select="emit('select', $event)" />
 
-        <button v-if="unit.assignment" type="button" class="mt-1 flex w-full items-center gap-3 rounded-[12px] border border-dashed px-3 py-3 text-left transition-all duration-200 md:px-[17px]"
-          :class="unit.submission ? 'border-[#9BD1B3] bg-[#F3FAF6] hover:bg-[#EAF6EF]' : 'border-[#C9D3DE] bg-[#F7F9FB] hover:bg-[#EEF2F7]'" @click="emit('assignment', unit.index)">
-          <span class="grid size-9 shrink-0 place-items-center rounded-[10px] bg-white"><i class="fa-solid fa-pen-to-square text-[14px]" :class="unit.submission ? 'text-[#1A5C3A]' : 'text-[#1B3A5C]'"></i></span>
+        <button v-for="t in tasks" :key="t.event" type="button" class="mt-1 flex w-full items-center gap-3 rounded-[12px] border border-dashed px-3 py-3 text-left transition-all duration-200 md:px-[17px]"
+          :class="t.done ? 'border-[#9BD1B3] bg-[#F3FAF6] hover:bg-[#EAF6EF]' : 'border-[#C9D3DE] bg-[#F7F9FB] hover:bg-[#EEF2F7]'" @click="emit(t.event, unit.index)">
+          <span class="grid size-9 shrink-0 place-items-center rounded-[10px] bg-white"><i class="fa-solid text-[14px]" :class="[t.icon, t.done ? 'text-[#1A5C3A]' : 'text-[#1B3A5C]']"></i></span>
           <span class="min-w-0 flex-1">
-            <span class="block text-[14px] font-bold text-[#222]">{{ unit.assignment.kind }}：{{ unit.assignment.title }}</span>
-            <span class="block text-[12px] text-[#666]">{{ unit.assignment.required ? '這門課用它驗收，繳交後就有證書' : '不影響課程進度，隨時都能繳交' }}</span>
+            <span class="block text-[14px] font-bold text-[#222]">{{ t.title }}</span>
+            <span class="block text-[12px] text-[#666]">{{ t.note }}</span>
           </span>
-          <span v-if="owned" class="shrink-0 rounded-[6px] px-[10px] py-[5px] text-[12px] font-bold" :class="unit.submission ? 'bg-[#D4EFE1] text-[#1A5C3A]' : 'bg-white text-[#1B3A5C]'">{{ unit.submission ? '✓ 已繳交' : '待繳交' }}<i class="fa-solid fa-chevron-right ml-1 text-[10px]"></i></span>
+          <span v-if="t.badge" class="shrink-0 rounded-[6px] px-[10px] py-[5px] text-[12px] font-bold" :class="t.done ? 'bg-[#D4EFE1] text-[#1A5C3A]' : 'bg-white text-[#1B3A5C]'">{{ t.done ? '✓ ' : '' }}{{ t.badge }}<i class="fa-solid fa-chevron-right ml-1 text-[10px]"></i></span>
         </button>
       </div>
       <p v-if="unit.status === 'done'" class="mt-2 rounded-lg bg-[#D4EFE1] px-3 py-2 text-[12px] font-medium text-[#1A5C3A]">本單元已全數完成！</p>

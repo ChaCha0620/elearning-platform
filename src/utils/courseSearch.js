@@ -1,4 +1,6 @@
 /** 課程搜尋、篩選與排序（純函式） */
+import { levelRank } from '../data/courses.js'
+import { topicOf } from '../data/domains.js'
 
 export const priceRanges = [
   { label: '全部', min: 0, max: Infinity },
@@ -42,14 +44,33 @@ const SYNONYMS = {
   數據分析: { near: ['pandas', '統計', '數據', '行為分析', '資料視覺化', '進階分析'] },
   人工智慧: { near: ['機器學習', '深度學習', 'nlp'] },
   修圖: { same: ['影像處理'] },
+  插畫: { near: ['向量繪圖', '影像處理'] },
+  插圖: { near: ['向量繪圖', '影像處理'] },
+  海報: { near: ['排版原理', '影像處理', '向量繪圖'] },
+  包裝: { near: ['品牌'] },
+  配色: { same: ['色彩'] },
   排版: { near: ['typography', '字體'] },
   商標: { same: ['logo'] },
+  ig: { same: ['instagram'] },
+  貼文: { near: ['instagram'] },
   動畫: { near: ['動態設計', '微互動'] },
   架站: { near: ['切版', 'cms', '官網'] },
+  手機: { near: ['app', '行動', '響應式'] },
+  手機版: { near: ['響應式', '行動'] },
+  使用者訪談: { same: ['訪談'] },
+  會員: { near: ['驗證與授權', '登入'] },
+  認證: { same: ['驗證'] },
+  資安: { near: ['驗證與授權'] },
+  雲端: { near: ['部署', 'docker'] },
+  aws: { near: ['部署', 'docker'] },
+  linux: { near: ['docker'] },
+  git: { near: ['ci/cd'] },
+  爬蟲: { near: ['python 程式設計'] },
   面試: { near: ['作品集'] },
   求職: { near: ['作品集', '面試'] },
   轉職: { near: ['作品集', '面試'] },
   接案: { near: ['作品集', '官網', '品牌識別'] },
+  副業: { near: ['作品集', '官網', '品牌識別'] },
   產品經理: { near: ['產品策略'] },
   企劃: { near: ['市場研究', '需求文件', '產品策略'] }
 }
@@ -86,7 +107,9 @@ function fieldsOf(c) {
       [[c.framework, ...(c.tags || [])].filter(Boolean).join(' / ').toLowerCase(), 6],
       [c.category.toLowerCase(), 5],
       [c.instructor || '', 5],
-      [c.description.toLowerCase(), 3]
+      [c.description.toLowerCase(), 3],
+      /* 主題與對應職務：網站上看得到的說法，都要搜得到 */
+      [[c.topic, ...topicOf(c).jobs].join(' / ').toLowerCase(), 2]
     ])
   }
   return searchable.get(c)
@@ -98,6 +121,10 @@ function tokenScore(c, token) {
   const direct = Math.max(...[token, ...same].map((t) => termScore(c, t)))
   return direct || Math.max(0, ...near.map((t) => termScore(c, t))) / 4
 }
+
+/* 直接輸入職務名稱時，對應的課排最前面，由基礎排到實戰 */
+const plain = (s) => s.toLowerCase().replace(/\s/g, '')
+const jobScore = (c, keyword) => (topicOf(c).jobs.some((j) => plain(j) === plain(keyword)) ? 1000 - levelRank(c.level) * 100 : 0)
 
 /** 拆出主題字詞與條件：「sql 入門」→ 主題 sql、條件「基礎程度」 */
 function parse(keyword) {
@@ -162,7 +189,7 @@ export function searchCourses(courses, keyword) {
   const rank = (list, all) => list
     .map((c) => ({ c, scores: known.map((t) => tokenScore(c, t)) }))
     .filter(({ scores }) => (all ? scores.every(Boolean) : scores.some(Boolean)) || !known.length)
-    .map(({ c, scores }) => ({ c, score: scores.filter(Boolean).length * 100 + scores.reduce((a, b) => a + b, 0) }))
+    .map(({ c, scores }) => ({ c, score: scores.filter(Boolean).length * 100 + scores.reduce((a, b) => a + b, 0) + jobScore(c, keyword) }))
     .sort((a, b) => b.score - a.score)
     .map(({ c }) => c)
 

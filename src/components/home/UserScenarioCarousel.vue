@@ -10,7 +10,7 @@ const emit = defineEmits(['open-quiz'])
 const router = useRouter()
 const { startTour } = useOnboarding()
 
-/* tagColor 用在插圖與線條，ink 是同色系較深的版本，用在文字與按鈕，白字才夠清楚 */
+/* title 分成兩句，放不下時在句子之間換行；tagColor 用在插圖與線條，ink 是同色系較深的版本，用在文字與按鈕，白字才夠清楚 */
 const scenarios = [
   {
     id: 'explore',
@@ -18,7 +18,7 @@ const scenarios = [
     tagColor: '#8B5CF6',
     ink: '#7C3AED',
     icon: 'fa-solid fa-compass',
-    title: '不確定自己適合什麼？先測再說。',
+    title: ['不確定自己適合什麼？', '先測再說。'],
     subtitle: '回答一系列情境題，系統會根據你的背景、擅長能力與性向，分析你最適合的職涯方向，並推薦可以自由增減的課程組合包。',
     features: ['情境式互動測驗', '個人化方向分析', '專屬課程組合推薦'],
     primary: { text: '開始斜槓潛力測驗', icon: 'fa-solid fa-play', action: 'quiz' },
@@ -30,7 +30,7 @@ const scenarios = [
     tagColor: '#3672B5',
     ink: '#3672B5',
     icon: 'fa-solid fa-magnifying-glass',
-    title: '知道想學什麼，幫你最快找到合適的課。',
+    title: ['知道想學什麼，', '幫你最快找到合適的課。'],
     subtitle: '透過難度（基礎／進階／實戰）、領域（前端、後端、UI/UX、資料科學…）與價格篩選，搭配智慧診斷評分，第一次就選對課。',
     features: ['6 大領域 × 3 級難度', '講師、先修、適合誰一次看懂', '智慧課程診斷'],
     primary: { text: '開始搜尋課程', icon: 'fa-solid fa-magnifying-glass', action: 'search-tour' },
@@ -42,7 +42,7 @@ const scenarios = [
     tagColor: '#059669',
     ink: '#047857',
     icon: 'fa-solid fa-chart-pie',
-    title: '想知道學到哪了？看看你的技能雷達圖。',
+    title: ['想知道學到哪了？', '看看你的技能雷達圖。'],
     subtitle: '追蹤每個領域各項技能的掌握度，對比目標分數找出能力缺口，精準安排下一步要補什麼。',
     features: ['多維度技能雷達', '能力缺口分析', '學習進度追蹤'],
     primary: { text: '查看我的能力指標', icon: 'fa-solid fa-chart-line', action: 'skills' },
@@ -153,8 +153,8 @@ const actions = {
                 </span>
 
                 <!-- Title -->
-                <h2 class="text-balance text-[20px] font-extrabold leading-[1.35] tracking-[-0.3px] text-[#1A1A1A] md:text-[22px]">
-                  {{ scenarios[current].title }}
+                <h2 class="text-[clamp(18px,5.4vw,20px)] font-extrabold leading-[1.35] tracking-[-0.3px] text-[#1A1A1A] md:text-[22px]">
+                  <span v-for="part in scenarios[current].title" :key="part" class="inline-block">{{ part }}</span>
                 </h2>
 
                 <!-- Subtitle -->

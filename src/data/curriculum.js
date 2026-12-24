@@ -91,7 +91,8 @@ const authoredLessons = {
   5: [
     {
       title: '基礎概念複習',
-      lessons: ['React 渲染機制回顧', 'Hooks 使用規則', 'Props vs State 深入比較', '元件生命週期與 Hooks', '自訂 Hook 初探']
+      lessons: ['React 渲染機制回顧', 'Hooks 使用規則', 'Props vs State 深入比較', '元件生命週期與 Hooks', '自訂 Hook 初探'],
+      quiz: { title: 'Hooks 基礎', count: 5 }
     },
     {
       title: 'Context API 實戰',
@@ -171,7 +172,7 @@ export function formatDuration(seconds) {
 const cache = new Map()
 
 /**
- * 取得課程大綱：[{ index, title, assignment, lessons: [{ no, label, title, seconds, duration, moduleTitle }] }]
+ * 取得課程大綱：[{ index, title, quiz, assignment, lessons: [{ no, label, title, seconds, duration, moduleTitle }] }]
  * no 是整門課的流水號（1 起算），也是學習紀錄用的 key。
  */
 export function getCurriculum(courseId) {
@@ -186,6 +187,7 @@ export function getCurriculum(courseId) {
   const modules = outline.map((mod, mi) => ({
     index: mi + 1,
     title: mod.title,
+    quiz: mod.quiz || null,
     assignment: assignmentOf(course, mod, mi === outline.length - 1, hasOwn),
     lessons: mod.lessons.map((title, li) => {
       no++

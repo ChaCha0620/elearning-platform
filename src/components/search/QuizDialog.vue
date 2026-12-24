@@ -66,7 +66,7 @@ function next() {
 }
 
 /* ── 分析動畫 ── */
-const loadingSteps = computed(() => [
+const loadingSteps = computed(() => props.quiz.loading || [
   steps.value.every((s) => s.lettered) ? '正在批改你的答案…' : '正在分析你的偏好…',
   '比對課程內容與技術關鍵字…', '計算各課程的符合度…', '產生個人化推薦結果…'
 ])

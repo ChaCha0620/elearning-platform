@@ -1,4 +1,6 @@
 <script setup>
+import { slotId } from '../../utils/planEdit.js'
+
 defineProps({
   /** { title, chapter, section, timeRange, color, done, span } */
   block: { type: Object, required: true },
@@ -23,7 +25,7 @@ defineEmits(['open', 'adjust', 'grab'])
       <span v-if="block.span >= 1" class="block truncate text-[11px] leading-[17px] text-white/85">{{ block.chapter }}</span>
       <span class="block truncate text-[11px] leading-[16px] text-white/85"><span class="sr-only">{{ day }}</span>{{ block.timeRange }}<template v-if="block.span < 1"> · {{ block.section }}</template></span>
     </button>
-    <button v-if="adjustable && !dragging" type="button" :aria-label="`調整 ${day} ${block.timeRange} ${block.title}`" title="換時段或順延"
-      class="absolute right-0.5 top-0.5 grid size-6 place-items-center rounded-md text-[13px] text-white/80 transition-colors hover:bg-white/20 hover:text-white" @click="$emit('adjust')"><i class="fa-solid fa-ellipsis"></i></button>
+    <button v-if="adjustable && !dragging" type="button" :aria-label="`調整 ${day} ${block.timeRange} ${block.title}`" title="換時段或順延" :data-slot="slotId(block)"
+      class="scroll-my-36 absolute right-0.5 top-0.5 grid size-6 place-items-center rounded-md text-[13px] text-white/80 transition-colors hover:bg-white/20 hover:text-white" @click="$emit('adjust')"><i class="fa-solid fa-ellipsis"></i></button>
   </div>
 </template>

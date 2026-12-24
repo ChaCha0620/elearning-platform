@@ -32,7 +32,7 @@ const rewardNote = computed(() => {
       <span class="absolute bottom-0 right-0 size-1 rounded-full bg-[#A8D8C4] opacity-70"></span>
     </div>
     <h3 class="text-[14px] font-bold leading-[21px] tracking-[-0.14px] text-[#111]">{{ badge.name }}</h3>
-    <p class="text-[12px] leading-[18px] text-[#666]">{{ badge.description }}<span v-if="badge.unlockedAt" class="block">{{ formatDate(badge.unlockedAt) }} 解鎖</span></p>
+    <p class="text-balance text-[12px] leading-[18px] text-[#666]">{{ badge.description }}<span v-if="badge.unlockedAt" class="block">{{ formatDate(badge.unlockedAt) }} 解鎖</span></p>
 
     <!-- 獎勵票券：折價券可以直接帶去結帳 -->
     <component :is="usable ? 'router-link' : 'div'" v-bind="usable ? { to: { name: 'checkout', query: { coupon: badge.name } }, title: '結帳時使用這張折價券' } : {}"
@@ -55,7 +55,7 @@ const rewardNote = computed(() => {
       <span class="absolute bottom-0 right-0 grid size-5 place-items-center rounded-full border-2 border-white bg-[#E5E7EB]"><i class="fa-solid fa-lock text-[9px] text-[#666]"></i></span>
     </div>
     <h3 class="text-[14px] font-bold leading-[21px] tracking-[-0.14px] text-[#444]">{{ badge.name }}</h3>
-    <p class="text-[12px] leading-[18px] text-[#666]">{{ badge.description }}</p>
+    <p class="text-balance text-[12px] leading-[18px] text-[#666]">{{ badge.description }}</p>
 
     <div class="mt-auto w-full">
       <p class="flex items-center justify-between text-[12px] text-[#666]">完成度<b class="font-semibold text-[#333]">{{ badge.progress }}%</b></p>

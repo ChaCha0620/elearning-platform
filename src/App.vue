@@ -14,6 +14,7 @@ import { usePrefsDialog } from './composables/usePrefsDialog.js'
 import { useToast } from './composables/useToast.js'
 import { unsaved } from './stores/persist.js'
 import { useRewardsStore } from './stores/rewards.js'
+import { restoreFocus } from './utils/focus.js'
 
 /* 題庫比較大，打開程度測驗時才載入 */
 const LevelTestDialog = defineAsyncComponent(() => import('./components/search/LevelTestDialog.vue'))
@@ -49,6 +50,9 @@ watch(() => router.currentRoute.value.path, () => {
   prefsRequest.value = null
   levelTest.value = null
 })
+
+/* 換頁動畫結束後，把焦點接到新畫面 */
+watch(() => router.currentRoute.value.fullPath, () => setTimeout(restoreFocus, 420))
 
 /* 在需要登入的頁面登出（包含從其他分頁登出）時，回到首頁 */
 watch(isLoggedIn, (on) => {

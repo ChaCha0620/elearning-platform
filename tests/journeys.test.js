@@ -2,10 +2,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createApp, nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
-import { getQuiz, passScore, quizBank } from '../src/data/courseQuizzes.js'
+import { useFinalStep } from '../src/composables/useFinalStep.js'
+import { getQuiz, quizBank } from '../src/data/courseQuizzes.js'
 import { courses, getCourse } from '../src/data/courses.js'
 import { finalWorkUnit, getCurriculum, getLessons } from '../src/data/curriculum.js'
 import { getHandout } from '../src/data/lessonHandouts.js'
+import { getUnitQuiz, unitQuizBank } from '../src/data/unitQuizzes.js'
 import { DEMO_ID, useAuthStore } from '../src/stores/auth.js'
 import { useCartStore } from '../src/stores/cart.js'
 import { useCommunityStore } from '../src/stores/community.js'
@@ -20,6 +22,7 @@ import { getAgenda, toICS } from '../src/utils/agenda.js'
 import { quizQuestions } from '../src/data/careerQuiz.js'
 import { isQuizComplete, rankCareers } from '../src/utils/careerQuiz.js'
 import { notesToMarkdown } from '../src/utils/notesExport.js'
+import { passScore } from '../src/utils/quizOptions.js'
 import { calculateTotals, couponProblem, nextTier } from '../src/utils/pricing.js'
 
 function openPage() {
@@ -189,6 +192,39 @@ it('實戰課用專案成果驗收：交了才有證書，修改內容不會換�
   expect(learning.certificate(course.id).no).toBe(cert.no)
 })
 
+it('上完之後提醒去驗收，拿到證書就不再提醒；基礎與進階考試，實戰交成果', async () => {
+  await signUp('a@example.com')
+  const learning = useLearningStore()
+  const { finalOf, finalStep } = useFinalStep()
+  const project = courses.find((c) => c.level === '實戰').id
+  learning.enroll([1, project])
+  expect([1, project].map((id) => finalOf(id).type)).toEqual(['quiz', 'work'])
+  expect(finalStep(1)).toBeNull()
+  finish(1)
+  finish(project)
+  expect(finalStep(1).to.name).toBe('courseQuiz')
+  expect(finalStep(project).to.query.work).toBe(finalWorkUnit(project).index)
+  learning.saveQuizResult(1, 3, 5, false)
+  expect(finalStep(1)).toBeTruthy()
+  learning.saveQuizResult(1, 4, 5, true)
+  learning.submitAssignment(project, finalWorkUnit(project).index, { text: '成果', link: '', image: '' })
+  expect([1, project].map(finalStep)).toEqual([null, null])
+})
+
+it('單元測驗的紀錄和結業測驗分開，只留最好的一次，退課時一起清掉', async () => {
+  await signUp('a@example.com')
+  const learning = useLearningStore()
+  learning.enroll([5])
+  learning.saveQuizResult('5-1', 5, 5, true)
+  learning.saveQuizResult('5-1', 2, 5, false)
+  expect(learning.quizzes['5-1']).toMatchObject({ score: 5, total: 5 })
+  expect(learning.quizzes[5]).toBeUndefined()
+  finish(5)
+  expect(learning.certificate(5)).toBeNull()
+  learning.drop(5)
+  expect(learning.quizzes['5-1']).toBeUndefined()
+})
+
 it('改版前就拿到的證書仍然有效；還沒上完或考試沒過的不會憑空出現', async () => {
   await signUp('a@example.com')
   const [project, basic] = [courses.find((c) => c.level === '實戰').id, 13]
@@ -309,6 +345,27 @@ describe('內容', () => {
     expect(order(1)).toEqual(order(1))
     expect(order(1)).not.toEqual(order(0))
     getQuiz(1, 3).forEach((q, i) => expect(q.options[q.answer]).toBe(quizBank[1][i][1][0]))
+  })
+  it('單元測驗：題數和目錄寫的一樣，答錯會指出該回頭看哪一章', () => {
+    const units = courses.flatMap((c) => getCurriculum(c.id).filter((m) => m.quiz).map((m) => [c.id, m]))
+    expect(units.map(([id, m]) => `${id}-${m.index}`)).toEqual(Object.keys(unitQuizBank))
+    for (const [id, m] of units) {
+      const bank = unitQuizBank[`${id}-${m.index}`]
+      const quiz = getUnitQuiz(id, m.index, 1)
+      const steps = quiz.steps()
+      expect(steps).toHaveLength(m.quiz.count)
+      const right = Object.fromEntries(steps.map((s) => [s.id, s.answer]))
+      expect(quiz.diagnose(right)).toMatchObject({ correct: steps.length, passed: true, weakLessons: [] })
+      steps.forEach((s, i) => {
+        const [question, options, explain, chapter] = bank[i]
+        expect(new Set(options).size, question).toBe(4)
+        expect(explain, question).toBeTruthy()
+        expect(s.options.find((o) => o.value === s.answer).label).toBe(options[0])
+        const other = s.options.find((o) => o.value !== s.answer).value
+        expect(quiz.diagnose({ ...right, [s.id]: other }).weakLessons).toEqual([m.lessons[chapter - 1].no])
+      })
+    }
+    expect(getUnitQuiz(1, 1)).toBeNull()
   })
   it('課程 5 每一章都有講義', () => {
     getLessons(5).forEach((l) => expect(getHandout(5, l.no).points.length).toBeGreaterThan(0))

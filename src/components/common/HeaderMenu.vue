@@ -48,9 +48,9 @@ function onFocusOut(e) {
       <template v-if="isLoggedIn">
         <UserAvatar />
         <span class="hidden max-w-[100px] truncate text-sm font-medium text-[#333] md:inline">{{ userName }}</span>
-        <i class="fa-solid fa-chevron-down hidden text-[11px] text-[#6E6E6E] transition-transform duration-200 md:inline" :class="open && 'rotate-180'"></i>
+        <i class="fa-solid fa-chevron-down hidden! text-[11px] text-[#6E6E6E] transition-transform duration-200 md:inline-block!" :class="open && 'rotate-180'"></i>
       </template>
-      <i v-else class="fa-solid grid size-7 place-items-center text-[20px] text-[#1B3A5C]" :class="open ? 'fa-xmark' : 'fa-bars'"></i>
+      <span v-else class="grid size-7 place-items-center text-[20px] text-[#1B3A5C]"><i class="fa-solid" :class="open ? 'fa-xmark' : 'fa-bars'"></i></span>
     </button>
 
     <Transition enter-active-class="transition duration-150 ease-out" enter-from-class="scale-95 opacity-0"
