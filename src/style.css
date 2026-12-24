@@ -83,6 +83,12 @@ body.has-purchase-bar footer {
   outline-offset: 2px;
 }
 
+/* 視窗打開時焦點先放在視窗本身，不需要外框 */
+[role='dialog']:focus-visible,
+[role='alertdialog']:focus-visible {
+  outline: none;
+}
+
 button:not(:disabled) {
   cursor: pointer;
 }

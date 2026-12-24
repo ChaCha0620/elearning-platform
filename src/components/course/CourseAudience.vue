@@ -5,7 +5,6 @@ import { useCart } from '../../composables/useCart.js'
 import { useFit } from '../../composables/useFit.js'
 import { getCourse } from '../../data/courses.js'
 import { useProfileStore } from '../../stores/profile.js'
-import { userLevels } from '../../utils/fit.js'
 
 /** 適合誰、不適合誰（附上更適合的課）、修課前要會什麼 */
 const props = defineProps({ course: { type: Object, required: true } })
@@ -19,7 +18,7 @@ const others = computed(() => props.course.notFor.map((n) => ({ who: n.who, cour
 const statusOf = {
   owned: () => ({ text: '已擁有', class: 'bg-[#D4EFE1] text-[#1A5C3A]' }),
   known: () => ({ text: '你已經會了', class: 'bg-[#D4EFE1] text-[#1A5C3A]' }),
-  assumed: () => ({ text: `依你選的「${userLevels[profile.prefs.level].label}」推測已具備`, class: 'bg-[#EEF2F7] text-[#1B3A5C]' }),
+  assumed: () => ({ text: '依你的程度推測已具備', class: 'bg-[#EEF2F7] text-[#1B3A5C]' }),
   cart: () => ({ text: '✓ 在購物車', class: 'bg-[#D4EFE1] text-[#1A5C3A]' }),
   missing: () => ({ text: '還沒學過', class: 'bg-[#FFF1D6] text-[#7A5008]' })
 }

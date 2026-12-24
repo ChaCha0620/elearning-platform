@@ -21,6 +21,7 @@ export function enterAccount(userId) {
   guest.cartIds.forEach((id) => cart.addToCart(id))
   guest.favorites.forEach((id) => { if (!profile.isFavorite(id)) profile.toggleFavorite(id) })
   if (guest.quiz) profile.quiz = guest.quiz
+  profile.known = [...new Set([...profile.known, ...guest.known])]
   if (guest.prefs) profile.applyDiagnosis(guest)
 }
 

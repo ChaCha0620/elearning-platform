@@ -3,12 +3,13 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import LevelTag from '../common/LevelTag.vue'
 import { useCart } from '../../composables/useCart.js'
+import { useDiagnosis } from '../../composables/useDiagnosis.js'
 import { useFit } from '../../composables/useFit.js'
 import { useToast } from '../../composables/useToast.js'
 import { courses, levels } from '../../data/courses.js'
 import { getDomain } from '../../data/domains.js'
 import { useProfileStore } from '../../stores/profile.js'
-import { inOrder, suggestModules, userLevels, weeksFor } from '../../utils/fit.js'
+import { inOrder, levelIn, suggestModules, userLevels, weeksFor } from '../../utils/fit.js'
 import { money } from '../../utils/format.js'
 import { calculateTotals, nextTier, tierOf } from '../../utils/pricing.js'
 
@@ -19,10 +20,11 @@ const router = useRouter()
 const profile = useProfileStore()
 const { addToCart, isInCart, isOwned } = useCart()
 const { user, fit, prereqs } = useFit()
+const { openLevelTest } = useDiagnosis()
 const { toast } = useToast()
 
 const domain = computed(() => getDomain(props.career.key))
-const level = computed(() => profile.prefs?.level ?? 0)
+const level = computed(() => levelIn(profile.prefs, props.career.key) ?? 0)
 const hours = computed(() => profile.prefs?.hours || profile.weeklyGoal)
 
 /* ── 組合：系統給起點，使用者決定要留哪些、加哪些 ── */
@@ -165,9 +167,12 @@ onMounted(() => setTimeout(() => { grown.value = true }, 400))
             <h4 class="text-[16px] font-bold text-white">{{ career.title }}組合包</h4>
             <p class="mt-0.5 text-[13px] text-white/90">已經會的就取消，想多學的往下加選</p>
           </div>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <button type="button" class="min-h-9 text-[13px] font-semibold text-white underline underline-offset-4 hover:no-underline" @click="openLevelTest(career.key)">不確定程度？測測看</button>
           <div role="radiogroup" aria-label="你現在的程度" class="flex rounded-lg bg-white/15 p-1">
-            <button v-for="l in userLevels" :key="l.value" type="button" role="radio" :aria-checked="level === l.value" :title="l.desc" @click="profile.updatePrefs({ level: l.value })"
+            <button v-for="l in userLevels" :key="l.value" type="button" role="radio" :aria-checked="level === l.value" :title="l.desc" @click="profile.updatePrefs({ levels: { [career.key]: l.value } })"
               class="min-h-9 rounded-md px-3.5 text-[13px] font-semibold transition-all" :class="level === l.value ? 'bg-white text-[#1B3A5C] shadow-sm' : 'text-white hover:bg-white/10'">{{ l.label }}</button>
+          </div>
           </div>
         </div>
 

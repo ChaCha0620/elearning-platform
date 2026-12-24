@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import LevelTag from '../common/LevelTag.vue'
+import { useDiagnosis } from '../../composables/useDiagnosis.js'
 import { useFit } from '../../composables/useFit.js'
 import { usePrefsDialog } from '../../composables/usePrefsDialog.js'
 import { courses } from '../../data/courses.js'
@@ -13,6 +14,7 @@ const props = defineProps({ course: { type: Object, required: true } })
 const profile = useProfileStore()
 const { fit, hasPrefs, rank } = useFit()
 const { openPrefs } = usePrefsDialog()
+const { openLevelTest } = useDiagnosis()
 
 const domain = computed(() => getDomain(props.course.category))
 const result = computed(() => fit(props.course))
@@ -55,7 +57,10 @@ const LENGTH = 2 * Math.PI * 38
           <span class="mt-0.5 block text-[13px] text-[#666]">{{ l.desc }}</span>
         </button>
       </div>
-      <p class="mt-3 text-[13px] text-[#666]">連方向都還沒決定？<router-link :to="{ name: 'search', query: { by: 'match' } }" class="font-semibold text-[#3672B5] hover:underline">先做課程診斷</router-link></p>
+      <div class="mt-3 flex flex-wrap gap-x-6 text-[13px] text-[#666]">
+        <p>不確定自己的程度？<button type="button" class="min-h-8 font-semibold text-[#3672B5] hover:underline" @click="openLevelTest(domain.key)">花 3 分鐘測測看</button></p>
+        <p>連方向都還沒決定？<router-link :to="{ name: 'search', query: { by: 'match' } }" class="inline-flex min-h-8 items-center font-semibold text-[#3672B5] hover:underline">先做課程診斷</router-link></p>
+      </div>
     </template>
 
     <!-- 適配度與理由 -->

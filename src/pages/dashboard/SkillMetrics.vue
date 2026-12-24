@@ -4,6 +4,7 @@ import LevelTag from '../../components/common/LevelTag.vue'
 import StudyHeatmap from '../../components/common/StudyHeatmap.vue'
 import SkillRadar from '../../components/skill/SkillRadar.vue'
 import SkillRater from '../../components/skill/SkillRater.vue'
+import { useDiagnosis } from '../../composables/useDiagnosis.js'
 import { useDirection } from '../../composables/useDirection.js'
 import { useFit } from '../../composables/useFit.js'
 import { getLessons } from '../../data/curriculum.js'
@@ -16,6 +17,7 @@ import { getCoursesForGap, getEstimatedGain, getGapAdvice, getHelpfulCourses, ge
 const learning = useLearningStore()
 const { user } = useFit()
 const { path: preferred } = useDirection()
+const { openLevelTest } = useDiagnosis()
 const enrolled = computed(() => learning.enrolledCourses)
 
 const path = ref(preferred.value)
@@ -91,7 +93,10 @@ onMounted(() => requestAnimationFrame(() => { animated.value = true }))
       <div v-if="rating" class="mt-6 rounded-xl bg-[#F8F9FA] p-4 md:p-6">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
           <p class="text-[14px] text-[#444]">照你現在會的程度選，完成課程之後分數會再往上加。</p>
-          <button type="button" class="btn" @click="rating = false">完成</button>
+          <span class="flex gap-3">
+            <button type="button" class="btn btn-ghost" @click="openLevelTest(path)">出題測測看</button>
+            <button type="button" class="btn" @click="rating = false">完成</button>
+          </span>
         </div>
         <SkillRater :path="path" />
       </div>
@@ -115,7 +120,10 @@ onMounted(() => requestAnimationFrame(() => { animated.value = true }))
       <div class="mt-6 flex flex-wrap items-center gap-x-2 gap-y-2 border-t border-[#F0F2F5] pt-4 text-[12px]">
         <span class="text-[#666]">等級參考：</span>
         <span v-for="l in levelGuide" :key="l.label" class="rounded-md px-1.5 py-0.5 text-[11px] font-semibold" :class="levelStyle[l.label]">{{ l.label }} {{ l.range }}</span>
-        <button v-if="!rating" type="button" class="ml-auto min-h-9 text-[13px] font-semibold text-[#3672B5] hover:underline" @click="rating = true">和實際程度不一樣？自己調整</button>
+        <p v-if="!rating" class="ml-auto flex flex-wrap items-center gap-x-4 text-[13px] text-[#666]">和實際程度不一樣？
+          <button type="button" class="min-h-9 font-semibold text-[#3672B5] hover:underline" @click="openLevelTest(path)">做程度測驗</button>
+          <button type="button" class="min-h-9 font-semibold text-[#3672B5] hover:underline" @click="rating = true">自己調整</button>
+        </p>
       </div>
     </section>
 

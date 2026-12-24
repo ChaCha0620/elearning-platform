@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { courses, getCourse } from '../src/data/courses.js'
+import { placementBank } from '../src/data/diagnosis/placement.js'
 import { domains } from '../src/data/domains.js'
 import { filterCourses } from '../src/utils/courseSearch.js'
-import { getQuiz, isAnswered } from '../src/utils/diagnosis.js'
+import { pathSkills } from '../src/data/skills.js'
+import { createLevelQuiz, getQuiz, isAnswered } from '../src/utils/diagnosis.js'
 import { hasPrefs, rankByFit } from '../src/utils/fit.js'
+import { shuffleOptions } from '../src/utils/quizOptions.js'
 import { getPathDimensions } from '../src/utils/skillAnalysis.js'
 
 const search = (keyword) => filterCourses(courses, { keyword })
@@ -79,16 +82,108 @@ describe('職涯診斷', () => {
 
 describe('css 檢測', () => {
   const quiz = getQuiz('css', search('css'))
-  const run = (choose) => quiz.diagnose(Object.fromEntries(quiz.steps({}).map((s, i) => [s.id, choose(i)])))
+  const run = (choose) => quiz.diagnose(Object.fromEntries(quiz.steps({}).map((s) => [s.id, choose(s)])))
 
   it('全部答錯推薦基礎課；全部答對可以跳過基礎，直接看進階', () => {
     const wrong = run(() => 'x')
     expect(wrong.result.correct).toBe(0)
     expect(bestFor(wrong)).toMatchObject({ id: 1, level: '基礎' })
 
-    const right = run((i) => wrong.result.details[i].correctAnswer)
+    const right = run((s) => s.answer)
     expect(right.result.correct).toBe(right.result.total)
     expect(right.known).toContain(1)
     expect(bestFor(right)).toMatchObject({ category: getCourse(1).category, level: '進階' })
+  })
+})
+
+describe('程度測驗', () => {
+  /* 逐題作答；choose(題目) 回傳答案，題數會隨答對與否改變 */
+  function take(quiz, choose, answers = {}) {
+    const asked = []
+    for (let i = 0; i < quiz.steps(answers).length; i++) {
+      const step = quiz.steps(answers)[i]
+      asked.push(step)
+      answers[step.id] ??= choose(step, i)
+    }
+    return { asked, answers, outcome: quiz.diagnose(answers) }
+  }
+  const isBasic = (q) => q.id.endsWith('.0')
+
+  it('每項能力都有基礎與進階各一題，選項不重複，也不能靠「選最長的」猜對', () => {
+    let longest = 0
+    let total = 0
+    for (const [path, { dimensions }] of Object.entries(pathSkills)) {
+      expect(Object.keys(placementBank[path])).toEqual(dimensions.map((d) => d.key))
+      for (const list of Object.values(placementBank[path])) {
+        expect(list).toHaveLength(2)
+        for (const [title, options, explanation] of list) {
+          expect(title.length).toBeGreaterThan(5)
+          expect(new Set(options).size).toBe(4)
+          expect(explanation).toMatch(/。$/)
+          total++
+          if (options.slice(1).every((o) => o.length < options[0].length)) longest++
+        }
+      }
+    }
+    expect(longest / total).toBeLessThan(0.3)
+  })
+
+  it('選項打散後正解仍然正確，每次順序都一樣', () => {
+    const options = ['正解', '甲', '乙', '丙']
+    const places = new Set()
+    for (let i = 0; i < 40; i++) {
+      const mixed = shuffleOptions(options, `題${i}`)
+      expect(mixed.options[mixed.answer]).toBe('正解')
+      expect([...mixed.options].sort()).toEqual([...options].sort())
+      expect(shuffleOptions(options, `題${i}`)).toEqual(mixed)
+      places.add(mixed.answer)
+    }
+    expect(places.size).toBe(4)
+  })
+
+  it.each(domains.map((d) => [d.label, d.key]))('%s：全對是有經驗，只會基礎是懂基礎，都不會是新手', (_, path) => {
+    const quiz = createLevelQuiz(path)
+    const count = pathSkills[path].dimensions.length
+
+    const expert = take(quiz, (q) => q.answer)
+    expect(expert.asked).toHaveLength(count * 2)
+    expect(expert.outcome).toMatchObject({ path, level: 2, result: { correct: count * 2, total: count * 2 } })
+    expect(Object.values(expert.outcome.selfSkills)).toEqual(Array(count).fill(50))
+
+    const some = take(quiz, (q) => (isBasic(q) ? q.answer : 'unsure'))
+    expect(some.asked).toHaveLength(count * 2)
+    expect(some.outcome).toMatchObject({ level: 1, result: { correct: count } })
+
+    /* 基礎題都不會，就不再考進階 */
+    const none = take(quiz, () => 'unsure')
+    expect(none.asked).toHaveLength(count)
+    expect(none.outcome).toMatchObject({ level: 0, result: { correct: 0, total: count } })
+    expect(none.outcome.result.details[0]).toMatchObject({ yours: '不確定，先跳過', isCorrect: false })
+  })
+
+  it('只有基礎題答對的能力才會再考進階', () => {
+    const { asked, outcome } = take(createLevelQuiz('frontendDev'), (q) => (q.id.includes('htmlCss') ? q.answer : 'unsure'))
+    expect(asked.filter((q) => !isBasic(q)).map((q) => q.id)).toEqual(['frontendDev.htmlCss.1'])
+    expect(outcome.selfSkills).toMatchObject({ 'frontendDev.htmlCss': 50, 'frontendDev.javascript': 0 })
+    expect(asked[0]).toMatchObject({ no: 1, of: '最多 12 題' })
+    expect(asked.at(-1)).toMatchObject({ no: 7, of: '共 7 題' })
+  })
+
+  it('推薦跟著每一項能力走：會 HTML/CSS 但不會 JavaScript 的人，先補 JavaScript 基礎', () => {
+    const { outcome } = take(createLevelQuiz('frontendDev'), (q) => (/htmlCss|cssAdvanced|responsive/.test(q.id) ? q.answer : 'unsure'))
+    const best = bestFor({ prefs: { domains: ['frontendDev'], levels: { frontendDev: outcome.level } }, selfSkills: outcome.selfSkills })
+    expect(best).toMatchObject({ id: 2, level: '基礎' })
+  })
+
+  it('通用診斷可以在「目前的程度」接著測；還沒決定領域時沒有題目可考', () => {
+    const quiz = getQuiz('', courses)
+    const levelStep = (answers) => quiz.steps(answers).find((s) => s.id === 'level')
+    expect(levelStep({ domain: 'any' }).options.map((o) => o.value)).toEqual([0, 1, 2])
+    expect(levelStep({ domain: 'dataScience' }).options.at(-1).value).toBe('test')
+
+    const { outcome } = take(quiz, (q) => q.answer ?? (q.id === 'level' ? 'test' : q.multiple ? [q.options[0].value] : q.options[0].value), { domain: 'dataScience' })
+    expect(outcome.prefs).toMatchObject({ domains: ['dataScience'], level: 2 })
+    expect(outcome.result).toMatchObject({ correct: 10, total: 10, levelLabel: '有經驗' })
+    expect(outcome.selfSkills['dataScience.python']).toBe(50)
   })
 })

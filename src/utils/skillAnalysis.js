@@ -15,6 +15,9 @@ export const skillLevels = [
 ]
 export const getSkillLevel = (score) => skillLevels.find((l) => score >= l.min)
 
+/* 上過的課在某項能力累積的分數 */
+const earnedFrom = (enrolled, path, key) => enrolled.reduce((s, c) => s + ((impactOf(c.id, path)[key] || 0) * c.progress) / 100, 0)
+
 /**
  * 領域下各項能力的目前分數、目標與缺口。
  * 起點是自評（沒有就是 0），完成課程後往上加；已經會的部分不重複計分。
@@ -22,17 +25,28 @@ export const getSkillLevel = (score) => skillLevels.find((l) => score >= l.min)
 export function getPathDimensions(path, enrolled = [], user = {}) {
   return pathSkills[path].dimensions.map(({ key, label }) => {
     const base = baseScore(path, key, user)
-    const earned = enrolled.reduce((s, c) => s + ((impactOf(c.id, path)[key] || 0) * c.progress) / 100, 0)
-    const current = Math.min(Math.round(base + earned * (1 - base / 100)), 100)
+    const earned = Math.min(earnedFrom(enrolled, path, key), 100)
+    const current = Math.round(base + earned * (1 - base / 100))
     const target = pathTargets[path][key]
     return {
-      key, label, base, current, target,
+      key, label, base, earned, current, target,
       gap: Math.max(target - current, 0),
       pct: Math.min(Math.round((current / target) * 100), 100),
       level: getSkillLevel(current)
     }
   })
 }
+
+/**
+ * 把「現在的程度」換算成起點分數：扣掉上過的課已經給的部分，才不會重複計算。
+ * 套用之後，目前分數就等於 score；上過的課給得更多時，維持原本的分數。
+ */
+export const startingPoint = (score, earned = 0) =>
+  (earned >= 100 ? 0 : Math.max(0, Math.round(((score - earned) / (1 - earned / 100)) * 10) / 10))
+
+/** 測驗或自評的分數（{ '領域.能力': 現在的分數 }）全部換算成起點 */
+export const toStartingPoints = (scores = {}, enrolled = []) =>
+  Object.fromEntries(Object.entries(scores).map(([id, score]) => [id, startingPoint(score, earnedFrom(enrolled, ...id.split('.')))]))
 
 export function getPathMastery(dimensions) {
   if (!dimensions.length) return 0
@@ -76,7 +90,7 @@ export function getCoursesForGap(path, { enrolled = [], user = {}, skillKey = nu
   const { prefs } = user
   const context = {
     ...user, ownedIds: enrolled.map((c) => c.id), dimensionsOf: (p) => (p === path ? dimensions : []),
-    prefs: { level: null, ...(prefs?.domains?.includes(path) && prefs), domains: [path], skills: [...wanted] }
+    prefs: { level: null, levels: prefs?.levels, ...(prefs?.domains?.includes(path) && prefs), domains: [path], skills: [...wanted] }
   }
   return rankByFit(courses.filter((c) => coursePathImpact[c.id]?.[path]), context).items
     .filter((i) => i.fit)

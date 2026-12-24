@@ -12,7 +12,8 @@ export function useFit() {
   const cart = useCartStore()
 
   const user = computed(() => {
-    const base = { prefs: profile.prefs, known: profile.known, selfSkills: profile.selfSkills, ownedIds: learning.enrolledIds }
+    const completedIds = learning.enrolledCourses.filter((c) => c.status === 'completed').map((c) => c.id)
+    const base = { prefs: profile.prefs, known: profile.known, selfSkills: profile.selfSkills, ownedIds: learning.enrolledIds, completedIds }
     const cache = {}
     return { ...base, dimensionsOf: (path) => (cache[path] ??= getPathDimensions(path, learning.enrolledCourses, base)) }
   })

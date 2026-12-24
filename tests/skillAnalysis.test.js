@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { coursePathImpact, pathSkills } from '../src/data/skills.js'
-import { getCoursesForGap, getEstimatedGain, getGapAdvice, getPathDimensions, getPathMastery, getTopGaps } from '../src/utils/skillAnalysis.js'
+import { getCoursesForGap, getEstimatedGain, getGapAdvice, getPathDimensions, getPathMastery, getTopGaps, toStartingPoints } from '../src/utils/skillAnalysis.js'
 
 const enrolled = (id, progress, extra = {}) => ({
   id, title: `課程${id}`, level: '基礎', progress, totalHours: 10, doneHours: progress / 10,
@@ -31,6 +31,19 @@ describe('能力分數', () => {
     const gain = getEstimatedGain(enrolled(5, 0), 'frontendDev', 'framework', 50)
     expect(at([enrolled(5, 100)]).current).toBe(50 + gain)
     expect(at([]).gap).toBe(at([]).target - 50)
+  })
+
+  it('測驗測出來的是「現在」的分數：不會和上過的課重複計算，也不會低於上課得到的分數', () => {
+    const list = [enrolled(5, 100)]
+    const earned = framework(list).current
+    const after = (score) => {
+      const user = { selfSkills: toStartingPoints({ 'frontendDev.framework': score }, list) }
+      return getPathDimensions('frontendDev', list, user).find((d) => d.key === 'framework').current
+    }
+    expect(earned).toBeGreaterThan(25)
+    for (const score of [50, 75]) expect(after(score)).toBe(Math.max(score, earned))
+    expect(after(0)).toBe(earned)
+    expect(toStartingPoints({ 'frontendDev.framework': 50 }, [])).toEqual({ 'frontendDev.framework': 50 })
   })
 
   it('分數封頂 100，缺口不為負', () => {

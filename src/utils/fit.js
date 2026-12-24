@@ -23,8 +23,12 @@ export const selfRatings = [
   { value: 50, label: '能獨立做' },
   { value: 75, label: '很熟悉' }
 ]
+/** 某個分數落在自評的哪一格 */
+export const ratingOf = (score) => selfRatings.findLast((r) => score >= r.value)
 /* 沒有逐項自評時，用整體程度推估起點 */
 const LEVEL_BASE = [0, 25, 50]
+/* 反過來，幾項能力的平均分數對應到哪個程度 */
+export const levelOfScore = (score) => (score < 15 ? 0 : score < 45 ? 1 : 2)
 
 export const verdicts = [
   { min: 80, label: '很適合你', color: '#1A5C3A', tint: '#EAFAF1' },
@@ -37,11 +41,34 @@ export const weeksFor = (hours, perWeek) => Math.max(1, Math.ceil(hours / perWee
 
 export const hasPrefs = (prefs) => Boolean(prefs && (prefs.domains?.length || prefs.skills?.length || prefs.level != null))
 
-/** 某項能力的起點分數：逐項自評優先，其次是所選領域的整體程度 */
+/**
+ * 在某個領域的程度（對應 userLevels），還不知道時是 null。
+ * 每個領域分開記在 prefs.levels：設計很熟的人，前端可以是新手。選了方向之後，沒提過的領域當作新手。
+ */
+export function levelIn(prefs, path) {
+  const { domains = [], level = null, levels = {} } = prefs || {}
+  if (levels[path] != null) return levels[path]
+  return !domains.length || domains.includes(path) ? level : 0
+}
+
+/* 「都可以」的人只說了整體程度，不知道指的是哪個領域 */
+const isStated = (prefs, path) => prefs?.levels?.[path] != null || Boolean(prefs?.domains?.includes(path))
+
+/** 某項能力的起點分數：逐項自評優先，其次是這個領域的整體程度 */
 export function baseScore(path, key, { prefs, selfSkills = {} } = {}) {
-  const rated = selfSkills[`${path}.${key}`]
-  if (rated != null) return rated
-  return prefs?.domains?.includes(path) ? LEVEL_BASE[prefs.level] ?? 0 : 0
+  return selfSkills[`${path}.${key}`] ?? (isStated(prefs, path) ? LEVEL_BASE[levelIn(prefs, path)] : 0) ?? 0
+}
+
+/** 對這門課來說的程度：主要的能力評過分就看分數，沒評過就看這個領域整體的程度 */
+export function levelFor(course, { prefs, selfSkills = {}, dimensionsOf } = {}) {
+  const { key: path } = getDomain(course.category)
+  const impact = coursePathImpact[course.id]?.[path] || {}
+  /* 主要的能力：加分最多的，以及有它一半以上的；其他只是順便用到 */
+  const most = Math.max(0, ...Object.values(impact))
+  const used = dimensionsOf?.(path).filter((d) => impact[d.key] && impact[d.key] >= most / 2) || []
+  if (!used.some((d) => selfSkills[`${path}.${d.key}`] != null)) return levelIn(prefs, path)
+  const weight = used.reduce((s, d) => s + impact[d.key], 0)
+  return levelOfScore(used.reduce((s, d) => s + impact[d.key] * d.current, 0) / weight)
 }
 
 /** 'frontendDev.javascript' → 能力名稱 */
@@ -76,7 +103,7 @@ export function prereqStatus(course, user = {}) {
   const covered = ancestorsOf([...ownedIds, ...known])
   return course.requires.map((id) => {
     const c = getCourse(id)
-    const assumed = prefs?.level && prefs.domains?.includes(getDomain(c.category).key) && levelRank(c.level) < prefs.level && !chosenInstead(c, user)
+    const assumed = isStated(prefs, getDomain(c.category).key) && levelFor(c, user) > levelRank(c.level) && !chosenInstead(c, user)
     const status = ownedIds.includes(id) ? 'owned' : known.includes(id) || covered.has(id) ? 'known' : assumed ? 'assumed' : 'missing'
     return { course: c, status }
   })
@@ -131,7 +158,7 @@ const spaced = (label) => (/^[\x21-\x7e]/.test(label) ? ` ${label}` : label)
 
 /**
  * 計算一門課對使用者的適配度；沒有任何條件時回傳 null。
- * user：{ prefs, ownedIds, known, dimensionsOf(path) }，dimensionsOf 見 skillAnalysis.js
+ * user：{ prefs, selfSkills, known, ownedIds, completedIds, dimensionsOf(path) }，dimensionsOf 見 skillAnalysis.js
  * 回傳 { percent, verdict, criteria: [{ key, label, ok, text }], missing }
  */
 export function fitOf(course, user) {
@@ -179,16 +206,21 @@ export function fitOf(course, user) {
   /* 只知道程度時資訊太少，不給高分 */
   if (!criteria.length) cap = 75
 
-  /* 程度：在學的課已經用到這門的內容，就不用再回頭買 */
-  const distance = prefs.level != null ? levelRank(course.level) - prefs.level : 0
+  /* 程度：在學的課已經用到這門的內容，就不用再回頭買；先修都學完了，難一級也是剛好接著學 */
+  const level = levelFor(course, user)
+  const learned = new Set([...(user.completedIds || []), ...(user.known || [])])
+  const harder = level != null && levelRank(course.level) > level
+  const next = harder && course.requires.length > 0 && course.requires.every((id) => learned.has(id))
+  const distance = level == null || next ? 0 : levelRank(course.level) - level
   if (ancestorsOf([...(user.ownedIds || []), ...(user.known || [])]).has(course.id)) {
     add('level', '程度', 20, 0, false, '你在學的課已經用到這些內容')
     cap = Math.min(cap, 39)
-  } else if (prefs.level != null) {
+  } else if (level != null) {
     add('level', '程度', 20, [1, 0.45, 0][Math.abs(distance)], distance === 0,
-      distance === 0 ? `${course.level}程度剛好`
-        : distance > 0 ? (distance === 1 ? '比你現在的程度難一些' : '比你現在的程度難很多')
-          : (distance === -1 ? '有一部分你可能已經會了' : '對你來說可能太簡單'))
+      next ? '先修都學完了，剛好接著學'
+        : distance === 0 ? `${course.level}程度剛好`
+          : distance > 0 ? (distance === 1 ? '比你現在的程度難一些' : '比你現在的程度難很多')
+            : (distance === -1 ? '有一部分你可能已經會了' : '對你來說可能太簡單'))
     if (distance) cap = Math.min(cap, Math.abs(distance) === 2 ? 39 : 79)
   }
 
@@ -223,13 +255,13 @@ export function rankByFit(list, user) {
   return { items, top: items[0]?.fit?.percent >= 60 ? items[0].course.id : null }
 }
 
-/* 比使用者程度低的課視為已經會了；除非他說想加強，或自評這項能力還不夠 */
-function belowLevel(course, { prefs, selfSkills = {} }) {
-  if (prefs?.level == null || levelRank(course.level) >= prefs.level) return false
+/* 比使用者程度低的課視為已經會了，除非他說想加強這項能力 */
+function belowLevel(course, user) {
+  const level = levelFor(course, user)
+  if (level == null || levelRank(course.level) >= level) return false
   const { key: path } = getDomain(course.category)
   const [main] = Object.entries(coursePathImpact[course.id]?.[path] || {}).sort((x, y) => y[1] - x[1])
-  const id = `${path}.${main?.[0]}`
-  return !(prefs.skills?.includes(id) || selfSkills[id] < LEVEL_BASE[prefs.level])
+  return !user.prefs?.skills?.includes(`${path}.${main?.[0]}`)
 }
 
 /**
@@ -253,12 +285,15 @@ export function suggestModules(user, { domain = null, count = 3 } = {}) {
   return inOrder([...picked.values()])
 }
 
-/** 使用者的選課條件，用一小段文字表示 */
+/** 使用者的選課條件，用一小段文字表示；各領域程度不同時，程度跟著領域寫 */
 export function describePrefs(prefs) {
   if (!hasPrefs(prefs)) return []
+  const { domains = [] } = prefs
+  const levels = domains.length ? domains.map((d) => levelIn(prefs, d)) : [prefs.level]
+  const same = levels.every((l) => l === levels[0])
   return [
-    ...(prefs.domains || []).map((k) => getDomain(k).label),
-    prefs.level != null && userLevels[prefs.level].label,
+    ...domains.map((d, i) => [getDomain(d).label, !same && userLevels[levels[i]]?.label].filter(Boolean).join('・')),
+    same && userLevels[levels[0]]?.label,
     ...(prefs.skills || []).map(skillLabel),
     ...(prefs.interests || []).map((t) => t.label),
     prefs.hours && `每週 ${prefs.hours} 小時`

@@ -3,9 +3,10 @@ import { computed } from 'vue'
 import SkillBar from './SkillBar.vue'
 import { useFit } from '../../composables/useFit.js'
 import { useProfileStore } from '../../stores/profile.js'
-import { selfRatings } from '../../utils/fit.js'
+import { levelOfScore, ratingOf, selfRatings } from '../../utils/fit.js'
+import { startingPoint } from '../../utils/skillAnalysis.js'
 
-/** 能力自評：改了就即時更新能力分數、整體程度與選課建議 */
+/** 能力自評：選的是「現在」的程度，改了就即時更新能力分數、這個領域的程度與選課建議 */
 const props = defineProps({ path: { type: String, required: true } })
 const profile = useProfileStore()
 const { user } = useFit()
@@ -13,23 +14,23 @@ const { user } = useFit()
 const dimensions = computed(() => user.value.dimensionsOf(props.path))
 const focused = computed(() => profile.prefs?.skills || [])
 const idOf = (d) => `${props.path}.${d.key}`
-
-/* 自評的平均對應整體程度，用來判斷課程是不是太難或太簡單 */
-const levelFor = (average) => (average < 15 ? 0 : average < 45 ? 1 : 2)
+/* 上過的課已經給的分數，不會因為自評比較低就消失 */
+const isBelow = (d, value) => value < ratingOf(d.earned).value
 
 function rate(dimension, value) {
-  /* 沒選過的項目先照現在顯示的分數固定下來，才不會因為整體程度改變而跟著跳 */
-  const scores = Object.fromEntries(dimensions.value.map((d) => [idOf(d), d.key === dimension.key ? value : d.base]))
-  const values = Object.values(scores)
-  const level = levelFor(values.reduce((s, v) => s + v, 0) / values.length)
-  const prefs = profile.prefs || { skills: [], interests: [], source: 'gap' }
-  const domains = prefs.domains?.includes(props.path) ? prefs.domains : [props.path]
-  profile.applyDiagnosis({ prefs: { ...prefs, domains, level }, selfSkills: scores })
+  const isThis = (d) => d.key === dimension.key
+  /* 沒選過的項目先照現在的起點固定下來，才不會因為整體程度改變而跟著跳 */
+  const scores = Object.fromEntries(dimensions.value.map((d) => [idOf(d), isThis(d) ? startingPoint(value, d.earned) : d.base]))
+  const now = dimensions.value.map((d) => (isThis(d) ? Math.max(value, d.earned) : d.current))
+  profile.rateDomain(props.path, levelOfScore(now.reduce((s, v) => s + v, 0) / now.length), scores, 'gap')
 }
 
+/* 想加強某項能力，就代表對這個領域有興趣 */
 function toggleFocus(d) {
   const id = idOf(d)
-  profile.updatePrefs({ skills: focused.value.includes(id) ? focused.value.filter((s) => s !== id) : [...focused.value, id] })
+  const domains = profile.prefs?.domains || []
+  if (focused.value.includes(id)) profile.updatePrefs({ skills: focused.value.filter((s) => s !== id) })
+  else profile.updatePrefs({ skills: [...focused.value, id], domains: domains.includes(props.path) ? domains : [...domains, props.path] })
 }
 </script>
 
@@ -49,8 +50,8 @@ function toggleFocus(d) {
         <p class="mt-1.5 text-[12px] text-[#666]">目前 {{ d.current }}・目標 {{ d.target }}<span v-if="d.gap">・還差 <b class="font-semibold text-[#92600A]">{{ d.gap }}</b></span><span v-else class="font-semibold text-[#1A5C3A]">・已達標</span></p>
       </div>
       <div role="radiogroup" :aria-label="`${d.label}的程度`" class="grid h-10 grid-cols-4 self-center rounded-lg bg-[#F0F2F5] p-1">
-        <button v-for="r in selfRatings" :key="r.value" type="button" role="radio" :aria-checked="d.base === r.value" @click="rate(d, r.value)"
-          class="rounded-md text-[12px] font-medium transition-all" :class="d.base === r.value ? 'bg-white text-[#1B3A5C] shadow-sm' : 'text-[#555] hover:text-[#111]'">{{ r.label }}</button>
+        <button v-for="r in selfRatings" :key="r.value" type="button" role="radio" :aria-checked="ratingOf(d.current).value === r.value" :disabled="isBelow(d, r.value)" :title="isBelow(d, r.value) ? `上過的課已經有 ${Math.round(d.earned)} 分` : undefined" @click="rate(d, r.value)"
+          class="rounded-md text-[12px] font-medium transition-all disabled:cursor-not-allowed disabled:text-[#8A8A8A]" :class="ratingOf(d.current).value === r.value ? 'bg-white text-[#1B3A5C] shadow-sm' : 'text-[#555] enabled:hover:text-[#111]'">{{ r.label }}</button>
       </div>
     </li>
   </ul>

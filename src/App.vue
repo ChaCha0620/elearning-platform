@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, watch } from 'vue'
+import { defineAsyncComponent, nextTick, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import FloatingCart from './components/common/FloatingCart.vue'
 import LoginModal from './components/common/LoginModal.vue'
@@ -8,16 +8,21 @@ import PrefsDialog from './components/search/PrefsDialog.vue'
 import PrereqModal from './components/search/PrereqModal.vue'
 import { useAddCourse } from './composables/useAddCourse.js'
 import { useAuth } from './composables/useAuth.js'
+import { useDiagnosis } from './composables/useDiagnosis.js'
 import { useLogin } from './composables/useLogin.js'
 import { usePrefsDialog } from './composables/usePrefsDialog.js'
 import { useToast } from './composables/useToast.js'
 import { useRewardsStore } from './stores/rewards.js'
+
+/* 題庫比較大，打開程度測驗時才載入 */
+const LevelTestDialog = defineAsyncComponent(() => import('./components/search/LevelTestDialog.vue'))
 
 const router = useRouter()
 const { isLoggedIn, userId } = useAuth()
 const { loginRequest } = useLogin()
 const { pending: prereqCourse } = useAddCourse()
 const { prefsRequest } = usePrefsDialog()
+const { levelTest } = useDiagnosis()
 const { toast } = useToast()
 const rewards = useRewardsStore()
 
@@ -32,10 +37,11 @@ watch([userId, () => rewards.unlockedNames.join()], async ([id], [prevId]) => {
   })
 }, { immediate: true })
 
-/* 先修提醒與選課條件是針對當下那一頁開的，換頁就收起來 */
+/* 先修提醒、選課條件與程度測驗是針對當下那一頁開的，換頁就收起來 */
 watch(() => router.currentRoute.value.path, () => {
   prereqCourse.value = null
   prefsRequest.value = null
+  levelTest.value = null
 })
 
 /* 在需要登入的頁面登出（包含從其他分頁登出）時，回到首頁 */
@@ -61,6 +67,9 @@ watch(isLoggedIn, (on) => {
     </Transition>
     <Transition name="page">
       <PrefsDialog v-if="prefsRequest" />
+    </Transition>
+    <Transition name="page">
+      <LevelTestDialog v-if="levelTest" />
     </Transition>
   </Teleport>
 </template>

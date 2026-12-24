@@ -3,9 +3,11 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { persistPlugin } from '../src/stores/persist.js'
+import { GUEST_ID } from '../src/stores/auth.js'
 import { useCartStore } from '../src/stores/cart.js'
 import { useLearningStore } from '../src/stores/learning.js'
 import { useOrdersStore } from '../src/stores/orders.js'
+import { useProfileStore } from '../src/stores/profile.js'
 import { useScheduleStore } from '../src/stores/schedule.js'
 import { getLessons } from '../src/data/curriculum.js'
 import { getPathDimensions } from '../src/utils/skillAnalysis.js'
@@ -104,4 +106,56 @@ it('舊版存下來的課表：補上起始日、每格長度、顏色與優先�
   expect(new Set(plan.courses.map((c) => c.color)).size).toBe(2)
   expect(open({ ...plan, startDate: '2026-12-21', span: 0.5 })).toEqual({ ...plan, startDate: '2026-12-21', span: 0.5 })
   expect(open(null)).toBeNull()
+})
+
+describe('選課條件', () => {
+  const profile = () => useProfileStore()
+  const none = { skills: [], interests: [] }
+
+  it('說的程度只記在當時選的領域；換方向時，之前的領域還記得', () => {
+    profile().clearPrefs()
+    profile().updatePrefs({ domains: ['uiuxDesign'], level: 2 })
+    profile().updatePrefs({ domains: ['frontendDev'], level: 0 })
+    expect(profile().prefs).toMatchObject({ domains: ['frontendDev'], level: null, levels: { uiuxDesign: 2, frontendDev: 0 } })
+  })
+
+  it('程度測驗只更新那個領域，不改變想學的方向', () => {
+    profile().clearPrefs()
+    profile().updatePrefs({ domains: ['uiuxDesign'], level: 2 })
+    profile().rateDomain('frontendDev', 1, { 'frontendDev.htmlCss': 50 }, 'test')
+    expect(profile().prefs).toMatchObject({ domains: ['uiuxDesign'], levels: { uiuxDesign: 2, frontendDev: 1 } })
+    expect(profile().selfSkills).toEqual({ 'frontendDev.htmlCss': 50 })
+  })
+
+  it('推測的程度不蓋掉測過的；自己改口時，那個領域的逐項分數才重新來過', () => {
+    profile().clearPrefs()
+    profile().rateDomain('frontendDev', 1, { 'frontendDev.htmlCss': 50 }, 'test')
+    profile().rateDomain('dataScience', 1, { 'dataScience.python': 25 }, 'test')
+    profile().applyDiagnosis({ prefs: { ...none, domains: ['frontendDev'], level: 0 }, assume: true })
+    expect(profile().prefs.levels.frontendDev).toBe(1)
+    expect(profile().selfSkills['frontendDev.htmlCss']).toBe(50)
+
+    profile().updatePrefs({ levels: { frontendDev: 0 } })
+    expect(profile().selfSkills).toEqual({ 'dataScience.python': 25 })
+  })
+
+  it('清除條件可以復原', () => {
+    profile().clearPrefs()
+    profile().rateDomain('frontendDev', 1, { 'frontendDev.htmlCss': 50 }, 'test')
+    const undo = profile().clearPrefs()
+    expect([profile().prefs, profile().selfSkills]).toEqual([null, {}])
+    undo()
+    expect(profile().prefs.levels).toEqual({ frontendDev: 1 })
+    expect(profile().selfSkills).toEqual({ 'frontendDev.htmlCss': 50 })
+  })
+
+  it('舊資料的整體程度，會搬到當時選的領域', () => {
+    localStorage.setItem(`xueyidian:profile:${GUEST_ID}`, JSON.stringify({
+      weeklyGoal: 5, avatarColor: '#1B3A5C', favorites: [], known: [], tips: [],
+      selfSkills: { 'dataScience.python': 50, 'dataScience.statistics': 50 },
+      prefs: { domains: ['frontendDev'], level: 1, skills: [], interests: [], source: 'manual' }
+    }))
+    openPage()
+    expect(profile().prefs).toMatchObject({ domains: ['frontendDev'], level: null, levels: { frontendDev: 1, dataScience: 2 } })
+  })
 })

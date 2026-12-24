@@ -87,7 +87,7 @@ function prev() {
 /* 選定方向：結果直接變成選課條件，之後每門課的適配度都會用到 */
 function explore() {
   if (!profile.prefs?.domains?.includes(picked.value)) {
-    profile.applyDiagnosis({ prefs: { ...prefsFromCareer(answers.value, picked.value), hours: profile.prefs?.hours } })
+    profile.applyDiagnosis({ prefs: { ...prefsFromCareer(answers.value, picked.value), hours: profile.prefs?.hours }, assume: true })
   }
   save()
   view.value = 'result'

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { courses, getCourse, levelRank } from '../src/data/courses.js'
 import { domains, getDomain } from '../src/data/domains.js'
-import { fitOf, inOrder, matchesKeyword, missingPrereqs, prereqStatus, rankByFit, suggestModules } from '../src/utils/fit.js'
+import { describePrefs, fitOf, inOrder, levelFor, levelIn, matchesKeyword, missingPrereqs, prereqStatus, rankByFit, suggestModules } from '../src/utils/fit.js'
 import { getPathDimensions } from '../src/utils/skillAnalysis.js'
 
 /* 組出一位使用者：選課條件＋已擁有的課 */
@@ -139,6 +139,39 @@ it('建議的起點不放比程度低的課，除非使用者說想加強或自�
   expect(levelsOf(person(prefs))).not.toContain('基礎')
   expect(levelsOf(person({ ...prefs, skills: ['dataScience.statistics'] }))).toContain('基礎')
   expect(levelsOf(person(prefs, { selfSkills: { 'dataScience.statistics': 0 } }))).toContain('基礎')
+})
+
+describe('程度', () => {
+  const textOf = (course, user) => fitOf(course, user).criteria.find((c) => c.key === 'level')?.text
+
+  it('每個領域分開看；選了方向之後，沒提過的領域當作新手', () => {
+    const prefs = { domains: ['frontendDev', 'uiuxDesign'], levels: { frontendDev: 0, uiuxDesign: 2 } }
+    expect([levelIn(prefs, 'frontendDev'), levelIn(prefs, 'uiuxDesign'), levelIn(prefs, 'dataScience')]).toEqual([0, 2, 0])
+    expect(levelIn({ domains: [], level: 1 }, 'dataScience')).toBe(1)
+    expect(levelIn({ domains: ['dataScience'], level: null }, 'dataScience')).toBeNull()
+
+    const user = person(prefs)
+    const best = (key) => rankByFit(courses.filter((c) => getDomain(c.category).key === key), user).items[0].course.level
+    expect([best('frontendDev'), best('uiuxDesign')]).toEqual(['基礎', '實戰'])
+    expect(describePrefs(prefs)).toEqual(['前端開發・新手', 'UI/UX 設計・有經驗'])
+    expect(describePrefs({ ...prefs, levels: { frontendDev: 1, uiuxDesign: 1 } })).toEqual(['前端開發', 'UI/UX 設計', '懂基礎'])
+  })
+
+  it('用到的能力評過分，就依那幾項的分數判斷，而不是整個領域', () => {
+    const user = person({ domains: ['frontendDev'], levels: { frontendDev: 1 } }, { selfSkills: { 'frontendDev.htmlCss': 50, 'frontendDev.responsive': 50, 'frontendDev.javascript': 0 } })
+    expect(levelFor(getCourse(1), user)).toBe(2)
+    expect(levelFor(getCourse(2), user)).toBe(0)
+    expect(prereqStatus(getCourse(8), user).map((p) => p.status).slice(0, 2)).toEqual(['assumed', 'missing'])
+  })
+
+  it('先修都學完了，難一級的課也算程度剛好；只買還沒上完不算', () => {
+    const prefs = { domains: ['frontendDev'], level: 0 }
+    const next = getCourse(5)
+    expect(textOf(next, person(prefs, { ownedIds: [2, 3] }))).toBe('比你現在的程度難一些')
+    const done = person(prefs, { ownedIds: [2, 3], completedIds: [2, 3] })
+    expect(textOf(next, done)).toBe('先修都學完了，剛好接著學')
+    expect(fitOf(next, done).percent).toBeGreaterThanOrEqual(80)
+  })
 })
 
 it('英文關鍵字以單字比對', () => {

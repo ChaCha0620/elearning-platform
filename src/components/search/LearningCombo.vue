@@ -7,7 +7,7 @@ import { usePrefsDialog } from '../../composables/usePrefsDialog.js'
 import { useToast } from '../../composables/useToast.js'
 import { getDomain } from '../../data/domains.js'
 import { useProfileStore } from '../../stores/profile.js'
-import { inOrder, missingPrereqs, suggestModules, userLevels, weeksFor } from '../../utils/fit.js'
+import { inOrder, levelIn, missingPrereqs, suggestModules, userLevels, weeksFor } from '../../utils/fit.js'
 import { money } from '../../utils/format.js'
 import { nextTier, tierOf } from '../../utils/pricing.js'
 
@@ -21,13 +21,13 @@ const profile = useProfileStore()
 
 const hours = computed(() => profile.prefs?.hours || profile.weeklyGoal)
 const inThisDomain = computed(() => profile.prefs?.domains?.includes(props.domain.key))
-const level = computed(() => (inThisDomain.value ? profile.prefs.level : null))
+const level = computed(() => (inThisDomain.value ? levelIn(profile.prefs, props.domain.key) : null))
 
 const suggested = computed(() => (level.value == null ? [] : suggestModules(user.value, { domain: props.domain.key, count: 3 })))
 
 function setLevel(value) {
   const keep = inThisDomain.value ? {} : { domains: [props.domain.key], skills: [], interests: [], hints: [] }
-  profile.updatePrefs({ ...keep, level: value, source: 'manual' })
+  profile.updatePrefs({ ...keep, levels: { [props.domain.key]: value }, source: 'manual' })
 }
 
 function addSuggested() {

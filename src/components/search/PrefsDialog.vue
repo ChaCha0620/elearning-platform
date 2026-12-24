@@ -1,23 +1,27 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
+import { useDiagnosis } from '../../composables/useDiagnosis.js'
 import { useDialog } from '../../composables/useDialog.js'
 import { usePrefsDialog } from '../../composables/usePrefsDialog.js'
 import { useToast } from '../../composables/useToast.js'
 import { domains } from '../../data/domains.js'
 import { pathSkills } from '../../data/skills.js'
 import { useProfileStore } from '../../stores/profile.js'
-import { userLevels } from '../../utils/fit.js'
+import { levelIn, userLevels } from '../../utils/fit.js'
 
 const profile = useProfileStore()
 const { toast } = useToast()
-const { prefsRequest, closePrefs } = usePrefsDialog()
+const { prefsRequest, closePrefs, clearPrefs } = usePrefsDialog()
+const { openLevelTest } = useDiagnosis()
 const root = ref(null)
 useDialog(root, closePrefs)
 
 const saved = profile.prefs
 const form = reactive({
   domains: saved?.domains?.length ? [...saved.domains] : prefsRequest.value.domain ? [prefsRequest.value.domain] : [],
+  /* 每個領域分開記；還沒選領域時記在 level */
   level: saved?.level ?? null,
+  levels: Object.fromEntries((saved?.domains || []).map((d) => [d, levelIn(saved, d)])),
   skills: [...(saved?.skills || [])],
   interests: [...(saved?.interests || [])],
   hours: saved?.hours ?? null
@@ -28,6 +32,15 @@ const hourOptions = [...new Set([3, 5, 8, 12, saved?.hours].filter(Boolean))].so
 const chosenDomains = computed(() => domains.filter((d) => form.domains.includes(d.key)))
 const ready = computed(() => form.domains.length > 0 || form.level != null)
 
+const levelOf = (key) => form.levels[key] ?? form.level
+/* 只選了一個領域（或還沒選）時，用三張卡片選就好 */
+const single = computed(() => (chosenDomains.value.length > 1 ? null : { key: chosenDomains.value[0]?.key }))
+function setLevel(key, value) {
+  if (key) form.levels[key] = value
+  else form.level = value
+}
+const test = (key) => openLevelTest(key, (level) => { form.levels[key] = level })
+
 function toggle(list, value) {
   form[list] = form[list].includes(value) ? form[list].filter((v) => v !== value) : [...form[list], value]
   /* 取消領域時，那個領域的能力也一起取消 */
@@ -35,15 +48,10 @@ function toggle(list, value) {
 }
 
 function apply() {
-  profile.updatePrefs({ ...form, interests: form.interests, hints: saved?.hints || [], source: 'manual' })
+  const levels = Object.fromEntries(form.domains.filter((d) => levelOf(d) != null).map((d) => [d, levelOf(d)]))
+  profile.updatePrefs({ ...form, level: form.domains.length ? null : form.level, levels, hints: profile.prefs?.hints || [], source: 'manual' })
   closePrefs()
   toast('已依新的條件重新計算適配度')
-}
-
-function clear() {
-  profile.clearPrefs()
-  closePrefs()
-  toast('已清除選課條件')
 }
 
 const chip = (on) => ['min-h-10 rounded-full border px-4 py-2 text-[13px] font-medium transition-colors', on ? 'border-[#1B3A5C] bg-[#1B3A5C] text-white' : 'border-[#D9DDE4] bg-white text-[#444] hover:border-[#1B3A5C]']
@@ -73,14 +81,29 @@ const chip = (on) => ['min-h-10 rounded-full border px-4 py-2 text-[13px] font-m
         </fieldset>
 
         <fieldset>
-          <legend class="text-[14px] font-bold text-[#111]">程度：你目前在哪裡？</legend>
-          <div class="mt-3 grid gap-2 sm:grid-cols-3">
-            <button v-for="l in userLevels" :key="l.value" type="button" :aria-pressed="form.level === l.value" @click="form.level = l.value"
-              class="rounded-xl border px-4 py-3 text-left transition-colors" :class="form.level === l.value ? 'border-[#1B3A5C] bg-[#EEF2F7]' : 'border-[#E4E6EA] hover:border-[#C5CAD3]'">
-              <span class="block text-[13px] font-bold text-[#111]">{{ l.label }}</span>
-              <span class="mt-0.5 block text-[12px] text-[#666]">{{ l.desc }}</span>
-            </button>
-          </div>
+          <legend class="text-[14px] font-bold text-[#111]">程度：你目前在哪裡？<span v-if="!single" class="ml-1 text-[12px] font-normal text-[#666]">每個領域分開選</span></legend>
+          <template v-if="single">
+            <div class="mt-3 grid gap-2 sm:grid-cols-3">
+              <button v-for="l in userLevels" :key="l.value" type="button" :aria-pressed="levelOf(single.key) === l.value" @click="setLevel(single.key, l.value)"
+                class="rounded-xl border px-4 py-3 text-left transition-colors" :class="levelOf(single.key) === l.value ? 'border-[#1B3A5C] bg-[#EEF2F7]' : 'border-[#E4E6EA] hover:border-[#C5CAD3]'">
+                <span class="block text-[13px] font-bold text-[#111]">{{ l.label }}</span>
+                <span class="mt-0.5 block text-[12px] text-[#666]">{{ l.desc }}</span>
+              </button>
+            </div>
+            <button v-if="single.key" type="button" class="mt-1 min-h-9 text-[13px] font-semibold text-[#3672B5] hover:underline" @click="test(single.key)">不確定？花 3 分鐘測測看</button>
+          </template>
+          <ul v-else class="mt-2 divide-y divide-[#F0F2F5]">
+            <li v-for="d in chosenDomains" :key="d.key" class="flex items-center gap-3 py-2">
+              <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 text-[13px] font-semibold">
+                <span class="text-[#333]">{{ d.label }}</span>
+                <button type="button" class="min-h-8 text-[#3672B5] hover:underline" :aria-label="`${d.label}程度測驗`" @click="test(d.key)">測測看</button>
+              </div>
+              <div role="radiogroup" :aria-label="`${d.label}的程度`" class="flex rounded-lg bg-[#F0F2F5] p-1">
+                <button v-for="l in userLevels" :key="l.value" type="button" role="radio" :aria-checked="levelOf(d.key) === l.value" :title="l.desc" @click="setLevel(d.key, l.value)"
+                  class="min-h-8 rounded-md px-3 text-[13px] font-medium transition-all" :class="levelOf(d.key) === l.value ? 'bg-white text-[#1B3A5C] shadow-sm' : 'text-[#555] hover:text-[#111]'">{{ l.label }}</button>
+              </div>
+            </li>
+          </ul>
         </fieldset>
 
         <fieldset v-if="chosenDomains.length">
@@ -112,7 +135,7 @@ const chip = (on) => ['min-h-10 rounded-full border px-4 py-2 text-[13px] font-m
       </div>
 
       <div class="flex flex-wrap items-center gap-3 border-t border-[#E5E7EB] px-5 py-4 md:px-7">
-        <button v-if="saved" type="button" class="min-h-10 text-[13px] font-medium text-[#666] underline-offset-2 hover:text-[#C0392B] hover:underline" @click="clear">清除條件</button>
+        <button v-if="saved" type="button" class="min-h-10 text-[13px] font-medium text-[#666] underline-offset-2 hover:text-[#C0392B] hover:underline" @click="clearPrefs">清除條件</button>
         <span class="ml-auto flex gap-3">
           <button type="button" class="btn btn-ghost" @click="closePrefs">取消</button>
           <button type="button" class="btn" :disabled="!ready" @click="apply">套用條件</button>

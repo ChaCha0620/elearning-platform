@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import CourseList from './CourseList.vue'
 import SkillRater from '../skill/SkillRater.vue'
+import { useDiagnosis } from '../../composables/useDiagnosis.js'
 import { useFit } from '../../composables/useFit.js'
 import { courses } from '../../data/courses.js'
 import { domains, getDomain } from '../../data/domains.js'
@@ -11,12 +12,14 @@ import { useProfileStore } from '../../stores/profile.js'
 const emit = defineEmits(['select'])
 const profile = useProfileStore()
 const { rank } = useFit()
+const { openLevelTest } = useDiagnosis()
 
 const domain = computed(() => (profile.prefs?.domains?.length ? getDomain(profile.prefs.domains[0]) : null))
 
 function choose(key) {
   if (domain.value?.key === key && profile.prefs.domains.length === 1) return
-  profile.updatePrefs({ domains: [key], level: 0, skills: [], interests: [], hints: [], source: 'gap' })
+  /* 還沒說過程度就先當作新手，下面馬上可以改 */
+  profile.updatePrefs({ domains: [key], level: 0, skills: [], interests: [], hints: [], source: 'gap' }, { assume: true })
 }
 
 const ranking = computed(() => rank(courses.filter((c) => c.category === domain.value?.name)))
@@ -39,7 +42,10 @@ const picks = computed(() => ranking.value.items.filter((i) => i.fit).slice(0, 6
     <template v-if="domain">
       <section class="rounded-2xl border border-[#E4E6EA] bg-white p-5 md:p-7">
         <h2 class="text-[16px] font-bold text-[#111]"><span class="mr-2 inline-grid size-6 place-items-center rounded-full bg-[#3672B5] text-[12px] text-white">2</span>這些你現在會多少？</h2>
-        <p class="mb-5 mt-1.5 text-[13px] text-[#666]">照實選就好，下面的建議會立刻跟著變。上完課之後分數會自動往上加。</p>
+        <div class="mb-5 mt-1.5 flex flex-wrap items-center justify-between gap-x-4 text-[13px] text-[#666]">
+          <p>照實選就好，下面的建議會立刻跟著變。上完課之後分數會自動往上加。</p>
+          <button type="button" class="min-h-9 font-semibold text-[#3672B5] hover:underline" @click="openLevelTest(domain.key)">不確定？出題測測看</button>
+        </div>
         <SkillRater :path="domain.key" />
       </section>
 

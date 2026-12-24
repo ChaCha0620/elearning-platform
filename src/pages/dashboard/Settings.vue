@@ -55,7 +55,7 @@ function exportData() {
   toast('已下載你的資料')
 }
 
-const { openPrefs } = usePrefsDialog()
+const { openPrefs, clearPrefs } = usePrefsDialog()
 const known = computed(() => profile.known.map(getCourse).filter(Boolean))
 
 /* ── 訂單與退課 ── */
@@ -151,7 +151,7 @@ function onConfirm() {
         <p class="min-w-0 flex-1 basis-[240px]">{{ hasPrefs(profile.prefs) ? describePrefs(profile.prefs).join('、') : '還沒設定想學的方向與程度' }}</p>
         <span class="flex gap-4">
           <button type="button" class="min-h-9 font-semibold text-[#3672B5] hover:underline" @click="openPrefs()">{{ hasPrefs(profile.prefs) ? '修改' : '設定條件' }}</button>
-          <button v-if="hasPrefs(profile.prefs)" type="button" class="min-h-9 font-semibold text-[#666] hover:underline" @click="profile.clearPrefs(); toast('已清除選課條件')">清除</button>
+          <button v-if="hasPrefs(profile.prefs)" type="button" class="min-h-9 font-semibold text-[#666] hover:underline" @click="clearPrefs">清除</button>
         </span>
       </div>
       <template v-if="known.length">
