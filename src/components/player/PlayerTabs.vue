@@ -10,6 +10,7 @@ import { useCommunityStore } from '../../stores/community.js'
 import { NOTE_MAX, useNotesStore } from '../../stores/notes.js'
 import { downloadFile } from '../../utils/format.js'
 import { getCourseFiles } from '../../utils/courseFiles.js'
+import { readDraft, saveDraft } from '../../utils/draft.js'
 
 const props = defineProps({
   course: { type: Object, required: true },
@@ -38,8 +39,8 @@ const tabs = computed(() => [
 
 /* 還沒儲存的字暫存在這個分頁，重新整理或不小心離開都還在 */
 const draftKey = `xyd-note-${useAuthStore().userId}-${props.course.id}`
-const draft = ref(sessionStorage.getItem(draftKey) || '')
-watch(draft, (v) => { if (v) sessionStorage.setItem(draftKey, v); else sessionStorage.removeItem(draftKey) })
+const draft = ref(readDraft(draftKey))
+watch(draft, (v) => saveDraft(draftKey, v))
 
 /* 時間點取開始輸入（或按下播放器筆記鈕）的那一刻，打字期間影片繼續播也不會跑掉 */
 const stamp = ref(null)

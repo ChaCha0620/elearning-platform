@@ -114,7 +114,7 @@ function leave() {
 }
 
 const root = ref(null)
-useDialog(root, leave)
+useDialog(root, leave, { inUrl: true })
 </script>
 
 <template>

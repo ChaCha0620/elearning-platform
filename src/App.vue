@@ -32,6 +32,12 @@ watch([userId, () => rewards.unlockedNames.join()], async ([id], [prevId]) => {
   })
 }, { immediate: true })
 
+/* 先修提醒與選課條件是針對當下那一頁開的，換頁就收起來 */
+watch(() => router.currentRoute.value.path, () => {
+  prereqCourse.value = null
+  prefsRequest.value = null
+})
+
 /* 在需要登入的頁面登出（包含從其他分頁登出）時，回到首頁 */
 watch(isLoggedIn, (on) => {
   if (!on && router.currentRoute.value.meta.requiresAuth) router.push({ name: 'home' })

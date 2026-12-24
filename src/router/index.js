@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import Home from '../pages/Home.vue'
+import { closeTopDialog } from '../composables/useDialog.js'
 import { useLogin } from '../composables/useLogin.js'
 import { useAuthStore } from '../stores/auth.js'
 
@@ -31,8 +32,9 @@ const routes = [
   { path: '/:path(.*)*', name: 'notFound', component: () => import('../pages/NotFound.vue'), meta: { title: '找不到頁面' } }
 ]
 
+const history = createWebHashHistory()
 const router = createRouter({
-  history: createWebHashHistory(),
+  history,
   routes,
   scrollBehavior(to, from, saved) {
     if (saved) return saved
@@ -40,6 +42,15 @@ const router = createRouter({
     if (to.path === from.path && to.name !== 'coursePlayer') return false
     return { top: 0 }
   }
+})
+
+/* 手機習慣用上一頁關視窗：有視窗開著時只關視窗，不離開這一頁 */
+let goingBack = false
+history.listen((to, from, info) => { goingBack = info.direction === 'back' })
+router.beforeEach(() => {
+  const back = goingBack
+  goingBack = false
+  return !(back && closeTopDialog())
 })
 
 /* 需要登入的頁面：先開登入視窗，登入後自動前往原本的目的地 */

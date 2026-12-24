@@ -37,9 +37,13 @@ function userKey(storeId, userId) {
 /** 刪除帳號時清掉它的所有資料 */
 export function removeUserData(userId) {
   if (userId === DEMO_ID) return
-  Object.keys(localStorage)
-    .filter((k) => k.startsWith(PREFIX) && k.endsWith(`:${userId}`))
-    .forEach((k) => localStorage.removeItem(k))
+  try {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith(PREFIX) && k.endsWith(`:${userId}`))
+      .forEach((k) => localStorage.removeItem(k))
+  } catch {
+    /* 瀏覽器不讓網站存資料時，本來就沒有東西要刪 */
+  }
 }
 
 export function persistPlugin({ store, options, pinia }) {
