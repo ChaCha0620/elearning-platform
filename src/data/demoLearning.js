@@ -60,7 +60,10 @@ const demoNotes = [
   [11, 2, 9, '可用性測試應在原型階段就開始進行'],
   [11, 3, 16, '情緒板（Mood Board）有助於統一視覺方向'],
   [2, 11, 7, '閉包（Closure）保留外層函式的作用域鏈'],
-  [2, 16, 12, 'Promise.all 會在任一失敗時直接 reject，注意錯誤處理']
+  [2, 16, 12, 'Promise.all 會在任一失敗時直接 reject，注意錯誤處理'],
+  /* 目前上到的章節，打開播放頁就看得到筆記 */
+  [5, 13, 4, 'createSlice 一次產生 reducer 和 action，不用再自己寫 action type'],
+  [5, 13, 13, '非同步寫在 createAsyncThunk，再用 extraReducers 處理載入中、成功、失敗']
 ]
 
 export function createDemoNotes(now = new Date()) {
