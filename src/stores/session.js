@@ -1,4 +1,4 @@
-/** 切換身分：登入、登出、刪除帳號。訪客的購物車、收藏與測驗結果會帶進帳號 */
+/** 切換身分：登入、登出、刪除帳號。訪客的購物車、收藏、測驗結果與選課條件會帶進帳號 */
 import { GUEST_ID, useAuthStore } from './auth.js'
 import { useCartStore } from './cart.js'
 import { removeUserData } from './persist.js'
@@ -9,7 +9,8 @@ export function enterAccount(userId) {
   const cart = useCartStore()
   const profile = useProfileStore()
   const guest = auth.userId === GUEST_ID && {
-    items: [...cart.items], favorites: [...profile.favorites], quiz: profile.quiz
+    cartIds: [...cart.ids], favorites: [...profile.favorites], known: [...profile.known],
+    selfSkills: { ...profile.selfSkills }, quiz: profile.quiz, prefs: profile.prefs
   }
   if (guest) {
     cart.$reset()
@@ -17,9 +18,10 @@ export function enterAccount(userId) {
   }
   auth.userId = userId
   if (!guest) return
-  guest.items.forEach((i) => cart.addToCart(i.id, { price: i.price }))
+  guest.cartIds.forEach((id) => cart.addToCart(id))
   guest.favorites.forEach((id) => { if (!profile.isFavorite(id)) profile.toggleFavorite(id) })
   if (guest.quiz) profile.quiz = guest.quiz
+  if (guest.prefs) profile.applyDiagnosis(guest)
 }
 
 export function leaveAccount() {

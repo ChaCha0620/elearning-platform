@@ -1,41 +1,33 @@
 <script setup>
+/** 大綱裡的一列。status：done 已完成、current 目前進度、preview 免費試看、locked 還沒解鎖 */
 defineProps({
-  no: { type: Number, default: 0 },
-  title: { type: String, default: '' },
-  duration: { type: String, default: '' },
-  status: { type: String, default: 'locked' },
-  isCurrent: { type: Boolean, default: false },
-  isAssignment: { type: Boolean, default: false }
+  lesson: { type: Object, required: true },
+  /* 說明為什麼還不能看，避免只看到灰色 */
+  lockReason: { type: String, default: '' }
 })
-const emit = defineEmits(['select', 'assignment'])
+const emit = defineEmits(['select'])
+
+const iconBox = { done: 'bg-[#D4EFE1] text-[#1A5C3A]', current: 'text-[#1B3A5C]', preview: 'bg-[#E3EDFB] text-[#2563EB]', locked: 'bg-[#F0F2F5] text-[#A0A6AF]' }
 </script>
 
 <template>
-  <li class="flex items-center gap-4">
-    <span class="dot" :class="[status, { task: isAssignment }]" aria-hidden="true"></span>
-    <button v-if="isAssignment" type="button" class="row hover:bg-paper" @click="emit('assignment', no)">
-      <span class="min-w-0 flex-1"><b>{{ title }}</b><span class="block text-note text-ink-3">{{ duration }}</span></span>
-      <span class="shrink-0" :class="status === 'done' ? 'font-bold text-ok' : 'link'">{{ status === 'done' ? '已繳交' : '繳交作業' }}</span>
-    </button>
-    <button v-else type="button" :disabled="status === 'locked'" :title="status === 'locked' ? '尚未解鎖' : ''" class="row"
-      :class="[status === 'locked' ? 'text-ink-3' : 'hover:bg-paper', isCurrent && 'bg-sun-soft font-bold']" @click="emit('select', no)">
-      <span class="min-w-0 flex-1">{{ title }}</span>
-      <b v-if="status === 'preview'" class="shrink-0">免費試看</b>
-      <b v-else-if="isCurrent" class="shrink-0">上到這裡</b>
-      <span v-else-if="status === 'done'" class="sr-only">已完成</span>
-      <i v-else class="fa-solid fa-lock shrink-0 text-note" role="img" aria-label="尚未解鎖"></i>
-      <span class="w-12 shrink-0 text-right text-note font-normal tabular-nums text-ink-3">{{ duration }}</span>
-    </button>
-  </li>
+  <button type="button" :disabled="lesson.status === 'locked'" :title="lesson.status === 'locked' ? lockReason : ''"
+    class="flex w-full items-center gap-3 rounded-[10px] px-3 py-[10px] text-left transition-all duration-200 disabled:cursor-not-allowed"
+    :class="lesson.status === 'current' ? 'bg-[#EEF2F7]' : lesson.status !== 'locked' && 'hover:bg-[#F5F6F8]'" @click="emit('select', lesson.no)">
+    <span class="grid size-7 shrink-0 place-items-center rounded-[7px]" :class="iconBox[lesson.status]"><i class="fa-solid fa-play text-[11px]"></i></span>
+    <span class="min-w-0 flex-1">
+      <span class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] leading-[20px]" :class="{ 'font-semibold text-[#1B3A5C]': lesson.status === 'current', 'text-[#5F6775]': lesson.status === 'locked', 'text-[#111]': lesson.status === 'done' || lesson.status === 'preview' }">
+        {{ lesson.label }} {{ lesson.title }}
+        <span v-if="lesson.status === 'current'" class="rounded bg-[#1B3A5C] px-[7px] py-[2px] text-[11px] font-bold leading-[14px] text-white">目前進度</span>
+      </span>
+      <span class="text-[12px] text-[#5F6775]">{{ lesson.duration }}</span>
+    </span>
+    <span v-if="lesson.status === 'preview'" class="shrink-0 rounded-full bg-[#2563EB] px-2.5 py-1 text-[12px] font-bold text-white">免費試看</span>
+    <span v-else class="grid size-5 shrink-0 place-items-center rounded-full" :class="{ 'bg-[#1A5C3A] text-white': lesson.status === 'done', 'bg-[#1B3A5C] text-white': lesson.status === 'current', 'border border-[#E5E7EB] bg-[#F0F2F5]': lesson.status === 'locked' }">
+      <i v-if="lesson.status === 'done'" class="fa-solid fa-check text-[9px]"></i>
+      <i v-else-if="lesson.status === 'current'" class="fa-solid fa-pause text-[8px]"></i>
+      <span v-else class="size-[5px] rounded-full bg-[#A0A6AF]"></span>
+      <span class="sr-only">{{ lesson.status === 'done' ? '已完成' : lesson.status === 'current' ? '目前進度' : lockReason }}</span>
+    </span>
+  </button>
 </template>
-
-<style scoped>
-.row { display: flex; min-width: 0; flex: 1; align-items: center; gap: 12px; min-height: 48px; border-radius: 8px; padding: 6px 12px; margin-left: -4px; text-align: left; transition: background-color .15s; }
-.row:disabled { cursor: not-allowed; }
-.dot { position: relative; flex-shrink: 0; width: 14px; height: 14px; margin: 0 7px; border: 3px solid var(--track); border-radius: 50%; background: #fff; }
-.dot.done { background: var(--track); }
-.dot.current { background: var(--color-sun); }
-.dot.locked { border-color: var(--color-line-2); }
-.dot.task { border-radius: 3px; }
-.dot.task.current { background: #fff; }
-</style>

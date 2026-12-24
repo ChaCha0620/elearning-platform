@@ -1,146 +1,187 @@
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import Header from '../components/common/Header.vue'
 import Footer from '../components/common/Footer.vue'
-import SearchBox from '../components/common/SearchBox.vue'
-import FilterSidebar from '../components/search/FilterSidebar.vue'
+import Header from '../components/common/Header.vue'
 import CourseHall from '../components/search/CourseHall.vue'
 import CourseList from '../components/search/CourseList.vue'
 import EmptyState from '../components/search/EmptyState.vue'
+import FilterSidebar from '../components/search/FilterSidebar.vue'
 import LearningPathView from '../components/search/LearningPathView.vue'
 import Pagination from '../components/search/Pagination.vue'
-import PrereqModal from '../components/search/PrereqModal.vue'
 import SearchDiagnosis from '../components/search/SearchDiagnosis.vue'
-import { useCart } from '../composables/useCart.js'
-import { useToast } from '../composables/useToast.js'
+import SearchHero from '../components/search/SearchHero.vue'
+import TourTip from '../components/search/TourTip.vue'
+import { useFit } from '../composables/useFit.js'
+import { useOnboarding } from '../composables/useOnboarding.js'
 import { courses } from '../data/courses.js'
-import { filterCourses, priceRanges, searchCourses, sortByMatch, sortCourses, sortOptions } from '../utils/courseSearch.js'
+import { getDomain } from '../data/domains.js'
+import { filterCourses, priceRanges, searchCourses, sortCourses, sortOptions } from '../utils/courseSearch.js'
 
 const ALL = '全部'
-const PAGE_SIZE = 9
-const levels = [ALL, '基礎', '進階', '實戰']
-const availableDomains = new Set(courses.map((c) => c.category))
+const PAGE_SIZE = 6
 
-const { addToCart, toggleCart } = useCart()
-const { toast } = useToast()
 const route = useRoute()
 const router = useRouter()
-const diagnosisResult = ref(null)
-const resultsTop = ref(null)
+const { hasPrefs, rank, prereqs } = useFit()
 
-/* 搜尋條件全部放在網址：結果可以分享，看完課程按上一頁，篩選和頁碼都還在。
-   離開這一頁時網址先變、畫面還在播換頁動畫，所以只在還停留時跟著更新 */
+/*
+ * 條件全部放在網址：結果可以分享，看完課程按上一頁，篩選和頁碼都還在。
+ *   q 關鍵字　by 選課方式（gap、match）　domain／level／price／fit／ready 篩選　sort 排序　page 頁碼
+ * 離開這一頁時網址先變、畫面還在播換頁動畫，所以只在還停留時跟著更新。
+ */
 const query = ref(route.query)
 watch(() => route.query, (q) => { if (route.name === 'search') query.value = q })
 
 function setQuery(patch) {
-  router.push({ name: 'search', query: { ...query.value, focus: undefined, diagnose: undefined, page: undefined, ...patch } })
+  router.push({ name: 'search', query: { ...query.value, focus: undefined, page: undefined, ...patch } })
 }
-const fromQuery = (key, allowed) => computed({
-  get: () => (allowed.includes(query.value[key]) ? query.value[key] : ALL),
-  set: (value) => setQuery({ [key]: value === ALL ? undefined : value })
+
+const keyword = computed(() => String(query.value.q || '').trim())
+const pick = (key, allowed) => (allowed.includes(query.value[key]) ? query.value[key] : ALL)
+const filters = computed(() => ({
+  level: pick('level', ['基礎', '進階', '實戰']),
+  price: pick('price', priceRanges.map((r) => r.label)),
+  domain: getDomain(query.value.domain)?.name || ALL, // 名稱或代號都可以
+  fit: Boolean(query.value.fit) && hasPrefs.value,
+  ready: Boolean(query.value.ready)
+}))
+const mode = computed(() => (keyword.value || query.value.by === 'match' ? 'list' : filters.value.domain !== ALL ? 'path' : 'hall'))
+/* 路徑頁的領域是「目前在哪裡」，不算篩選條件 */
+const activeCount = computed(() => Object.entries(filters.value).filter(([k, v]) => (typeof v === 'boolean' ? v : v !== ALL) && !(k === 'domain' && mode.value !== 'list')).length)
+
+const toQuery = (value) => (value === ALL || value === false ? undefined : value === true ? '1' : value)
+const changeFilters = (patch) => setQuery(Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, toQuery(v)])))
+const clearFilters = () => changeFilters({ level: ALL, price: ALL, fit: false, ready: false, ...(mode.value === 'list' && { domain: ALL }) })
+
+/* ── 列表：搜尋結果，或「幫我比對」的全部課程 ── */
+const found = computed(() => searchCourses(courses, keyword.value))
+const filtered = computed(() => {
+  const list = filterCourses(courses, { keyword: keyword.value, level: filters.value.level, domain: filters.value.domain, price: filters.value.price })
+  return filters.value.ready ? list.filter((c) => prereqs(c).every((p) => !['missing', 'cart'].includes(p.status))) : list
 })
-const searchKeyword = computed(() => String(query.value.q || '').trim())
-const selectedDomain = fromQuery('domain', [...availableDomains])
-const selectedLevel = fromQuery('level', levels)
-const selectedPrice = fromQuery('price', priceRanges.map((r) => r.label))
-const selectedSort = computed({
+const ranking = computed(() => rank(filtered.value))
+const sort = computed({
   get: () => (sortOptions.some((o) => o.value === query.value.sort) ? query.value.sort : 'default'),
   set: (value) => setQuery({ sort: value === 'default' ? undefined : value })
 })
+const sorted = computed(() => {
+  const items = filters.value.fit ? ranking.value.items.filter((i) => i.fit?.percent >= 60) : ranking.value.items
+  const list = items.map((i) => i.course)
+  return sort.value === 'default' ? list : sortCourses(list, sort.value)
+})
+/* 有條件但這次搜尋沒有適合的，就指路到全站比對 */
+const nothingFits = computed(() => keyword.value && hasPrefs.value && !filters.value.fit && sorted.value.length > 0 && !ranking.value.items.some((i) => i.fit?.percent >= 60))
 
-const isListMode = computed(() => Boolean(searchKeyword.value || query.value.all))
-const hasFilters = computed(() => [selectedDomain, selectedLevel, selectedPrice].some((s) => s.value !== ALL))
-
-const filteredCourses = computed(() =>
-  filterCourses(courses, {
-    keyword: searchKeyword.value,
-    level: selectedLevel.value,
-    domain: selectedDomain.value,
-    price: selectedPrice.value
-  })
-)
-const searchNote = computed(() => (searchKeyword.value ? searchCourses(courses, searchKeyword.value).note : ''))
-const sortedCourses = computed(() => (selectedSort.value === 'default'
-  ? sortByMatch(filteredCourses.value, diagnosisResult.value?.items)
-  : sortCourses(filteredCourses.value, selectedSort.value)))
-const totalPages = computed(() => Math.max(1, Math.ceil(sortedCourses.value.length / PAGE_SIZE)))
-const currentPage = computed({
+const totalPages = computed(() => Math.max(1, Math.ceil(sorted.value.length / PAGE_SIZE)))
+const resultsTop = ref(null)
+const page = computed({
   get: () => Math.min(totalPages.value, Math.max(1, Number.parseInt(query.value.page, 10) || 1)),
-  set: (page) => {
-    setQuery({ page: page > 1 ? page : undefined })
+  set: (n) => {
+    setQuery({ page: n > 1 ? n : undefined })
     nextTick(() => resultsTop.value?.scrollIntoView({ behavior: 'smooth' }))
   }
 })
-const paginatedCourses = computed(() => sortedCourses.value.slice((currentPage.value - 1) * PAGE_SIZE, currentPage.value * PAGE_SIZE))
+const paged = computed(() => sorted.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE))
 
 const search = (q) => router.push({ name: 'search', query: { q: q || undefined } })
-const clearFilters = () => setQuery({ domain: undefined, level: undefined, price: undefined })
-
-onMounted(() => {
-  /* 手機的搜尋框在頁面裡，桌機的在頁首 */
-  if (query.value.focus) nextTick(() => [...document.querySelectorAll('input[role="combobox"]')].find((el) => el.offsetParent)?.focus())
-  /* 自動診斷只啟動一次，之後按上一頁回來不會再跳出來 */
-  if (route.query.diagnose) router.replace({ query: { ...route.query, diagnose: undefined } })
-})
-
-/* ── 實戰課程先修提醒 ── */
-const prereqCourse = ref(null)
-function confirmPrereqAdd(ids) {
-  ids.forEach((id) => addToCart(id))
-  prereqCourse.value = null
-  toast(ids.length > 1 ? `已加入 ${ids.length} 門課` : '已加入購物車', { action: '去結帳', onAction: () => router.push({ name: 'checkout' }) })
+const backToHall = () => router.push({ name: 'search' })
+function pickWay(way) {
+  router.push({ name: 'search', query: { by: way === 'interest' ? undefined : way } })
 }
+
+/* ── 進場動畫 ── */
+const ready = ref(false)
+onMounted(() => nextTick(() => {
+  if (query.value.focus) document.querySelector('header input[role="combobox"]')?.focus()
+  ready.value = true
+}))
+
+/* ── 新手導覽（四步）：搜尋 → 認識診斷 → 開始診斷 → 看結果 ── */
+const { isTourActive, currentStep, nextStep, endTour } = useOnboarding()
+const isTourStep = (step) => isTourActive.value && currentStep.value === step
+const enough = computed(() => mode.value === 'list' && filtered.value.length >= 2)
+const quizOpen = ref(false)
+watch([enough, isTourActive, currentStep], () => { if (isTourStep(1) && enough.value) nextStep() }, { immediate: true })
+/* 導覽途中回到大廳或換成沒有結果的關鍵字，就退回第一步，提示才不會指向不存在的東西 */
+watch(enough, (on) => { if (!on && isTourActive.value && currentStep.value > 1) currentStep.value = 1 })
+function onDiagnosed() {
+  quizOpen.value = false
+  if (isTourStep(2)) nextStep()
+  if (isTourStep(3)) nextStep()
+  setQuery({})
+}
+onBeforeUnmount(endTour)
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col pt-16">
-    <Header :keyword="searchKeyword" @search="search" />
+  <div class="min-h-screen bg-[#F8F9FA] pt-20 text-[#111]" @keydown.esc="endTour">
+    <!-- 引導步驟遮罩 -->
+    <div v-if="isTourActive && !quizOpen" class="pointer-events-none fixed inset-0 z-[31] bg-black/30"></div>
 
-    <main class="wrap flex-1 pb-24 pt-5 md:pt-12">
-      <SearchBox class="mb-7 md:hidden" :keyword="searchKeyword" @submit="search" />
+    <div :class="['relative', isTourStep(1) ? 'z-[45]' : 'z-30']">
+      <Header :keyword="keyword" @search="search" />
+    </div>
 
-      <!-- 搜尋結果與全部課程 -->
-      <template v-if="isListMode">
-        <div ref="resultsTop" class="flex scroll-mt-24 flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <h1 class="page-title">{{ searchKeyword ? `「${searchKeyword}」的搜尋結果` : '全部課程' }}
-            <span class="ml-1 font-sans text-ui font-normal text-ink-2">{{ sortedCourses.length }} 門</span></h1>
-          <label v-if="sortedCourses.length > 1" class="flex items-center gap-2 text-ink-2"><span class="max-sm:sr-only">排序</span>
-            <select v-model="selectedSort" class="field !w-auto">
-              <option value="default">{{ diagnosisResult ? '符合度' : searchKeyword ? '相關程度' : '預設' }}</option>
-              <option v-for="o in sortOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
-            </select>
-          </label>
-        </div>
-        <p v-if="searchNote" role="status" class="mt-1 text-ink-2">{{ searchNote }}</p>
+    <TourTip :show="isTourStep(1) && !enough" :step="1" arrow="up" class="fixed left-1/2 top-[84px] -translate-x-1/2" @end="endTour">
+      <template v-if="keyword">「{{ keyword }}」的課程太少，不需要診斷。換一個主題試試，例如 <b class="text-[#93C5FD]">React</b> 或 <b class="text-[#93C5FD]">品牌</b></template>
+      <template v-else>在上方搜尋列輸入想學的主題，例如 <b class="text-[#93C5FD]">React</b>、<b class="text-[#93C5FD]">品牌</b> 或 <b class="text-[#93C5FD]">css</b>，然後按下 Enter 送出</template>
+    </TourTip>
 
-        <div class="mt-6 grid gap-x-12 gap-y-6 lg:mt-8 lg:grid-cols-[190px_minmax(0,1fr)]">
-          <FilterSidebar :levels="levels" v-model:selected-level="selectedLevel" v-model:selected-domain="selectedDomain"
-            :price-ranges="priceRanges" v-model:selected-price="selectedPrice" :has-filters="hasFilters" @clear="clearFilters" />
-          <div class="min-w-0 space-y-8">
-            <SearchDiagnosis v-if="filteredCourses.length >= 2" :keyword="searchKeyword" :courses="filteredCourses"
-              :auto-start="Boolean(query.diagnose)" @result="diagnosisResult = $event"
-              @done="currentPage > 1 && setQuery({})" />
-            <template v-if="sortedCourses.length">
-              <CourseList :courses="paginatedCourses" :match-results="diagnosisResult" @toggle="toggleCart" @prereq="prereqCourse = $event" />
-              <Pagination v-if="totalPages > 1" class="pt-6" :current-page="currentPage" :total-pages="totalPages"
-                @update:current-page="currentPage = $event" />
+    <FilterSidebar :mode="mode" :filters="filters" :has-prefs="hasPrefs" :active-count="activeCount" @change="changeFilters" @clear="clearFilters" />
+
+    <main :class="['transition-all duration-700 ease-out lg:ml-[260px]', ready ? 'opacity-100' : 'translate-y-6 opacity-0']">
+      <div class="px-4 py-5 md:px-8 lg:px-12">
+        <div class="mx-auto w-full max-w-[1000px]">
+
+          <!-- 搜尋結果／幫我比對 -->
+          <div v-if="mode === 'list'" class="space-y-5">
+            <div ref="resultsTop" class="scroll-mt-24">
+              <SearchHero :title="keyword ? `「${keyword}」的搜尋結果` : hasPrefs ? '全部課程，依適配度排列' : '全部課程'" :total-count="sorted.length" :note="keyword ? found.note : ''" @back="backToHall" />
+            </div>
+
+            <div v-if="filtered.length >= 2" :class="['relative', isTourStep(2) || isTourStep(3) || isTourStep(4) ? 'z-[45]' : '']">
+              <SearchDiagnosis :keyword="keyword" :courses="keyword ? filtered : courses" :auto-start="query.by === 'match' && !keyword" @open="quizOpen = true" @close="quizOpen = false" @done="onDiagnosed" />
+              <TourTip :show="isTourStep(2)" :step="2" arrow="up" has-next class="absolute left-1/2 top-full mt-3 -translate-x-1/2" @next="nextStep" @end="endTour">
+                <template v-if="hasPrefs">這裡是<b class="text-[#93C5FD]">你的選課條件</b>，課程會依這些條件標出適配度</template>
+                <template v-else>搜尋後會出現<b class="text-[#93C5FD]">學習診斷</b>，幫你分析搜尋結果中哪些課程最符合需求</template>
+              </TourTip>
+              <TourTip :show="isTourStep(3) && !quizOpen" :step="3" arrow="up" class="absolute left-1/2 top-full mt-3 -translate-x-1/2" @end="endTour">
+                現在點擊<b class="text-[#93C5FD]">{{ hasPrefs ? '重新診斷' : '開始診斷' }}</b>，回答幾個問題就能看到推薦
+              </TourTip>
+              <TourTip :show="isTourStep(4)" :step="4" arrow="up" class="absolute left-1/2 top-full mt-3 -translate-x-1/2" @end="endTour">
+                課程已經依<b class="text-[#93C5FD]">適配度</b>排好，卡片上寫著適合你的原因。想選幾門、哪個程度，都由你決定
+              </TourTip>
+            </div>
+
+            <p v-if="nothingFits" class="rounded-xl border border-[#F5D87A] bg-[#FFF9EC] px-5 py-3.5 text-[13px] text-[#5C4310]">
+              這次搜尋到的課和你的條件都有些距離。
+              <router-link :to="{ name: 'search', query: { by: 'match' } }" class="font-bold underline underline-offset-2">看全站最適合你的課 →</router-link>
+            </p>
+
+            <template v-if="sorted.length">
+              <div v-if="sorted.length > 1" class="flex items-center justify-end gap-2 text-[13px] text-[#666]">
+                <label for="course-sort">排序</label>
+                <select id="course-sort" v-model="sort" class="field !w-auto !py-2 !text-[13px]">
+                  <option value="default">{{ hasPrefs ? '適配度' : keyword ? '相關程度' : '預設' }}</option>
+                  <option v-for="o in sortOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
+                </select>
+              </div>
+              <CourseList :courses="paged" :top-id="ranking.top" />
+              <Pagination v-if="totalPages > 1" class="pt-3" :current-page="page" :total-pages="totalPages" @update:current-page="page = $event" />
             </template>
-            <EmptyState v-else :has-filters="hasFilters" @clear="clearFilters" @search="search" />
+            <EmptyState v-else :has-filters="activeCount > 0" @clear="clearFilters" @back="backToHall" @search="search" />
           </div>
+
+          <!-- 單一領域：我的組合、模組地圖、分級課程 -->
+          <LearningPathView v-else-if="mode === 'path'" :key="filters.domain" :name="filters.domain" :level="filters.level" @back="backToHall" @clear-level="changeFilters({ level: ALL })" />
+
+          <!-- 課程大廳 -->
+          <CourseHall v-else :way="query.by === 'gap' ? 'gap' : 'interest'" @select="router.push({ name: 'search', query: { domain: $event } })" @way="pickWay" />
         </div>
-      </template>
-
-      <!-- 一條路線 -->
-      <LearningPathView v-else-if="selectedDomain !== ALL" :key="selectedDomain" :domain="selectedDomain"
-        @toggle="toggleCart" @prereq="prereqCourse = $event" />
-
-      <!-- 路線總覽 -->
-      <CourseHall v-else @toggle="toggleCart" @prereq="prereqCourse = $event" />
+      </div>
     </main>
 
-    <Footer />
-    <PrereqModal v-if="prereqCourse" :course="prereqCourse" @cancel="prereqCourse = null" @confirm="confirmPrereqAdd" />
+    <div class="lg:ml-[260px]"><Footer /></div>
   </div>
 </template>

@@ -1,13 +1,12 @@
 /**
- * 能力指標定義：六個方向各自的技能、目標分數，以及每門課對技能的加分。
- * 方向的順序與名稱對齊六條學習路線（learningPaths.js）。
+ * 能力指標定義：六個領域各自的能力、目標分數，以及每門課對能力的加分。
+ * 領域代號與 domains.js 的 key 相同；目標分數是示範值，代表能獨立工作的程度。
  */
 
-/* ── 每個方向的技能 ── */
+/* ── 每個領域的能力 ── */
 export const pathSkills = {
   frontendDev: {
     label: "前端開發",
-    color: "#1D5FD1",
     dimensions: [
       { key: "htmlCss", label: "HTML / CSS 切版" },
       { key: "javascript", label: "JavaScript 語法與邏輯" },
@@ -19,7 +18,6 @@ export const pathSkills = {
   },
   backendDev: {
     label: "後端開發",
-    color: "#0A7D4F",
     dimensions: [
       { key: "nodeBasic", label: "Node.js 伺服器基礎" },
       { key: "apiDesign", label: "RESTful API 設計" },
@@ -30,7 +28,6 @@ export const pathSkills = {
   },
   dataScience: {
     label: "資料科學",
-    color: "#C2410C",
     dimensions: [
       { key: "python", label: "Python 程式設計" },
       { key: "statistics", label: "統計學與機率" },
@@ -41,7 +38,6 @@ export const pathSkills = {
   },
   uiuxDesign: {
     label: "UI/UX 設計",
-    color: "#7A3FE0",
     dimensions: [
       { key: "figma", label: "Figma 工具操作" },
       { key: "uxResearch", label: "使用者研究與訪談" },
@@ -53,7 +49,6 @@ export const pathSkills = {
   },
   graphicDesign: {
     label: "平面設計",
-    color: "#D01F6E",
     dimensions: [
       { key: "typography", label: "排版與字體設計" },
       { key: "colorTheory", label: "色彩理論與應用" },
@@ -64,7 +59,6 @@ export const pathSkills = {
   },
   productStrategy: {
     label: "產品策略",
-    color: "#8A6100",
     dimensions: [
       { key: "pmBasic", label: "產品管理基礎" },
       { key: "marketResearch", label: "市場研究與競品分析" },
@@ -75,7 +69,7 @@ export const pathSkills = {
   },
 };
 
-/* ── 路徑技能目標分數 ── */
+/* ── 能力的目標分數 ── */
 export const pathTargets = {
   frontendDev: {
     htmlCss: 90,
@@ -123,7 +117,7 @@ export const pathTargets = {
   },
 };
 
-/* ── 每門課在各路徑細項的貢獻分數（依課程 ID 索引） ── */
+/* ── 每門課對各項能力的加分（依課程 id） ── */
 export const coursePathImpact = {
   1: {
     frontendDev: { htmlCss: 40, cssAdvanced: 5, responsive: 15 },

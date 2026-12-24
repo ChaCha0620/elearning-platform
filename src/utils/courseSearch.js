@@ -191,17 +191,6 @@ export function filterCourses(courses, { keyword = '', level = ALL, domain = ALL
   )
 }
 
-/** 有診斷結果時依符合度排序，「最推薦」固定在第一個；沒有結果則維持原順序 */
-export function sortByMatch(courses, items) {
-  if (!items) return courses
-  const match = new Map(items.map((i) => [i.courseId, i]))
-  const rank = (c) => {
-    const m = match.get(c.id)
-    return m ? m.matchPercent + (m.isTop ? 1000 : 0) : 0
-  }
-  return [...courses].sort((a, b) => rank(b) - rank(a))
-}
-
 export const sortOptions = [
   { value: 'rating', label: '評分高到低' },
   { value: 'students', label: '學生數多到少' },

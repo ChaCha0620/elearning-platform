@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { persistPlugin } from '../src/stores/persist.js'
 import { useCartStore } from '../src/stores/cart.js'
 import { useLearningStore } from '../src/stores/learning.js'
+import { useOrdersStore } from '../src/stores/orders.js'
 import { useScheduleStore } from '../src/stores/schedule.js'
 import { getLessons } from '../src/data/curriculum.js'
 import { getPathDimensions } from '../src/utils/skillAnalysis.js'
@@ -36,7 +37,7 @@ it('買課、上課、能力分數上升，重新整理後仍在', () => {
   const score = () => getPathDimensions('frontendDev', useLearningStore().enrolledCourses).reduce((s, d) => s + d.current, 0)
 
   useCartStore().addToCart(3)
-  learning.enroll(useCartStore().items.map((i) => i.id))
+  learning.enroll(useCartStore().ids)
   useCartStore().clearCart()
   expect(score()).toBe(0)
 
@@ -74,16 +75,27 @@ describe('cart', () => {
     const cart = useCartStore()
     cart.addToCart(3)
     cart.addToCart(8)
-    cart.addToCart(8, { price: 1000 })
-    expect(cart.items).toEqual([{ id: 8, price: 1000 }])
+    cart.addToCart(8)
+    expect(cart.ids).toEqual([8])
+  })
+
+  it('讀得回舊格式的購物車與訂單', () => {
+    localStorage.setItem('xueyidian:cart:guest', JSON.stringify({ items: [{ id: 8, price: 1000 }, { id: 5, price: null }] }))
+    localStorage.setItem('xueyidian:orders:guest', JSON.stringify({ list: [{ id: 'XY1', platformDiscount: 50 }] }))
+    openPage()
+    expect(useCartStore().ids).toEqual([8, 5])
+    expect(useOrdersStore().list).toEqual([{ id: 'XY1', bundleDiscount: 50 }])
   })
 })
 
 it('沒有起始日的舊課表仍從原本的日期算起', () => {
   const schedule = useScheduleStore()
   expect(schedule.currentPlan).toBeNull()
-  schedule.savePlan({ blocks: [] })
+  /* 每一版存下來的課表都有 courses，但早期的沒有顏色 */
+  const old = { blocks: [], courses: [{ id: 3, title: 'A' }, { id: 5, title: 'B' }] }
+  schedule.savePlan(old)
   expect(schedule.currentPlan.startDate).toBe('2026-03-30')
-  schedule.savePlan({ blocks: [], startDate: '2026-12-21' })
+  expect(new Set(schedule.currentPlan.courses.map((c) => c.color)).size).toBe(2)
+  schedule.savePlan({ ...old, startDate: '2026-12-21' })
   expect(schedule.currentPlan.startDate).toBe('2026-12-21')
 })

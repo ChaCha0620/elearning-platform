@@ -1,21 +1,21 @@
 <script setup>
-import { getStation } from '../../data/learningPaths.js'
-
 defineProps({
-  courseId: { type: Number, required: true },
-  title: { type: String, default: '' },
-  chapter: { type: String, default: '' },
-  timeRange: { type: String, default: '' },
+  title: { type: String, required: true },
+  chapter: { type: String, required: true },
+  timeRange: { type: String, required: true },
+  color: { type: String, required: true },
   /** 這格排的章節是否都已完成 */
   done: { type: Boolean, default: false }
 })
 </script>
 
 <template>
-  <button type="button" :aria-label="`${timeRange} ${title} ${chapter}${done ? '（已完成）' : ''}`" :title="`${timeRange} ${title} ${chapter}`"
-    class="absolute overflow-hidden rounded-lg border-2 border-white px-2.5 py-1.5 text-left text-note leading-[1.45]"
-    :class="done ? 'text-ink' : 'text-white'" :style="{ background: done ? `color-mix(in srgb, ${getStation(courseId).color} 18%, #fff)` : getStation(courseId).color }">
-    <b class="block font-title"><i v-if="done" class="fa-solid fa-check mr-1"></i>{{ getStation(courseId).code }}</b>
-    <span class="line-clamp-3 leading-[1.4]">{{ chapter }}</span>
+  <button type="button" :title="`${title}：${chapter}`"
+    class="group absolute overflow-hidden rounded-lg py-2 pl-3 pr-2 text-left text-white shadow-[0_2px_8px_rgba(27,58,92,0.15)] transition-all duration-200 hover:z-10 hover:-translate-y-0.5 hover:shadow-md"
+    :style="{ backgroundColor: color }">
+    <span class="absolute inset-y-0 left-0 w-[3px] bg-white/35"></span>
+    <span class="block truncate text-[12px] font-bold leading-[17px]"><i v-if="done" class="fa-solid fa-circle-check mr-1" role="img" aria-label="已完成"></i>{{ title }}</span>
+    <span class="block truncate text-[11px] leading-[17px] text-white/85">{{ chapter }}</span>
+    <span class="block text-[11px] leading-[17px] text-white/85">{{ timeRange }}</span>
   </button>
 </template>

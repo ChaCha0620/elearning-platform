@@ -1,5 +1,5 @@
 import { getCourse } from './courses.js'
-import { planCourses } from '../utils/coursePlan.js'
+import { emptyWeek, planCourses } from '../utils/coursePlan.js'
 import { mondayOf, toDateKey } from '../utils/week.js'
 
 /**
@@ -70,14 +70,14 @@ export function createDemoNotes(now = new Date()) {
   }))
 }
 
-/* 每週二、四晚上與週六上午有空，先上正在學的三門課 */
-const demoHours = { 1: [19, 20], 3: [19, 20], 5: [10, 11] }
+/* 每週二、四晚上與週六上午有空，共 5 小時；先上正在學的三門課 */
+const demoHours = { 1: [19, 20], 3: [19, 20], 5: [10] }
 const demoPlanCourses = [15, 5, 12]
 
 export function createDemoPlan(now = new Date()) {
   const { completions } = createDemoLearning(now)
-  const availability = Array.from({ length: 7 }, (_, d) =>
-    Object.fromEntries(Array.from({ length: 17 }, (_, i) => [i + 7, Boolean(demoHours[d]?.includes(i + 7))])))
+  const availability = emptyWeek()
+  for (const [d, hours] of Object.entries(demoHours)) for (const h of hours) availability[d][h] = true
   const startDate = mondayOf(now)
   return {
     startDate: toDateKey(startDate),
@@ -86,7 +86,6 @@ export function createDemoPlan(now = new Date()) {
     blocks: planCourses({ courseIds: demoPlanCourses, isDone: (id, no) => Boolean(completions[id]?.[no]), availability, startDate, now }).blocks,
     savedTimeSlots: availability,
     savedSelectedCourseIds: [...demoPlanCourses],
-    savedBlockedSlots: [],
-    savedCourseWeights: Object.fromEntries(demoPlanCourses.map((id, i) => [id, i + 1]))
+    savedBlockedSlots: []
   }
 }

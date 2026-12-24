@@ -1,30 +1,35 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import ModuleAccordion from './ModuleAccordion.vue'
 
-defineProps({
-  totalUnits: { type: Number, default: 0 },
-  totalChapters: { type: Number, default: 0 },
-  totalAssignments: { type: Number, default: 0 },
-  modules: { type: Array, default: () => [] },
+const props = defineProps({
+  /* 見 useCourseContent 的 modules */
+  units: { type: Array, default: () => [] },
   owned: { type: Boolean, default: false }
 })
 const emit = defineEmits(['select', 'assignment'])
-const allExpanded = ref(false)
+
+const allOpen = ref(false)
+const summary = computed(() => {
+  const chapters = props.units.reduce((n, u) => n + u.totalCount, 0)
+  const assignments = props.units.filter((u) => u.assignment).length
+  return [`共 ${props.units.length} 個單元`, `${chapters} 個章節`, assignments && `${assignments} 份作業`].filter(Boolean).join(' · ')
+})
+/* 一開始只展開最需要看的：上課中看目前的單元，還沒買看第一個 */
+const firstOpen = (u) => u.status === 'current' || (!props.owned && u.index === 1)
 </script>
 
 <template>
-  <section>
-    <div class="flex items-start justify-between gap-4">
+  <section aria-labelledby="outline-title" class="flex flex-col gap-4">
+    <div class="flex items-center justify-between gap-3">
       <div>
-        <h2 class="section-title">{{ totalUnits }} 個單元、{{ totalChapters }} 章、{{ totalAssignments }} 份作業</h2>
-        <p class="text-ink-2">{{ owned ? '看完一章，下一章就會解鎖。' : '第一章可以免費試看，其餘購買後解鎖。' }}</p>
+        <h2 id="outline-title" class="text-[17px] font-extrabold tracking-[-0.425px] text-[#111]">{{ owned ? '課程內容與作業' : '課程大綱' }}</h2>
+        <p class="mt-[3px] text-[13px] text-[#666]">{{ summary }}</p>
       </div>
-      <button type="button" class="link shrink-0 py-1" @click="allExpanded = !allExpanded">{{ allExpanded ? '全部收起' : '全部展開' }}</button>
+      <button type="button" class="min-h-9 shrink-0 rounded-lg border border-[#E5E7EB] bg-white px-4 text-[13px] font-medium text-[#444] transition-all duration-200 hover:bg-[#F5F6F8] hover:shadow-sm" @click="allOpen = !allOpen">{{ allOpen ? '全部收起' : '全部展開' }}</button>
     </div>
-    <ol class="mt-6">
-      <ModuleAccordion v-for="(mod, i) in modules" :key="i" v-bind="mod" :last="i === modules.length - 1"
-        :default-open="allExpanded || mod.defaultOpen" @select="emit('select', $event)" @assignment="emit('assignment', $event)" />
-    </ol>
+    <div class="flex flex-col gap-3">
+      <ModuleAccordion v-for="u in units" :key="u.index" :unit="u" :owned="owned" :open="allOpen || firstOpen(u)" @select="emit('select', $event)" @assignment="emit('assignment', $event)" />
+    </div>
   </section>
 </template>

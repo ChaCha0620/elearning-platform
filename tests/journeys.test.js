@@ -17,9 +17,10 @@ import { useProfileStore } from '../src/stores/profile.js'
 import { useRewardsStore } from '../src/stores/rewards.js'
 import { deleteAccount, enterAccount, leaveAccount } from '../src/stores/session.js'
 import { getAgenda, toICS } from '../src/utils/agenda.js'
-import { isQuizComplete, quizQuestions, rankCareers } from '../src/utils/careerQuiz.js'
+import { quizQuestions } from '../src/data/careerQuiz.js'
+import { isQuizComplete, rankCareers } from '../src/utils/careerQuiz.js'
 import { notesToMarkdown } from '../src/utils/notesExport.js'
-import { calculateTotals, couponProblem } from '../src/utils/pricing.js'
+import { calculateTotals, couponProblem, nextTier } from '../src/utils/pricing.js'
 
 function openPage() {
   const pinia = createPinia().use(persistPlugin)
@@ -85,14 +86,18 @@ describe('帳號', () => {
     useCartStore().addToCart(3)
     useProfileStore().toggleFavorite(8)
     useProfileStore().quiz = { answers: { 0: 'tech' }, done: false }
+    useProfileStore().applyDiagnosis({ prefs: { domains: ['uiuxDesign'], level: 1, hours: 7 }, known: [12] })
     await signUp('a@example.com')
-    expect(useCartStore().items.map((i) => i.id)).toEqual([3])
+    expect(useCartStore().ids).toEqual([3])
+    expect(useProfileStore().prefs).toMatchObject({ domains: ['uiuxDesign'], hours: 7 })
+    expect(useProfileStore().known).toEqual([12])
     expect(useProfileStore().favorites).toEqual([8])
     expect(useProfileStore().quiz.answers[0]).toBe('tech')
     await nextTick()
     leaveAccount()
-    expect(useCartStore().items).toEqual([])
+    expect(useCartStore().ids).toEqual([])
     expect(useProfileStore().favorites).toEqual([])
+    expect(useProfileStore().prefs).toBeNull()
   })
 
   it('還原：示範帳號回到示範資料，其他帳號清空', async () => {
@@ -109,10 +114,16 @@ describe('帳號', () => {
 })
 
 describe('金額', () => {
-  it('依序套用平台優惠與折價券，不會低於 0', () => {
-    expect(calculateTotals([1000, 1000])).toMatchObject({ subtotal: 2000, platformDiscount: 100, couponDiscount: 0, total: 1900 })
+  it('自己選的組合依門數打折，再套用折價券，不會低於 0', () => {
+    expect(calculateTotals([1000])).toMatchObject({ subtotal: 1000, bundleDiscount: 50, couponDiscount: 0, total: 950 })
+    expect(calculateTotals([1000, 1000]).total).toBe(1800)
+    expect(calculateTotals([1000, 1000, 1000]).total).toBe(2400)
+    expect(calculateTotals([1000, 1000, 1000, 1000, 1000]).total).toBe(3500)
     expect(calculateTotals([2000], { status: 'usable', type: 'percent', value: 20 }).total).toBe(1520)
     expect(calculateTotals([50], { status: 'usable', type: 'amount', value: 100 }).total).toBe(0)
+    expect(calculateTotals([]).total).toBe(0)
+    expect(nextTier(1)).toMatchObject({ count: 2 })
+    expect(nextTier(4)).toBeNull()
   })
   it('用過、過期、未達門檻的折價券不折抵', () => {
     const c = { status: 'usable', type: 'amount', value: 100, minSpend: 500 }
@@ -130,7 +141,7 @@ it('註冊 → 購買 → 上課 → 測驗 → 證書 → 折價券折抵下一
   cart.addToCart(4)
   const first = useOrdersStore().checkout()
   expect(first.total).toBe(calculateTotals([getCourse(4).priceValue]).total)
-  expect(cart.items).toEqual([])
+  expect(cart.ids).toEqual([])
   expect(useOrdersStore().checkout()).toBeNull()
 
   finish(4)

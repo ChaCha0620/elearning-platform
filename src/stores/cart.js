@@ -1,47 +1,35 @@
 import { defineStore } from 'pinia'
-import { getCourse, formatPrice } from '../data/courses.js'
+import { getCourse } from '../data/courses.js'
+import { calculateTotals } from '../utils/pricing.js'
 import { useLearningStore } from './learning.js'
 
-const toNumber = (price) => Number(String(price).replace(/[^\d]/g, ''))
-
+/** 購物車只存課程 id 與想用的折價券，價格與組合優惠都即時計算 */
 export const useCartStore = defineStore('cart', {
   persist: 'user',
-  /* 只存 id；price 只有套用組合優惠時才有值，其餘沿用課程目錄的定價 */
-  state: () => ({ items: [] }),
+  migrate: (saved) => ({ ids: saved.ids ?? (saved.items || []).map((i) => i.id), coupon: saved.coupon || '' }),
+  /* coupon：折價券名稱。先選券再選課也不會掉 */
+  state: () => ({ ids: [], coupon: '' }),
   getters: {
-    cartIds: (state) => new Set(state.items.map((i) => i.id)),
-    cartCount: (state) => state.items.length,
-    cartCourses: (state) =>
-      state.items.map(({ id, price }) => {
-        const course = getCourse(id)
-        return {
-          id,
-          title: course.title,
-          provider: course.provider,
-          price: formatPrice(price ?? course.priceValue),
-          priceValue: price ?? course.priceValue,
-          originalPrice: course.price
-        }
-      })
+    cartIds: (state) => new Set(state.ids),
+    cartCount: (state) => state.ids.length,
+    cartCourses: (state) => state.ids.map(getCourse),
+    totals() { return calculateTotals(this.cartCourses.map((c) => c.priceValue)) }
   },
   actions: {
     /** 加入購物車；已擁有的課程會略過，避免重複購買 */
-    addToCart(id, { price } = {}) {
-      if (!getCourse(id) || useLearningStore().isOwned(id)) return
-      const item = { id, price: price == null ? null : toNumber(price) }
-      const index = this.items.findIndex((i) => i.id === id)
-      if (index >= 0) this.items[index] = item
-      else this.items.push(item)
+    addToCart(id) {
+      if (getCourse(id) && !this.cartIds.has(id) && !useLearningStore().isOwned(id)) this.ids.push(id)
     },
     removeFromCart(id) {
-      this.items = this.items.filter((i) => i.id !== id)
+      this.ids = this.ids.filter((i) => i !== id)
     },
-    toggleCart(id, options) {
+    toggleCart(id) {
       if (this.cartIds.has(id)) this.removeFromCart(id)
-      else this.addToCart(id, options)
+      else this.addToCart(id)
     },
     clearCart() {
-      this.items = []
+      this.ids = []
+      this.coupon = ''
     }
   }
 })

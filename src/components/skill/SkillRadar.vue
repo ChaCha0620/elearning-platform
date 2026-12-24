@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 const props = defineProps({
   /** [{ key, label, current, target, gap }]，分數皆為 0–100 */
   dimensions: { type: Array, required: true },
-  color: { type: String, default: '#16181D' },
+  color: { type: String, default: '#3672B5' },
   title: { type: String, default: '' }
 })
 
@@ -64,27 +64,27 @@ const summary = computed(() =>
   <figure class="relative mx-auto w-full max-w-[480px]">
     <svg :viewBox="`0 0 ${WIDTH} ${HEIGHT}`" class="h-auto w-full overflow-visible" role="img" :aria-label="summary">
       <!-- 刻度環與軸線 -->
-      <polygon v-for="r in RINGS" :key="r" :points="polygon(() => r)" fill="none" stroke="#DFE2E7" stroke-width="1" />
-      <line v-for="a in axes" :key="a.key" :x1="CX" :y1="CY" :x2="a.end.x" :y2="a.end.y" stroke="#DFE2E7" stroke-width="1" />
+      <polygon v-for="r in RINGS" :key="r" :points="polygon(() => r)" fill="none" stroke="#E5E7EB" stroke-width="1" />
+      <line v-for="a in axes" :key="a.key" :x1="CX" :y1="CY" :x2="a.end.x" :y2="a.end.y" stroke="#E5E7EB" stroke-width="1" />
 
       <!-- 目標（虛線）與目前（實線填色） -->
-      <polygon :points="polygon((d) => d.target)" fill="none" stroke="#636973" stroke-width="2" stroke-dasharray="5 4"
+      <polygon :points="polygon((d) => d.target)" fill="none" stroke="#64748B" stroke-width="2" stroke-dasharray="5 4"
         stroke-linejoin="round" />
       <polygon data-series="current" :points="polygon((d) => d.current)" :fill="color" fill-opacity="0.18"
         :stroke="color" stroke-width="2" stroke-linejoin="round" />
 
-      <text v-for="r in [50, 100]" :key="'t' + r" :x="CX + 5" :y="point(0, r).y + 11" font-size="12" fill="#636973">{{ r }}</text>
+      <text v-for="r in [50, 100]" :key="'t' + r" :x="CX + 5" :y="point(0, r).y + 11" font-size="10" fill="#64748B">{{ r }}</text>
 
       <!-- 技能名稱 -->
-      <text v-for="a in axes" :key="'l' + a.key" :x="a.x" :y="a.y" :text-anchor="a.anchor" class="text-note max-sm:text-ui"
-        font-weight="600" :fill="active === a.key ? '#16181D' : '#474C55'">
+      <text v-for="a in axes" :key="'l' + a.key" :x="a.x" :y="a.y" :text-anchor="a.anchor" class="text-[12px] max-sm:text-[15px]"
+        font-weight="600" :fill="active === a.key ? '#111' : '#444'">
         <tspan v-for="(line, li) in a.lines" :key="li" :x="a.x" :dy="li ? '1.2em' : 0">{{ line }}</tspan>
       </text>
 
       <!-- 資料點；感應範圍比點大，方便滑鼠與手指操作 -->
       <g v-for="a in axes" :key="'p' + a.key" @mouseenter="active = a.key" @mouseleave="active = null"
         @click="active = a.key">
-        <circle v-if="active === a.key" :cx="a.targetPoint.x" :cy="a.targetPoint.y" r="4" fill="#636973" stroke="#fff"
+        <circle v-if="active === a.key" :cx="a.targetPoint.x" :cy="a.targetPoint.y" r="4" fill="#64748B" stroke="#fff"
           stroke-width="2" />
         <circle :cx="a.currentPoint.x" :cy="a.currentPoint.y" :r="active === a.key ? 6 : 4.5" :fill="color"
           stroke="#fff" stroke-width="2" />
@@ -94,18 +94,18 @@ const summary = computed(() =>
     </svg>
 
     <div v-if="tip"
-      class="pointer-events-none absolute z-10 -translate-x-1/2 whitespace-nowrap rounded-lg bg-ink px-3 py-2 text-note text-white shadow-float"
+      class="pointer-events-none absolute z-10 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#0F172A] px-3 py-2 text-xs text-white shadow-lg"
       :style="{ left: `${(tip.currentPoint.x / WIDTH) * 100}%`, top: `calc(${(tip.currentPoint.y / HEIGHT) * 100}% + 12px)` }">
       <p class="font-bold">{{ tip.label }}</p>
       <p class="mt-0.5 text-white/80">目前 {{ tip.current }}・目標 {{ tip.target }}・{{ tip.gap ? `還差 ${tip.gap}` : '已達標' }}</p>
     </div>
 
-    <figcaption class="mt-1 flex items-center justify-center gap-5 text-note text-ink-2">
+    <figcaption class="mt-1 flex items-center justify-center gap-5 text-xs text-[#555]">
       <span class="flex items-center gap-1.5">
         <span class="h-0.5 w-5" :style="{ backgroundColor: color }"></span>目前分數
       </span>
       <span class="flex items-center gap-1.5">
-        <span class="w-5 border-t-2 border-dashed border-ink-3"></span>目標分數
+        <span class="w-5 border-t-2 border-dashed border-[#64748B]"></span>目標分數
       </span>
     </figcaption>
   </figure>

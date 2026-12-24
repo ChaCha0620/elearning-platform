@@ -1,48 +1,61 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import LessonRow from './LessonRow.vue'
 
+/** 一個單元：章節、作業，以及全部完成時的提示 */
 const props = defineProps({
-  title: { type: String, default: '' },
-  meta: { type: String, default: '' },
-  status: { type: String, default: 'locked' },
-  lessons: { type: Array, default: () => [] },
-  defaultOpen: { type: Boolean, default: false },
-  owned: { type: Boolean, default: true },
-  last: { type: Boolean, default: false }
+  unit: { type: Object, required: true },
+  owned: { type: Boolean, default: false },
+  open: { type: Boolean, default: false }
 })
 const emit = defineEmits(['select', 'assignment'])
 
-const isOpen = ref(props.defaultOpen)
-watch(() => props.defaultOpen, (open) => { isOpen.value = open })
-const statusText = { done: '已完成', current: '進行中', locked: '尚未開始' }
+const isOpen = ref(props.open)
+watch(() => props.open, (v) => { isOpen.value = v })
+
+const meta = computed(() => [
+  `${props.unit.totalCount} 支影片`,
+  props.unit.assignment && '1 份作業',
+  props.owned && props.unit.status !== 'done' && props.unit.completedCount && `已看 ${props.unit.completedCount} 支`
+].filter(Boolean).join(' · '))
+
+const badge = {
+  done: { text: '已完成', class: 'bg-[#D4EFE1] text-[#1A5C3A]' },
+  current: { text: '▶ 進行中', class: 'bg-[#EEF2F7] text-[#1B3A5C]' },
+  locked: { text: '尚未開始', class: 'bg-[#F0F2F5] text-[#666]' }
+}
 </script>
 
 <template>
-  <!-- 單元是大站，章節是小站；走過的線有顏色 -->
-  <li class="unit" :class="[status, { last, ahead: owned && status === 'locked' }]">
-    <button type="button" :aria-expanded="isOpen" class="flex w-full items-center gap-4 py-3 text-left" @click="isOpen = !isOpen">
-      <span class="stop" aria-hidden="true"><i v-if="status === 'done'" class="fa-solid fa-check"></i></span>
-      <span class="min-w-0 flex-1">
-        <span class="block font-title text-lead font-bold">{{ title }}</span>
-        <span class="block text-note text-ink-3">{{ meta }}<template v-if="owned">・{{ statusText[status] }}</template></span>
+  <div class="overflow-hidden rounded-[14px] border bg-white transition-shadow duration-200" :class="unit.status === 'current' ? 'border-[#1B3A5C] shadow-[0_4px_20px_rgba(27,58,92,0.1)]' : 'border-[#E5E7EB]'">
+    <button type="button" :aria-expanded="isOpen" class="flex w-full items-center gap-[14px] px-4 py-4 text-left transition-colors duration-150 hover:bg-[#FAFBFC] md:px-5" @click="isOpen = !isOpen">
+      <span class="grid size-8 shrink-0 place-items-center rounded-full" :class="{ 'bg-[#1A5C3A] text-white': unit.status === 'done', 'bg-[#1B3A5C] text-white': unit.status === 'current', 'bg-[#F0F2F5] text-[#5F6775]': unit.status === 'locked' }">
+        <span v-if="!owned" class="text-[13px] font-bold">{{ unit.index }}</span>
+        <i v-else class="fa-solid text-[11px]" :class="{ 'fa-check': unit.status === 'done', 'fa-play': unit.status === 'current', 'fa-lock': unit.status === 'locked' }"></i>
       </span>
-      <i class="fa-solid fa-chevron-down text-note text-ink-2 transition-transform duration-150" :class="{ 'rotate-180': isOpen }"></i>
+      <span class="min-w-0 flex-1">
+        <span class="block text-[14px] font-bold tracking-[-0.14px] text-[#111]">單元 {{ unit.index }}：{{ unit.title }}</span>
+        <span class="block text-[12px] font-medium text-[#666]">{{ meta }}</span>
+      </span>
+      <span v-if="owned" class="shrink-0 rounded-[6px] px-[10px] py-[3px] text-[12px] font-bold max-sm:hidden" :class="badge[unit.status].class">{{ badge[unit.status].text }}</span>
+      <i class="fa-solid fa-chevron-down text-[12px] text-[#5F6775] transition-transform duration-200" :class="isOpen && 'rotate-180'"></i>
     </button>
-    <ol v-show="isOpen" class="pb-4">
-      <LessonRow v-for="(lesson, i) in lessons" :key="i" v-bind="lesson" @select="emit('select', $event)" @assignment="emit('assignment', $event)" />
-    </ol>
-  </li>
-</template>
 
-<style scoped>
-.unit { --track: var(--line); position: relative; }
-.unit.ahead { --track: var(--color-line-2); }
-.unit::before { content: ''; position: absolute; left: 11px; top: 0; bottom: 0; width: 6px; background: var(--track); }
-.unit:first-child::before { top: 36px; }
-.unit.last::before { bottom: auto; height: 36px; }
-.unit.last:has([aria-expanded='true'])::before { bottom: 40px; height: auto; }
-.stop { position: relative; display: grid; flex-shrink: 0; place-items: center; width: 28px; height: 28px; border: 6px solid var(--track); border-radius: 50%; background: #fff; font-size: 13px; color: #fff; }
-.done .stop { background: var(--track); }
-.unit.current .stop { background: var(--color-sun); }
-</style>
+    <div v-show="isOpen" class="border-t border-[#F0F2F5] px-2 pb-3 pt-3 md:px-5">
+      <div class="flex flex-col gap-1">
+        <LessonRow v-for="l in unit.lessons" :key="l.no" :lesson="l" :lock-reason="owned ? '看完前面的章節就會解鎖' : '加入課程後就能觀看'" @select="emit('select', $event)" />
+
+        <button v-if="unit.assignment" type="button" class="mt-1 flex w-full items-center gap-3 rounded-[12px] border border-dashed px-3 py-3 text-left transition-all duration-200 md:px-[17px]"
+          :class="unit.submission ? 'border-[#9BD1B3] bg-[#F3FAF6] hover:bg-[#EAF6EF]' : 'border-[#C9D3DE] bg-[#F7F9FB] hover:bg-[#EEF2F7]'" @click="emit('assignment', unit.index)">
+          <span class="grid size-9 shrink-0 place-items-center rounded-[10px] bg-white"><i class="fa-solid fa-pen-to-square text-[14px]" :class="unit.submission ? 'text-[#1A5C3A]' : 'text-[#1B3A5C]'"></i></span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-[14px] font-bold text-[#222]">{{ unit.assignment }}</span>
+            <span class="block text-[12px] text-[#666]">不影響課程進度，隨時都能繳交</span>
+          </span>
+          <span v-if="owned" class="shrink-0 rounded-[6px] px-[10px] py-[5px] text-[12px] font-bold" :class="unit.submission ? 'bg-[#D4EFE1] text-[#1A5C3A]' : 'bg-white text-[#1B3A5C]'">{{ unit.submission ? '✓ 已繳交' : '待繳交' }}<i class="fa-solid fa-chevron-right ml-1 text-[10px]"></i></span>
+        </button>
+      </div>
+      <p v-if="unit.status === 'done'" class="mt-2 rounded-lg bg-[#D4EFE1] px-3 py-2 text-[12px] font-medium text-[#1A5C3A]">本單元已全數完成！</p>
+    </div>
+  </div>
+</template>

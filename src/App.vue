@@ -2,17 +2,22 @@
 import { nextTick, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import FloatingCart from './components/common/FloatingCart.vue'
-import MobileNav from './components/common/MobileNav.vue'
 import LoginModal from './components/common/LoginModal.vue'
 import ToastHost from './components/common/ToastHost.vue'
+import PrefsDialog from './components/search/PrefsDialog.vue'
+import PrereqModal from './components/search/PrereqModal.vue'
+import { useAddCourse } from './composables/useAddCourse.js'
 import { useAuth } from './composables/useAuth.js'
 import { useLogin } from './composables/useLogin.js'
+import { usePrefsDialog } from './composables/usePrefsDialog.js'
 import { useToast } from './composables/useToast.js'
 import { useRewardsStore } from './stores/rewards.js'
 
 const router = useRouter()
 const { isLoggedIn, userId } = useAuth()
 const { loginRequest } = useLogin()
+const { pending: prereqCourse } = useAddCourse()
+const { prefsRequest } = usePrefsDialog()
 const { toast } = useToast()
 const rewards = useRewardsStore()
 
@@ -39,12 +44,17 @@ watch(isLoggedIn, (on) => {
       <component :is="Component" :key="route.matched[0]?.path" />
     </Transition>
   </router-view>
-  <MobileNav />
   <FloatingCart />
   <ToastHost />
   <Teleport to="body">
     <Transition name="page">
       <LoginModal v-if="loginRequest" />
+    </Transition>
+    <Transition name="page">
+      <PrereqModal v-if="prereqCourse" />
+    </Transition>
+    <Transition name="page">
+      <PrefsDialog v-if="prefsRequest" />
     </Transition>
   </Teleport>
 </template>

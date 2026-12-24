@@ -1,12 +1,19 @@
 /**
  * 成就勳章規則。evaluate(learning) 依真實學習紀錄算出進度（0–100）與提示文字，
- * 達到 100 即解鎖。courseIds 用來在課程頁顯示「與這門課有關的成就」。
+ * 達到 100 即解鎖。courseIds 用來在課程頁顯示「與這門課有關的成就」；
+ * search 是還沒有相關課程時要帶去選課頁的條件，byLearning 表示上課就會累積。
  */
-import { courses } from './courses.js'
+import { courses, getCourse } from './courses.js'
+import { getCurriculum } from './curriculum.js'
+import { getDomain } from './domains.js'
 
 const idsWhere = (test) => courses.filter(test).map((c) => c.id)
-const uiuxBasics = idsWhere((c) => c.category === 'UI/UX 設計' && c.level === '基礎')
-const backend = idsWhere((c) => c.categoryLabel === '後端開發')
+const uiuxDomain = getDomain('uiuxDesign')
+const backendDomain = getDomain('backendDev')
+const uiuxBasics = idsWhere((c) => c.category === uiuxDomain.name && c.level === '基礎')
+const backend = idsWhere((c) => c.category === backendDomain.name)
+
+const finish = (...ids) => `完成${ids.map((id) => `「${getCourse(id).title}」`).join('和')}`
 
 const isDone = (learning, id) => learning.enrolledCourse(id)?.status === 'completed'
 
@@ -18,6 +25,23 @@ function finishCourses(ids) {
     if (owned.every((c) => !c)) return { progress: 0, remainText: '尚未購買，購買後即可挑戰' }
     if (progress === 0) return { progress, remainText: '尚未開始，完成第一個章節吧' }
     return { progress, remainText: `課程進度 ${progress}%，${progress >= 50 ? '快完成了' : '繼續加油'}` }
+  }
+}
+
+/* 進度達到門檻，而且這門課的作業都交了；goal 會畫在進度條上 */
+function finishWithWork(id, goal) {
+  const units = getCurriculum(id).filter((u) => u.assignment)
+  return {
+    goal,
+    description: `「${getCourse(id).title}」完成度達 ${goal}% 且繳交作業`,
+    evaluate: (learning) => {
+      const progress = learning.enrolledCourse(id)?.progress
+      if (progress === undefined) return { progress: 0, remainText: '尚未購買，購買後即可挑戰' }
+      const left = units.filter((u) => !learning.assignments[`${id}-${u.index}`]).length
+      const work = left ? `${left} 份作業` : ''
+      if (progress >= goal) return left ? { progress: Math.min(progress, 99), remainText: `進度達標，再繳交 ${work}就解鎖` } : { progress: 100, remainText: '' }
+      return { progress, remainText: `距離解鎖還差 ${goal - progress}%${work && `，以及 ${work}`}` }
+    }
   }
 }
 
@@ -38,54 +62,53 @@ const amountOff = (label, value, minSpend, days) => ({ rewardLabel: label, disco
 
 const rules = [
   {
-    name: '前端基石', icon: 'fa-solid fa-code', courseIds: [1, 2],
-    description: '完成「HTML/CSS 與網頁切版」和「JavaScript 核心語法與非同步」',
+    name: '前端基石', symbol: '⬡', courseIds: [1, 2],
+    description: finish(1, 2),
     evaluate: finishCourses([1, 2]), ...percentOff('9折・折價券', 10, 30)
   },
   {
-    name: 'CSS 魔法師', icon: 'fa-solid fa-wand-magic-sparkles', courseIds: [4],
-    description: '完成「CSS 進階：動畫、變數與架構設計」',
+    name: 'CSS 魔法師', symbol: '✦', courseIds: [4],
+    description: finish(4),
     evaluate: finishCourses([4]), ...amountOff('NT$100 折價券', 100, 500, 60)
   },
   {
-    name: '原型達人', icon: 'fa-solid fa-hand-pointer', courseIds: [14],
-    description: '完成「互動原型與 Usability Testing」',
+    name: '原型達人', symbol: '◈', courseIds: [14],
+    description: finish(14),
     evaluate: finishCourses([14]), ...percentOff('8折・折價券', 20, 30)
   },
   {
-    name: '學習先鋒', icon: 'fa-solid fa-flag', courseIds: [],
+    name: '學習先鋒', symbol: '🏅', courseIds: [],
     description: '累計購買 10 堂以上課程',
     evaluate: reachCount(10, '堂', (l) => l.enrolledIds.length),
     rewardLabel: '限定頭像框', rewardNote: '已套用至個人資料'
   },
   {
-    name: 'React 架構大師', icon: 'fa-brands fa-react', courseIds: [5],
-    description: '完成「React 狀態管理與系統架構」',
-    evaluate: finishCourses([5]), ...percentOff('8折・折價券', 20, 30)
+    name: 'React 架構大師', symbol: '⚛', courseIds: [5],
+    ...finishWithWork(5, 90), ...percentOff('8折・折價券', 20, 30)
   },
   {
-    name: 'Figma 高手', icon: 'fa-brands fa-figma', courseIds: [12],
-    description: '完成「Figma 介面設計入門」',
+    name: 'Figma 高手', symbol: '△', courseIds: [12],
+    description: finish(12),
     evaluate: finishCourses([12]), ...percentOff('9折・折價券', 10, 30)
   },
   {
-    name: '設計系統師', icon: 'fa-solid fa-shapes', courseIds: [15],
-    description: '完成「設計系統建構與管理」',
+    name: '設計系統師', symbol: '❖', courseIds: [15],
+    description: finish(15),
     evaluate: finishCourses([15]), ...percentOff('9折・折價券', 10, 30)
   },
   {
-    name: 'TypeScript 精通', icon: 'fa-solid fa-t', courseIds: [7],
-    description: '完成「TypeScript 全面入門與實戰」',
+    name: 'TypeScript 精通', symbol: 'TS', courseIds: [7],
+    description: finish(7),
     evaluate: finishCourses([7]), ...percentOff('9折・折價券', 10, 30)
   },
   {
-    name: '設計新星', icon: 'fa-solid fa-star', courseIds: uiuxBasics,
+    name: '設計新星', symbol: '◎', courseIds: uiuxBasics, search: { domain: uiuxDomain.name },
     description: '完成 3 堂 UI/UX 基礎課程',
     evaluate: reachCount(3, '堂', (l) => uiuxBasics.filter((id) => isDone(l, id)).length),
     ...percentOff('9折・折價券', 10, 30)
   },
   {
-    name: '全端探索者', icon: 'fa-solid fa-server', courseIds: backend,
+    name: '全端探索者', symbol: '⬢', courseIds: backend, search: { domain: backendDomain.name },
     description: '完成至少 1 堂後端開發課程',
     evaluate: (l) => {
       const best = l.enrolledCourses
@@ -98,14 +121,14 @@ const rules = [
     ...percentOff('9折・折價券', 10, 30)
   },
   {
-    name: '跨域學習者', icon: 'fa-solid fa-shuffle', courseIds: [],
+    name: '跨域學習者', symbol: '🌐', courseIds: [],
     description: '在 3 個以上領域各完成至少 1 堂課',
     evaluate: reachCount(3, '個領域', (l) =>
       new Set(l.enrolledCourses.filter((c) => c.status === 'completed').map((c) => c.category)).size),
     ...percentOff('8折・折價券', 20, 30)
   },
   {
-    name: '連續學習 7 天', icon: 'fa-solid fa-fire', courseIds: [],
+    name: '連續學習 7 天', symbol: '🔥', courseIds: [], byLearning: true,
     description: '連續 7 天都有完成章節',
     evaluate: (l) => {
       if (l.longestStreak >= 7) return { progress: 100, remainText: '' }

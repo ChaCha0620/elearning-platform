@@ -50,6 +50,7 @@ export const useLearningStore = defineStore('learning', {
         return {
           id,
           title: c.title,
+          image: c.image,
           instructor: c.instructor,
           category: c.categoryLabel,
           level: c.level,
@@ -154,6 +155,15 @@ export const useLearningStore = defineStore('learning', {
       const fresh = ids.filter((id) => getCourse(id) && !this.isOwned(id))
       this.enrolledIds.push(...fresh)
       return fresh
+    },
+    /** 收回一門課與它的學習紀錄 */
+    drop(id) {
+      this.enrolledIds = this.enrolledIds.filter((i) => i !== id)
+      delete this.completions[id]
+      delete this.quizzes[id]
+      for (const map of [this.positions, this.assignments]) {
+        for (const key of Object.keys(map)) if (key.startsWith(`${id}-`)) delete map[key]
+      }
     },
     /** 標記章節完成；回傳是否為第一次完成 */
     completeLesson(courseId, no) {

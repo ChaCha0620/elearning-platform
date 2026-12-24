@@ -1,21 +1,22 @@
 <script setup>
-import { useRoute, useRouter } from 'vue-router'
-import CatMark from './CatMark.vue'
+import { useRouter } from 'vue-router'
+import BaseButton from './BaseButton.vue'
+import HeaderMenu from './HeaderMenu.vue'
 import SearchBox from './SearchBox.vue'
-import UserMenu from './UserMenu.vue'
 import { useAuth } from '../../composables/useAuth.js'
 import { useCart } from '../../composables/useCart.js'
 import { useLogin } from '../../composables/useLogin.js'
 
-defineProps({
-  keyword: { type: String, default: '' },
-  /** 上課頁的內容較寬，頁首跟著對齊 */
-  wide: Boolean
-})
+/*
+ * 全站共用的頁首外框。插槽讓不同情境換掉中間的內容：
+ *   start  Logo 左邊（課程頁的返回鈕）
+ *   middle 搜尋列
+ *   links  購物袋左邊的連結（學習中心換成課表、筆記、成就）
+ */
+defineProps({ keyword: { type: String, default: '' } })
 const emit = defineEmits(['search'])
 
 const router = useRouter()
-const route = useRoute()
 const { isLoggedIn } = useAuth()
 const { cartCount } = useCart()
 const { openLogin } = useLogin()
@@ -25,38 +26,44 @@ function handleSearch(value) {
   if (router.currentRoute.value.name === 'search') emit('search', value)
   else router.push({ name: 'search', query: { q: value } })
 }
-
-const links = [
-  { label: '課程', to: { name: 'search' }, on: () => ['search', 'courseDetail'].includes(route.name) },
-  { label: '方向測驗', to: { name: 'home', query: { quiz: 1 } }, on: () => Boolean(route.query.quiz) },
-  { label: '學習中心', to: { name: 'overview' }, on: () => route.matched[0]?.path === '/dashboard' }
-]
 </script>
 
 <template>
-  <header class="no-print fixed inset-x-0 top-0 z-30 border-b border-line bg-white">
-    <div :class="wide && '!max-w-[1440px]'" class="wrap flex h-16 items-center gap-2 md:gap-8">
-      <router-link :to="{ name: 'home' }" class="mr-auto flex shrink-0 items-center gap-2 font-title text-h3 font-bold md:mr-0">
-        <CatMark class="h-8 w-auto" />學易點
-      </router-link>
-
-      <nav aria-label="主要導覽" class="hidden h-full items-stretch gap-6 md:flex">
-        <router-link v-for="l in links" :key="l.label" :to="l.to" :aria-current="l.on() ? 'page' : undefined"
-          class="flex items-center border-b-[3px] border-t-[3px] border-t-transparent text-ui transition-colors"
-          :class="l.on() ? 'border-b-ink font-bold' : 'border-b-transparent text-ink-2 hover:text-ink'">{{ l.label }}</router-link>
-      </nav>
-
-      <div class="ml-auto hidden w-full max-w-[340px] min-w-0 md:block"><SearchBox :keyword="keyword" @submit="handleSearch" /></div>
-
-      <div class="flex shrink-0 items-center gap-1">
-        <router-link :to="{ name: 'search', query: { all: 1, focus: 1 } }" aria-label="搜尋課程" class="icon-btn md:hidden"><i class="fa-solid fa-magnifying-glass"></i></router-link>
-        <router-link :to="{ name: 'checkout' }" :aria-label="`購物車，${cartCount} 門課程`" class="icon-btn relative">
-          <i class="fa-solid fa-bag-shopping"></i>
-          <span v-if="cartCount > 0" class="absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-note font-bold leading-none text-white ring-2 ring-white">{{ cartCount }}</span>
+  <header class="no-print fixed inset-x-0 top-0 z-30 border-b border-[#D9DDE4] bg-[#F8F9FA]">
+    <div class="mx-auto flex h-20 w-full max-w-[1440px] items-center justify-between gap-3 px-4 md:gap-6 md:px-10 lg:px-16">
+      <div class="flex shrink-0 items-center gap-3 md:gap-4">
+        <slot name="start" />
+        <router-link :to="{ name: 'home' }" aria-label="學易點首頁"
+          class="flex shrink-0 items-center gap-2 text-[20px] font-extrabold tracking-[-0.8px] text-black">
+          <img src="/image.png" alt="" class="h-8 w-auto" />
+          <span class="hidden sm:inline">學易點.</span>
         </router-link>
-        <button v-if="!isLoggedIn" type="button" class="btn btn-ghost ml-1 !px-4" @click="openLogin()">登入</button>
-        <UserMenu v-else />
       </div>
+
+      <slot name="middle">
+        <div class="w-full min-w-0 max-w-[471px]">
+          <SearchBox :keyword="keyword" @submit="handleSearch" />
+        </div>
+      </slot>
+
+      <nav aria-label="主選單" class="flex shrink-0 items-center gap-3 md:gap-5">
+        <slot name="links">
+          <router-link :to="{ name: 'search' }"
+            class="hidden text-sm font-medium tracking-[0.14px] text-[#555] transition-colors duration-200 hover:text-[#1B3A5C] md:inline">探索課程</router-link>
+          <router-link v-if="isLoggedIn" :to="{ name: 'overview' }"
+            class="hidden text-sm font-medium tracking-[0.14px] text-[#555] transition-colors duration-200 hover:text-[#1B3A5C] lg:inline">學習中心</router-link>
+        </slot>
+
+        <router-link :to="{ name: 'checkout' }" :aria-label="`購物車，${cartCount} 門課程`"
+          class="relative grid size-9 place-items-center text-[#1B3A5C] transition-colors duration-200 hover:text-[#2d5f97]">
+          <i class="fa-solid fa-bag-shopping text-[20px]"></i>
+          <span v-if="cartCount > 0"
+            class="absolute -right-0.5 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#C93A2B] px-1 text-[11px] font-bold leading-none text-white shadow-sm">{{ cartCount }}</span>
+        </router-link>
+
+        <BaseButton v-if="!isLoggedIn" class="max-md:!hidden" label="登入 / 註冊" @click="openLogin()" />
+        <HeaderMenu />
+      </nav>
     </div>
   </header>
 </template>

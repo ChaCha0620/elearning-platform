@@ -20,7 +20,7 @@ const routes = [
     children: [
       { path: '', name: 'overview', component: () => import('../pages/dashboard/Overview.vue'), meta: { title: '學習總覽' } },
       { path: 'schedule', name: 'schedule', component: () => import('../pages/Schedule.vue'), meta: { title: '我的課表' } },
-      { path: 'my-courses', name: 'myCourses', component: () => import('../pages/MyCourses.vue'), meta: { title: '我的課程' } },
+      { path: 'my-courses', name: 'myCourses', component: () => import('../pages/MyCourses.vue'), meta: { title: '已購課程' } },
       { path: '/all-notes', name: 'allNotes', component: () => import('../pages/AllNotes.vue'), meta: { title: '筆記總覽' } },
       { path: 'skills', name: 'skillMetrics', component: () => import('../pages/dashboard/SkillMetrics.vue'), meta: { title: '能力指標' } },
       { path: 'achievements', name: 'achievements', component: () => import('../pages/Achievements.vue'), meta: { title: '成就背包' } },

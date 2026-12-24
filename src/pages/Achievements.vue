@@ -5,14 +5,14 @@ import { useRewardsStore } from '../stores/rewards.js'
 
 const rewards = useRewardsStore()
 const unlocked = computed(() => rewards.unlockedNames.length)
-const usable = computed(() => rewards.coupons.filter((c) => c.status === 'usable').length)
 </script>
 
 <template>
-  <div class="space-y-10">
+  <div class="flex flex-col gap-8">
     <header>
-      <h1 class="page-title">成就背包</h1>
-      <p class="page-desc">拿到 {{ unlocked }} / {{ rewards.badges.length }} 枚徽章，{{ usable }} 張折價券可以使用。</p>
+      <p class="text-[12px] font-semibold tracking-[1.1px] text-[#1B3A5C]">✦ 成就背包</p>
+      <h1 class="page-title">你的成就與獎勵</h1>
+      <p class="page-desc">{{ unlocked }} 枚已解鎖 · {{ rewards.badges.length - unlocked }} 枚待達成 · 解鎖即獲得專屬獎勵</p>
     </header>
     <AchievementGrid :badges="rewards.badges" :coupons="rewards.coupons" />
   </div>

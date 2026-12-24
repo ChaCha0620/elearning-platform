@@ -71,53 +71,53 @@ const fields = computed(() => [
   { key: 'email', label: 'Email', type: isRegister.value ? 'email' : 'text', autocomplete: 'username', placeholder: 'name@example.com', max: 120 },
   {
     key: 'password', label: '密碼', type: showPassword.value ? 'text' : 'password', max: 120,
-    autocomplete: isRegister.value ? 'new-password' : 'current-password', placeholder: isRegister.value ? '至少 8 個字元' : ''
+    autocomplete: isRegister.value ? 'new-password' : 'current-password', placeholder: isRegister.value ? '至少 8 個字元' : '請輸入密碼'
   }
 ].filter(Boolean))
 </script>
 
 <template>
-  <div class="overlay z-[115]" @mousedown.self="closeLogin">
-    <div ref="root" role="dialog" aria-modal="true" :aria-label="isRegister ? '建立帳號' : '登入'"
-      class="dialog max-w-[440px] p-6 md:p-8">
-      <button aria-label="關閉" class="icon-btn absolute right-3 top-3" @click="closeLogin">
-        <i class="fa-solid fa-xmark"></i>
+  <div class="fixed inset-0 z-[115] flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm" @mousedown.self="closeLogin">
+    <div ref="root" role="dialog" aria-modal="true" aria-labelledby="login-title" class="relative m-auto w-full max-w-[420px] rounded-2xl bg-white p-6 shadow-2xl outline-none md:p-8">
+      <button aria-label="關閉" class="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full text-[#6E6E6E] transition-colors hover:bg-[#F3F4F6] hover:text-[#333]" @click="closeLogin">
+        <i class="fa-solid fa-xmark text-[18px]"></i>
       </button>
 
-      <h2 class="mr-10 text-h2">{{ isRegister ? '建立帳號' : '登入' }}</h2>
-      <p v-if="loginRequest.message" class="mt-1 text-ui text-ink-2">{{ loginRequest.message }}</p>
+      <h2 id="login-title" class="text-center text-[22px] font-bold text-[#111]">{{ isRegister ? '註冊新帳號' : '登入 / 註冊' }}</h2>
+      <p v-if="loginRequest.message" class="mt-4 rounded-lg bg-[#EEF2F7] px-4 py-2.5 text-[13px] leading-[19px] text-[#1B3A5C]">{{ loginRequest.message }}</p>
 
-      <form class="mt-6 flex flex-col gap-4" novalidate @submit.prevent="submit">
+      <form class="mt-5 flex flex-col gap-4" novalidate @submit.prevent="submit">
         <div v-for="f in fields" :key="f.key">
-          <label :for="`login-${f.key}`" class="text-ui font-bold text-ink">{{ f.label }}</label>
+          <label :for="`login-${f.key}`" class="text-sm font-medium text-[#555]">{{ f.label }}</label>
           <div class="relative mt-1.5">
             <input :id="`login-${f.key}`" v-model="form[f.key]" :type="f.type" :autocomplete="f.autocomplete" :placeholder="f.placeholder" :maxlength="f.max"
               :data-autofocus="f === fields[0] ? '' : null" :aria-invalid="Boolean(errors[f.key])" :aria-describedby="errors[f.key] ? `login-${f.key}-error` : null"
-              class="field" :class="f.key === 'password' && 'pr-12'" @input="delete errors[f.key]" />
+              class="w-full rounded-lg border bg-white px-4 py-2.5 text-[16px] text-[#111] outline-none transition-all placeholder:text-[#6E6E6E] focus:border-[#3672B5] focus:ring-2 focus:ring-[#3672B5]/20 md:text-sm"
+              :class="[errors[f.key] ? 'border-[#C0392B]' : 'border-[#D9DDE4]', f.key === 'password' && 'pr-12']" @input="delete errors[f.key]" />
             <button v-if="f.key === 'password'" type="button" :aria-label="showPassword ? '隱藏密碼' : '顯示密碼'"
-              class="absolute inset-y-0 right-0 grid w-11 place-items-center text-ink-3" @click="showPassword = !showPassword">
+              class="absolute inset-y-0 right-0 grid w-11 place-items-center text-[#666]" @click="showPassword = !showPassword">
               <i class="fa-regular" :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
             </button>
           </div>
-          <p v-if="errors[f.key]" :id="`login-${f.key}-error`" role="alert" class="mt-1.5 text-ui font-medium text-bad">
+          <p v-if="errors[f.key]" :id="`login-${f.key}-error`" role="alert" class="mt-1.5 text-[13px] font-medium text-[#C0392B]">
             {{ errors[f.key] }}
             <button v-if="f.key === 'email' && errors.email.includes('沒有這個帳號')" type="button" class="font-bold underline" @click="switchMode('register')">用這個 Email 註冊</button>
             <button v-else-if="f.key === 'email' && errors.email.includes('註冊過')" type="button" class="font-bold underline" @click="switchMode('login')">改成登入</button>
           </p>
         </div>
 
-        <button type="submit" :disabled="isLoading" class="btn mt-1 w-full">
-          <i v-if="isLoading" class="fa-solid fa-spinner fa-spin text-ui"></i>{{ isRegister ? '建立帳號' : '登入' }}
+        <button type="submit" :disabled="isLoading"
+          class="mt-1 flex w-full items-center justify-center gap-2 rounded-lg bg-[#3672B5] py-2.5 text-sm font-semibold text-white shadow-[0_6px_14px_rgba(54,114,181,0.24)] transition-all duration-200 hover:bg-[#2d5f97] disabled:cursor-wait disabled:opacity-70">
+          <i v-if="isLoading" class="fa-solid fa-spinner fa-spin text-[14px]"></i>
+          {{ isRegister ? '建立帳號' : '登入' }}
         </button>
+        <button type="button" class="w-full rounded-lg border border-[#D9DDE4] py-2.5 text-sm font-semibold text-[#444] transition-all duration-200 hover:bg-[#F8F9FA]"
+          @click="switchMode(isRegister ? 'login' : 'register')">{{ isRegister ? '已經有帳號，返回登入' : '註冊新帳號' }}</button>
       </form>
-      <p class="mt-4 text-center text-ui text-ink-2">
-        {{ isRegister ? '已經有帳號？' : '還沒有帳號？' }}
-        <button type="button" class="link" @click="switchMode(isRegister ? 'login' : 'register')">{{ isRegister ? '登入' : '建立帳號' }}</button>
-      </p>
 
-      <div class="mt-5 border-t border-line pt-5">
-        <button type="button" class="btn btn-ghost w-full" @click="finish(DEMO_ID, '已用示範帳號登入')">用示範帳號逛逛</button>
-        <p class="mt-3 text-note text-ink-3">帳號與學習紀錄只存在這個瀏覽器，不會上傳。請不要用你在其他網站的密碼。</p>
+      <div class="mt-5 rounded-xl bg-[#F8F9FA] p-4 text-center">
+        <button class="text-[13px] font-bold text-[#2D5F97] hover:underline" @click="finish(DEMO_ID, '已用示範帳號登入')">先用示範帳號逛逛（小凌，已有學習紀錄）</button>
+        <p class="mt-1.5 text-[12px] leading-[18px] text-[#666]">帳號與學習紀錄只存在這個瀏覽器，不會上傳。請勿使用你在其他網站的密碼。</p>
       </div>
     </div>
   </div>

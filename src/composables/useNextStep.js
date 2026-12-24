@@ -1,0 +1,61 @@
+import { computed } from 'vue'
+import { getQuiz } from '../data/courseQuizzes.js'
+import { courses } from '../data/courses.js'
+import { useLearningStore } from '../stores/learning.js'
+import { useScheduleStore } from '../stores/schedule.js'
+import { getAgenda } from '../utils/agenda.js'
+import { getCoursesForGap } from '../utils/skillAnalysis.js'
+import { useDirection } from './useDirection.js'
+import { useFit } from './useFit.js'
+
+const link = (name, id, label) => ({ label, to: { name, params: { id } } })
+
+/** 學習總覽的「下一步」：依目前的狀態，只挑一件最該做的事 */
+export function useNextStep() {
+  const learning = useLearningStore()
+  const schedule = useScheduleStore()
+  const { decided, path, domain } = useDirection()
+  const { user, rank } = useFit()
+
+  const watchLesson = (course, no, label) => ({ label, to: { name: 'coursePlayer', params: { id: course.id }, query: { lesson: no } } })
+
+  return computed(() => {
+    const owned = learning.enrolledCourses
+
+    if (!owned.length && !decided.value) {
+      return {
+        kicker: '先決定方向', title: '你適合往哪個方向發展？', text: '回答 8 題，比對六個領域跟你的背景、興趣合不合；已經知道想學什麼，可以直接選課。',
+        actions: [{ label: '開始測驗', to: { name: 'home', query: { quiz: 1 } } }, { label: '直接選課', to: { name: 'search' } }]
+      }
+    }
+    if (!owned.length) {
+      const best = rank(courses).items.find((i) => i.fit && !i.fit.missing.length)
+      return {
+        kicker: '選第一門課', title: best ? best.course.title : `從${domain.value.label}開始`,
+        text: best ? `依你的條件，適配度 ${best.fit.percent}%。${best.course.description}` : '每門課的第一章都能免費試看。',
+        actions: [...(best ? [link('courseDetail', best.course.id, '看這門課')] : []), { label: '比較其他課程', to: { name: 'search', query: { domain: domain.value.name } } }]
+      }
+    }
+
+    const agenda = getAgenda(schedule.currentPlan, learning)
+    const session = agenda.isToday && agenda.items.find((i) => !i.done)
+    const current = session ? learning.enrolledCourse(session.courseId) : learning.recentCourse
+    if (current) {
+      const lesson = learning.nextLesson(current.id)
+      return {
+        kicker: session ? `今天 ${session.timeRange}` : current.completedChapters ? '繼續學習' : '開始學習',
+        title: current.title, text: `下一章：${lesson.label} ${lesson.title}（${lesson.duration}）`, course: current,
+        actions: [watchLesson(current, lesson.no, '上課')]
+      }
+    }
+
+    const exam = owned.find((c) => getQuiz(c.id) && !learning.certificate(c.id))
+    if (exam) {
+      return { kicker: '課都上完了', title: `「${exam.title}」的結業測驗`, text: '通過之後就能領完課證書，考不過可以再試。', actions: [link('courseQuiz', exam.id, '參加測驗')] }
+    }
+    const next = getCoursesForGap(path.value, { enrolled: owned, user: user.value, count: 1 })[0]
+    return next
+      ? { kicker: '補下一個缺口', title: next.course.title, text: `手上的課都完成了。這門課能讓「${next.gains[0].label}」再增加約 ${next.gains[0].gain} 分。`, actions: [link('courseDetail', next.course.id, '看這門課'), { label: '依缺口選課', to: { name: 'search', query: { by: 'gap' } } }] }
+      : { kicker: '課都上完了', title: `${domain.value.label}的能力都達標了`, text: '可以換個領域，看看還有什麼想學的。', actions: [{ label: '探索課程', to: { name: 'search' } }] }
+  })
+}

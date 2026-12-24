@@ -32,7 +32,8 @@ export const useRewardsStore = defineStore('rewards', {
     /** 記下新解鎖的成就，折價券從這一刻開始計算效期；回傳新解鎖的名稱 */
     sync() {
       const fresh = this.unlockedNames.filter((name) => !this.unlockedAt[name])
-      fresh.forEach((name) => { this.unlockedAt[name] = new Date().toISOString() })
+      const now = new Date().toISOString() // 同一批用同一個時間，成就頁的順序才固定
+      fresh.forEach((name) => { this.unlockedAt[name] = now })
       return fresh
     },
     markUsed(name, orderId) {
