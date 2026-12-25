@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { sessionLengths, timePresets } from '../../data/timePresets.js'
 import { HOURS, WEEKDAYS, clock, emptyWeek } from '../../utils/coursePlan.js'
 
-const props = defineProps({
+defineProps({
   /** 手上的課平均每小時可以上幾個章節 */
   lessonsPerHour: { type: Number, default: 0 },
   weeklyGoal: { type: Number, required: true }

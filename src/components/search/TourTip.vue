@@ -17,8 +17,9 @@ const emit = defineEmits(['next', 'end'])
         <div class="flex items-center gap-1.5" aria-hidden="true"><span v-for="n in 4" :key="n" class="h-2 rounded-full transition-all duration-300" :class="n === step ? 'w-6 bg-sun' : n < step ? 'w-2 bg-sun' : 'w-2 bg-white/25'"></span></div>
         <p class="mt-3 text-[16px] leading-[1.7]"><slot /></p>
         <div class="mt-3 flex items-center justify-between">
-          <button type="button" class="-ml-2 min-h-10 rounded-lg px-2 text-[14px] text-white/75 hover:text-white" @click="emit('end')">跳過導覽</button>
+          <button v-if="step < 4" type="button" class="-ml-2 min-h-10 rounded-lg px-2 text-[14px] text-white/75 hover:text-white" @click="emit('end')">跳過導覽</button>
           <button v-if="hasNext" type="button" class="btn btn-light btn-sm" @click="emit('next')">下一步<AppIcon name="arrow-right" /></button>
+          <button v-else-if="step === 4" type="button" class="btn btn-sun btn-sm ml-auto" @click="emit('end')">開始探索<AppIcon name="arrow-right" /></button>
         </div>
       </div>
     </div>

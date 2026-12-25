@@ -88,7 +88,7 @@ function startReply(id) {
 
     <div v-if="all.length" class="flex flex-wrap gap-2">
       <input v-model="keyword" type="search" placeholder="搜尋問題" aria-label="搜尋問題" class="field min-w-[160px] flex-1 !py-2 !text-[15px]" />
-      <select v-model="sort" aria-label="問題排序" class="field !w-auto !py-2 !text-[15px]">
+      <select v-model="sort" aria-label="問題排序" class="field w-auto! py-2! text-[15px]!">
         <option value="new">新到舊</option>
         <option value="old">舊到新</option>
         <option value="helpful">最有幫助</option>

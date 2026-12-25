@@ -16,7 +16,7 @@ function goTo(page) {
   <nav aria-label="分頁" class="flex items-center justify-center gap-2 md:flex-wrap">
     <button type="button" :disabled="currentPage === 1" class="btn btn-ghost btn-sm" @click="goTo(currentPage - 1)">上一頁</button>
     <label class="flex items-center gap-2 px-1 text-[14px] text-body md:hidden">
-      第<select :value="currentPage" aria-label="跳到第幾頁" class="field !w-auto !py-1.5" @change="goTo(Number($event.target.value))">
+      第<select :value="currentPage" aria-label="跳到第幾頁" class="field w-auto! py-1.5!" @change="goTo(Number($event.target.value))">
         <option v-for="page in totalPages" :key="page" :value="page">{{ page }}</option>
       </select>頁，共 {{ totalPages }} 頁
     </label>

@@ -18,6 +18,7 @@ import { blockLesson, blockStart, finishOf, getAhead, getMissed, toICS } from '.
 import { WEEKDAYS, clock, replan } from '../utils/coursePlan.js'
 import { restoreFocus } from '../utils/focus.js'
 import { downloadFile } from '../utils/format.js'
+import { scrollWay } from '../utils/motion.js'
 import { checkMove, moveBlock, postponeBlock, sameSlot, slotId } from '../utils/planEdit.js'
 import { addDays, isoWeek, mondayOf, parseDateKey, toDateKey, weeksBetween } from '../utils/week.js'
 
@@ -83,7 +84,7 @@ function save(result) {
   schedule.savePlan(result)
   profile.setWeeklyHours(result.weeklyHours)
   week.value = result.blocks.find((b) => blockStart(result, b) > now)?.weekOffset ?? 0
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  window.scrollTo({ top: 0, behavior: scrollWay() })
   toast('課表已儲存，每週照著上就好', { group: 'schedule' })
 }
 /* 結帳後過來：直接打開視窗並勾好剛買的課 */
@@ -105,7 +106,7 @@ async function follow(slot) {
   await nextTick()
   const button = [...document.querySelectorAll(`[data-slot="${slotId(slot)}"]`)].find((el) => el.offsetParent)
   button?.focus({ preventScroll: true })
-  button?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  button?.scrollIntoView({ block: 'nearest', behavior: scrollWay() })
 }
 function apply(next, message, block) {
   const previous = plan.value
@@ -140,7 +141,7 @@ const ahead = computed(() => (missed.value ? 0 : getAhead(plan.value, learning, 
 function rearrange(message) {
   apply(replan(plan.value, { isDone }), message)
   week.value = 0
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  window.scrollTo({ top: 0, behavior: scrollWay() })
   nextTick(restoreFocus)
 }
 

@@ -14,6 +14,7 @@ import { useAuthStore } from '../stores/auth.js'
 import { useLearningStore } from '../stores/learning.js'
 import { readDraft, saveDraft } from '../utils/draft.js'
 import { focusOn } from '../utils/focus.js'
+import { scrollWay } from '../utils/motion.js'
 import { passScore } from '../utils/quizOptions.js'
 
 const route = useRoute()
@@ -58,6 +59,11 @@ async function show(result) {
   await nextTick()
   focusOn(root.value.querySelector('h1'))
 }
+/* 換題後焦點放在題目上；題目捲到頁首後面時，捲回題目的開頭 */
+function onQuestion(el) {
+  focusOn(el.querySelector('h2'))
+  if (el.getBoundingClientRect().top < 80) el.scrollIntoView({ behavior: scrollWay() })
+}
 function submit() {
   learning.saveQuizResult(course.value.id, score.value, questions.value.length, passed.value)
   saveDraft(draftKey, '')
@@ -93,8 +99,8 @@ function retry() {
           </div>
           <DotTrack :groups="[{ total: questions.length, done: answeredCount }]" color="var(--c)" off="#fff" cat :size="15" class="pb-2 pt-12 max-md:pt-14" />
         </div>
-        <Transition name="step" mode="out-in" @enter="(el) => focusOn(el.querySelector('h2'))">
-          <fieldset :key="index" class="mt-5 rounded-[32px] bg-white p-5 shadow-sm md:p-10">
+        <Transition name="step" mode="out-in" @enter="onQuestion">
+          <fieldset :key="index" class="mt-5 scroll-mt-24 rounded-[32px] bg-white p-5 shadow-sm md:p-10">
             <legend class="sr-only">第 {{ index + 1 }} 題</legend>
             <p class="font-display text-[15px] text-(--deep)">第 {{ index + 1 }} / {{ questions.length }} 題</p>
             <h2 class="mt-1.5 text-[22px] leading-[1.5] text-ink outline-none! md:text-[26px]">{{ current.question }}</h2>
@@ -121,7 +127,7 @@ function retry() {
           <!-- 答對幾題就亮幾個點 -->
           <div class="mt-2 flex justify-center gap-2.5" aria-hidden="true"><span v-for="(q, i) in questions" :key="q.question" class="grid size-9 place-items-center rounded-full text-[17px] text-white" :class="answers[i] === q.answer ? 'bg-ok' : 'bg-bad'"><AppIcon :name="answers[i] === q.answer ? 'check' : 'x'" /></span></div>
           <p class="mt-4 font-display text-[17px] text-body">答對 {{ score }} / {{ questions.length }} 題</p>
-          <h1 class="mt-1 text-[28px] leading-[1.35] text-ink md:text-[36px]">{{ passed ? '通過測驗，證書已核發' : `還差 ${need - score} 題，看完解析再試一次` }}</h1>
+          <h1 class="mt-1 text-[28px] leading-[1.35] text-ink *:inline-block md:text-[36px]"><span>{{ passed ? '通過測驗，' : `還差 ${need - score} 題，` }}</span><span>{{ passed ? '證書已核發' : '看完解析再試一次' }}</span></h1>
           <div class="mt-6 flex flex-wrap justify-center gap-3 max-sm:*:w-full">
             <router-link v-if="learning.certificate(course.id)" :to="{ name: 'certificate', params: { id: course.id } }" class="btn btn-green btn-lg"><AppIcon name="medal-duotone" class="text-[22px]" />查看證書</router-link>
             <button type="button" class="btn btn-lg" :class="passed ? 'btn-ghost' : 'btn-primary'" @click="retry">再考一次</button>

@@ -66,10 +66,10 @@ function apply() {
         <legend class="group-title">興趣：想學哪個領域？<span>可複選</span></legend>
         <div class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
           <button v-for="d in domains" :key="d.key" type="button" :aria-pressed="form.domains.includes(d.key)" @click="toggle('domains', d.key)"
-            class="relative flex min-h-[72px] items-center gap-1 overflow-hidden rounded-[20px] pl-4 text-left font-display text-[16px] leading-[1.3] transition-[box-shadow,background-color] duration-200" :style="{ '--c': d.color, '--tint': d.theme.light }"
+            class="relative flex min-h-[72px] items-center gap-1 rounded-[20px] pl-4 text-left font-display text-[16px] leading-[1.3] transition-[box-shadow,background-color] duration-200" :style="{ '--c': d.color, '--tint': d.theme.light }"
             :class="form.domains.includes(d.key) ? 'bg-(--tint) text-ink ring-[3px] ring-inset ring-(--c)' : 'bg-white text-ink shadow-sm hover:shadow-md'">
             <span class="relative z-[1] min-w-0 flex-1">{{ d.label }}</span><DomainIcon :domain="d.key" class="size-[72px] shrink-0 max-sm:-mr-2" />
-            <span v-if="form.domains.includes(d.key)" class="absolute -left-1.5 -top-1.5 grid size-6 place-items-center rounded-full bg-(--c) text-[13px] text-white"><AppIcon name="check" /></span>
+            <span v-if="form.domains.includes(d.key)" class="absolute -left-1.5 -top-1.5 grid size-6 place-items-center rounded-full bg-(--c) text-[13px] text-white ring-3 ring-page"><AppIcon name="check" /></span>
           </button>
         </div>
       </fieldset>

@@ -24,6 +24,7 @@ import { getLessonVideo } from '../data/lessonVideos.js'
 import { useLearningStore } from '../stores/learning.js'
 import { useNotesStore } from '../stores/notes.js'
 import { useProfileStore } from '../stores/profile.js'
+import { scrollWay } from '../utils/motion.js'
 
 const UnitQuizDialog = defineAsyncComponent(() => import('../components/course/UnitQuizDialog.vue'))
 
@@ -127,7 +128,7 @@ function explainLock(l) {
 function jumpTo(note) {
   if (note.lessonNo === lessonNo.value) {
     player.value.seekTo(note.seconds)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: scrollWay() })
     return
   }
   router.push({ query: { lesson: note.lessonNo, t: note.seconds } })

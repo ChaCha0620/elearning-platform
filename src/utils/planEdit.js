@@ -73,7 +73,7 @@ export function postponeBlock(plan, block, { isDone, now = new Date() }) {
 }
 
 /* 整份課表最後一格之後，下一個每週可用、而且沒有封鎖的時段 */
-function nextFree(plan, { span, weekOffset, dayIdx, startHour }, blocked, now) {
+function nextFree(plan, { span, dayIdx, startHour }, blocked, now) {
   const last = byTime(plan.blocks).at(-1)
   const week = plan.savedTimeSlots.flatMap((day, d) => Object.keys(day).map(Number).filter((h) => day[h]).map((h) => ({ dayIdx: d, startHour: h, span })))
   const monday = parseDateKey(plan.startDate)

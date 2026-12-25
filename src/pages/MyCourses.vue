@@ -101,7 +101,7 @@ const start = (course) => router.push({ name: 'coursePlayer', params: { id: cour
           <DotTrack :groups="learning.unitProgress(course.id)" :color="course.status === 'completed' ? 'var(--color-ok)' : domainOf(course).color" :size="9" class="mt-4 gap-1! max-sm:mt-2.5" />
           <p class="mt-1.5 flex justify-between text-[14px] text-body"><span>{{ course.completedChapters }} / {{ course.totalChapters }} 章節</span><b class="font-display font-normal" :class="course.status === 'completed' ? 'text-ok' : 'text-ink'">{{ course.progress }}%</b></p>
           <p v-if="course.status !== 'completed'" class="mt-1.5 text-[14px] leading-[1.5] text-body">
-            還剩 {{ outlook(course).left }}・<router-link v-if="outlook(course).link" :to="outlook(course).to" class="relative z-[1] -my-2 py-2 font-semibold text-brand-deep underline-offset-4 hover:underline">{{ outlook(course).link }}</router-link><template v-else>{{ outlook(course).note }}</template>
+            還剩 {{ outlook(course).left }}<template v-if="outlook(course).link">・<router-link :to="outlook(course).to" class="relative z-[1] -my-2 py-2 font-semibold text-brand-deep underline-offset-4 hover:underline">{{ outlook(course).link }}</router-link></template><template v-else><span class="max-sm:hidden">・</span><span class="max-sm:block">{{ outlook(course).note }}</span></template>
           </p>
           <div class="relative z-[1] mt-auto flex gap-2 pt-4 *:flex-1 max-sm:pt-2.5 max-sm:*:px-2!">
             <router-link v-if="learning.certificate(course.id)" :to="{ name: 'certificate', params: { id: course.id } }" class="btn btn-green btn-sm"><AppIcon name="medal-duotone" />查看證書</router-link>

@@ -29,8 +29,8 @@ const rewardNote = computed(() => {
 
     <!-- 獎勵票券：折價券可以直接帶去結帳 -->
     <component :is="usable ? 'router-link' : 'div'" v-bind="usable ? { to: { name: 'checkout', query: { coupon: badge.name } }, title: '結帳時使用這張折價券' } : {}"
-      class="ticket mt-auto w-full max-sm:pl-3! max-sm:[--cut:36px]" :class="[spent ? 'bg-sunken text-mute' : 'bg-sun text-ink', usable && 'transition-transform duration-300 ease-(--ease-spring) hover:scale-104']">
-      <span class="min-w-0 flex-1 pr-2 max-sm:pr-0.5">
+      class="ticket mt-auto w-full pl-3.5! [--cut:42px] max-sm:pl-3! max-sm:[--cut:36px]" :class="[spent ? 'bg-sunken text-mute' : 'bg-sun text-ink', usable && 'transition-transform duration-300 ease-(--ease-spring) hover:scale-104']">
+      <span class="min-w-0 flex-1 pr-1 max-sm:pr-0.5">
         <b class="block font-display text-[15px] font-normal leading-[1.35] max-sm:text-[14px]">{{ badge.rewardLabel }}</b>
         <span class="block text-[13px] leading-[1.4]">{{ rewardNote }}</span>
       </span>

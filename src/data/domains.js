@@ -35,12 +35,12 @@ export const domainGroups = [
         name: '後端開發 (Back-end)',
         label: '後端開發',
         icon: 'hard-drives-duotone',
-        color: '#0E8765',
+        color: '#0D8361',
         theme: { light: '#D2F1E5', vivid: '#12A078', deep: '#0B4A3C', ink: '#0A6A50', soft: '#EBF8F3' },
         title: '後端開發：從伺服器基礎\n到微服務架構',
         desc: '處理使用者看不到、但少了就不能運作的部分。資料庫和 API 設計不需要先修，企劃與前端也適合。',
         topics: [
-          { name: '伺服器與 API', icon: 'hard-drives-duotone', color: '#0E8765', desc: 'Node.js、RESTful API 設計，再往登入驗證、即時通知與串接語言模型走。', jobs: ['後端工程師', '全端工程師'] },
+          { name: '伺服器與 API', icon: 'hard-drives-duotone', color: '#0D8361', desc: 'Node.js、RESTful API 設計，再往登入驗證、即時通知與串接語言模型走。', jobs: ['後端工程師', '全端工程師'] },
           { name: '資料庫', icon: 'database-duotone', color: '#0B7055', desc: 'SQL / NoSQL 的資料建模、查詢與索引優化。', jobs: ['後端工程師', '資料工程師'] },
           { name: '部署與架構', icon: 'brand-docker', color: '#085A44', desc: '用 Docker 容器化應用，再拆分成可以擴展的服務。', jobs: ['後端工程師', 'DevOps 工程師'] }
         ]
@@ -90,12 +90,12 @@ export const domainGroups = [
         name: '平面設計 (Graphic Design)',
         label: '平面設計',
         icon: 'palette-duotone',
-        color: '#D93A78',
+        color: '#D4326F',
         theme: { light: '#FFDDE8', vivid: '#F0568F', deep: '#7E1A44', ink: '#B3245C', soft: '#FFF1F6' },
         title: '平面設計：從排版基礎\n到品牌視覺系統',
         desc: '用畫面傳達訊息。三門基礎課都不需要先修，依照你要做的東西選：排版、向量圖或照片。',
         topics: [
-          { name: '排版與字體', icon: 'compass-tool-duotone', color: '#D93A78', desc: '構圖、網格與字體，做出好讀的版面與印刷品。', jobs: ['平面設計師', '編排設計師'] },
+          { name: '排版與字體', icon: 'compass-tool-duotone', color: '#D4326F', desc: '構圖、網格與字體，做出好讀的版面與印刷品。', jobs: ['平面設計師', '編排設計師'] },
           { name: '繪圖與影像', icon: 'pen-nib-duotone', color: '#C02E68', desc: 'Illustrator 向量繪製、Photoshop 影像處理與生成式 AI。', jobs: ['平面設計師', '社群視覺設計師'] },
           { name: '品牌識別', icon: 'seal-check-duotone', color: '#A22456', desc: '從 Logo 到完整規範，建立一致的品牌形象。', jobs: ['品牌設計師', '平面設計師'] }
         ]
@@ -105,12 +105,12 @@ export const domainGroups = [
         name: '產品策略 (Product Strategy)',
         label: '產品策略',
         icon: 'rocket-launch-duotone',
-        color: '#B8690A',
+        color: '#AB6009',
         theme: { light: '#FFECC8', vivid: '#F7A421', deep: '#7A4308', ink: '#8F5208', soft: '#FFF7E8' },
         title: '產品策略：從市場洞察\n到成長營運',
         desc: '決定做什麼、為什麼做。想帶團隊從產品管理開始，想找機會與成長從市場開始。',
         topics: [
-          { name: '產品管理', icon: 'clipboard-text-duotone', color: '#B8690A', desc: '需求、排序、溝通，再加上 AI 功能規劃與流程自動化。', jobs: ['產品經理', '專案經理'] },
+          { name: '產品管理', icon: 'clipboard-text-duotone', color: '#AB6009', desc: '需求、排序、溝通，再加上 AI 功能規劃與流程自動化。', jobs: ['產品經理', '專案經理'] },
           { name: '市場與成長', icon: 'target-duotone', color: '#9A5507', desc: '市場研究、數據決策與成長實驗，找到產品的機會。', jobs: ['產品經理', '成長行銷'] }
         ]
       }

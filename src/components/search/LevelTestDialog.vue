@@ -39,7 +39,7 @@ const first = computed(() => (result.value ? getCoursesForGap(path, { enrolled: 
         <div class="flex items-center gap-2 overflow-hidden rounded-[24px] bg-ok-soft pr-5">
           <CatArt pose="cheer" class="w-[132px] shrink-0" />
           <div role="status">
-            <p class="text-[15px] leading-[1.5] text-body">{{ result.title }}，答對 {{ result.correct }} / {{ result.total }} 題</p>
+            <p class="text-[15px] leading-[1.5] text-body">{{ result.title }}，<span class="whitespace-nowrap">答對 {{ result.correct }} / {{ result.total }} 題</span></p>
             <p class="mt-0.5 font-display text-[25px] leading-[1.3] text-ok">{{ result.levelLabel }}</p>
           </div>
         </div>

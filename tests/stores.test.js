@@ -9,6 +9,7 @@ import { useLearningStore } from '../src/stores/learning.js'
 import { useOrdersStore } from '../src/stores/orders.js'
 import { useProfileStore } from '../src/stores/profile.js'
 import { useScheduleStore } from '../src/stores/schedule.js'
+import { getCourse } from '../src/data/courses.js'
 import { getLessons } from '../src/data/curriculum.js'
 import { getPathDimensions } from '../src/utils/skillAnalysis.js'
 
@@ -106,6 +107,17 @@ it('舊版存下來的課表：補上起始日、每格長度、顏色與優先�
   expect(new Set(plan.courses.map((c) => c.color)).size).toBe(2)
   expect(open({ ...plan, startDate: '2026-12-21', span: 0.5 })).toEqual({ ...plan, startDate: '2026-12-21', span: 0.5 })
   expect(open(null)).toBeNull()
+})
+
+it('課名與章節名稱改過以後，存起來的課表顯示現在的名稱，時間與章節不變', () => {
+  const block = { courseId: 1, title: '舊課名', chapter: '1-1 舊章名', section: '1-1', lessonNos: [1], weekOffset: 0, dayIdx: 0, startHour: 19, span: 1, timeRange: '19:00–20:00' }
+  const plan = { startDate: '2026-12-21', span: 1, courses: [{ id: 1, title: '舊課名', color: '#123456' }], blocks: [block], savedTimeSlots: [{ 19: true }], savedSelectedCourseIds: [1], savedBlockedSlots: [] }
+  localStorage.setItem('xueyidian:schedule:guest', JSON.stringify({ plan }))
+  openPage()
+  const now = useScheduleStore().plan
+  const [lesson] = getLessons(1)
+  expect(now.courses[0]).toEqual({ id: 1, title: getCourse(1).title, color: '#123456' })
+  expect(now.blocks[0]).toEqual({ ...block, title: getCourse(1).title, chapter: `${lesson.label} ${lesson.title}` })
 })
 
 describe('選課條件', () => {

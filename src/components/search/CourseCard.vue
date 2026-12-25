@@ -52,8 +52,9 @@ const prereq = computed(() => {
 /* 封面變成課程頁的主圖；加入時飛進購物車 */
 const art = ref(null)
 function add() {
-  if (!added.value) flyToBag(art.value.$el)
+  /* 還缺先修時會先提醒，還沒真的加入就不用飛 */
   toggle(props.course)
+  if (added.value) flyToBag(art.value.$el)
 }
 </script>
 

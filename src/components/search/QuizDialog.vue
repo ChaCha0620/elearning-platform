@@ -58,7 +58,11 @@ function isSelected(option) {
 /* 換題後從標題開始，螢幕報讀器會念出新的題目；等前一題滑出去，新的標題才在畫面上 */
 const heading = ref(null)
 let moved = false
-watch(heading, (el) => { if (el && moved) el.focus({ preventScroll: true }) })
+watch(heading, (el) => {
+  if (!el || !moved) return
+  el.closest('.overflow-y-auto').scrollTop = 0
+  el.focus({ preventScroll: true })
+})
 function go(to) {
   moved = true
   index.value = to
@@ -144,11 +148,11 @@ const card = ref(null)
               <p v-if="step.no" class="mb-2.5 flex items-center gap-2.5 text-[14px] text-mute"><span class="rounded-full bg-brand px-3 py-1.5 font-display text-[13px] leading-none text-white">第 {{ step.no }} 題</span>{{ step.of }}</p>
               <h3 ref="heading" tabindex="-1" class="break-words text-[20px] leading-[1.5] text-ink outline-none!">{{ step.title }}</h3>
               <p v-if="step.subtitle" class="mt-1 text-[15px] leading-[1.6] text-body">{{ step.subtitle }}</p>
-              <div class="mt-5 grid gap-2.5" :class="step.options.some((o) => o.domain) && 'sm:grid-cols-2'">
+              <div class="mt-5 grid gap-2.5" :class="step.options.some((o) => o.domain) && 'grid-cols-2'">
                 <button v-for="o in step.options" :key="o.value" type="button" :aria-pressed="isSelected(o)" class="group flex min-h-[56px] items-center gap-3.5 rounded-[18px] bg-white px-4 py-3 text-left text-[16px] leading-[1.55] text-ink ring-2 ring-inset transition-[box-shadow,background-color,scale] duration-200 active:scale-[0.985] md:px-5"
-                  :class="[isSelected(o) ? 'bg-brand-soft! ring-brand' : 'ring-line hover:ring-line-strong', o.domain ? 'py-1.5! pl-2.5!' : step.id === 'domain' && 'sm:col-span-2']" @click="select(o)">
+                  :class="[isSelected(o) ? 'bg-brand-soft! ring-brand' : 'ring-line hover:ring-line-strong', o.domain ? 'py-1.5! pl-2.5! max-sm:flex-col max-sm:gap-0 max-sm:px-2! max-sm:pb-2.5! max-sm:text-center' : step.id === 'domain' && 'col-span-2']" @click="select(o)">
                   <DomainIcon v-if="o.domain" :domain="o.domain" class="-order-1 size-[60px] shrink-0 transition-transform duration-300 ease-(--ease-spring) group-hover:-rotate-6 group-hover:scale-110" />
-                  <span class="grid size-7 shrink-0 place-items-center text-[14px] transition-colors" :class="[o.domain && 'order-last mr-1', step.multiple ? 'rounded-[8px]' : 'rounded-full', isSelected(o) ? 'bg-brand text-white' : step.lettered ? 'bg-sunken text-body' : 'text-white ring-2 ring-inset ring-line-strong']">
+                  <span class="grid size-7 shrink-0 place-items-center text-[14px] transition-colors" :class="[o.domain && 'order-last mr-1 max-sm:hidden', step.multiple ? 'rounded-[8px]' : 'rounded-full', isSelected(o) ? 'bg-brand text-white' : step.lettered ? 'bg-sunken text-body' : 'text-white ring-2 ring-inset ring-line-strong']">
                     <span v-if="step.lettered" class="font-display">{{ o.mark || o.value.toUpperCase() }}</span>
                     <AppIcon v-else-if="isSelected(o)" name="check" />
                   </span>

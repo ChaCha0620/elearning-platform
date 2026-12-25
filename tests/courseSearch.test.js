@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { courses } from '../src/data/courses.js'
 import { domains, topicOf } from '../src/data/domains.js'
-import { searchCourses } from '../src/utils/courseSearch.js'
+import { SYNONYMS, searchCourses } from '../src/utils/courseSearch.js'
 
 const find = (kw) => searchCourses(courses, kw)
 const first = (kw) => find(kw).items[0]?.title
@@ -9,6 +9,14 @@ const first = (kw) => find(kw).items[0]?.title
 test('一般人的說法找得到課', () => {
   for (const kw of ['網頁設計', '寫程式', '不會程式', '零基礎', '資料分析', 'python 資料分析', '後端工程師', '接案', '轉職', 'react hooks', 'sql 入門', '便宜', '陳建宏']) {
     expect(find(kw).items.length, kw).toBeGreaterThan(0)
+  }
+})
+
+test('對照表裡的每一種說法都對得到課', () => {
+  for (const kw of Object.keys(SYNONYMS)) expect(find(kw).items.length, kw).toBeGreaterThan(0)
+  /* 對照的字要真的出現在課程資料裡，課名改了就會在這裡發現 */
+  for (const { same = [], near = [] } of Object.values(SYNONYMS)) {
+    for (const word of [...same, ...near]) expect(find(word).items.length, word).toBeGreaterThan(0)
   }
 })
 
@@ -63,6 +71,7 @@ test('多個字詞要同時符合；沒有就列出部分符合並說明', () =>
 test('「入門」「便宜」是條件，不是主題', () => {
   expect(first('sql 入門')).toContain('SQL')
   expect(find('便宜').items.every((c) => c.priceValue < 1000)).toBe(true)
+  expect(find('免費').note).toBe('目前沒有免費的課程。只列出NT$1,000 以下的課程。')
 })
 
 test('沒有的東西就是沒有', () => {

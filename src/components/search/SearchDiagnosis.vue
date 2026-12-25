@@ -62,7 +62,7 @@ const top = computed(() => (result.value ? rank(props.courses).items[0] : null))
       <span class="relative grid size-14 shrink-0 place-items-center rounded-2xl bg-white text-[32px] text-brand"><AppIcon name="compass-duotone" class="transition-transform duration-700 ease-(--ease-spring) group-hover:rotate-[140deg]" /></span>
       <span class="relative min-w-0 flex-1 basis-[220px]">
         <span class="block font-display text-[19px]">不確定哪門課最適合自己？</span>
-        <span class="mt-1 block text-[15px] text-white/90">回答幾個問題，從這 {{ courses.length }} 門課中找出最適合的</span>
+        <span class="mt-1 block text-[15px]">回答幾個問題，從這 {{ courses.length }} 門課中找出最適合的</span>
       </span>
       <span class="btn btn-light relative max-sm:w-full">開始診斷<AppIcon name="arrow-right" /></span>
     </button>

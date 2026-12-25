@@ -55,7 +55,8 @@ function jump() {
       </div>
     </form>
     <div v-else class="flex items-start gap-2">
-      <button type="button" class="flex min-w-0 flex-1 items-start gap-[10px] py-0.5 text-left" :title="`跳到 ${formatDuration(note.seconds)}`" @click="jump">
+      <!-- 手機：時間和按鈕同一行，文字獨佔下面整行 -->
+      <button type="button" class="flex min-w-0 flex-1 items-start gap-2.5 py-0.5 text-left max-sm:flex-col max-sm:gap-2" :title="`跳到 ${formatDuration(note.seconds)}`" @click="jump">
         <span class="mt-px shrink-0 rounded-lg px-2 py-1 text-[13px] font-semibold leading-none tabular-nums text-white" :style="{ backgroundColor: color }">{{ formatDuration(note.seconds) }}</span>
         <span class="min-w-0">
           <span class="block whitespace-pre-line break-words text-[15px] leading-[1.6] text-ink">{{ note.text }}</span>
@@ -64,11 +65,11 @@ function jump() {
         </span>
       </button>
       <!-- 滑鼠移上來才出現；觸控裝置沒有滑鼠，所以一直顯示 -->
-      <span class="flex shrink-0 rounded-xl bg-white text-[16px] shadow-sm text-mute transition-opacity focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:absolute [@media(hover:hover)]:top-1 [@media(hover:hover)]:opacity-0" :class="card ? '[@media(hover:hover)]:right-9' : '[@media(hover:hover)]:right-1'">
+      <span class="flex shrink-0 rounded-xl bg-white text-[16px] text-mute shadow-sm transition-opacity max-sm:absolute max-sm:right-2 max-sm:top-1.5 max-sm:shadow-none focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:absolute [@media(hover:hover)]:top-1 [@media(hover:hover)]:opacity-0" :class="card ? '[@media(hover:hover)]:right-9' : '[@media(hover:hover)]:right-1'">
         <button type="button" aria-label="編輯筆記" class="grid size-9 place-items-center rounded hover:text-brand" @click="edit"><AppIcon name="pencil-simple" /></button>
         <button type="button" aria-label="刪除筆記" class="grid size-9 place-items-center rounded hover:text-bad" @click="remove"><AppIcon name="trash-simple" /></button>
       </span>
-      <AppIcon v-if="card" name="caret-right" class="mt-1.5 text-[14px] text-mute max-sm:!hidden" />
+      <AppIcon v-if="card" name="caret-right" class="mt-1.5 text-[14px] text-mute max-sm:hidden!" />
     </div>
   </div>
 </template>

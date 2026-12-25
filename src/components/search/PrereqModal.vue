@@ -1,11 +1,12 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import CourseArt from '../common/CourseArt.vue'
 import ModalCard from '../common/ModalCard.vue'
 import { useAddCourse } from '../../composables/useAddCourse.js'
 import { useCart } from '../../composables/useCart.js'
 import { useFit } from '../../composables/useFit.js'
 import { useProfileStore } from '../../stores/profile.js'
+import { flyToBag } from '../../utils/flyToBag.js'
 import { inOrder } from '../../utils/fit.js'
 
 const { pending } = useAddCourse()
@@ -24,8 +25,10 @@ const list = computed(() => {
 const missing = computed(() => list.value.filter((c) => c.status === 'missing'))
 const statusText = { owned: '已擁有', known: '已經會了', assumed: '依你的程度應該會了', cart: '在購物車' }
 
+const art = ref(null)
 function add(courses) {
   courses.forEach((c) => addToCart(c.id))
+  flyToBag(art.value.$el)
   close()
 }
 </script>
@@ -50,7 +53,7 @@ function add(courses) {
           <span v-else class="flex max-w-[112px] shrink-0 items-center gap-1.5 text-[14px] font-semibold leading-[1.4] text-ok"><AppIcon name="check-circle-fill" class="text-[19px]" />{{ statusText[c.status] }}</span>
         </li>
         <li class="flex items-center gap-3.5 rounded-[20px] bg-brand-soft p-2.5 pr-4">
-          <CourseArt :course="course" class="h-[60px] w-[90px] shrink-0 rounded-[14px]" />
+          <CourseArt ref="art" :course="course" class="h-[60px] w-[90px] shrink-0 rounded-[14px]" />
           <span class="min-w-0 flex-1 font-display text-[16px] leading-[1.4] text-ink">{{ course.title }}</span>
           <span class="text-[14px] font-semibold text-brand-deep">這門課</span>
         </li>

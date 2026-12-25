@@ -60,7 +60,7 @@ const domainText = computed(() => [...new Set(combo.value.map((c) => getDomain(c
         </p>
       </div>
       <div>
-        <p id="level-label" class="mb-2 text-[14px] text-body">你在{{ domain.label }}的程度</p>
+        <p id="level-label" class="mb-2 text-[14px] text-body">你在「{{ domain.label }}」的程度</p>
         <div role="radiogroup" aria-labelledby="level-label" class="flex rounded-2xl bg-sunken p-1">
           <button v-for="l in userLevels" :key="l.value" type="button" role="radio" :aria-checked="level === l.value" :title="l.desc" @click="setLevel(l.value)"
             class="min-h-10 rounded-xl px-4 font-display text-[15px] transition-all duration-200" :class="level === l.value ? 'bg-white text-ink shadow-sm' : 'text-body hover:text-ink'">{{ l.label }}</button>

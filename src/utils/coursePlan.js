@@ -1,6 +1,7 @@
 /** 把課程排成課表：未完成的章節放進可用時段，並附上顯示用的課名與時間 */
 import { getCourse } from '../data/courses.js'
 import { getLessons } from '../data/curriculum.js'
+import { getDomain } from '../data/domains.js'
 import { inOrder } from './fit.js'
 import { buildSchedule, shiftSlots } from './scheduler.js'
 import { mondayOf, parseDateKey, slotTime, toDateKey, weeksBetween } from './week.js'
@@ -14,12 +15,20 @@ export const emptyWeek = () => WEEKDAYS.map(() => Object.fromEntries(HOURS.map((
 export const clock = (h) => `${String(Math.floor(h)).padStart(2, '0')}:${h % 1 ? '30' : '00'}`
 export const rangeOf = (startHour, span) => `${clock(startHour)}–${clock(startHour + span)}`
 
-const palette = ['#3672B5', '#7C3AED', '#0B7A5B', '#B8500B', '#BE185D', '#0E7490', '#1B3A5C']
-/** 每門課在課表上固定一個顏色：已經有的沿用，其餘依序拿還沒用到的 */
+/* 每個領域先用自己的顏色（和封面同色系），白字在上面都看得清楚 */
+const homeColors = { frontendDev: '#3672B5', uiuxDesign: '#7C3AED', backendDev: '#0B7A5B', dataScience: '#4F5BEB', graphicDesign: '#BE185D', productStrategy: '#B8500B' }
+const palette = [...Object.values(homeColors), '#0E7490', '#1B3A5C']
+/** 每門課在課表上固定一個顏色：已經有的沿用，接著是領域的顏色，被同領域的課拿走了就換還沒用到的 */
 export function withColors(courses) {
   const used = new Set(courses.map((c) => c.color))
+  const own = courses.map((c) => {
+    const home = homeColors[getDomain(getCourse(c.id).category).key]
+    if (c.color || used.has(home)) return c.color
+    used.add(home)
+    return home
+  })
   const free = palette.filter((color) => !used.has(color))
-  return courses.map((c) => ({ ...c, color: c.color || free.shift() || '#555555' }))
+  return courses.map((c, i) => ({ ...c, color: own[i] || free.shift() || '#555555' }))
 }
 
 /** 排課的預設順序：上到一半的先上完，其餘由基礎到實戰 */

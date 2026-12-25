@@ -101,10 +101,10 @@ function exportNotes() {
         <span class="shrink-0 rounded-full bg-page px-3.5 py-2 font-display text-[14px] leading-none text-ink">{{ g.count }} 則</span>
       </div>
 
-      <div class="mt-3 grid gap-5 rounded-[20px] bg-page p-4 md:p-5">
+      <div class="mt-3 grid gap-5 rounded-[20px] bg-page p-4 *:min-w-0 md:p-5">
         <div v-for="c in g.chapters" :key="c.no">
           <h3 class="mb-2.5 flex items-center gap-2.5 text-[15px] leading-[1.45] text-ink"><span class="size-2.5 shrink-0 rounded-full" :style="{ background: g.color }"></span>{{ c.name }}</h3>
-          <TransitionGroup name="list" tag="div" class="relative grid gap-2.5 md:pl-5">
+          <TransitionGroup name="list" tag="div" class="relative grid gap-2.5 *:min-w-0 md:pl-5">
             <NoteItem v-for="n in c.notes" :key="n.id" :note="n" card :color="g.color" />
           </TransitionGroup>
         </div>

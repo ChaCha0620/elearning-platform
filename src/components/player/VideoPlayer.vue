@@ -108,6 +108,7 @@ function cycleSpeed() {
 }
 
 function onLoaded() {
+  if (!video.value) return // 載入到一半就離開這一頁
   duration.value = video.value.duration
   resolution.value = `${video.value.videoHeight}P`
   video.value.playbackRate = props.speed

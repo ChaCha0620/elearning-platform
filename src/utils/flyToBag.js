@@ -7,7 +7,7 @@ export function flyToBag(el) {
   const from = el.getBoundingClientRect()
   const to = bag.getBoundingClientRect()
   const copy = el.cloneNode(true)
-  Object.assign(copy.style, { position: 'fixed', zIndex: 60, left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`, borderRadius: '18px', overflow: 'hidden', pointerEvents: 'none' })
+  Object.assign(copy.style, { position: 'fixed', zIndex: 130, left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`, borderRadius: '18px', overflow: 'hidden', pointerEvents: 'none' })
   copy.setAttribute('aria-hidden', 'true')
   document.body.append(copy)
   const dx = to.left + to.width / 2 - from.left - from.width / 2

@@ -23,6 +23,7 @@ const rows = computed(() => {
     return { course, from, to: Math.max(from, weeksFor(used, props.hours)) }
   })
 })
+const weekText = (from, to) => `第 ${from}${to > from ? `–${to}` : ''} 週`
 </script>
 
 <template>
@@ -31,14 +32,19 @@ const rows = computed(() => {
       <!-- 點連成線：由上往下就是建議的順序 -->
       <span v-if="i < rows.length - 1" class="absolute bottom-[-14px] left-[17px] top-[58px] border-l-[3px] border-dotted" :style="{ borderColor: color }"></span>
       <span class="relative z-10 mt-[18px] grid size-9 shrink-0 place-items-center rounded-full font-display text-[16px] text-white" :style="{ background: color }">{{ i + 1 }}</span>
-      <div class="flex min-w-0 flex-1 items-center gap-3 rounded-[20px] bg-white p-2 pr-3 shadow-sm">
-        <CourseArt :course="course" class="h-[58px] w-[92px] shrink-0 rounded-[14px] max-sm:h-12 max-sm:w-[72px]" />
+      <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 rounded-[20px] bg-white p-2 pr-3 shadow-sm">
+        <CourseArt :course="course" class="h-[58px] w-[92px] shrink-0 rounded-[14px] max-sm:h-11 max-sm:w-[66px]" />
         <div class="min-w-0 flex-1">
           <router-link :to="{ name: 'courseDetail', params: { id: course.id } }" class="font-display text-[16px] leading-[1.4] text-ink hover:underline">{{ course.title }}</router-link>
-          <p class="mt-0.5 flex flex-wrap items-center gap-x-2 text-[14px] text-mute"><span class="inline-flex items-center gap-1.5"><LevelDots :level="course.level" :style="{ color }" />{{ course.level }}</span>・{{ course.hours }} 小時・第 {{ from }}{{ to > from ? `–${to}` : '' }} 週</p>
+          <p class="mt-0.5 text-[14px] text-mute max-sm:hidden"><LevelDots :level="course.level" class="mr-1.5" :style="{ color }" />{{ course.level }}・{{ course.hours }} 小時・{{ weekText(from, to) }}</p>
         </div>
-        <span class="shrink-0 font-display text-[16px] text-ink max-sm:text-[14px]">{{ isOwned(course.id) ? '已擁有' : course.price }}</span>
+        <span class="shrink-0 font-display text-[16px] text-ink max-sm:hidden">{{ isOwned(course.id) ? '已擁有' : course.price }}</span>
         <button v-if="removable" type="button" :aria-label="`移除「${course.title}」`" class="icon-btn -mr-1 size-9! text-[15px]! hover:bg-bad-soft! hover:text-bad!" @click="emit('remove', course)"><AppIcon name="x" /></button>
+        <!-- 手機：課名獨佔一行，其餘資訊放下面 -->
+        <p class="mt-1.5 flex w-full flex-wrap items-baseline justify-between gap-x-3 px-1 pb-0.5 text-[14px] text-mute sm:hidden">
+          <span><LevelDots :level="course.level" class="mr-1.5" :style="{ color }" />{{ course.level }}・{{ course.hours }} 小時・{{ weekText(from, to) }}</span>
+          <span class="font-display text-[15px] text-ink">{{ isOwned(course.id) ? '已擁有' : course.price }}</span>
+        </p>
       </div>
     </li>
   </TransitionGroup>

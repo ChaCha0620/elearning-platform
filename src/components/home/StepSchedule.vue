@@ -47,7 +47,7 @@ const shown = computed(() => plan.value?.weeks.slice(0, 12) || [])
       <template v-for="(p, i) in periods" :key="p.label">
         <span class="flex items-center text-[14px] text-body">{{ p.label }}</span>
         <button v-for="(w, d) in WEEKDAYS" :key="w" type="button" :aria-pressed="isFree(d, i)" :aria-label="`星期${w}${p.label} ${p.from} 到 ${p.to} 點`"
-          class="grid h-11 place-items-center rounded-xl text-[18px] transition-all duration-200 active:scale-90" :class="isFree(d, i) ? 'bg-[#0E8765] text-white' : 'bg-sunken text-faint hover:bg-[#CDEFE1]'" @click="toggle(d, i)">
+          class="grid h-11 place-items-center rounded-xl text-[18px] transition-all duration-200 active:scale-90" :class="isFree(d, i) ? 'bg-[#0D8361] text-white' : 'bg-sunken text-faint hover:bg-[#CDEFE1]'" @click="toggle(d, i)">
           <AppIcon v-if="isFree(d, i)" :name="p.icon" />
         </button>
       </template>
@@ -59,7 +59,7 @@ const shown = computed(() => plan.value?.weeks.slice(0, 12) || [])
         <p class="mt-0.5 text-[14px] text-mute">共 {{ plan.sessions }} 次，每次 1 小時；一個點就是一次</p>
         <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2" aria-hidden="true">
           <span v-for="(n, w) in shown" :key="w" class="flex items-center gap-[5px]">
-            <span v-for="k in Math.min(n, 14)" :key="k" class="dot size-3 rounded-full" :class="w === shown.length - 1 && k === n && shown.length === plan.weeks.length ? 'bg-coral ring-4 ring-coral/25' : 'bg-[#0E8765]'" :style="{ animationDelay: `${(w * 3 + k) * 22}ms` }"></span>
+            <span v-for="k in Math.min(n, 14)" :key="k" class="dot size-3 rounded-full" :class="w === shown.length - 1 && k === n && shown.length === plan.weeks.length ? 'bg-coral ring-4 ring-coral/25' : 'bg-[#0D8361]'" :style="{ animationDelay: `${(w * 3 + k) * 22}ms` }"></span>
           </span>
           <span v-if="plan.weeks.length > shown.length" class="text-[14px] text-mute">還有 {{ plan.weeks.length - shown.length }} 週</span>
         </div>

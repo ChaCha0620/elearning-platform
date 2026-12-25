@@ -89,7 +89,7 @@ const ordersRoot = ref(null)
 onMounted(() => {
   if (route.hash !== '#orders') return
   openOrder.value = orders.list[0]?.id
-  nextTick(() => ordersRoot.value.scrollIntoView({ block: 'center' }))
+  nextTick(() => ordersRoot.value.scrollIntoView())
 })
 
 const confirming = ref('')
@@ -173,7 +173,7 @@ function onConfirm() {
       </template>
     </section>
 
-    <section ref="ordersRoot" class="panel">
+    <section ref="ordersRoot" class="panel scroll-mt-24">
       <div class="flex flex-wrap items-baseline justify-between gap-x-4">
         <h2 class="panel-title">訂單紀錄</h2>
         <span v-if="orders.list.length" class="text-[15px] text-body">共 {{ orders.list.length }} 筆，{{ money(totalSpent) }}</span>

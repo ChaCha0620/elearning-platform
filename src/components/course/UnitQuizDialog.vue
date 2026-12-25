@@ -49,7 +49,7 @@ function retry() {
           <CatArt :pose="result.passed ? 'cheer' : 'draw'" class="w-[132px] shrink-0" />
           <div role="status">
             <p class="text-[15px] text-body">答對 {{ result.correct }} / {{ result.total }} 題</p>
-            <p class="mt-0.5 font-display text-[20px] leading-[1.4]" :class="result.passed ? 'text-ok' : 'text-warn'">{{ message }}</p>
+            <p class="mt-0.5 text-balance font-display text-[20px] leading-[1.4]" :class="result.passed ? 'text-ok' : 'text-warn'">{{ message }}</p>
           </div>
         </div>
 

@@ -18,6 +18,7 @@ import { useOnboarding } from '../composables/useOnboarding.js'
 import { courses } from '../data/courses.js'
 import { getDomain } from '../data/domains.js'
 import { filterCourses, priceRanges, searchCourses, sortCourses, sortOptions } from '../utils/courseSearch.js'
+import { scrollWay } from '../utils/motion.js'
 
 const ALL = '全部'
 const PAGE_SIZE = 6
@@ -80,7 +81,7 @@ const page = computed({
   get: () => Math.min(totalPages.value, Math.max(1, Number.parseInt(query.value.page, 10) || 1)),
   set: (n) => {
     setQuery({ page: n > 1 ? n : undefined })
-    nextTick(() => resultsTop.value?.scrollIntoView({ behavior: 'smooth' }))
+    nextTick(() => resultsTop.value?.scrollIntoView({ behavior: scrollWay() }))
   }
 })
 const paged = computed(() => sorted.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE))
@@ -154,13 +155,13 @@ onBeforeUnmount(endTour)
 
         <p v-if="nothingFits" class="rounded-[20px] bg-warn-soft px-5 py-4 text-[15px] text-ink">
           這次搜尋到的課和你的條件都有些距離。
-          <router-link :to="{ name: 'search', query: { by: 'match' } }" class="font-bold underline underline-offset-2">看全站最適合你的課 →</router-link>
+          <router-link :to="{ name: 'search', query: { by: 'match' } }" class="font-bold underline underline-offset-4">看全站最適合你的課</router-link>
         </p>
 
         <template v-if="sorted.length">
           <div v-if="sorted.length > 1" class="flex items-center justify-end gap-3 text-[15px] text-body">
             <label for="course-sort">排序</label>
-            <select id="course-sort" v-model="sort" class="field !w-auto !py-2 !text-[15px]">
+            <select id="course-sort" v-model="sort" class="field w-auto! py-2! text-[15px]!">
               <option value="default">{{ hasPrefs ? '適配度' : keyword ? '相關程度' : '預設' }}</option>
               <option v-for="o in sortOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
             </select>

@@ -149,7 +149,7 @@ useDialog(root, leave, { inUrl: true })
     </header>
 
     <!-- ═══ 內容 ═══ -->
-    <main ref="main" class="relative flex-1 overflow-y-auto overflow-x-hidden">
+    <div ref="main" class="relative flex-1 overflow-y-auto overflow-x-hidden">
       <Transition name="view-fade" mode="out-in">
         <div v-if="view === 'quiz'" key="quiz" class="grid min-h-full items-center">
           <Transition :name="slide" mode="out-in">
@@ -159,7 +159,7 @@ useDialog(root, leave, { inUrl: true })
         <CareerSelect v-else-if="view === 'select'" key="select" :careers="careers" :picked="career.key" class="mx-auto w-full max-w-[980px] px-4 py-8 md:px-10" @pick="picked = $event" @explore="explore" />
         <CareerResult v-else key="result" :career="career" class="mx-auto w-full max-w-[1060px] px-4 py-6 md:px-10 md:py-10" @back="backTo('select')" @restart="restart" @close="emit('close')" />
       </Transition>
-    </main>
+    </div>
 
     <!-- ═══ 頁尾 ═══ -->
     <footer v-if="view !== 'result'" class="relative z-10 shrink-0 bg-white shadow-[0_-2px_12px_-6px_rgb(16_35_61/0.16)]">

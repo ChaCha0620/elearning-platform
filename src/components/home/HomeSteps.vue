@@ -38,7 +38,7 @@ const steps = computed(() => [
     cta: '用這組條件找課', go: findCourses
   },
   {
-    title: '沉浸學習', art: 'k-plan', color: '#0E8765', edge: '#0A6148', tint: '#DBF4E9',
+    title: '沉浸學習', art: 'k-plan', color: '#0D8361', edge: '#0A6148', tint: '#DBF4E9',
     desc: '自動排進你有空的時段，照自身節奏前進。每上完一章，能力分數、成就徽章與折價券跟著累積。',
     cta: '安排我的課表', go: () => router.push({ name: 'schedule' })
   }

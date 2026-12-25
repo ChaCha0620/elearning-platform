@@ -12,7 +12,7 @@ import { useLearningStore } from '../../stores/learning.js'
 import { useProfileStore } from '../../stores/profile.js'
 
 /* way：interest 依興趣、gap 依缺口；match（幫我比對）是列表模式，由 SearchCourses 處理 */
-const props = defineProps({ way: { type: String, default: 'interest' } })
+defineProps({ way: { type: String, default: 'interest' } })
 const emit = defineEmits(['select', 'way'])
 
 const learning = useLearningStore()
@@ -42,13 +42,13 @@ const chosen = (key) => profile.prefs?.domains?.includes(key)
       <section class="relative overflow-hidden rounded-[28px] bg-brand px-6 pb-24 pt-8 text-white md:rounded-[36px] md:px-11 md:pb-28 md:pt-11">
         <span aria-hidden="true" class="absolute -right-16 -top-24 size-[420px] rounded-full bg-white/10 md:-right-6"></span>
         <div class="relative max-w-[560px]">
-          <p class="font-display text-[15px] text-white/85">課程大廳</p>
+          <p class="font-display text-[15px]">課程大廳</p>
           <h1 class="mt-2 text-[34px] font-black leading-[1.25] md:text-[48px]">找到你的學習路徑</h1>
-          <p class="mt-3 text-[16px] leading-[1.75] text-white/90">每門課都能單獨選，不用整條買完。依興趣、依能力缺口，或用適配度比對，組出自己的路徑。</p>
+          <p class="mt-3 text-[16px] leading-[1.75]">每門課都能單獨選，不用整條買完。依興趣、依能力缺口，或用適配度比對，組出自己的路徑。</p>
           <dl class="mt-6 flex flex-wrap gap-x-8 gap-y-3">
             <div v-for="t in totals" :key="t.label" class="flex items-baseline gap-1.5">
               <dd class="font-display text-[28px] leading-none">{{ t.value }}</dd>
-              <dt class="text-[14px] text-white/85">{{ t.label }}</dt>
+              <dt class="text-[14px]">{{ t.label }}</dt>
             </div>
           </dl>
         </div>

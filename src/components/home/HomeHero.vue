@@ -6,7 +6,7 @@ import { useOnboarding } from '../../composables/useOnboarding.js'
 import { useLearningStore } from '../../stores/learning.js'
 import { useProfileStore } from '../../stores/profile.js'
 import { hasPrefs } from '../../utils/fit.js'
-import { calm } from '../../utils/motion.js'
+import { scrollWay } from '../../utils/motion.js'
 
 const emit = defineEmits(['open-quiz'])
 const router = useRouter()
@@ -31,7 +31,7 @@ const stages = [
     secondary: { text: '不確定程度？先做診斷', action: 'diagnose' }
   },
   {
-    id: 'progress', label: '已經在學了', icon: 'chart-line-up', color: '#0E8765', edge: '#0A6148', tint: '#CDEFE1',
+    id: 'progress', label: '已經在學了', icon: 'chart-line-up', color: '#0D8361', edge: '#0A6148', tint: '#CDEFE1',
     title: '想知道學到哪了？看看你的技能雷達圖。',
     text: '每項能力現在幾分、離目標還差多少，都算給你看；接下來補哪一門最有用，也一起列好。',
     features: ['多維度技能雷達', '能力缺口分析', '學習進度追蹤'],
@@ -52,7 +52,7 @@ const quizText = computed(() =>
   profile.quiz?.done ? '查看測驗結果' : Object.keys(profile.quiz?.answers || {}).length ? '繼續上次的測驗' : stages[0].primary.text)
 const primaryText = computed(() => (stage.value.primary.action === 'quiz' ? quizText.value : stage.value.primary.text))
 
-const toSteps = () => document.getElementById('home-how-it-works').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' })
+const toSteps = () => document.getElementById('home-how-it-works').scrollIntoView({ behavior: scrollWay() })
 
 const actions = {
   quiz: () => emit('open-quiz'),
