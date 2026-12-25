@@ -68,13 +68,13 @@ export const covers = {
   51: { title: ['微服務', '[架構拆分]'], sub: '一個大系統，拆成三個服務', logos: ['docker', 'rabbitmq'], ink: W, hi: '#6BF5AE', style: 'line' },
   /* 資料 */
   52: { title: ['Python', '[入門]'], sub: '寫出會整理檔案的小幫手', logos: ['python'], ink: '#1B2470', hi: '#3340C8', style: 'block', on: Y, shift: 118 },
-  53: { title: ['統計與', '[資料視覺化]'], sub: '看懂數字，畫成看得懂的圖', logos: ['python'], ink: '#1B2470', hi: '#4F5BEB', side: 'right', extra: 'charts', shift: 165 },
-  54: { title: ['Pandas', '[資料處理]'], sub: '亂七八糟的表格，整理好', logos: ['pandas'], ink: W, hi: Y },
+  53: { title: ['統計與', '[資料視覺化]'], sub: '看懂數字，畫成看得懂的圖', logos: ['python'], ink: '#1B2470', hi: '#4F5BEB', side: 'right', extra: 'charts', shift: 165, width: 496 },
+  54: { title: ['Pandas', '[資料處理]'], sub: '亂七八糟的表格，整理好', logos: ['pandas'], ink: W, hi: Y, shift: 100, bottom: 138, size: 112, tint: '#1B2C5E', veil: 0.9 },
   55: { title: ['機器學習', '[實作]'], sub: '訓練模型，也判斷可不可信', logos: ['scikitlearn'], ink: W, hi: Y, style: 'block', on: '#1B2470' },
   56: { title: ['深度學習', '[PyTorch 入門]'], sub: '親手訓練會看圖的模型', logos: ['pytorch'], ink: W, hi: '#A9B4FF', side: 'right', style: 'line' },
   57: { title: ['SQL 分析', '[與資料倉儲]'], sub: '排名、趨勢、留存都寫得出來', logos: ['postgresql'], ink: W, hi: '#A9C8FF' },
   58: { title: ['電商顧客', '[行為分析]'], sub: '從交易紀錄找出好客人', logos: ['python', 'pandas'], ink: '#1B2470', hi: '#3340C8' },
-  59: { title: ['評論分析', '[問答機器人]'], sub: '讀懂評論，依文件回答', logos: ['python'], ink: W, hi: Y, ui: 'bot' },
+  59: { title: ['評論分析', '[問答機器人]'], sub: '讀懂評論，依文件回答', logos: ['python'], ink: W, hi: Y, ui: 'bot', bottom: 96 },
   60: { title: ['KPI 儀表板', '[與自動週報]'], sub: '不再每週手動做報表', logos: ['python', 'streamlit'], ink: W, hi: '#A9C8FF', ui: 'kpi' },
   /* 平面 */
   61: { title: ['平面設計', '[與排版]'], sub: '完成你的第一張 A3 海報', logos: ['illustrator'], ink: '#7E1A44', hi: '#D4326F', ui: 'poster' },
