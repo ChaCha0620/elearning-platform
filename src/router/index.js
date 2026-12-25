@@ -4,6 +4,7 @@ import { closeTopDialog } from '../composables/useDialog.js'
 import { useLogin } from '../composables/useLogin.js'
 import { useAuthStore } from '../stores/auth.js'
 import { installPageTransition } from '../utils/pageTransition.js'
+import { installStaleTab } from '../utils/staleTab.js'
 
 const requiresAuth = true
 
@@ -65,6 +66,7 @@ router.beforeEach((to, from) => {
 })
 
 installPageTransition(router)
+installStaleTab(router)
 
 router.afterEach((to) => {
   document.title = to.meta.title ? `${to.meta.title}｜學易點` : '學易點｜找出你下一步該學什麼'
