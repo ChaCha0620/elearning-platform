@@ -1,7 +1,7 @@
 /**
  * 83 張課程封面的文案與版型。一門課一列：
  *   title  每行最多 8 個字，用 [ ] 框住要強調的字　sub 一句話說明學完會什麼
- *   logos  工具標誌（logos.mjs 裡的名稱）　side 文字在左（預設）或右
+ *   logos  工具標誌（logos.mjs 裡的名稱）　side 文字在左（預設）、right 右、top 上面置中
  *   style  版型：block 強調行加色塊（on 是色塊的顏色）、line 標題下加細線、serif 用宋體　ink／hi 文字色與強調色
  *   extra  標題下方的裝飾　ui 要貼進螢幕的畫面（ui.mjs）
  *   自動排版不合意時才需要：shift 照片往外移幾像素、width 標題最寬多少、size 標題最大字級、
@@ -16,7 +16,7 @@ export const covers = {
   3: { title: ['React', '[元件開發]'], sub: '做出會新增、會篩選的待辦清單', logos: ['react'], ink: K, hi: '#1F6FD0', side: 'right' },
   20: { title: ['Vue', '[元件開發]'], sub: '資料一改，畫面就變', logos: ['vue'], ink: '#0B4A3C', hi: '#0D8A5F', style: 'block', on: W },
   21: { title: ['Tailwind CSS', '[快速切版]'], sub: '不再煩惱 class 怎麼取名', logos: ['tailwind'], ink: '#0A3540', hi: Y, side: 'right', style: 'block', on: '#0A3540' },
-  22: { title: ['Bootstrap', '[響應式網頁]'], sub: '手機、平板、電腦都好看', logos: ['bootstrap'], ink: K, hi: '#6A2FD0', ui: ['wide', 'tablet', 'small'] },
+  22: { title: ['Bootstrap', '[響應式網頁]'], sub: '手機、平板、電腦都好看', logos: ['bootstrap'], ink: K, hi: '#5B21B6', ui: ['wide', 'tablet', 'small'], side: 'top' },
   4: { title: ['CSS 動畫', '[與架構]'], sub: '順暢的動態，整齊的樣式', logos: ['css'], ink: W, hi: '#7FD8FF', shift: 60 },
   5: { title: ['React', '[狀態管理]', '與架構'], sub: 'Context、Redux、Zustand 怎麼選', logos: ['react'], ink: W, hi: '#7FE0FF' },
   6: { title: ['前端效能優化', '[與自動部署]'], sub: '開得快，推上去就上線', logos: ['lighthouse', 'githubactions'], ink: W, hi: '#5FF0B0' },

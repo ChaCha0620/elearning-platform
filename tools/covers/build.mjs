@@ -44,6 +44,13 @@ h1 span{display:block;width:max-content}
 .extra{position:absolute;bottom:0;left:56px}
 .right .extra{left:auto;right:56px}
 .extra~.text{bottom:112px}
+/* 標題在上、作品在下：標誌放大到和兩行標題一樣高，一句話說明放在最下面的桌面上 */
+.top .text{inset:0;padding:30px 40px 20px;flex-flow:row wrap;justify-content:center;align-content:space-between;align-items:center;column-gap:34px}
+.top .logos{margin:0}
+.top .logo{width:176px;height:176px;border-radius:44px}
+.top .logo svg{width:112px;height:112px}
+.top .sub{flex-basis:100%;margin:0;text-align:center;font-size:32px}
+.top .scrim{display:none}
 /* 色塊：強調的那一行放在色塊上 */
 .block .hi{background:var(--on);padding:.06em .2em .1em;margin:.1em 0 0 -.06em;border-radius:.12em}
 .block h1{text-shadow:none!important}
@@ -66,7 +73,7 @@ const extras = {
 const html = (id, c) => {
   const lines = c.title.map((t) => `<span class="${/\[/.test(t) ? 'hi' : ''}">${t.replace(/[[\]]/g, '')}</span>`).join('')
   return `<!doctype html><meta charset="utf-8">${['500', '700', '900'].map((w) => font('noto-sans-tc', w)).join('')}${font('noto-serif-tc', 900)}${font('montserrat', 900)}${font('montserrat', 700)}<style>${css}</style>
-<div class="cover ${c.style || ''} ${c.side === 'right' ? 'right' : ''} ${c.ink === '#fff' ? 'dark' : ''}" style="--ink:${c.ink};--hi:${c.hi};--on:${c.on || 'transparent'};--dir:${c.side === 'right' ? '270deg' : '90deg'}">
+<div class="cover ${c.style || ''} ${c.side || ''} ${c.ink === '#fff' ? 'dark' : ''}" style="--ink:${c.ink};--hi:${c.hi};--on:${c.on || 'transparent'};--dir:${c.side === 'right' ? '270deg' : '90deg'}">
 <img class="photo" src="data:image/webp;base64,${readFileSync(photo(id)).toString('base64')}"><div class="scrim"></div>
 ${c.extra ? extras[c.extra]() : ''}<div class="text">${c.logos ? `<div class="logos">${c.logos.map(logo).join('')}</div>` : ''}<h1>${lines}</h1><p class="sub">${c.sub}</p></div></div>`
 }
@@ -101,6 +108,10 @@ async function layout({ side, shift, width, size, veil, bottom, tint }) {
   const lum = (c) => { const [a, b, e] = c.map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * a + 0.7152 * b + 0.0722 * e }
   const rgb = (css_) => { const m = document.createElement('canvas').getContext('2d'); m.fillStyle = css_; m.fillRect(0, 0, 1, 1); return [...m.getImageData(0, 0, 1, 1).data].slice(0, 3) }
   const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return +((x + 0.05) / (y + 0.05)).toFixed(1) }
+  if (side === 'top') {
+    const s = getComputedStyle(cover), hex = '#' + wall.map((v) => v.toString(16).padStart(2, '0')).join(''); document.querySelector('h1').style.fontSize = (size ?? 100) + 'px'
+    return { wall: hex, cx: 0.5, cy: 0.62, hit: 0, under: 0, move: 0, max: 0, floor: 0, k: 0, ink: contrast(rgb(s.color), wall), hi: contrast(rgb(s.getPropertyValue('--hi')), wall) }
+  }
   const inkColor = rgb(getComputedStyle(cover).color), far0 = (p) => Math.abs(p[0] - wall[0]) + Math.abs(p[1] - wall[1]) + Math.abs(p[2] - wall[2])
   let desk = H; while (desk > 60 && far0(rows[desk - 1]) > 80) desk--
   const floor = bottom ?? (desk < H && contrast(inkColor, mid(rows.slice(desk))) < 4 ? 650 - desk * 5 : 0)

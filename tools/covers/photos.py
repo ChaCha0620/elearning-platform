@@ -33,6 +33,8 @@ RETOUCH = {
     '35': [(x / 1024, y / 1024, .0095) for x, y in ((304, 432), (349, 429), (437, 423), (469, 410), (470, 422), (525, 430), (525, 441), (534, 410), (537, 421), (568, 409), (568, 421), (573, 440), (572, 450), (618, 377),
                                                    (620, 394), (622, 410), (626, 430), (632, 447), (652, 394), (658, 421), (142, 563), (173, 559), (172, 577))],
 }
+# 標題放在上面的封面：照片縮小、放在下方中央，上面和兩側接上同樣的牆與桌面：課程 id → 縮放比例
+REFRAME = {'22': .78}
 # 模型畫的點字是亂點的，修掉以後換成真的英文點字：課程 id → (文字, 第一點的 x、y)，座標以寬 1024 計
 BRAILLE = {'35': ('for all', 372, 404)}
 DOTS = {'a': (1,), 'f': (1, 2, 4), 'l': (1, 2, 3), 'o': (1, 3, 5), 'r': (1, 2, 3, 5), ' ': ()}
@@ -52,6 +54,18 @@ def clean(im, spots):
             x0, y0, x1, y1 = [round(v * w) for v in spot]; l, t, r, b = max(0, x0 - 60), max(0, y0 - 60), min(w, x1 + 60), min(h, y1 + 60)
             a[t:b, l:r] = smooth(a[t:b, l:r], (x0 - l, y0 - t, x1 - l, y1 - t))
     return Image.fromarray((cv2.inpaint(a, mask, round(w * .006), cv2.INPAINT_TELEA) if mask.any() else a)[..., ::-1])
+
+
+def reframe(im, scale):
+    a = np.asarray(im)[8:-2, 10:-10]; h, w = im.size[1], im.size[0]; small = cv2.resize(a, (round(w * scale), round(h * scale)), interpolation=cv2.INTER_AREA); sh, sw = small.shape[:2]; top, left = h - sh, (w - sw) // 2
+    big = cv2.copyMakeBorder(small, top, 0, left, w - sw - left, cv2.BORDER_REPLICATE).astype(np.float32); noise = np.random.default_rng(1).normal(0, 1.1, (h, w, 1))
+    def blend(under, over, m, k): m = cv2.GaussianBlur(m.astype(np.float32), (0, 0), k)[..., None]; return under * (1 - m) + (over + noise) * m
+    # 兩側：每一列用最外面 14 像素的平均色，牆和桌面的交界才接得齊
+    x = np.arange(w); side = big.copy(); side[:, :left + 7] = small[:, :14].mean(1, keepdims=True).repeat(left + 7, 1)[np.r_[np.zeros(top, int), np.arange(sh)]]; side[:, left + sw - 7:] = small[:, -14:].mean(1, keepdims=True).repeat(w - left - sw + 7, 1)[np.r_[np.zeros(top, int), np.arange(sh)]]
+    big = blend(big, side, np.tile((x < left + 7) | (x >= left + sw - 7), (h, 1)), 4)
+    # 上面：只有牆，整片柔化
+    over = np.repeat(cv2.GaussianBlur(big[top + 4:top + 24], (0, 0), 40).mean(0, keepdims=True), h, 0)
+    return Image.fromarray(np.clip(blend(big, over, np.tile((np.arange(h) < top + 10)[:, None], (1, w)), 9), 0, 255).astype(np.uint8))
 
 
 def smooth(a, box):
@@ -93,6 +107,7 @@ if __name__ == '__main__':
             im = Image.open(src).convert('RGB')
             if i in RETOUCH: im = clean(im, RETOUCH[i])
             if i in BRAILLE: im = braille(im, *BRAILLE[i])
+            if i in REFRAME: im = reframe(im, REFRAME[i])
             if i in ui:
                 im.save(f'{tmp}/photo.png')
                 screens.main(f'{tmp}/photo.png', str(OUT / f'{i}-p.webp'), *[f'{tmp}/{n}.png' for n in ui[i]], paper=ui[i][0] in ('poster', 'book'))
