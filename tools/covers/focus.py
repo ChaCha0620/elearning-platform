@@ -32,10 +32,11 @@ def faces(gray):
 
 
 old = json.loads(OUT.read_text()) if OUT.exists() else {}
+told = json.loads((HERE / 'prompts.json').read_text())['covers']; person = lambda i: i not in told or 'year-old' in told[i]['prompt']     # 描述裡沒有人的照片不找臉
 ids = sys.argv[1:] or sorted((p.stem[:-2] for p in PHOTOS.glob('*-p.webp')), key=int)
 for i in ids:
     im = np.array(Image.open(PHOTOS / f'{i}-p.webp').convert('L')); H, W = im.shape
-    f = faces(cv2.equalizeHist(im)); old.pop(i, None)
+    f = faces(cv2.equalizeHist(im)) if person(i) else []; old.pop(i, None)
     if f:
         x, y, w, h = max(f, key=lambda a: a[2])
         old[i] = [round(float((x + w / 2) / W), 3), round(float((y + h * .66) / H), 3), round(float(np.clip(h * 1.95 / H, .4, .62)), 3)]

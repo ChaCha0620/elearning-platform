@@ -6,6 +6,7 @@
  *   extra  標題下方的裝飾　ui 要貼進螢幕的畫面（ui.mjs）
  *   自動排版不合意時才需要：shift 照片往外移幾像素、width 標題最寬多少、size 標題最大字級、
  *   veil 暗角濃度（0–1）、tint 暗角顏色、bottom 下方留白多少（桌面的高度）
+ *   focus 縮圖取哪裡：[中心 x, 中心 y, 寬]，都是 0–1（平常由 focus.py 找臉）
  */
 const W = '#fff', K = '#10233D', Y = '#FFD23F'
 export const covers = {
@@ -39,10 +40,10 @@ export const covers = {
   31: { title: ['UX 寫作', '[一看就懂]'], sub: '按鈕、表單、錯誤訊息怎麼寫', ink: W, hi: '#FFDF9E', side: 'right', style: 'serif', tint: '#4A2140', veil: 0.85 },
   32: { title: ['使用者研究', '[方法]'], sub: '會訪談，也會把結果說清楚', ink: '#33215F', hi: '#6B35D9', style: 'serif', shift: 80, width: 500 },
   33: { title: ['線框圖', '[與資訊架構]'], sub: '先排好內容，再畫畫面', logos: ['figma'], ink: '#2B1657', hi: Y, style: 'block', on: '#4A1FA8' },
-  14: { title: ['互動原型', '[易用性測試]'], sub: '做出來，找人測，再改', logos: ['figma'], ink: '#2B1657', hi: Y, style: 'block', on: '#4A1FA8' },
+  14: { title: ['互動原型', '[易用性測試]'], sub: '做出來，找人測，再改', logos: ['figma'], ink: '#2B1657', hi: Y, style: 'block', on: '#4A1FA8', focus: [0.76, 0.42, 0.56] },
   15: { title: ['設計系統', '[Design System]'], sub: '顏色、字級、元件，一套規則', logos: ['figma'], ink: W, hi: '#FFD9A0' },
   16: { title: ['Figma 進階', '[變數與交付]'], sub: '少畫重複的稿，順利交給工程師', logos: ['figma'], ink: W, hi: Y },
-  34: { title: ['動態設計', '[與微互動]'], sub: '按鈕有回饋，換頁有脈絡', logos: ['aftereffects'], ink: W, hi: '#FF9BE8', side: 'right', style: 'line' },
+  34: { title: ['動態設計', '[與微互動]'], sub: '按鈕有回饋，換頁有脈絡', logos: ['aftereffects'], ink: W, hi: '#FF9BE8', side: 'right', style: 'line', focus: [0.32, 0.38, 0.56] },
   35: { title: ['無障礙', '[設計]'], sub: '讓更多人，都能用你的作品', ink: '#33215F', hi: '#6B35D9', style: 'serif' },
   36: { title: ['設計思考', '[工作坊]'], sub: '把便利貼，變成做得出來的題目', ink: '#33215F', hi: '#E0533D', style: 'block', on: W, bottom: 105 },
   37: { title: ['iOS × Android', '[介面設計]'], sub: '一個 App，兩個平台都順手', logos: ['apple', 'android'], ink: W, hi: Y, ui: ['ios', 'android'], tint: '#2C1163', veil: 0.7, shift: 96, width: 520 },
@@ -56,10 +57,10 @@ export const covers = {
   42: { title: ['用 AI 加速', '[介面設計]'], sub: '發想、產出、整理，由你把關', logos: ['figma'], ink: W, hi: '#8FF0E0', side: 'right', style: 'line' },
   /* 後端 */
   43: { title: ['Node.js', '[後端入門]'], sub: '寫出第一組留言板 API', logos: ['nodejs'], ink: '#0B3D2E', hi: '#0D7A54', style: 'block', on: W },
-  44: { title: ['SQL 資料庫', '[設計與查詢]'], sub: '自己撈得出想要的資料', logos: ['postgresql'], ink: '#0B3D2E', hi: '#0D8361', side: 'right' },
+  44: { title: ['SQL 資料庫', '[設計與查詢]'], sub: '自己撈得出想要的資料', logos: ['postgresql'], ink: '#0B3D2E', hi: '#0D8361', side: 'right', shift: 125 },
   45: { title: ['RESTful', '[API 設計]'], sub: '一看就懂，改版也不怕', logos: ['postman'], ink: W, hi: Y },
   46: { title: ['登入與權限', '[JWT × OAuth]'], sub: '做出安全的會員系統', logos: ['jwt', 'google'], ink: W, hi: '#FFD27A' },
-  47: { title: ['Docker', '[與自動部署]'], sub: '一個指令，啟動整個專案', logos: ['docker', 'githubactions'], ink: W, hi: '#FFE27A' },
+  47: { title: ['Docker', '[與自動部署]'], sub: '一個指令，啟動整個專案', logos: ['docker', 'githubactions'], ink: '#0C2C3C', hi: '#8E2410', bottom: 243, shift: 0, veil: 0.15, size: 84 },
   48: { title: ['MongoDB', '[資料建模]'], sub: '查得快，也改得動', logos: ['mongodb'], ink: W, hi: '#7BE8A8' },
   80: { title: ['串接大型', '[語言模型]', 'API'], sub: '會回答，也顧好費用與安全', logos: ['nodejs'], ink: W, hi: '#7FF5D0', side: 'right', style: 'line' },
   49: { title: ['電商後端', '[API 實作]'], sub: '商品、訂單、金流都齊全', logos: ['nodejs', 'stripe'], ink: W, hi: '#FFC46B' },

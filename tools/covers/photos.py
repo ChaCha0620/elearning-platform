@@ -24,9 +24,12 @@ ROOT = HERE / '../..'
 RAW = Path(os.environ.get('RAW') or HERE / 'raw')
 OUT = Path(os.environ.get('PHOTOS') or ROOT / 'public/covers')
 
-# 課程 id → 要修掉的範圍（中心 x、y 與半徑，都是照片寬度的比例）
+# 課程 id → 要修掉的範圍：小瑕疵是圓（中心 x、y 與半徑），牆上多出來的字是長方形（左、上、右、下），都是照片寬度的比例
 RETOUCH = {
     '23': [(.0566, .533, .025)],
+    '46': [(.04, .07, .56, .235)],
+    '48': [(.08, .11, .43, .295)],
+    '47': [(x / 1024, y / 1024, r / 1024) for x, y, r in ((799, 609, 9), (808, 609, 9), (817, 609, 9), (826, 609, 9), (835, 609, 9), (840, 609, 9), (913, 407, 8), (921, 403, 9), (930, 401, 10), (946, 394, 8), (954, 406, 9))],
     '35': [(x / 1024, y / 1024, .0095) for x, y in ((304, 432), (349, 429), (437, 423), (469, 410), (470, 422), (525, 430), (525, 441), (534, 410), (537, 421), (568, 409), (568, 421), (573, 440), (572, 450), (618, 377),
                                                    (620, 394), (622, 410), (626, 430), (632, 447), (652, 394), (658, 421), (142, 563), (173, 559), (172, 577))],
 }
@@ -42,9 +45,26 @@ def spec():
 
 
 def clean(im, spots):
-    a = np.asarray(im)[..., ::-1].copy(); w = a.shape[1]; mask = np.zeros(a.shape[:2], np.uint8)
-    for x, y, r in spots: cv2.circle(mask, (round(x * w), round(y * w)), round(r * w), 255, -1)
-    return Image.fromarray(cv2.inpaint(a, mask, round(w * .006), cv2.INPAINT_TELEA)[..., ::-1])
+    a = np.asarray(im)[..., ::-1].copy(); h, w = a.shape[:2]; mask = np.zeros((h, w), np.uint8)
+    for spot in spots:
+        if len(spot) == 3: cv2.circle(mask, (round(spot[0] * w), round(spot[1] * w)), round(spot[2] * w), 255, -1)
+        else:       # 只參考旁邊 60 像素的牆，才不會染到遠處東西的顏色
+            x0, y0, x1, y1 = [round(v * w) for v in spot]; l, t, r, b = max(0, x0 - 60), max(0, y0 - 60), min(w, x1 + 60), min(h, y1 + 60)
+            a[t:b, l:r] = smooth(a[t:b, l:r], (x0 - l, y0 - t, x1 - l, y1 - t))
+    return Image.fromarray((cv2.inpaint(a, mask, round(w * .006), cv2.INPAINT_TELEA) if mask.any() else a)[..., ::-1])
+
+
+def smooth(a, box):
+    """大片的平面（牆、桌面）：從四周的顏色慢慢往中間補，再加回一樣的顆粒"""
+    x0, y0, x1, y1 = box; h, w = a.shape[:2]; hole = np.zeros((h, w), np.float32); hole[y0:y1, x0:x1] = 1; keep = 1 - hole; img = a.astype(np.float32); levels = []
+    v, k = img * keep[..., None], keep
+    while min(k.shape) > 4: levels.append((v, k)); v, k = cv2.pyrDown(v), cv2.pyrDown(k)
+    fill = v / np.maximum(k, 1e-4)[..., None]
+    for v, k in reversed(levels):
+        up = cv2.pyrUp(fill, dstsize=k.shape[::-1]); fill = np.where(k[..., None] > 1e-3, v / np.maximum(k, 1e-4)[..., None] * np.minimum(k, 1)[..., None] + up * (1 - np.minimum(k, 1))[..., None], up)
+    base = cv2.GaussianBlur(np.where(hole[..., None] > 0, fill, img).astype(np.float32), (0, 0), 14); grain = (img - cv2.GaussianBlur(img, (0, 0), 2))[max(0, y0 - 40):y0 + 1, x0:x1].std() if y0 > 10 else 1.2
+    edge = cv2.GaussianBlur(hole, (0, 0), 7)[..., None]; noise = np.random.default_rng(1).normal(0, min(grain, 2.5), (h, w, 1))
+    return np.clip(img * (1 - edge) + (base + noise) * edge, 0, 255).astype(np.uint8)
 
 
 def braille(im, text, x0, y0, step=19, cell=47, S=4):

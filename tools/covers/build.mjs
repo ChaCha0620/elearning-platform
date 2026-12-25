@@ -168,10 +168,10 @@ const work = async () => {
     const m = await page.evaluate(layout, { side: c.side, shift: c.shift, width: c.width, size: c.size, veil: c.veil, bottom: c.bottom, tint: c.tint })
     const [large, small] = await encode(tool, 'data:image/png;base64,' + (await page.screenshot()).toString('base64'), [{ w: 1040, h: 650, q: 0.84 }, { w: 600, h: 375, q: 0.84 }])
     save(`${id}-l.webp`, large); save(`${id}.webp`, small)
-    const [x, y, w] = focus[id] || [m.cx, m.cy, 0.6], cw = 1040 * w, ch = 650 * w
+    const spot = c.focus || focus[id], [x, y, w] = spot || [m.cx, m.cy, 0.6], cw = 1040 * w, ch = 650 * w
     const crop = [Math.max(0, Math.min(1040 - cw, x * 1040 - cw / 2)), Math.max(0, Math.min(650 - ch, y * 650 - ch / 2)), cw, ch]
     const [thumb] = await encode(tool, `data:image/webp;base64,${readFileSync(photo(id)).toString('base64')}`, [{ w: 240, h: 150, q: 0.84, crop }]); save(`${id}-s.webp`, thumb)
-    meta[id] = [m.wall, Math.round((focus[id]?.[0] ?? m.cx) * 100)]
+    meta[id] = [m.wall, Math.round((spot?.[0] ?? m.cx) * 100)]
     console.log(String(id).padStart(2), `外移 ${Math.round(m.move)}`, `字寬 ${Math.round(m.max)}`, `底色 ${m.k}`, m.floor ? `桌面 ${m.floor}` : '', `對比 ${m.ink} / ${m.hi}`, Math.min(m.ink, m.hi) < 3.5 ? '← 對比不足' : '', m.hit > 6 ? `← 字碰到主體 ${m.hit}px` : '', m.k < 0.5 && m.under > 3 ? `← 字底下有東西 ${m.under}%` : '')
   }
 }
