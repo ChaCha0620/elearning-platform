@@ -2,7 +2,7 @@
  * 83 張課程封面的文案與版型。一門課一列：
  *   title  每行最多 8 個字，用 [ ] 框住要強調的字　sub 一句話說明學完會什麼
  *   logos  工具標誌（logos.mjs 裡的名稱）　side 文字在左（預設）、right 右、top 上面置中
- *   style  版型：block 強調行加色塊（on 是色塊的顏色）、line 標題下加細線、serif 用宋體　ink／hi 文字色與強調色
+ *   style  版型：block 強調行加色塊（on 是色塊的顏色）、line 標題下加細線、serif 用明體　ink／hi 文字色與強調色
  *   extra  標題下方的裝飾　ui 要貼進螢幕的畫面（ui.mjs）
  *   自動排版不合意時才需要：shift 照片往外移幾像素、width 標題最寬多少、size 標題最大字級、
  *   veil 暗角濃度（0–1）、tint 暗角顏色、bottom 下方留白多少（桌面的高度）
