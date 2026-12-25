@@ -14,7 +14,7 @@ export const skillLevels = [
   { min: 20, label: '初學' },
   { min: 0, label: '入門' }
 ]
-export const getSkillLevel = (score) => skillLevels.find((l) => score >= l.min)
+const getSkillLevel = (score) => skillLevels.find((l) => score >= l.min)
 
 /* 上過的課在某項能力累積的分數 */
 const earnedFrom = (enrolled, path, key) => enrolled.reduce((s, c) => s + ((impactOf(c.id, path)[key] || 0) * c.progress) / 100, 0)

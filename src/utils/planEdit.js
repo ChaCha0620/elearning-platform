@@ -4,7 +4,7 @@ import { DAY_END, HOURS, rangeOf } from './coursePlan.js'
 import { byTime, fillSlots, overlaps } from './scheduler.js'
 import { parseDateKey, slotTime } from './week.js'
 
-export const slotOf = ({ weekOffset, dayIdx, startHour }) => ({ weekOffset, dayIdx, startHour })
+const slotOf = ({ weekOffset, dayIdx, startHour }) => ({ weekOffset, dayIdx, startHour })
 export const sameSlot = (a, b) => a.weekOffset === b.weekOffset && a.dayIdx === b.dayIdx && a.startHour === b.startHour
 /** 畫面上找得到那一格的識別碼 */
 export const slotId = (s) => `${s.weekOffset}-${s.dayIdx}-${s.startHour}`

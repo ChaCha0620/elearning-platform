@@ -5,5 +5,5 @@ const base = `${import.meta.env.BASE_URL}art/`
 </script>
 
 <template>
-  <img :src="`${base}k-${pose}.webp`" alt="" width="640" height="640" loading="lazy" decoding="async" draggable="false" />
+  <img :src="`${base}k-${pose}.webp`" alt="" width="640" :height="pose === 'peek' ? 555 : 640" loading="lazy" decoding="async" draggable="false" />
 </template>

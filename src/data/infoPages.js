@@ -41,7 +41,7 @@ export const infoPages = {
     blocks: [
       { h: '課程與付款', p: ['站上的課程、講師、價格與優惠都是示範資料。結帳流程只模擬訂單，不會收取任何費用，也不會要求填寫卡號；退課也只是把模擬訂單取消。'] },
       { h: '證書', p: ['完課證書由網站自動產生，不是正式學歷或職業資格證明。'] },
-      { h: '素材', p: ['課程封面、角色與獎牌都是本專案用 Blender 算出來的 3D 圖，示範影片也是自行製作。', '介面圖示使用 Phosphor Icons（MIT 授權）。標題字型由 LINE Seed TW 裁切而成，內文使用 Inter，兩者都以 SIL Open Font License 授權。'] }
+      { h: '素材', p: ['課程封面、角色與獎牌都是本專案用 Blender 算出來的 3D 圖，示範影片也是自行製作。', '介面圖示使用 Phosphor Icons（MIT 授權），技術品牌的標誌來自 Simple Icons（CC0），標誌屬於各公司。標題字型由 LINE Seed TW 裁切而成，內文使用 Inter，兩者都以 SIL Open Font License 授權。'] }
     ]
   },
   privacy: {

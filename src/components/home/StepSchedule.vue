@@ -47,13 +47,13 @@ const shown = computed(() => plan.value?.weeks.slice(0, 12) || [])
       <template v-for="(p, i) in periods" :key="p.label">
         <span class="flex items-center text-[14px] text-body">{{ p.label }}</span>
         <button v-for="(w, d) in WEEKDAYS" :key="w" type="button" :aria-pressed="isFree(d, i)" :aria-label="`星期${w}${p.label} ${p.from} 到 ${p.to} 點`"
-          class="grid h-11 place-items-center rounded-xl text-[18px] transition-all duration-200 active:scale-90" :class="isFree(d, i) ? 'bg-[#0D8361] text-white' : 'bg-sunken text-faint hover:bg-[#CDEFE1]'" @click="toggle(d, i)">
+          class="grid h-11 place-items-center lg:h-14 rounded-xl text-[18px] transition-all duration-200 active:scale-90" :class="isFree(d, i) ? 'bg-[#0D8361] text-white' : 'bg-sunken text-faint hover:bg-[#CDEFE1]'" @click="toggle(d, i)">
           <AppIcon v-if="isFree(d, i)" :name="p.icon" />
         </button>
       </template>
     </div>
 
-    <div class="mt-6 border-t-2 border-dotted border-line-strong pt-5">
+    <div class="mt-6 border-t-2 border-dotted border-line-strong pt-5 lg:mt-8 lg:pt-7">
       <template v-if="plan">
         <p role="status" class="font-display text-[17px] leading-[1.6] text-ink">每週 {{ free.length * 2 }} 小時，<span class="text-[#0B7055]">{{ formatDate(plan.end) }}</span>就能上完</p>
         <p class="mt-0.5 text-[14px] text-mute">共 {{ plan.sessions }} 次，每次 1 小時；一個點就是一次</p>

@@ -91,7 +91,7 @@ export function ancestorsOf(ids) {
 }
 
 /** 二選一的主題（React 與 Vue）：已經在學其中一個、也沒說想換，就回傳在學的那一個 */
-export function chosenInstead(course, { ownedIds = [], known = [], prefs = null } = {}) {
+function chosenInstead(course, { ownedIds = [], known = [], prefs = null } = {}) {
   const either = getDomain(course.category).either || []
   if (!either.includes(course.topic)) return ''
   const topics = new Set([...ownedIds, ...known].map((id) => getCourse(id).topic))

@@ -55,7 +55,7 @@ function levelSteps(path, answers) {
  * 批改程度測驗。每項能力：基礎題沒答對 0 分、只對基礎題 25 分、兩題都對 50 分（對應 fit.js 的 selfRatings），
  * 平均分數就是這個領域的程度。
  */
-export function gradeLevel(path, answers) {
+function gradeLevel(path, answers) {
   const right = (q) => answers[q.id] === q.answer
   const skills = pathSkills[path].dimensions.map(({ key, label }, i) => {
     const [basic, advanced] = questionsOf(path)[i]
@@ -90,14 +90,14 @@ export function createLevelQuiz(path) {
 
 const TEST_ME = 'test'
 
-export const timeOptions = [
+const timeOptions = [
   { value: 3, label: '不到 5 小時，想先學完一門短課' },
   { value: 7, label: '5 – 10 小時' },
   { value: 12, label: '10 小時以上，課程長一點也沒關係' }
 ]
 
 /** 只列出能區分課程的能力：取每門課加分最多的兩項，再依總分取前 6 項 */
-export function skillOptions(courses) {
+function skillOptions(courses) {
   const totals = new Map()
   for (const course of courses) {
     const main = Object.entries(coursePathImpact[course.id] || {})

@@ -12,30 +12,28 @@ import { join } from 'node:path'
 const modules = process.argv[2] || 'node_modules'
 
 const phosphor = `
-arrow-right arrow-left arrow-up-right arrow-counter-clockwise arrow-square-out arrows-in-simple arrows-out-simple arrows-down-up
-bag bag-fill bell bell-duotone bezier-curve-duotone book-bookmark book-open book-open-user-duotone book-open-text brain-duotone briefcase briefcase-duotone
-bank browser-duotone calendar-dots calendar-dots-duotone calendar-check calendar-check-duotone calendar-plus camera
-caret-down caret-left caret-right caret-up caret-double-right certificate certificate-duotone certificate-fill
-chart-bar chart-bar-duotone chart-line-up chart-line-up-duotone chart-polar chart-polar-duotone chart-pie-slice chart-pie-slice-duotone chart-scatter-duotone
-chalkboard-teacher chalkboard-teacher-duotone chats-circle chats-circle-duotone check checks check-circle check-circle-fill check-square circle-fill circle-notch clipboard-text clipboard-text-duotone
-clock clock-duotone clock-countdown code code-duotone coins coins-duotone compass compass-duotone compass-tool-duotone copy credit-card credit-card-duotone cube-duotone cursor-click-duotone
-crown-simple-fill database-duotone desktop-duotone device-mobile device-mobile-duotone dna dna-duotone dots-six-vertical dots-three dots-three-vertical download-simple
-envelope-simple exam exam-duotone exclamation-mark eye eye-slash file-text file-text-duotone fire fire-fill fire-duotone flag-banner-duotone flag-fill floppy-disk flow-arrow-duotone folder-open folder-open-duotone
-funnel-simple gauge-duotone gear-six gear-six-duotone gift gift-duotone graduation-cap graduation-cap-duotone google-logo globe-simple
-hammer hammer-duotone hand-pointing hand-swipe-left handshake-duotone hard-drives-duotone heart heart-fill headset heartbeat-duotone house-simple hourglass-medium-duotone
-image image-duotone info info-fill kanban-duotone laptop-duotone lightbulb lightbulb-duotone lightning lightning-fill lightning-duotone link-simple list list-checks list-checks-duotone lock-simple lock-simple-fill
-magic-wand magic-wand-duotone magnifying-glass magnifying-glass-duotone map-trifold map-trifold-duotone squares-four arrows-clockwise book-open-text-duotone flag-checkered-duotone medal medal-duotone medal-fill megaphone-duotone minus moon money-duotone flag paperclip books-duotone list-bullets-duotone hand-pointing-duotone coffee-duotone moon-stars-duotone sun-horizon-duotone shuffle-duotone warning-duotone prohibit clock-counter-clockwise check-circle-duotone footprints-duotone first-aid-kit-duotone backpack-duotone shapes-duotone eye-duotone binoculars-duotone video-camera-duotone heart-duotone
-note-pencil note-pencil-duotone notebook notebook-duotone palette-duotone path path-duotone pause-fill paw-print-fill pencil-simple pencil-simple-duotone pencil-ruler-duotone pen-nib-duotone plant plant-duotone play play-fill play-circle-fill plus printer
-puzzle-piece puzzle-piece-duotone question question-duotone quotes-fill receipt receipt-duotone repeat rewind-fill fast-forward-fill robot-duotone rocket-launch rocket-launch-duotone rows
-seal-check-duotone seal-check-fill seal-percent seal-percent-duotone share-network sign-out skip-forward-fill sliders-horizontal smiley-duotone sparkle sparkle-fill sparkle-duotone speaker-high speaker-x stack stack-duotone star star-fill
-storefront-duotone student-duotone sun sun-horizon moon-stars swap swatches-duotone table-duotone tag tag-duotone target target-duotone thumbs-up thumbs-up-fill ticket ticket-duotone timer timer-duotone trash-simple tree-structure-duotone trophy trophy-duotone trophy-fill
-upload-simple user user-circle user-circle-duotone user-focus-duotone users-three users-three-duotone warning warning-fill warning-circle warning-circle-fill wrench wrench-duotone x x-circle x-circle-fill
+arrow-counter-clockwise arrow-left arrow-right arrow-square-out arrows-clockwise arrows-in-simple arrows-out-simple backpack-duotone bag bank
+binoculars-duotone book-open-text-duotone books-duotone brain-duotone briefcase-duotone browser-duotone calendar-dots-duotone calendar-plus caret-down
+caret-left caret-right caret-up certificate certificate-duotone chalkboard-teacher-duotone chart-bar-duotone chart-line-up chart-line-up-duotone
+chart-scatter-duotone chats-circle chats-circle-duotone check check-circle-duotone check-circle-fill circle-notch clipboard-text-duotone clock
+clock-counter-clockwise clock-duotone code code-duotone coffee-duotone coins-duotone compass compass-duotone compass-tool-duotone credit-card
+cube-duotone cursor-click-duotone database-duotone desktop-duotone device-mobile-duotone dna dots-three dots-three-vertical download-simple
+exam-duotone exclamation-mark eye eye-duotone eye-slash fast-forward-fill file-text file-text-duotone fire-duotone fire-fill first-aid-kit-duotone
+flag flag-checkered-duotone flow-arrow-duotone footprints-duotone gear-six-duotone gift gift-duotone graduation-cap-duotone hammer-duotone
+hand-pointing hand-pointing-duotone handshake-duotone hard-drives-duotone heart heart-duotone heart-fill house-simple image info kanban-duotone
+laptop-duotone lightbulb-duotone lightning-duotone lightning-fill list list-bullets-duotone list-checks-duotone lock-simple-fill magnifying-glass
+map-trifold map-trifold-duotone medal medal-duotone megaphone-duotone moon moon-stars-duotone note-pencil-duotone notebook notebook-duotone
+palette-duotone paperclip path pause-fill pen-nib-duotone pencil-ruler-duotone pencil-simple pencil-simple-duotone plant-duotone play play-circle-fill
+play-fill plus printer prohibit puzzle-piece-duotone question rewind-fill robot-duotone rocket-launch-duotone seal-check-duotone seal-check-fill
+shapes-duotone shuffle-duotone sign-out skip-forward-fill sliders-horizontal sparkle-fill speaker-high speaker-x squares-four stack-duotone star
+star-fill sun sun-horizon sun-horizon-duotone swatches-duotone tag tag-duotone target target-duotone thumbs-up thumbs-up-fill ticket trash-simple
+tree-structure-duotone trophy-duotone trophy-fill user user-circle users-three-duotone video-camera-duotone warning-circle-fill warning-duotone
+warning-fill wrench-duotone x x-circle-fill
 `.split(/\s+/).filter(Boolean)
 
 /* 品牌標誌：名稱加上 brand- 開頭 */
 const brands = {
-  react: 'react', vue: 'vuedotjs', js: 'javascript', python: 'python', docker: 'docker', figma: 'figma', github: 'github',
-  node: 'nodedotjs', typescript: 'typescript', tailwind: 'tailwindcss', next: 'nextdotjs', nuxt: 'nuxt', postgresql: 'postgresql', mongodb: 'mongodb', pytorch: 'pytorch', bootstrap: 'bootstrap'
+  react: 'react', vue: 'vuedotjs', js: 'javascript', python: 'python', docker: 'docker', figma: 'figma', github: 'github'
 }
 
 /** [路徑, 透明度]；雙色圖示的淡色塊透明度是 0.2 */

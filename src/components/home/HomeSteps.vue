@@ -50,7 +50,7 @@ const steps = computed(() => [
     <div class="mx-auto max-w-[1280px]">
       <div class="flex flex-col gap-4 transition-all duration-700 ease-(--ease-out) lg:flex-row lg:items-end lg:justify-between" :class="!visible && 'translate-y-8 opacity-0'">
         <h2 class="text-[34px] font-black leading-[1.3] text-ink md:text-[52px]">三步驟，<br />找到你的學習藍圖。</h2>
-        <p class="text-[16px] leading-[1.75] text-body lg:text-right">"學易點"不是另一個課程平台，<br />而是一套專屬於你的學習導航系統。<br class="max-lg:hidden" /><span class="font-semibold text-ink">每一步都可以直接在這裡試。</span></p>
+        <p class="text-[16px] leading-[1.75] text-body lg:text-right">「學易點」不是另一個課程平台，<br />而是一套專屬於你的學習導航系統。<br class="max-lg:hidden" /><span class="font-semibold text-ink">每一步都可以直接在這裡試。</span></p>
       </div>
 
       <ol class="mt-10 grid gap-5 lg:mt-14 lg:gap-8">
@@ -62,7 +62,7 @@ const steps = computed(() => [
             <button type="button" class="btn btn-lg mt-7 max-lg:hidden" :style="{ '--face': s.color, '--edge': s.edge }" @click="s.go">{{ s.cta }}<AppIcon name="arrow-right" /></button>
             <img :src="`${art}${s.art}.webp`" alt="" width="640" height="640" loading="lazy" class="-mb-14 -mt-6 ml-auto w-[250px] max-lg:hidden" />
           </div>
-          <div class="rounded-[22px] bg-white p-4 shadow-md sm:p-7 lg:rounded-[28px] lg:p-8">
+          <div class="flex flex-col justify-center rounded-[22px] bg-white p-4 shadow-md sm:p-7 lg:rounded-[28px] lg:p-8">
             <StepQuiz v-if="i === 0" ref="quiz" />
             <StepMatch v-else-if="i === 1" v-model:pick="pick" @top="example = $event" />
             <StepSchedule v-else-if="example" :course="example" />

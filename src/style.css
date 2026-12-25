@@ -28,10 +28,8 @@
 
   --color-ok: #11704a;
   --color-ok-soft: #dcf5e8;
-  --color-ok-line: #a9dfc3;
   --color-warn: #8f4f06;
   --color-warn-soft: #fff3dc;
-  --color-warn-line: #f5d79b;
   --color-bad: #c0392b;
   --color-bad-soft: #fdeeec;
   --color-bad-line: #f0b9b2;
@@ -46,7 +44,6 @@
   --radius-lg: 14px;
   --radius-xl: 18px;
   --radius-2xl: 24px;
-  --radius-3xl: 32px;
 
   --shadow-sm: 0 1px 2px rgb(16 35 61 / 0.06), 0 2px 8px -4px rgb(16 35 61 / 0.12);
   --shadow-md: 0 2px 4px rgb(16 35 61 / 0.04), 0 12px 28px -16px rgb(16 35 61 / 0.28);
@@ -85,6 +82,13 @@ body {
   h2,
   h3 {
     font-family: var(--font-display);
+  }
+
+  /* 標題換行時各行差不多長，不會剩一兩個字掉到下一行 */
+  h1,
+  h2,
+  h3,
+  .font-display {
     text-wrap: balance;
   }
 
@@ -98,8 +102,7 @@ body {
 }
 
 /* 粗體的數字、價格與標籤用標題字體，和內文拉開層次 */
-.font-black,
-.font-extrabold {
+.font-black {
   font-family: var(--font-display);
 }
 
