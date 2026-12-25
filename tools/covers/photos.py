@@ -25,7 +25,14 @@ RAW = Path(os.environ.get('RAW') or HERE / 'raw')
 OUT = Path(os.environ.get('PHOTOS') or ROOT / 'public/covers')
 
 # 課程 id → 要修掉的範圍（中心 x、y 與半徑，都是照片寬度的比例）
-RETOUCH = {'23': [(.0566, .533, .025)]}
+RETOUCH = {
+    '23': [(.0566, .533, .025)],
+    '35': [(x / 1024, y / 1024, .0095) for x, y in ((304, 432), (349, 429), (437, 423), (469, 410), (470, 422), (525, 430), (525, 441), (534, 410), (537, 421), (568, 409), (568, 421), (573, 440), (572, 450), (618, 377),
+                                                   (620, 394), (622, 410), (626, 430), (632, 447), (652, 394), (658, 421), (142, 563), (173, 559), (172, 577))],
+}
+# 模型畫的點字是亂點的，修掉以後換成真的英文點字：課程 id → (文字, 第一點的 x、y)，座標以寬 1024 計
+BRAILLE = {'35': ('for all', 372, 404)}
+DOTS = {'a': (1,), 'f': (1, 2, 4), 'l': (1, 2, 3), 'o': (1, 3, 5), 'r': (1, 2, 3, 5), ' ': ()}
 
 
 def spec():
@@ -40,6 +47,21 @@ def clean(im, spots):
     return Image.fromarray(cv2.inpaint(a, mask, round(w * .006), cv2.INPAINT_TELEA)[..., ::-1])
 
 
+def braille(im, text, x0, y0, step=19, cell=47, S=4):
+    """在紙上壓出凸起的點字：光從左上方來，右下有一點影子"""
+    a = np.asarray(im).astype(np.float32); w, h = cell * len(text) + 40, 3 * step + 40; X, Y = np.meshgrid(np.arange(w * S) / S - 20, np.arange(h * S) / S - 20); up = np.zeros_like(X)
+    for k, ch in enumerate(text):
+        for n in DOTS[ch]:
+            cx, cy = k * cell + (n > 3) * step, (n - 1) % 3 * step * .76
+            up = np.maximum(up, np.sqrt(np.clip(1 - ((X - cx) / 6.2) ** 2 - ((Y - cy) / 5) ** 2, 0, 1)))
+    gy, gx = np.gradient(cv2.GaussianBlur(up, (0, 0), S * .5) * 4.2 * S); light = np.array([-.55, -.6, .58]); light /= np.linalg.norm(light)
+    shine = (-gx * light[0] - gy * light[1] + light[2]) / np.sqrt(gx ** 2 + gy ** 2 + 1) / light[2]
+    cast = cv2.GaussianBlur(np.roll(up > .2, (round(3 * S), round(3.2 * S)), (0, 1)).astype(np.float32), (0, 0), S * 1.5) * (up < .2)
+    tone = cv2.resize(np.clip(1 + (shine - 1) * .62, .5, 1.16) * (1 - .34 * cast), (w, h), interpolation=cv2.INTER_AREA)
+    x, y = x0 - 20, y0 - 20; a[y:y + h, x:x + w] *= tone[..., None]
+    return Image.fromarray(np.clip(a, 0, 255).round().astype(np.uint8))
+
+
 if __name__ == '__main__':
     ui = spec(); ids = sys.argv[1:] or sorted((p.stem for p in RAW.glob('*.png')), key=int)
     with tempfile.TemporaryDirectory() as tmp:
@@ -50,6 +72,7 @@ if __name__ == '__main__':
             if not src.exists(): print(i, '還沒有照片'); continue
             im = Image.open(src).convert('RGB')
             if i in RETOUCH: im = clean(im, RETOUCH[i])
+            if i in BRAILLE: im = braille(im, *BRAILLE[i])
             if i in ui:
                 im.save(f'{tmp}/photo.png')
                 screens.main(f'{tmp}/photo.png', str(OUT / f'{i}-p.webp'), *[f'{tmp}/{n}.png' for n in ui[i]], paper=ui[i][0] in ('poster', 'book'))

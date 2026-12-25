@@ -41,20 +41,50 @@ def corners(mask):
     return np.roll(q, -int(np.argmin(q.sum(1))), 0)
 
 
-def paste(im, key, sign, mask, ui, shine):
-    h, w = mask.shape; quad = corners(mask); up = 3; uh, uw = ui.shape[:2]
-    # 往外多 1.5 像素，邊緣才不會露出原本的顏色
-    c = quad.mean(0); quad = quad + (quad - c) / np.linalg.norm(quad - c, axis=1, keepdims=True) * 1.5
-    H = cv2.getPerspectiveTransform(np.float32([[0, 0], [uw, 0], [uw, uh], [0, uh]]), quad.astype(np.float32) * up)
+def rounded(full, H, up, uw, uh):
+    """攤平成畫面的座標，量出四個角各有多圓，畫出螢幕的形狀（電腦螢幕是直角）"""
+    flat = cv2.warpPerspective(full * 255, H / np.array([[up], [up], [1]]), (uw, uh), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP); n = round(uw * 0.2)
+    def corner(r):
+        m = np.full((n, n), 255, np.uint8)
+        if r: m[:r, :r] = 0; cv2.circle(m, (r, r), r, 255, -1)
+        return m
+    tries = [round(uw * k / 100) for k in (range(0, 19) if uh > uw else (0,))]; shapes = [corner(r) for r in tries]; best = []
+    turn = [lambda a: a, lambda a: a[:, ::-1], lambda a: a[::-1, ::-1], lambda a: a[::-1]]
+    for t in turn:
+        miss = [np.abs(m.astype(np.float32) - t(flat)[:n, :n]).mean() / 255 for m in shapes]; k = int(np.argmin(miss)); best.append((k, miss[k]))
+    good = [k for k, miss in best if miss < 0.12] or [0]; out = np.full((uh, uw), 255, np.uint8)
+    for t, (k, miss) in zip(turn, best): t(out)[:n, :n] = shapes[k if miss < 0.12 else int(np.median(good))]
+    return out
+
+
+def paste(im, key, sign, mask, ui, shine, paper):
+    h, w = mask.shape; up = 3; uh, uw = ui.shape[:2]; round_ = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
+    # 螢幕外圈常有一道比較暗的綠邊，也算在螢幕裡；外框上的細綠線不算。兩種很像，所以試三種濾線的粗細，留下最接近圓角矩形的
+    level = im[..., 1] if sign > 0 else np.minimum(im[..., 0], im[..., 2]); share = key / np.maximum(level, 1); best = None
+    dark = mask | ((share > 0.55) & (level > 0.42 * np.median(level[mask > 0])) & (cv2.dilate(mask, round_(25)) > 0)).astype(np.uint8)
+    for thin in (0,) if paper else (1, 4, 7):
+        full = mask | cv2.morphologyEx(dark, cv2.MORPH_OPEN, round_(thin)) if thin else mask
+        full = cv2.morphologyEx(cv2.copyMakeBorder(full, 20, 20, 20, 20, cv2.BORDER_REPLICATE), cv2.MORPH_CLOSE, round_(15))[20:-20, 20:-20] if thin else full
+        # 往外多一點，邊緣才不會露出原本的顏色
+        quad = corners(full); c = quad.mean(0); quad = quad + (quad - c) / np.linalg.norm(quad - c, axis=1, keepdims=True) * (1.5 if paper or uw > uh else 0.4)
+        H = cv2.getPerspectiveTransform(np.float32([[0, 0], [uw, 0], [uw, uh], [0, uh]]), quad.astype(np.float32) * up)
+        edge = cv2.warpPerspective(rounded(full, H, up, uw, uh), H / np.array([[up / 4], [up / 4], [1]]), (w * 4, h * 4)); edge = cv2.resize(edge, (w, h), interpolation=cv2.INTER_AREA) / 255.
+        miss = np.abs(edge - full).sum() / edge.sum()
+        if best is None or miss < best[0] - 0.001: best = (miss, full, H, edge)
+    miss, full, H, edge = best
     flat = cv2.resize(cv2.warpPerspective(ui, H, (w * up, h * up), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE), (w, h), interpolation=cv2.INTER_AREA)
-    near = cv2.dilate(mask, np.ones((9, 9), np.uint8)) > 0
+    near = cv2.dilate(mask if paper else full, np.ones((9, 9), np.uint8)) > 0
     ref = np.median(key[mask > 0]); alpha = np.clip((key - 0.12 * ref) / (0.62 * ref), 0, 1) * near
     # 螢幕裡的細線（內框、反光的邊）一起蓋掉；手指比細線寬得多，會留著
-    alpha = np.maximum(alpha, cv2.GaussianBlur((cv2.erode(mask, np.ones((3, 3), np.uint8)) > 0).astype(np.float32), (0, 0), 0.8))
+    alpha = np.maximum(alpha, cv2.GaussianBlur((cv2.erode(mask if paper else full, np.ones((3, 3), np.uint8)) > 0).astype(np.float32), (0, 0), 0.8))
+    if not paper:                # 螢幕是圓角矩形：裡面全部換掉，只留下瀏海與手指這些比較大塊的東西
+        hole = ((full == 0) & (edge > 0.5)).astype(np.uint8); keep = cv2.dilate(cv2.dilate(cv2.erode(hole, round_(7)), round_(31)) & hole, round_(5))
+        keep = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1); alpha = np.minimum(edge, 1 - keep * (1 - alpha)); near = near | ((edge > 0.02) & (keep < 0.02))
     # 螢幕本來的明暗：拿掉細節，只留大面積的反光與陰影
     level = im[..., 1] if sign > 0 else (im[..., 0] + im[..., 2]) / 2
-    shade = level / np.median(level[mask > 0]); hold = (mask > 0).astype(np.float32)
-    k = (0, 0); soft = cv2.GaussianBlur(np.where(mask > 0, shade, 0).astype(np.float32), k, 7) / np.maximum(cv2.GaussianBlur(hold, k, 7), 1e-3)
+    shade = level / np.median(level[mask > 0]); inner = mask if paper else cv2.erode(mask, round_(11)); hold = (inner > 0).astype(np.float32)
+    k = (0, 0); soft = cv2.GaussianBlur(np.where(inner > 0, shade, 0).astype(np.float32), k, 7) / np.maximum(cv2.GaussianBlur(hold, k, 7), 1e-3)
+    soft = np.where(cv2.GaussianBlur(hold, k, 7) > 0.02, soft, 1)
     flat = np.clip(flat * (1 + (soft - 1) * shine)[..., None], 0, 255)
     return im * (1 - alpha[..., None]) + flat * alpha[..., None], near
 
@@ -65,9 +95,9 @@ def tidy(im, key, sign, touched):
     # 外框上殘留的綠色細線：用旁邊的顏色補起來
     dots = ((key > 22) & (grow(25) > 0) & ~touched).astype(np.uint8)
     im = cv2.inpaint(np.clip(im + 0.5, 0, 255).astype(np.uint8), cv2.dilate(dots, np.ones((3, 3), np.uint8)) & (1 - mask), 4, cv2.INPAINT_TELEA).astype(np.float32)
-    # 反射在附近的光：緊貼螢幕的全部去掉；遠一點的只處理灰色的東西（鍵盤、觸控板），植物才不會變灰
+    # 反射在附近的光：緊貼螢幕的全部去掉；遠一點的略過偏黃的綠，植物才不會變灰
     r, g, b = im[..., 0].copy(), im[..., 1].copy(), im[..., 2].copy(); soft = lambda n, k: cv2.GaussianBlur(grow(n).astype(np.float32), (0, 0), k)
-    grey = np.clip(1 - (np.abs(r - b) - 16) / 22, 0, 1); zone = np.maximum(soft(31, 8), soft(301, 40) * grey)
+    cast = np.clip(1 - (r - b - 16) / 22, 0, 1); zone = np.maximum(soft(31, 8), soft(401, 50) * cast)
     zone[cv2.erode(mask, np.ones((13, 13), np.uint8)) > 0] = 0
     if sign > 0: im[..., 1] = g - np.maximum(0, g - np.maximum(r, b)) * zone
     else:
@@ -87,7 +117,7 @@ def main(src, out, *uis, paper=False):
     else: pick.sort(key=lambda i: stat[i][0])
     touched = np.zeros(solid.shape, bool)
     for i, ui in zip(pick, images):
-        im, near = paste(im, key, sign, (label == i).astype(np.uint8), ui, 0.9 if paper else 0.55); touched |= near
+        im, near = paste(im, key, sign, (label == i).astype(np.uint8), ui, 0.9 if paper else 0.55, paper); touched |= near
     im = tidy(im, key, sign, touched)
     Image.fromarray(np.clip(im + 0.5, 0, 255).astype(np.uint8)).save(out, quality=90, method=6)
 
