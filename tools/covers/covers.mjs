@@ -75,7 +75,7 @@ export const covers = {
   57: { title: ['SQL 分析', '[與資料倉儲]'], sub: '排名、趨勢、留存都寫得出來', logos: ['postgresql'], ink: W, hi: '#A9C8FF' },
   58: { title: ['電商顧客', '[行為分析]'], sub: '從交易紀錄找出好客人', logos: ['python', 'pandas'], ink: '#1B2470', hi: '#3340C8' },
   59: { title: ['評論分析', '[問答機器人]'], sub: '讀懂評論，依文件回答', logos: ['python'], ink: W, hi: Y, ui: 'bot', bottom: 96 },
-  60: { title: ['KPI 儀表板', '[與自動週報]'], sub: '不再每週手動做報表', logos: ['python', 'streamlit'], ink: W, hi: '#A9C8FF', ui: 'kpi' },
+  60: { title: ['KPI 儀表板', '[與自動週報]'], sub: '不再每週手動做報表', logos: ['python', 'streamlit'], ink: W, hi: '#A9C8FF', ui: 'kpi', width: 496, shift: 104 },
   /* 平面 */
   61: { title: ['平面設計', '[與排版]'], sub: '完成你的第一張 A3 海報', logos: ['illustrator'], ink: '#7E1A44', hi: '#D4326F', ui: 'poster' },
   62: { title: ['Illustrator', '[向量繪圖]'], sub: '從鋼筆工具，畫到自己的 Logo', logos: ['illustrator'], ink: '#5A1230', hi: '#5A1230', side: 'right', style: 'block', on: W },
