@@ -7,7 +7,7 @@ export const duration = (hours) => (hours < 1 ? `${Math.max(1, Math.round(hours 
 export const spaced = (label) => (/^[\x21-\x7e]/.test(label) ? ` ${label}` : label)
 
 /** 數字和後面的單位留在同一行：30 分鐘、95 折 */
-export const keepUnits = (text) => text.replace(/(\d)( ?)(分鐘|小時|[門題折天章堂次])/g, (_, n, gap, unit) => n + (gap ? '\u00a0' : '\u2060') + [...unit].join('\u2060'))
+export const keepUnits = (text) => text.replace(/(\d)( ?)(分鐘|小時|[門題折天章堂次點週秒])/g, (_, n, gap, unit) => n + (gap ? '\u00a0' : '\u2060') + [...unit].join('\u2060'))
 
 export function formatDate(value) {
   const d = new Date(value)
