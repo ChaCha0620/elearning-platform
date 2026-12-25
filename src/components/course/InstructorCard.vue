@@ -12,7 +12,7 @@ const count = computed(() => instructorStats(props.name).courses.length)
   <section aria-label="講師" class="overflow-hidden rounded-[24px] bg-white shadow-sm">
     <router-link :to="page" tabindex="-1" aria-hidden="true" class="group relative block h-[216px] overflow-hidden" :style="{ background: `color-mix(in srgb, ${teacher.color} 20%, white)` }">
       <span class="absolute left-1/2 top-9 size-[240px] -translate-x-1/2 rounded-full bg-white/50"></span>
-      <img :src="instructorPhoto(name)" alt="" width="640" height="720" loading="lazy" decoding="async" class="absolute left-1/2 top-3 w-[252px] max-w-none -translate-x-1/2 transition-transform duration-500 ease-(--ease-out) group-hover:scale-105" draggable="false" />
+      <img :src="instructorPhoto(name)" alt="" width="640" height="720" loading="lazy" decoding="async" class="absolute left-1/2 top-3 w-[294px] max-w-none -translate-x-1/2 transition-transform duration-500 ease-(--ease-out) group-hover:scale-105" draggable="false" />
       <span class="absolute right-4 top-4 rounded-full bg-white px-3 py-1.5 text-[13px] leading-none text-body">示範講師</span>
     </router-link>
     <div class="p-5 md:p-7 md:pt-5">

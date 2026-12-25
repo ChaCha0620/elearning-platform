@@ -22,7 +22,7 @@ const best = computed(() => (hasPrefs.value ? rank(stats.value.courses).items.fi
     <div class="relative h-[264px] overflow-hidden" :style="{ background: fields[0].theme.light }">
       <span aria-hidden="true" class="absolute left-1/2 top-10 size-[290px] -translate-x-1/2 rounded-full bg-white/55 transition-transform duration-500 ease-(--ease-out) group-hover:scale-112"></span>
       <img :src="instructorPhoto(name)" alt="" width="640" height="720" loading="lazy" decoding="async" draggable="false"
-        class="absolute left-1/2 top-4 w-[300px] max-w-none -translate-x-1/2 transition-transform duration-500 ease-(--ease-out) group-hover:scale-105" />
+        class="absolute left-1/2 top-5 w-[348px] max-w-none -translate-x-1/2 transition-transform duration-500 ease-(--ease-out) group-hover:scale-105" />
       <p class="absolute bottom-3 left-3 flex flex-wrap gap-1.5"><span v-for="f in fields" :key="f.key" class="rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold leading-none" :style="{ color: f.theme.ink }">{{ f.label }}</span></p>
     </div>
     <div class="flex flex-1 flex-col p-5 md:p-6">
