@@ -58,7 +58,7 @@ export const covers = {
   /* 後端 */
   43: { title: ['Node.js', '[後端入門]'], sub: '寫出第一組留言板 API', logos: ['nodejs'], ink: '#0B3D2E', hi: '#0D7A54', style: 'block', on: W },
   44: { title: ['SQL 資料庫', '[設計與查詢]'], sub: '自己撈得出想要的資料', logos: ['postgresql'], ink: '#0B3D2E', hi: '#0D8361', side: 'right', shift: 125 },
-  45: { title: ['RESTful', '[API 設計]'], sub: '一看就懂，改版也不怕', logos: ['postman'], ink: W, hi: Y },
+  45: { title: ['RESTful', '[API 設計]'], sub: '一看就懂，改版也不怕', logos: ['postman'], ink: '#063B33', hi: Y, style: 'block', on: '#0B4A3F' },
   46: { title: ['登入與權限', '[JWT × OAuth]'], sub: '做出安全的會員系統', logos: ['jwt', 'google'], ink: W, hi: '#FFD27A' },
   47: { title: ['Docker', '[與自動部署]'], sub: '一個指令，啟動整個專案', logos: ['docker', 'githubactions'], ink: '#0C2C3C', hi: '#8E2410', bottom: 243, shift: 0, veil: 0.15, size: 84 },
   48: { title: ['MongoDB', '[資料建模]'], sub: '查得快，也改得動', logos: ['mongodb'], ink: W, hi: '#7BE8A8' },
