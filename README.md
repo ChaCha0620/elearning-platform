@@ -55,6 +55,8 @@ npm run dev
 
 推送到 `main` 後，GitHub Actions 會執行測試、建置並發布到 GitHub Pages（`.github/workflows/deploy.yml`）。首次使用前，需在儲存庫的 Settings → Pages 將 Source 設為 GitHub Actions。
 
+每次部署後，舊的程式檔會從網站移除。更新前就開著的分頁在下次換頁時會自動載入新版，並停在要去的那一頁（`src/utils/staleTab.js`）。
+
 ## 技術
 
 Vue 3（Composition API）、Vue Router、Pinia、Tailwind CSS 4、Vite、Vitest。
