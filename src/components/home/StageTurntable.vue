@@ -94,13 +94,16 @@ const rad = (deg) => deg * Math.PI / 180
 const actors = computed(() => props.stages.map((s, i) => {
   const a = rad(angle.value + i * STEP)
   const depth = (Math.cos(a) + 1) / 2
+  const x = Math.sin(a) * 44, y = (1 - depth) * -19, size = 0.4 + depth * 0.6
   return {
     ...s, i, front: depth > 0.92,
     style: {
-      transform: `translate(${Math.sin(a) * 44}%, ${(1 - depth) * -19}%) scale(${0.4 + depth * 0.6})`,
+      transform: `translate(${x}%, ${y}%) scale(${size})`,
       zIndex: Math.round(depth * 20),
       opacity: 0.35 + Math.min(1, depth * 1.6) * 0.65
-    }
+    },
+    /* 後面的場景是半透明的：軌道經過背後時要淡出，點才不會印在角色身上 */
+    gap: depth < 0.625 && `translate(${50 + x} ${78 + y}) scale(${size})`
   }
 }))
 const shift = (px) => ({ transform: `translate(${lean.value.x * -px}px, ${lean.value.y * -px * 0.6}px)` })
@@ -121,7 +124,13 @@ const spots = ['left-[3%] top-[19%]', 'right-[2%] top-[15%]', 'right-[4%] bottom
     </div>
     <!-- 轉盤的軌道：由一個個點連成 -->
     <svg class="absolute inset-0 size-full overflow-visible" viewBox="0 0 100 100" aria-hidden="true">
-      <ellipse cx="50" cy="64" rx="49" ry="13" fill="none" :stroke="stages[current].color" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="0 3.1" :stroke-dashoffset="-angle * 0.42" class="opacity-45 transition-[stroke] duration-500" />
+      <radialGradient id="orbit-fade"><stop offset="0.9" /><stop offset="1" stop-opacity="0" /></radialGradient>
+      <mask id="orbit-gap" maskUnits="userSpaceOnUse" x="-10" y="0" width="120" height="100">
+        <rect x="-10" width="120" height="100" fill="#fff" />
+        <!-- 上面是人物，下面是底盤 -->
+        <template v-for="s in actors" :key="s.id"><g v-if="s.gap" :transform="s.gap" fill="url(#orbit-fade)"><ellipse cy="-20" rx="34" ry="29" /><ellipse cy="3.5" rx="34" ry="14" /></g></template>
+      </mask>
+      <ellipse mask="url(#orbit-gap)" cx="50" cy="64" rx="49" ry="13" fill="none" :stroke="stages[current].color" stroke-width="0.9" stroke-linecap="round" stroke-dasharray="0 3.1" :stroke-dashoffset="-angle * 0.42" class="opacity-45 transition-[stroke] duration-500" />
     </svg>
 
     <button v-for="s in actors" :key="s.id" type="button" tabindex="-1" :aria-hidden="!s.front || undefined" class="absolute inset-0 origin-[50%_78%] outline-none will-change-transform" :class="s.front ? 'pointer-events-none' : 'cursor-pointer'" :style="s.style" :aria-label="s.label" @click="!dragging && (current = s.i)">
