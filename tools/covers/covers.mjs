@@ -67,8 +67,8 @@ export const covers = {
   50: { title: ['即時通知', '[系統]'], sub: '立刻收到，斷線也補得回來', logos: ['nodejs', 'redis'], ink: W, hi: '#7FF5D0', ui: 'push' },
   51: { title: ['微服務', '[架構拆分]'], sub: '一個大系統，拆成三個服務', logos: ['docker', 'rabbitmq'], ink: W, hi: '#6BF5AE', style: 'line' },
   /* 資料 */
-  52: { title: ['Python', '[入門]'], sub: '寫出會整理檔案的小幫手', logos: ['python'], ink: '#1B2470', hi: '#3340C8', style: 'block', on: Y },
-  53: { title: ['統計與', '[資料視覺化]'], sub: '看懂數字，畫成看得懂的圖', logos: ['python'], ink: '#1B2470', hi: '#4F5BEB', side: 'right', extra: 'charts' },
+  52: { title: ['Python', '[入門]'], sub: '寫出會整理檔案的小幫手', logos: ['python'], ink: '#1B2470', hi: '#3340C8', style: 'block', on: Y, shift: 118 },
+  53: { title: ['統計與', '[資料視覺化]'], sub: '看懂數字，畫成看得懂的圖', logos: ['python'], ink: '#1B2470', hi: '#4F5BEB', side: 'right', extra: 'charts', shift: 165 },
   54: { title: ['Pandas', '[資料處理]'], sub: '亂七八糟的表格，整理好', logos: ['pandas'], ink: W, hi: Y },
   55: { title: ['機器學習', '[實作]'], sub: '訓練模型，也判斷可不可信', logos: ['scikitlearn'], ink: W, hi: Y, style: 'block', on: '#1B2470' },
   56: { title: ['深度學習', '[PyTorch 入門]'], sub: '親手訓練會看圖的模型', logos: ['pytorch'], ink: W, hi: '#A9B4FF', side: 'right', style: 'line' },

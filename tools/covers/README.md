@@ -8,8 +8,8 @@
 | --- | --- | --- |
 | 1. 照片 | `prompts.json` → `raw/<id>.png` | 每門課一段描述，用影像模型產生 1024×640 的照片。需要螢幕的照片，螢幕是整片純綠色 |
 | 2. 作品畫面 | `ui.mjs`、`screens.mjs` | 用 HTML 設計實戰課的成品畫面（購物網站、聊天室、儀表板…），共 28 個 |
-| 3. 合成 | `screens.py`、`photos.py` | 找出綠色螢幕的四邊，依透視把畫面貼上去，保留手指與反光，存成 `public/covers/<id>-p.webp` |
-| 4. 縮圖位置 | `focus.py` → `focus.json` | 找出照片裡的臉，縮圖才不會裁到臉 |
+| 3. 合成 | `screens.py`、`photos.py` | 找出綠色螢幕的四邊與圓角，依透視把畫面貼上去，保留瀏海、手指與反光；順便修掉照片裡不該有的字和商標，存成 `public/covers/<id>-p.webp` |
+| 4. 縮圖位置 | `focus.py` → `focus.json` | 照片裡有人的話，找出臉在哪裡，縮圖才不會裁到臉 |
 | 5. 排版 | `covers.mjs`、`logos.mjs`、`build.mjs` | 標題、一句話說明、工具標誌；輸出卡片、大圖與縮圖，並記下照片的主色與主體位置（`src/data/coverMeta.js`） |
 
 排版會自己避開主體：從每一行字的高度找出人或物品的邊緣，決定標題多大、照片要不要往旁邊移，以及底色多濃；照片下方有桌面時，標題會留在牆面上。標題碰到主體、壓到手或道具，或文字和底色的對比低於 3.5，執行時都會提醒。
@@ -60,6 +60,8 @@ pip install opencv-python-headless==4.10.0.84 pillow numpy
 
 | 設定 | 作用 |
 | --- | --- |
+| `side` | 標題在左邊（預設）、`right` 右邊，或 `top` 上面置中：適合一整排的東西，例如三種裝置 |
+| `style`、`on` | 標題的樣式：`block` 色塊（`on` 是色塊的顏色）、`line` 細線、`serif` 明體 |
 | `shift` | 照片往外移幾像素，讓主體離標題遠一點 |
 | `width`、`size` | 標題最寬幾像素、最大幾像素 |
 | `veil`、`tint` | 標題後面暗角的濃度（0–1）與顏色；照片太亮、太花時用 |
@@ -73,7 +75,9 @@ pip install opencv-python-headless==4.10.0.84 pillow numpy
 模型是 [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo)，用 Hugging Face `diffusers` 的 `ZImagePipeline` 執行。封面 1024×640、6 步；講師半身照 832×1040、8 步。前幾步先用一半的解析度決定構圖，再放大到原尺寸走完，沒有顯示卡的電腦也跑得動，一張約一分半到四分鐘。
 
 - 同一位講師的描述（年齡、髮型、眼鏡、衣服）在每張照片都一樣，才會是同一張臉。
-- 描述裡寫明「沒有文字、沒有商標」。模型偶爾還是會在筆電背面畫出商標，`photos.py` 的 `RETOUCH` 會把它修掉。
+- 描述裡寫明「沒有文字、沒有商標」，也不要提到「課程封面」：模型會真的把這幾個字畫在牆上。
+- 每張都要看過。模型偶爾還是會畫出商標、假的招牌、亂碼或不合理的東西：小地方在 `photos.py` 的 `RETOUCH` 標出圓形或方形的範圍，會用旁邊的牆面補掉；主體畫錯就重拍一張。
+- 無障礙設計那張封面的點字，模型畫的是亂點，所以由 `photos.py` 換成真的點字：英文的 for all（給所有人）。
 - 講師照用 [BiRefNet](https://github.com/ZhengPeng7/BiRefNet) 去背，存在 `public/instructors/`。
 
 ## 授權
