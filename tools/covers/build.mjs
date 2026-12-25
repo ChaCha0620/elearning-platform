@@ -133,11 +133,11 @@ async function layout({ side, shift, width, size, veil, bottom, tint }) {
   /* 底色到主體的臉之前就要退乾淨，人才不會灰灰的 */
   const none = Math.max(far + 24, Math.min(far + 170, edgeOf(60, 330) + move + 30)), full = Math.min(far * 0.8, none - 150)
   for (const [name, value] of [['--wall', shade.join(' ')], ['--k', strength], ['--full', full + 'px'], ['--none', none + 'px']]) cover.style.setProperty(name, value)
-  if (move) {   // 照片往外移，空出來的邊用鏡射補滿，牆面與桌面才接得起來；對稱軸往內一點，避開照片邊緣的瑕疵
-    const c = document.createElement('canvas'), q = c.getContext('2d'), axis = move + 14; c.width = 1040; c.height = 650; c.className = 'photo'
-    q.setTransform(1, 0, 0, 1, right ? -move : move, 0); q.drawImage(img, 0, 0, 1040, 650)
-    q.setTransform(1, 0, 0, 1, 0, 0); q.beginPath(); q.rect(right ? 1040 - axis : 0, 0, axis, 650); q.clip()
-    q.setTransform(-1, 0, 0, 1, right ? 2080 - axis - 14 : axis + 14, 0); q.drawImage(img, 0, 0, 1040, 650); img.replaceWith(c)
+  if (move) {   // 照片往外移，空出來的邊把最外側 170px 的牆面拉寬來補，牆和桌面才接得起來
+    const c = document.createElement('canvas'), q = c.getContext('2d'), edge = 170; c.width = 1040; c.height = 650; c.className = 'photo'
+    if (right) { q.drawImage(img, 1040 - edge, 0, edge, 650, 1040 - edge - move, 0, edge + move, 650); q.drawImage(img, move, 0, 1040 - edge - move, 650, 0, 0, 1040 - edge - move, 650) }
+    else { q.drawImage(img, 0, 0, edge, 650, 0, 0, edge + move, 650); q.drawImage(img, edge, 0, 1040 - edge - move, 650, edge + move, 0, 1040 - edge - move, 650) }
+    img.replaceWith(c)
   }
   const s = getComputedStyle(cover), ink = rgb(s.color), hi = rgb(s.getPropertyValue('--hi')), on = s.getPropertyValue('--on').trim()
   return { wall: '#' + wall.map((v) => v.toString(16).padStart(2, '0')).join(''), cx: right ? 1 - cx : cx, cy, hit: Math.round(hit), under: Math.round(under * 100), move, max, floor, k: strength, ink: contrast(ink, behind), hi: contrast(hi, on === 'transparent' ? behind : rgb(on)) }

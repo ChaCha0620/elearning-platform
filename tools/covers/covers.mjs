@@ -17,7 +17,7 @@ export const covers = {
   5: { title: ['React', '[狀態管理]', '與架構'], sub: 'Context、Redux、Zustand 怎麼選', logos: ['react'], ink: W, hi: '#7FE0FF' },
   6: { title: ['前端效能優化', '[與自動部署]'], sub: '開得快，推上去就上線', logos: ['lighthouse', 'githubactions'], ink: W, hi: '#5FF0B0' },
   7: { title: ['TypeScript', '[型別實務]'], sub: '寫的當下，就抓到錯誤', logos: ['ts'], ink: W, hi: K, style: 'block', on: Y },
-  23: { title: ['Vue 進階', '[Composables]', '[× Pinia]'], sub: '把重複的邏輯抽出來', logos: ['vue', 'pinia'], ink: W, hi: '#FFE27A', side: 'right' },
+  23: { title: ['Vue 進階', '[Composables]', '[× Pinia]'], sub: '把重複的邏輯抽出來', logos: ['vue', 'pinia'], ink: W, hi: '#FFE27A', side: 'right', shift: 100 },
   24: { title: ['Next.js', '[全端網站]'], sub: '做得出來，也搜尋得到', logos: ['nextjs'], ink: W, hi: '#8CC2FF', style: 'line' },
   25: { title: ['Nuxt', '[全端網站]'], sub: '用 Vue 做出會被找到的網站', logos: ['nuxt'], ink: W, hi: '#6BF5AE' },
   79: { title: ['AI', '[協作開發]'], sub: '會拆任務、會審查，才不會失控', logos: ['git'], ink: W, hi: '#C9B6FF', side: 'right', style: 'line' },
@@ -26,7 +26,7 @@ export const covers = {
   10: { title: ['團隊看板', '[工具開發]'], sub: '拖曳排序、多人同時編輯', logos: ['react', 'supabase'], ink: W, hi: Y, ui: 'kanban', veil: 0.25 },
   26: { title: ['圖片社群', '[平台開發]'], sub: '發文、按讚、追蹤', logos: ['vue', 'firebase'], ink: W, hi: '#FFE27A', ui: 'photos', shift: 90, width: 500, tint: '#3B1D45' },
   27: { title: ['線上學習', '[平台開發]'], sub: '購課、上課、自動排課', logos: ['vue', 'pinia'], ink: K, hi: '#1F5FBF', ui: 'learn', shift: 0, bottom: 205, size: 94, veil: 0.25 },
-  28: { title: ['部落格', '[CMS 開發]'], sub: '自己寫文章，自己管後台', logos: ['nextjs'], ink: W, hi: '#FFCF8A', ui: 'blog' },
+  28: { title: ['部落格', '[CMS 開發]'], sub: '自己寫文章，自己管後台', logos: ['nextjs'], ink: W, hi: '#FFCF8A', ui: 'blog', shift: 70, width: 500, tint: '#0F2A48', veil: 0.92 },
   29: { title: ['餐廳訂位', '[點餐系統]'], sub: '手機訂位、點餐、看訂單', logos: ['react'], ink: W, hi: '#FFB84D', ui: 'food' },
   30: { title: ['個人作品集', '[網站]'], sub: '讓別人搜尋得到你', logos: ['nuxt'], ink: K, hi: '#1F5FBF', ui: 'folio' },
   /* UI/UX */

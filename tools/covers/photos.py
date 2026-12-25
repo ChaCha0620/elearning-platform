@@ -25,7 +25,7 @@ RAW = Path(os.environ.get('RAW') or HERE / 'raw')
 OUT = Path(os.environ.get('PHOTOS') or ROOT / 'public/covers')
 
 # 課程 id → 要修掉的範圍（中心 x、y 與半徑，都是照片寬度的比例）
-RETOUCH = {}
+RETOUCH = {'23': [(.0566, .533, .025)]}
 
 
 def spec():
