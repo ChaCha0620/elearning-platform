@@ -78,7 +78,7 @@ function confirmCheckout() {
       <!-- 完成：接著排進課表 -->
       <section v-if="order" class="mx-auto max-w-[720px]">
         <div class="relative overflow-hidden rounded-[32px] bg-ok-soft px-6 pb-8 pt-4 text-center md:px-10">
-          <CatArt pose="gift" class="arrive mx-auto w-[230px]" />
+          <CatArt pose="happy" class="arrive mx-auto mb-3 w-[230px]" />
           <h1 class="mt-1 text-[36px] leading-[1.25] text-ink md:text-[46px]">購買完成</h1>
           <p class="mt-2 text-[16px] text-body">訂單 {{ order.id }}・{{ purchased.length }} 門課程・實付 {{ money(order.total) }}</p>
           <p class="mx-auto mt-5 max-w-[400px] text-[16px] leading-[1.65] text-ink">把課排進你每週有空的時間，比較容易持續下去。</p>
@@ -97,7 +97,7 @@ function confirmCheckout() {
         <h1 class="page-title">確認訂單</h1>
 
         <section v-if="!cartCount" class="mx-auto max-w-[520px] pb-6 text-center">
-          <CatArt pose="bag" class="mx-auto w-[270px]" />
+          <CatArt pose="plate" class="mx-auto mb-3 w-[270px]" />
           <p class="font-display text-[24px] text-ink">購物車是空的</p>
           <p v-if="picked" class="mt-3 inline-flex items-center gap-2 rounded-full bg-sun px-5 py-2.5 text-[15px] font-semibold text-ink"><AppIcon name="ticket" class="text-[19px]" />已選用「{{ picked.label }}」，選好課程後結帳時會自動套用</p>
           <p v-else class="mt-1.5 text-[16px] text-body">快去探索課程，挑出適合你的模組吧！</p>

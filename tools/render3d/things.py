@@ -101,34 +101,6 @@ def toggle(on=True, w=1.3, mat='#8B5CF6', loc=(0, 0, 0), rot=(0, 0, 0), s=1):
     with at(loc, rot, s):
         plate(w, w * .54, mat if on else '#C9D4E5', d=.24, r=w * .27, b=.09); sph(w * .215, W, ((w * .23) * (1 if on else -1), -.13, 0), s=(1, .7, 1))
 
-def bag(s=1, mat='#FFC23D', mark=W, loc=(0, 0, 0), rot=(0, 0, 0), sym='heart'):
-    with at(loc, rot, s):
-        box(1.3, .74, 1.5, mat, (0, 0, .75), r=.09)
-        for sy in (-1, 1): torus(.3, .05, W, (0, sy * .39, 1.45), (90, 0, 0), arc=180)
-        if sym == 'heart': heart(.28, mark, (0, -.42, .7), d=.2)
-        elif sym: icon(sym, .72, mark, (0, -.42, .72), d=.08)
-
-def carton(w=2, d=1.5, h=1.2, mat='#E9BE86', loc=(0, 0, 0), rot=(0, 0, 0), front=58):
-    """打開的紙箱；front 是前面那片蓋子往外翻的角度"""
-    with at(loc, rot):
-        t = .07
-        box(w, d, t, '#D9A868', (0, 0, t / 2), r=.01)
-        for sx in (-1, 1): box(t, d, h, mat, (sx * w / 2, 0, h / 2), r=.02); box(w, t, h, mat, (0, sx * d / 2, h / 2), r=.02)
-        for sx in (-1, 1): box(t * .8, d * .96, h * .5, '#F2CE9C', (sx * (w / 2 + h * .17), 0, h + h * .16), (0, sx * 46, 0), r=.02)
-        f = rad(front); box(w * .96, t * .8, h * .5, '#F2CE9C', (0, -d / 2 - .02 - h * .25 * math.sin(f), h + h * .25 * math.cos(f)), (front, 0, 0), r=.02); box(w * .96, t * .8, h * .5, '#F2CE9C', (0, d / 2 + h * .17, h + h * .16), (-46, 0, 0), r=.02)
-
-def calendar(w=2.6, h=2.3, mat='#2F86E8', cells=(), loc=(0, 0, 0), rot=(0, 0, 0), cols=5, rows=3):
-    with at(loc, rot):
-        plate(w, h, W, d=.2, r=.22)
-        with face(.2):
-            ui(0, h / 2 - .3, w - .14, .44, mat, r=.15, t=.07)
-            cw, ch = (w - .34) / cols, (h - .86) / rows
-            for i in range(cols):
-                for j in range(rows):
-                    c = dict(((a, b), q) for a, b, q in cells).get((i, j))
-                    ui(-(w - .34) / 2 + cw * (i + .5), h / 2 - .66 - ch * (j + .5), cw * .82, ch * .78, c or '#EAF0F8', r=.08, t=.1 if c else .04)
-        for sx in (-1, 1): capsule((sx * w * .26, 0, h / 2 - .06), (sx * w * .26, 0, h / 2 + .22), .07, INK)
-
 def screen(w, h, frame=INK, inner='#F5F8FD', loc=(0, 0, 0), rot=(0, 0, 0), stand=True):
     """桌上型螢幕；with screen(...) 內用 ui()，z=0 是螢幕中央"""
     @contextmanager
@@ -146,8 +118,3 @@ def nib(s, loc, rot=(0, 0, 0), body=INK, metal_='#E8EDF5'):
     with at(loc, rot, s):
         poly(round_pts([(0, 0), (.5, 1.05), (.42, 1.75), (-.42, 1.75), (-.5, 1.05)], .1), .2, (metal_, 'metal'), b=.06); cyl(.11, .26, INK, (0, 0, 1.12), (90, 0, 0), b=.02); box(.035, .24, .85, INK, (0, 0, .52), r=.01)
         cyl(.44, .5, ('#FFC23D', 'gloss'), (0, 0, 1.95), b=.08); cyl(.4, 1.8, (body, 'gloss'), (0, 0, 3.05), b=.12)
-
-def magnifier(s, loc, rot=(0, 0, 0), ring='#FFC23D', handle=INK, lens='#EAF2FF', thin=1):
-    with at(loc, rot, s):
-        torus(1, .16 * thin, (ring, 'gloss'), rot=(90, 0, 0)); cyl(.94, .07, (lens, 'gloss'), rot=(90, 0, 0), b=.02)
-        capsule((0, 0, -1.2), (0, 0, -2.35), .2 * thin, handle); cyl(.24 * thin, .3, ('#DCE4F0', 'metal'), (0, 0, -1.2), b=.05)

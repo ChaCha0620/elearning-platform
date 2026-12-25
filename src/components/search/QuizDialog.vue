@@ -97,6 +97,8 @@ function analyse() {
   }, 450)
 }
 onBeforeUnmount(() => { clearInterval(timer); clearTimeout(timer) })
+/* 分析只有一兩秒：答題時就先把轉圈貓的連續圖抓好 */
+new Image().src = `${import.meta.env.BASE_URL}art/k-oiia.webp`
 
 /* 已經答了幾題才離開，先確認一下 */
 const leaving = ref(false)
@@ -114,7 +116,7 @@ const card = ref(null)
   <ModalCard ref="card" :label="quiz.title" fixed width="max-w-[620px]" :layer="105" :closable="phase !== 'loading'" @close="leave">
     <!-- 分析中：點一個一個連起來 -->
     <div v-if="phase === 'loading'" class="flex flex-col items-center px-8 pb-14 pt-8">
-      <CatArt pose="search" class="w-[230px] animate-[bob_2.4s_ease-in-out_infinite]" />
+      <CatArt pose="oiia" class="w-[210px]" />
       <div class="mt-3 flex items-center" aria-hidden="true">
         <template v-for="(s, i) in loadingSteps" :key="s">
           <span v-if="i" class="h-2 w-10 overflow-hidden bg-track"><span class="block h-full bg-brand transition-[width] duration-400" :style="{ width: loadingIndex >= i ? '100%' : 0 }"></span></span>

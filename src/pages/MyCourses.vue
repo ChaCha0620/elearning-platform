@@ -115,7 +115,7 @@ const start = (course) => router.push({ name: 'coursePlayer', params: { id: cour
     </TransitionGroup>
 
     <section v-else class="panel pb-12! text-center">
-      <CatArt pose="box" class="mx-auto w-[220px]" />
+      <CatArt :pose="tab === 'favorites' ? 'please' : 'box'" class="mx-auto mb-3 w-[220px]" />
       <p class="font-display text-[20px] text-ink">{{ tab === 'favorites' ? '還沒有收藏的課程' : learning.enrolledIds.length ? '這個分類沒有課程' : '你目前沒有已購課程' }}</p>
       <p class="mt-1.5 text-[15px] text-mute">{{ tab === 'favorites' ? '在課程卡片按下愛心，就會收在這裡。' : '每門課的第一章都可以免費試看。' }}</p>
       <router-link :to="{ name: 'search' }" class="btn btn-primary mt-6">探索課程</router-link>

@@ -52,7 +52,7 @@ const chosen = (key) => profile.prefs?.domains?.includes(key)
             </div>
           </dl>
         </div>
-        <CatArt pose="search" class="pointer-events-none absolute -bottom-6 right-[2.5%] w-[min(340px,34%)] max-md:hidden" />
+        <CatArt pose="clap" class="pointer-events-none absolute -bottom-6 right-[2.5%] w-[min(340px,34%)] max-md:hidden" />
       </section>
 
       <!-- 三種選課方式 -->

@@ -1,7 +1,6 @@
-"""三個階段的人物；貓在 cat.py"""
+"""三個階段的人物"""
 from props import *
 from props import _front
-from cat import cat, cat_head, cat_peek, cat_sleep, pen
 
 SKIN, HAND = '#FFD0A0', '#FFC48E'
 

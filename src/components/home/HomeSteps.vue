@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import CatArt from '../common/CatArt.vue'
 import StepMatch from './StepMatch.vue'
 import StepQuiz from './StepQuiz.vue'
 import StepSchedule from './StepSchedule.vue'
@@ -9,7 +10,6 @@ import { useProfileStore } from '../../stores/profile.js'
 import { levelIn } from '../../utils/fit.js'
 
 const emit = defineEmits(['open-quiz'])
-const art = `${import.meta.env.BASE_URL}art/`
 const router = useRouter()
 const profile = useProfileStore()
 const { root, visible } = useReveal()
@@ -28,17 +28,17 @@ function findCourses() {
 
 const steps = computed(() => [
   {
-    title: '精準測驗', art: 'k-draw', color: '#7C3AED', edge: '#5320AC', tint: '#EFE8FF',
+    title: '精準測驗', cat: 'wow', color: '#7C3AED', edge: '#5320AC', tint: '#EFE8FF',
     desc: '8 題情境題找出你的潛在天賦；已經有方向的人，可以改做智慧診斷，直接找出技能缺口。各約 2 分鐘。',
     cta: profile.quiz?.done ? '查看測驗結果' : '接著答完', go: () => { quiz.value.save(); emit('open-quiz') }
   },
   {
-    title: '專屬推薦', art: 'k-search', color: '#3672B5', edge: '#28598F', tint: '#E1EDFB',
+    title: '專屬推薦', cat: 'clap', color: '#3672B5', edge: '#28598F', tint: '#E1EDFB',
     desc: '每門課都標出適配度，並寫明講師、適合誰、要先會什麼。基礎、進階、實戰自由挑選，組合由你決定。',
     cta: '用這組條件找課', go: findCourses
   },
   {
-    title: '沉浸學習', art: 'k-plan', color: '#0D8361', edge: '#0A6148', tint: '#DBF4E9',
+    title: '沉浸學習', cat: 'plan', color: '#0D8361', edge: '#0A6148', tint: '#DBF4E9',
     desc: '自動排進你有空的時段，照自身節奏前進。每上完一章，能力分數、成就徽章與折價券跟著累積。',
     cta: '安排我的課表', go: () => router.push({ name: 'schedule' })
   }
@@ -60,7 +60,7 @@ const steps = computed(() => [
             <h3 class="mt-3 text-[28px] font-black leading-[1.3] text-ink lg:mt-6 lg:text-[40px]">{{ s.title }}</h3>
             <p class="mt-3 max-w-[400px] text-[16px] leading-[1.8] text-body lg:text-[17px]">{{ s.desc }}</p>
             <button type="button" class="btn btn-lg mt-7 max-lg:hidden" :style="{ '--face': s.color, '--edge': s.edge }" @click="s.go">{{ s.cta }}<AppIcon name="arrow-right" /></button>
-            <img :src="`${art}${s.art}.webp`" alt="" width="640" height="640" loading="lazy" class="-mb-14 -mt-6 ml-auto w-[250px] max-lg:hidden" />
+            <CatArt :pose="s.cat" class="-mb-14 -mt-6 ml-auto w-[250px] max-lg:hidden" />
           </div>
           <div class="flex flex-col justify-center rounded-[22px] bg-white p-4 shadow-md sm:p-7 lg:rounded-[28px] lg:p-8">
             <StepQuiz v-if="i === 0" ref="quiz" />

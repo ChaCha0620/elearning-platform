@@ -21,7 +21,7 @@ const current = computed(() => (waiting.value ? 2 : decided.value ? 1 : 0))
 
 <template>
   <div class="grid w-full max-w-[660px] items-center rounded-[28px] bg-white p-4 shadow-lg sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-6 sm:p-7">
-    <CatArt pose="plan" class="mx-auto w-[128px] sm:w-full" />
+    <CatArt pose="plan" class="mx-auto mb-3 w-[128px] sm:w-full" />
     <div>
       <h3 class="text-[21px] text-ink max-sm:text-center">三步排出你的課表</h3>
       <ol class="relative mt-4">

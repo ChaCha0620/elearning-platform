@@ -46,7 +46,7 @@ function retry() {
     <template #result>
       <div class="flex-1 overflow-y-auto border-t border-line bg-page px-5 py-6 md:px-8">
         <div class="flex items-center gap-2 overflow-hidden rounded-[24px] pr-5" :class="result.passed ? 'bg-ok-soft' : 'bg-warn-soft'">
-          <CatArt :pose="result.passed ? 'cheer' : 'draw'" class="w-[132px] shrink-0" />
+          <CatArt :pose="result.passed ? 'clap' : 'cry'" class="w-[132px] shrink-0" />
           <div role="status">
             <p class="text-[15px] text-body">答對 {{ result.correct }} / {{ result.total }} 題</p>
             <p class="mt-0.5 text-balance font-display text-[20px] leading-[1.4]" :class="result.passed ? 'text-ok' : 'text-warn'">{{ message }}</p>

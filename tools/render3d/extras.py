@@ -1,5 +1,5 @@
 """
-領域圖示、首頁的兩張路徑卡、貓咪的各種狀態、成就獎章。
+領域圖示、首頁的兩張路徑卡、成就獎章。
 python extras.py <輸出資料夾> <名稱…>   （前面加 px=600 n=32 可以改尺寸與取樣，用來試算）
 """
 import sys
@@ -39,7 +39,6 @@ def p_course():
             plate(1.5, 2.0, W, d=.18, r=.2)
             with face(.18): ui(0, .38, 1.24, .92, c, r=.13, t=.08); lines(-.6, -.36, 1.16, 2, '#C3CFE0', h=.12, gap=.24); ui(.34, -.76, .5, .2, c, t=.07)
     with at((1.0, -.32, 3.1)): cyl(.44, .2, (Y, 'gloss'), rot=(90, 0, 0), b=.07); check(.42, W, (0, -.16, .02), r=.15)
-    cat('hold', (-1.3, -1.05, .28), (0, 0, 5), .7, collar=R, glasses=(INK, 'gloss')); magnifier(.434, (-.26, -1.485, 2.184), (0, 20, 0), thin=.9)
     ball(.2, -1.7, .14, Y, .42); ball(1.95, -.75, .1, R, .38)
 def p_career():
     """斜槓探索：同一個起點，長出不同的路"""
@@ -49,43 +48,8 @@ def p_career():
         tube(pts, .13, c, smooth=True)
     for (x, y, z), c, n in (((-1.75, .7, 2.95), R, 'pencil-simple'), ((.15, .8, 3.8), Y, 'star'), ((1.85, .7, 2.65), G, 'code')):
         with at((x, y, z)): cyl(.56, .3, (c, 'gloss'), rot=(90, 0, 0), b=.1); icon(n, .66, W, (0, -.2, 0), d=.1, b=.012)
-    sph(.24, (W, 'gloss'), (-.2, -1.2, .45)); cat('draw', (-1.5, -.95, .28), (0, 0, 4), .68, collar=V, glasses=(INK, 'gloss'))
+    sph(.24, (W, 'gloss'), (-.2, -1.2, .45))
     ball(1.2, -1.45, .16, Y, .44); ball(.55, -1.8, .1, R, .38); sparkle(.2, Y, (-.75, .4, 3.95)); sparkle(.14, W, (1.1, .4, 3.7))
-
-# ───────── 貓咪 ─────────
-SPEC = (INK, 'gloss')                                # 工作時戴的眼鏡
-def cushion(c, r=1.75, h=.42): blob([(0, 0, h * .6, r, r * .74, h * .72)], c, voxel=.05, it=6); torus(r * .97, .06, W, (0, 0, h * .6), s=(1, .74, 1))
-def k_sleep():
-    cushion(B, 1.85); cat_sleep((.0, .0, .50), (0, 0, 0), 1.08, collar=Y)
-    for x, z, s in ((-.55, 2.75, .5), (-.05, 3.15, .7)): text('z', s * 1.5, (V, 'gloss'), (x, .1, z), (0, 12, 0), d=.14, b=.03, font='Inter-Black.otf')
-def k_box():
-    carton(2.7, 1.9, 1.35, loc=(0, .1, 0), front=160); cat_peek((0, -.27, 1.40), (0, 0, 0), 1.0); ball(-1.75, -.9, .17, Y); ball(1.8, -.7, .12, R)
-    box(1.0, .75, .22, P, (1.55, -.95, .13), (0, 0, -18), r=.05)
-def k_cheer():
-    cyl(1.55, .5, B, (0, 0, .25), b=.1, seg=96); cyl(1.32, .1, '#A9CCF2', (0, 0, .52), b=.03, seg=96); cat('cheer', (0, .05, .56), (0, 0, 0), 1.0, collar=R)
-    for x, z, c, a in ((-1.6, 2.6, Y, 20), (1.75, 3.1, R, -30), (-1.45, 3.7, G, 50), (1.25, 4.05, V, 15), (-1.8, 1.6, P, -20), (1.85, 1.8, B, 40)): plate(.34, .16, (c, 'gloss'), (x, -.2, z), (10, a, 20), d=.07, r=.05)
-    sparkle(.24, Y, (0, .2, 4.35)); sparkle(.15, W, (-.8, .2, 4.3))
-def k_lost():
-    """404：貓坐在數字前面，一臉「這條路不通，我們換一條」"""
-    text('4', 2.5, (B, 'gloss'), (-1.95, .7, 1.05), (0, 0, 8), d=.6, b=.09, font='Inter-Black.otf'); text('4', 2.5, (B, 'gloss'), (1.95, .7, 1.05), (0, 0, -8), d=.6, b=.09, font='Inter-Black.otf')
-    torus(.92, .34, (Y, 'gloss'), (0, .7, 1.24), (90, 0, 0)); cat('sit', (0, -.62, 0), (0, 0, 0), .80, collar=R, look=(18, 8))
-    text('?', .85, (R, 'gloss'), (1.0, -.4, 2.95), (0, 14, 0), d=.2, b=.04, font='Inter-Black.otf')
-def k_peek(): cat_peek((0, 0, 0), (0, 0, 0), 1.25, cut=-.03)
-def k_blink(): cat_peek((0, 0, 0), (0, 0, 0), 1.25, eyes='closed', cut=-.03)
-def k_draw():
-    """握著筆，畫出一條路線"""
-    cat('draw', (-.45, .1, 0), (0, 0, 0), 1.05, collar=B, glasses=SPEC)
-    p = [(.67, -1.41, .02), (1.05, -1.62, .02), (1.55, -1.42, .02), (1.62, -.85, .02), (2.15, -.62, .02)]
-    tube(p, .035, (B, 'gloss'), smooth=True); sph(.13, (Y, 'gloss'), p[2], s=(1, 1, .6)); sph(.17, (R, 'gloss'), p[4], s=(1, 1, .6))
-def k_search():
-    cat('hold', (-.35, .1, 0), (0, 0, -4), 1.0, collar=B); magnifier(.64, (.94, -.74, 2.72), (0, 20, 0))
-def k_plan():
-    calendar(3.1, 2.7, B, ((0, 0, Y), (2, 0, G), (1, 1, R), (3, 1, V), (4, 2, B), (2, 2, Y)), (.45, .5, 1.62), (0, 0, -8)); cat('sit', (-1.25, -.75, 0), (0, 0, 14), .82, collar=R, glasses=SPEC); pencil(1.1, .13, Y, (1.35, -.9, .16), (0, 58, 0))
-def k_bag():
-    bag(1.35, B, W, (.0, .15, 0), (0, 0, 0), 'graduation-cap'); cat_peek((0, .02, 2.0), (0, 0, 0), .80); ball(-1.4, -.6, .16, Y); ball(1.4, -.5, .12, R)
-def k_gift():
-    cat('cheer', (-.85, .1, 0), (0, 0, 8), .98, collar=R)
-    with at((1.15, -.35, 0), (0, 0, -14)): box(1.35, 1.35, 1.05, Y, (0, 0, .52), r=.08); box(1.5, 1.5, .34, Y, (0, 0, 1.14), r=.08); box(.3, 1.53, 1.36, R, (0, 0, .67), r=.03); box(1.53, .3, 1.36, R, (0, 0, .67), r=.03); [torus(.3, .09, (R, 'gloss'), (sx * .3, 0, 1.56), (90, sx * 28, 0), s=(1.2, .8, 1)) for sx in (-1, 1)]
 
 # ───────── 成就獎章 ─────────
 def medal(c, edge, draw):
@@ -101,9 +65,6 @@ def cam(z, dist, el, x=0): return dict(target=(x, 0, z), dist=dist, el=el)
 SC = {   # 名稱: (場景, 環境色, 鏡頭, 寬高)
     **{k: (globals()[k], '#EEF3FC', cam(z, dist, 12, x), (640, 640)) for k, z, dist, x in (('d_frontend', 1.45, 9.3, .1), ('d_backend', 1.35, 8.8, 0), ('d_data', 1.65, 8.8, 0), ('d_uiux', 1.8, 10.2, .32), ('d_graphic', 1.45, 8.8, .1), ('d_product', 2.15, 10.2, .1))},
     **{k: (globals()[k], '#EEF1FC', cam(z, 12.6, 11), (1000, 1000)) for k, z in (('p_course', 1.75), ('p_career', 1.77))},
-    **{k: (globals()[k], '#E6EEFB', cam(z, dist, el, x), (720, 720)) for k, z, dist, el, x in (('k_sleep', 1.35, 11.2, 14, .1), ('k_box', 1.45, 11.2, 12, 0), ('k_cheer', 2.1, 11.6, 9, 0), ('k_lost', 1.5, 13, 10, 0), ('k_draw', 1.35, 10.8, 14, .25), ('k_search', 1.5, 11, 11, .2), ('k_plan', 1.55, 12.8, 11, .2), ('k_bag', 1.7, 10.6, 10, 0), ('k_gift', 1.45, 11.2, 11, 0))},
-    'k_peek': (k_peek, '#E6EEFB', cam(.95, 9.0, 5), (720, 720)),
-    'k_blink': (k_blink, '#E6EEFB', cam(.95, 9.0, 5), (720, 720)),
     **{k: ((lambda a=a: medal(*a)), '#F3F5FC', cam(1.42, 9.2, 4), (520, 520)) for k, a in MEDALS.items()}}
 if __name__ == '__main__':
     out, *names = sys.argv[1:]; opt = dict(a.split('=') for a in names if '=' in a); names = [n for n in names if '=' not in n] or list(SC)
@@ -111,4 +72,4 @@ if __name__ == '__main__':
         reset(); fn, tint, cam, (w, h) = SC[n]
         fn()
         k = int(opt.get('px', w)) / w
-        studio(tint, floor=n[0] in 'kp' and n not in ('k_peek', 'k_blink')); camera(**{**dict(lens=72), **cam}); render(f'{out}/{n}.png', round(w * k), round(h * k), int(opt.get('n', 48)), int(opt.get('th', 1)))
+        studio(tint, floor=n[0] == 'p'); camera(**{**dict(lens=72), **cam}); render(f'{out}/{n}.png', round(w * k), round(h * k), int(opt.get('n', 48)), int(opt.get('th', 1)))

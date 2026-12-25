@@ -84,7 +84,7 @@ function retry() {
       <router-link :to="{ name: 'courseDetail', params: { id: route.params.id } }" class="btn btn-light btn-sm"><AppIcon name="arrow-left" />返回課程</router-link>
 
       <section v-if="!ready" class="mt-5 rounded-[32px] bg-white px-6 pb-12 pt-6 text-center shadow-sm">
-        <CatArt :pose="course ? 'draw' : 'box'" class="mx-auto w-[240px]" />
+        <CatArt :pose="course ? 'side' : 'void'" class="mx-auto mb-3 w-[240px]" />
         <h1 class="text-[26px] leading-[1.35] text-ink">{{ blocked.title }}</h1>
         <p class="mx-auto mt-2 max-w-[420px] text-[16px] leading-[1.7] text-body">{{ blocked.text }}</p>
         <router-link class="btn btn-primary btn-lg mt-6" :to="blocked.to">{{ blocked.label }}</router-link>
@@ -123,7 +123,7 @@ function retry() {
       <!-- 成績 -->
       <template v-else>
         <section class="mt-5 rounded-[32px] bg-white px-6 pb-10 pt-5 text-center shadow-sm">
-          <CatArt :pose="passed ? 'cheer' : 'search'" class="arrive mx-auto w-[230px]" />
+          <CatArt :pose="passed ? 'wow' : 'banana'" :burst="passed" class="arrive mx-auto mb-3 w-[230px]" />
           <!-- 答對幾題就亮幾個點 -->
           <div class="mt-2 flex justify-center gap-2.5" aria-hidden="true"><span v-for="(q, i) in questions" :key="q.question" class="grid size-9 place-items-center rounded-full text-[17px] text-white" :class="answers[i] === q.answer ? 'bg-ok' : 'bg-bad'"><AppIcon :name="answers[i] === q.answer ? 'check' : 'x'" /></span></div>
           <p class="mt-4 font-display text-[17px] text-body">答對 {{ score }} / {{ questions.length }} 題</p>

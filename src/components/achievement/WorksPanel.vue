@@ -71,7 +71,7 @@ const current = computed(() => learning.works.find((w) => w.key === editing.valu
     </section>
 
     <section v-if="!learning.works.length" class="panel pb-12! text-center">
-      <CatArt pose="box" class="mx-auto w-[220px]" />
+      <CatArt pose="type" class="mx-auto mb-3 w-[220px]" />
       <p class="font-display text-[20px] text-ink">還沒有作品</p>
       <p class="mt-1.5 text-[15px] text-mute">每門課都會留下一件作品，上完就能收在這裡，做成求職用的作品集。</p>
       <router-link :to="{ name: 'search' }" class="btn btn-primary mt-6">探索課程</router-link>

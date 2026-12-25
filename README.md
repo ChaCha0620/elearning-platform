@@ -29,7 +29,8 @@
 - [原始發想盤點](docs/原始發想盤點.md)：最初版本的每個發想、當時的問題、現在怎麼處理
 - [設計說明](docs/設計說明.md)：課程怎麼拆、價格與適配度怎麼算、設計系統、動態與封面的規則
 - [課程封面](tools/covers/README.md)：照片與排版怎麼做、怎麼新增一張
-- [3D 算圖](tools/render3d/README.md)：首頁角色、貓咪與獎章怎麼做出來
+- [3D 算圖](tools/render3d/README.md)：首頁角色與獎章怎麼做出來
+- [迷因貓](tools/cats/README.md)：24 種貓怎麼挑、怎麼做
 - [使用者旅程](docs/使用者旅程.md)：兩位人物誌與七條路線，以及哪些功能是示範
 
 ## 開始使用
@@ -66,7 +67,8 @@ Vue 3（Composition API）、Vue Router、Pinia、Tailwind CSS 4、Vite、Vitest
 - 換頁用瀏覽器內建的 View Transitions：新頁面從點擊的位置展開，課程封面放大成課程頁的主圖。其他動畫用 CSS 與少量原生 JavaScript，沒有動畫套件；系統設定「減少動態效果」時一律直接到結果。
 - 雷達圖、長條圖與學習熱區圖以 SVG 和 CSS 自行繪製，沒有圖表套件。
 - 83 張課程封面與 9 位講師的照片由 AI 影像模型產生（不是真實人物），再用自己寫的程式合成螢幕畫面、排上標題，程式在 `tools/covers/`。
-- 首頁角色、貓咪、圖示與獎章，是用 Python 控制 Blender 算出來的 3D 圖，程式在 `tools/render3d/`。
+- 24 種迷因貓也由同一個 AI 影像模型產生（黑影貓是用程式畫的），只參考迷因的姿勢與表情，沒有使用別人的照片，做法在 `tools/cats/`。
+- 首頁角色、圖示與獎章，是用 Python 控制 Blender 算出來的 3D 圖，程式在 `tools/render3d/`。
 - 介面圖示是 Phosphor Icons，只打包用到的；標題字型由 LINE Seed TW 裁切成小檔案，只下載當頁需要的字。示範影片為自製。
 
 ## 專案結構

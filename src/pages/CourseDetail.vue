@@ -103,7 +103,7 @@ watch(() => route.query.work, (index) => {
       <!-- 已擁有 -->
       <template v-if="enrolled">
         <section v-if="enrolled.status === 'completed'" class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-[28px] bg-ok-soft px-6 py-5 md:px-8">
-          <CatArt pose="cheer" class="-my-5 w-[128px] max-sm:hidden" />
+          <CatArt :pose="certificate ? 'happy' : 'clap'" class="-my-5 w-[128px] max-sm:hidden" />
           <div class="min-w-0 flex-1 basis-[280px]">
             <h2 class="text-[22px] text-ink">{{ certificate ? '證書已核發' : `章節全部完成，只差${final.name}` }}</h2>
             <p class="mt-1 text-[15px] text-body">{{ certificate ? `編號 ${certificate.no}` : final.hint }}<template v-if="!certificate && quizResult">（最佳成績 {{ quizResult.score }}/{{ quizResult.total }}）</template></p>

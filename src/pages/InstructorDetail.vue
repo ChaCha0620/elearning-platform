@@ -148,7 +148,7 @@ const showCourses = () => list.value.scrollIntoView({ behavior: scrollWay() })
 
     <main v-else class="mx-auto w-full max-w-[720px] flex-1 px-4">
       <section class="panel mt-6 pb-12! text-center">
-        <CatArt pose="lost" class="mx-auto w-[240px]" />
+        <CatArt pose="void" class="mx-auto mb-3 w-[240px]" />
         <h1 class="text-[22px] text-ink">找不到這位講師</h1>
         <router-link :to="{ name: 'instructors' }" class="btn btn-primary mt-5">看全部講師</router-link>
       </section>

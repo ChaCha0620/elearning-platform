@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 /**
  * 學習進度：一章是一個點，上完的點會連成一條線。
- * groups 是每個單元的 { total, done }；cat 為真時，白貓坐在目前那一章上面。
+ * groups 是每個單元的 { total, done }；cat 為真時，禮貌貓坐在目前那一章上面。
  */
 const props = defineProps({
   groups: { type: Array, required: true },
@@ -29,7 +29,7 @@ const isCurrent = (g, i) => current.value?.group === g && current.value.dot === 
     <span v-for="(g, gi) in groups" :key="gi" class="relative flex min-w-0" :style="{ flex: `${g.total} 1 0` }">
       <span v-if="g.done" class="line" :style="{ width: (g.done / g.total) * 100 + '%' }"></span>
       <span v-for="i in g.total" :key="i" class="cell" :class="{ on: i <= g.done, now: isCurrent(gi, i - 1) }">
-        <img v-if="cat && isCurrent(gi, i - 1)" :src="`${base}k-peek.webp`" alt="" class="cat" draggable="false" />
+        <img v-if="cat && isCurrent(gi, i - 1)" :src="`${base}k-polite-peek.webp`" alt="" class="cat" draggable="false" />
       </span>
     </span>
   </div>

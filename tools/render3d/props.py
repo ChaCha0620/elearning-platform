@@ -69,15 +69,6 @@ def database(r=.9, layers=3, mats=('#FFFFFF',), gap=.1, h=.5, loc=(0, 0, 0), led
 
 def ball(x, y, r, mat, z=None): return sph(r, mat if not isinstance(mat, str) else (mat, 'gloss'), (x, y, r if z is None else z))
 
-def pencil(l=2.4, r=.17, mat='#3672B5', loc=(0, 0, 0), rot=(0, 0, 0), s=1, tip=INK, wood='#FFDDB0', end='#FF8FA3', ring='#DCE4F0'):
-    """筆尖朝下 (-Z)"""
-    with at(loc, rot, s):
-        cyl(r, l, mat, (0, 0, l / 2 + r * 2.3), seg=6, b=.025)
-        cyl(r * .34, r * 1.55, wood, (0, 0, r * 1.52), r2=r * .98, b=.01, seg=40)
-        cyl(.012, r * .8, tip, (0, 0, r * .38), r2=r * .35, b=.004, seg=32)
-        cyl(r * 1.03, r * .8, (ring, 'metal'), (0, 0, l + r * 2.6), b=.02, seg=40)
-        cyl(r * .98, r * 1.3, end, (0, 0, l + r * 3.5), b=.09, seg=40)
-
 def sparkle(s, mat='#FFD45E', loc=(0, 0, 0), rot=(0, 0, 0)):
     pts = []
     for i in range(4):
@@ -85,6 +76,5 @@ def sparkle(s, mat='#FFD45E', loc=(0, 0, 0), rot=(0, 0, 0)):
         pts += [(math.cos(a), math.sin(a)), (.3 * math.cos(b), .3 * math.sin(b))]
     poly(round_pts(pts, .3, 6), .34, (mat, 'gloss') if isinstance(mat, str) else mat, loc, rot, s=s, b=.12)
 
-def heart(s, mat, loc=(0, 0, 0), rot=(0, 0, 0), d=.4): return poly(heart_pts(1), d, mat, loc, rot, s=s, b=.17, seg=6)
 def check(s, mat, loc=(0, 0, 0), rot=(0, 0, 0), r=.13): return tube([(-.5 * s, 0, 0), (-.12 * s, 0, -.38 * s), (.56 * s, 0, .42 * s)], r * s, mat, loc, rot)
 def arrow(l, mat, loc=(0, 0, 0), rot=(0, 0, 0), w=.24, head=.42, d=.24, s=1): return poly(round_pts(arrow_pts(l, w, head), .05, 4), d, mat, loc, rot, b=.06, s=s)

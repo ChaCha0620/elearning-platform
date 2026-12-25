@@ -52,7 +52,7 @@ const print = () => window.print()
       </div>
 
       <section v-if="!works.length" class="panel pb-12! text-center">
-        <CatArt pose="draw" class="mx-auto w-[240px]" />
+        <CatArt pose="type" class="mx-auto mb-3 w-[240px]" />
         <h1 class="text-[24px] text-ink">還沒有可以放進作品集的作品</h1>
         <p class="mt-2 text-[16px] text-body">先交一件作品，這裡就會自動排成一份作品集。</p>
         <router-link :to="{ name: 'achievements', query: { tab: 'works' } }" class="btn btn-primary mt-6">去我的作品</router-link>

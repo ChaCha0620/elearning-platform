@@ -20,6 +20,11 @@ const isLoading = ref(false)
 const showPassword = ref(false)
 const card = ref(null)
 
+/* 打密碼的時候貓會遮住眼睛，填錯了牠會嗆到 */
+const onPassword = ref(false)
+const wrong = ref(0)
+const cat = computed(() => (Object.keys(errors.value).length ? 'cough' : onPassword.value && !showPassword.value ? 'hide' : 'polite'))
+
 function finish(userId, message) {
   const { onSuccess } = loginRequest.value
   enterAccount(userId)
@@ -43,6 +48,7 @@ function findErrors() {
 
 async function showErrors(found) {
   errors.value = found
+  wrong.value++          // 重新掛上那隻貓，每次填錯都會再咳一次
   await nextTick()
   card.value?.el.querySelector('[aria-invalid="true"]')?.focus()
 }
@@ -77,11 +83,15 @@ const fields = computed(() => [
 </script>
 
 <template>
-  <ModalCard ref="card" labelledby="login-title" width="max-w-[440px]" :layer="115" class="overflow-hidden" @close="closeLogin">
-    <div class="relative flex h-[112px] items-end overflow-hidden bg-brand-soft pl-6 md:pl-8">
-      <span aria-hidden="true" class="absolute -right-6 -top-16 size-[220px] rounded-full bg-white/60"></span>
+  <ModalCard ref="card" labelledby="login-title" width="max-w-[440px]" :layer="115" @close="closeLogin">
+    <div class="relative flex h-[112px] items-end rounded-t-[28px] bg-brand-soft pl-6 md:pl-8">
+      <span aria-hidden="true" class="absolute inset-0 overflow-hidden rounded-t-[28px]"><span class="absolute -right-6 -top-16 size-[220px] rounded-full bg-white/60"></span></span>
       <h2 id="login-title" class="relative pb-5 text-[26px] leading-[1.3] text-ink">{{ isRegister ? '註冊新帳號' : '登入 / 註冊' }}</h2>
-      <CatArt pose="peek" class="absolute -bottom-3 right-16 w-[98px]" />
+      <!-- 貓在白卡片後面：禮貌貓的爪子搭在邊緣上，另外兩隻從邊緣後面探出來 -->
+      <div class="pointer-events-none absolute inset-0 -top-10 overflow-hidden" aria-hidden="true">
+        <CatArt v-for="p in ['hide', 'cough']" :key="p === 'cough' ? wrong : p" :pose="p" class="absolute -bottom-3 right-14 w-[128px] transition-[translate,opacity] duration-200" :class="p !== cat && 'translate-y-6 opacity-0'" />
+      </div>
+      <CatArt pose="polite" peek class="pointer-events-none absolute -bottom-[9px] right-14 w-[128px] transition-[translate,opacity] duration-200" :class="cat !== 'polite' && 'translate-y-6 opacity-0'" />
     </div>
 
     <div class="px-6 pb-6 pt-5 md:px-8 md:pb-8">
@@ -93,7 +103,7 @@ const fields = computed(() => [
           <div class="relative mt-1.5">
             <input :id="`login-${f.key}`" v-model="form[f.key]" :type="f.type" :autocomplete="f.autocomplete" :placeholder="f.placeholder" :maxlength="f.max"
               :data-autofocus="f === fields[0] ? '' : null" :aria-invalid="Boolean(errors[f.key])" :aria-describedby="errors[f.key] ? `login-${f.key}-error` : null"
-              class="field" :class="[errors[f.key] && 'border-bad!', f.key === 'password' && 'pr-14!']" @input="delete errors[f.key]" />
+              class="field" :class="[errors[f.key] && 'border-bad!', f.key === 'password' && 'pr-14!']" @input="delete errors[f.key]" @focus="onPassword = f.key === 'password'" @blur="onPassword = false" />
             <button v-if="f.key === 'password'" type="button" :aria-label="showPassword ? '隱藏密碼' : '顯示密碼'" class="icon-btn absolute right-1.5 top-1/2 -mt-5" @click="showPassword = !showPassword"><AppIcon :name="showPassword ? 'eye-slash' : 'eye'" /></button>
           </div>
           <p v-if="errors[f.key]" :id="`login-${f.key}-error`" role="alert" class="mt-1.5 text-[14px] font-medium text-bad">

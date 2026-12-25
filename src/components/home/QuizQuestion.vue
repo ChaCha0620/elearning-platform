@@ -23,13 +23,13 @@ const layouts = {
   direction: 'grid gap-3 md:grid-cols-3 md:gap-4',
   scale: 'grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4'
 }
-/* 三個階段：寫資料、找能力、聊個性 */
-const poses = ['draw', 'search', 'peek']
+/* 三個階段：背景像面試、技能動手做、性向二選一 */
+const poses = ['suit', 'type', 'which']
 </script>
 
 <template>
   <div>
-    <!-- 白貓來問 -->
+    <!-- 貓來問：每個階段換一隻 -->
     <div class="flex items-end max-sm:flex-col max-sm:items-start md:gap-3">
       <CatArt :pose="poses[question.stage]" class="shrink-0 max-sm:-mb-4 max-sm:ml-1 max-sm:w-[104px] sm:w-[150px] lg:w-[190px] [@media(min-width:640px)_and_(max-height:800px)]:w-[140px]" />
       <div class="bubble">

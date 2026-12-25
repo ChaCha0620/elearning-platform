@@ -40,7 +40,7 @@ function nextStep(badge) {
       <div class="mt-4 grid gap-3 md:grid-cols-2 md:gap-5">
         <AchievementBadgeCard v-for="badge in locked" :key="badge.name" :badge="badge" :next="nextStep(badge)" />
         <router-link :to="{ name: 'search' }" class="group flex min-h-[148px] items-center gap-4 rounded-[24px] border-[3px] border-dotted border-line-strong p-4 transition-colors duration-200 hover:border-brand hover:bg-white md:p-5">
-          <CatArt pose="search" class="size-[104px] shrink-0 transition-transform duration-300 ease-(--ease-spring) group-hover:scale-110 max-sm:size-[84px]" />
+          <CatArt pose="please" class="size-[104px] shrink-0 transition-transform duration-300 ease-(--ease-spring) group-hover:scale-110 max-sm:size-[84px]" />
           <span>
             <span class="block font-display text-[18px] text-ink">{{ locked.length ? '探索更多成就' : '全部解鎖了' }}</span>
             <span class="mt-0.5 block text-[14px] leading-[1.55] text-body">{{ locked.length ? `還有 ${locked.length} 個成就等你解鎖` : '繼續挑一門想學的課吧' }}</span>

@@ -1,0 +1,278 @@
+{
+  "style": "High-end 3D animated film character render, proportions close to a real cat, finely groomed short soft fur, detailed glossy eyes, soft studio lighting with gentle shadows, crisp focus",
+  "ending": "Plain seamless {bg} background, the whole subject fits inside the frame with empty margin around it, no text, no letters, no watermark.",
+  "settings": {
+    "model": "Z-Image-Turbo (Q8)",
+    "steps": 6,
+    "seed": 1
+  },
+  "cats": {
+    "dot": {
+      "prompt": "Side view of an orange tabby cat with a white muzzle and white chest, seen in profile facing right, sitting upright at the left. It stretches one front paw forward and holds a pair of red wooden chopsticks in that paw like a person; the chopstick tips pinch one small shiny bright blue ball. The cat looks at the blue ball with a gentle, courteous, slightly longing expression.",
+      "background": "medium blue-grey",
+      "size": [
+        896,
+        768
+      ]
+    },
+    "dot-blink": {
+      "prompt": "Side view of an orange tabby cat with a white muzzle and white chest, seen in profile facing right, sitting upright at the left. It stretches one front paw forward and holds a pair of red wooden chopsticks in that paw like a person; the chopstick tips pinch one small shiny bright blue ball. The cat looks at the blue ball with a gentle, courteous, slightly longing expression.",
+      "background": "medium blue-grey",
+      "size": [
+        896,
+        768
+      ],
+      "edit": "眼睛改成閉著"
+    },
+    "polite": {
+      "prompt": "Front view of a white short-haired cat with one dark tabby patch covering its left ear and the left side of its head, round wide-open amber eyes staring politely straight at the camera, plump cheeks, and a mouth that is closed and stretched into one long thin flat horizontal line running all the way across the lower face from cheek to cheek, exactly like a person holding an awkward polite smile for an ID photo. The cat sits upright with its front paws neatly together, whole body visible.",
+      "background": "medium blue-grey",
+      "size": [
+        768,
+        896
+      ],
+      "edit": "嘴巴改成一條長而平的微笑"
+    },
+    "polite-peek": {
+      "prompt": "Front view, head and shoulders close-up of a white short-haired cat with one dark tabby patch covering its left ear and the left side of its head, round wide-open amber eyes staring politely straight at the camera, plump cheeks, and a mouth that is closed and stretched into one long thin flat horizontal line running all the way across the lower face from cheek to cheek, exactly like a person holding an awkward polite smile for an ID photo. The cat leans forward over the edge of a white ledge with both front paws resting on top of the edge.",
+      "background": "medium blue-grey",
+      "size": [
+        832,
+        768
+      ],
+      "edit": "嘴巴改成一條長而平的微笑"
+    },
+    "huh": {
+      "prompt": "Front view, whole body of an extremely fat, round white cat shaped like a big pear, sitting upright. A small head with a black patch like a short fringe between its ears and black stripes on its flank. Ears up, round pale green eyes, mouth slightly open, a completely blank baffled stare at the camera, head tilted a little.",
+      "background": "medium blue-grey",
+      "size": [
+        768,
+        832
+      ]
+    },
+    "oiia0": {
+      "prompt": "Front view, facing the camera, of a grey-brown tabby cat with white paws standing on all four short legs, chubby body, tail down, whole body visible. Calm neutral face, same distance and same eye-level camera.",
+      "background": "medium blue-grey",
+      "size": [
+        768,
+        768
+      ]
+    },
+    "oiia1": {
+      "prompt": "Three-quarter front view, turned to the right, of a grey-brown tabby cat with white paws standing on all four short legs, chubby body, tail down, whole body visible. Calm neutral face, same distance and same eye-level camera.",
+      "background": "medium blue-grey",
+      "size": [
+        768,
+        768
+      ]
+    },
+    "oiia2": {
+      "prompt": "Exact side view, facing right, of a grey-brown tabby cat with white paws standing on all four short legs, chubby body, tail down, whole body visible. Calm neutral face, same distance and same eye-level camera.",
+      "background": "medium blue-grey",
+      "size": [
+        768,
+        768
+      ]
+    },
+    "oiia3": {
+      "prompt": "Three-quarter back view, seen from behind and turned to the right, of a grey-brown tabby cat with white paws standing on all four short legs, chubby body, tail down, whole body visible. Calm neutral face, same distance and same eye-level camera.",
+      "background": "medium blue-grey",
+      "size": [
+        768,
+        768
+      ]
+    },
+    "oiia4": {
+      "prompt": "Back view, seen from directly behind, of a grey-brown tabby cat with white paws standing on all four short legs, chubby body, tail down, whole body visible. Calm neutral face, same distance and same eye-level camera.",
+      "background": "medium blue-grey",
+      "size": [
+        768,
+        768
+      ]
+    },
+    "plate": {
+      "prompt": "Front view of a white cat sitting upright like a restaurant guest behind a small round navy blue table. In front of it on the table stands one empty clean white plate with a silver fork beside it. The cat has its ears flattened sideways, eyes narrowed to slits and the corners of its mouth pulled down, deeply offended and unimpressed, looking at the camera.",
+      "background": "medium blue-grey",
+      "size": [
+        896,
+        832
+      ]
+    },
+    "which": {
+      "prompt": "Front view of a sleek black short-haired cat with yellow-green eyes standing upright on its hind legs like a person, whole body visible. Its front legs are crossed over its chest, one paw points to the left and the other paw points to the right like two arrows in opposite directions. Mouth closed, a slightly awkward undecided look at the camera.",
+      "background": "very light grey",
+      "size": [
+        832,
+        960
+      ],
+      "edit": "兩手改成交叉、往左右伸出去，眼睛改成圓的"
+    },
+    "clap": {
+      "prompt": "Front view of a sleek black short-haired cat with yellow-green eyes standing upright on its hind legs like a person, whole body visible. It holds both front paws up and open in front of its chest with the palms facing each other, as if it is about to clap or proudly presenting something, grinning at the camera with a wide friendly toothy human-like smile.",
+      "background": "very light grey",
+      "size": [
+        768,
+        960
+      ],
+      "edit": "兩手改成舉起來張開，嘴巴改成一排整齊的牙齒"
+    },
+    "wow": {
+      "prompt": "Front view of a white cat with pale grey tabby stripes on its forehead, standing upright on its hind legs like a person with a tall smooth bottle-shaped body and both arms hanging straight down at its sides, whole body visible. Its head is turned slightly to the side, amber eyes wide open, mouth open in a small round astonished O as if it is witnessing a miracle.",
+      "background": "medium blue-grey",
+      "size": [
+        704,
+        960
+      ]
+    },
+    "happy": {
+      "prompt": "Front view of a small cream and white kitten standing upright on its hind legs in the middle of a happy dance, both front legs stretched out wide to the sides, soft belly visible, eyes closed in bliss, tiny smiling mouth, whole body visible.",
+      "background": "medium blue-grey",
+      "size": [
+        832,
+        896
+      ]
+    },
+    "void": {
+      "drawn": "void.py"
+    },
+    "side": {
+      "prompt": "Front view, head and chest of an orange tabby cat with a white muzzle. The head faces the camera, but both eyes slide hard to the side under heavy half-closed eyelids, flat unimpressed closed mouth, a suspicious, judging side-eye look.",
+      "background": "medium blue-grey",
+      "size": [
+        768,
+        768
+      ]
+    },
+    "please": {
+      "prompt": "Front view, head and shoulders of a brown, orange and cream tabby cat. The head is lowered and tilted, big dark glossy teary eyes look up at the camera, inner eyebrows raised, small mouth turned down, a pleading, heartbroken puppy-dog expression.",
+      "background": "medium blue-grey",
+      "size": [
+        768,
+        768
+      ],
+      "edit": "眼睛加上反光與淚光"
+    },
+    "cry": {
+      "prompt": "Front view, head and shoulders of a white cat with light brown tabby fur on top of its head. Big glossy dark eyes full of tears, two shiny streams of tears running down its cheeks, a brave wobbly little smile. It raises one front paw beside its face in a clear thumbs-up gesture.",
+      "background": "medium blue-grey",
+      "size": [
+        832,
+        768
+      ],
+      "edit": "加上兩道明顯的淚痕"
+    },
+    "type": {
+      "prompt": "Three-quarter view of an orange tabby cat with a small turquoise scarf sitting upright at an open silver laptop with a plain lid, hammering on the keyboard with both front paws, eyes narrowed in total concentration, whole cat and laptop visible.",
+      "background": "medium blue-grey",
+      "size": [
+        896,
+        768
+      ],
+      "edit": "拿掉多出來的槌子，補回左手，筆電不留圖案"
+    },
+    "plan": {
+      "prompt": "Front view of a grey tabby cat wearing a dark navy blazer, sitting upright at a small round wooden table like a businessman at breakfast. It holds open a large weekly planner with plain coloured blocks on its pages, a white coffee cup stands on the table, and the cat gazes off to the side with a thoughtful, worldly expression.",
+      "background": "medium blue-grey",
+      "size": [
+        896,
+        832
+      ],
+      "edit": "行事曆的內頁改畫成有色塊的週課表"
+    },
+    "box": {
+      "prompt": "Front view of a big chubby brown tabby cat squeezed into a plain brown cardboard box that is much too small for it, its soft body bulging over the edges of the box, sitting there with a calm, smug, satisfied expression, eyes half closed.",
+      "background": "medium blue-grey",
+      "size": [
+        832,
+        768
+      ]
+    },
+    "flat": {
+      "prompt": "A chubby grey and white cat lying completely flat on its back, belly up, all four legs flopped wide apart, head tipped back, eyes closed, mouth slightly open, fast asleep and totally relaxed, seen from the front at a low angle, whole body visible.",
+      "background": "medium blue-grey",
+      "size": [
+        960,
+        704
+      ]
+    },
+    "cough": {
+      "prompt": "A cream-coloured short-haired cat standing sideways, turning its head to the camera. Its ears are pinned back flat, bulging round dark eyes look off in two different directions, lips pushed forward, pink tongue sticking out in the middle of a cough, startled and ridiculous expression, head and front half of the body visible.",
+      "background": "medium blue-grey",
+      "size": [
+        768,
+        768
+      ],
+      "edit": "把耳朵改成往兩側攤平"
+    },
+    "gasp": {
+      "prompt": "Three-quarter view, head and shoulders of a golden British Shorthair cat with a very round face leaning in from the left side. Its round emerald green eyes are wide open in shock, mouth hanging slightly open, whiskers spread, ears turned back.",
+      "background": "medium blue-grey",
+      "size": [
+        832,
+        768
+      ],
+      "edit": "把耳朵改成嚇到往後貼"
+    },
+    "hide": {
+      "prompt": "Front view of a small grey kitten with a white chest sitting upright and covering both of its eyes with its two front paws like a child playing hide and seek, pink nose and small mouth visible below the paws, whole body visible.",
+      "background": "medium blue-grey",
+      "size": [
+        704,
+        832
+      ]
+    },
+    "suit": {
+      "prompt": "Front view of a black and white tuxedo cat wearing a white shirt collar and a bright blue necktie, sitting upright behind a small wooden desk with both front paws folded on a neat stack of blank white paper, looking at the camera with a serious, professional expression.",
+      "background": "very light grey",
+      "size": [
+        832,
+        832
+      ],
+      "edit": "桌面修成半圓桌"
+    },
+    "banana": {
+      "prompt": "Front view of a kitten wearing a plush yellow banana costume that covers its whole body and head, only its small white and ginger face is visible. It stands upright with two little paws at its sides, eyes squeezed shut, mouth wide open, bawling like a baby, whole body visible.",
+      "background": "medium blue-grey",
+      "size": [
+        704,
+        896
+      ],
+      "edit": "加上眼淚"
+    },
+    "jam": {
+      "prompt": "Three-quarter view, head and shoulders of a white cat with a pink nose wearing big blue headphones, eyes half closed, chin raised, completely lost in the music.",
+      "background": "medium blue-grey",
+      "size": [
+        768,
+        768
+      ]
+    },
+    "pop": {
+      "prompt": "Three-quarter front view, head and neck of a white cat with light brown patches on its ears and forehead, chin slightly raised. Its small mouth is firmly closed, small narrow dark eyes look calmly at the camera, deadpan blank expression, ears upright.",
+      "background": "medium blue-grey",
+      "size": [
+        768,
+        768
+      ],
+      "edit": "嘴巴改成小小的 ω 形"
+    },
+    "pop-open": {
+      "prompt": "Three-quarter front view, head and neck of a white cat with light brown patches on its ears and forehead, chin slightly raised. Its small mouth is firmly closed, small narrow dark eyes look calmly at the camera, deadpan blank expression, ears upright.",
+      "background": "medium blue-grey",
+      "size": [
+        768,
+        768
+      ],
+      "edit": "嘴巴改成又大又圓的洞"
+    },
+    "clap-close": {
+      "prompt": "Front view of a sleek black short-haired cat with yellow-green eyes standing upright on its hind legs like a person, whole body visible. It holds both front paws up and open in front of its chest with the palms facing each other, as if it is about to clap or proudly presenting something, grinning at the camera with a wide friendly toothy human-like smile.",
+      "background": "very light grey",
+      "size": [
+        768,
+        960
+      ],
+      "edit": "嘴巴改成一排整齊的牙齒"
+    }
+  }
+}

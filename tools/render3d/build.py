@@ -1,10 +1,10 @@
 """
 算圖並轉成網站用的 WebP。算過的（out/ 裡有 PNG）不會重算，想重算就把那張 PNG 刪掉。
 
-  python build.py                         全部：首頁角色、貓咪、圖示、獎章
+  python build.py                         全部：首頁角色、圖示、獎章
   python build.py hero search             首頁「搜尋學習目標」那一組
-  python build.py extras k_cheer k_box    只做這幾張
-  python build.py extras k_box --fast     先看構圖：小張、低取樣，存在 preview/，不動網站的圖
+  python build.py extras d_data p_course  只做這幾張
+  python build.py extras d_data --fast    先看構圖：小張、低取樣，存在 preview/，不動網站的圖
 
   --jobs 4    同時算幾張（預設是 CPU 核心數）
 """
@@ -21,7 +21,6 @@ OUT, PREVIEW = f'{HERE}/out', f'{HERE}/preview'
 PUBLIC = os.path.normpath(f'{web.ROOT}/public')
 LAYERS = [(name, layer) for name in ('explore', 'search', 'progress') for layer in ('base', 'f1', 'f2')]
 EXTRAS = [f'd_{n}' for n in ('frontend', 'backend', 'data', 'uiux', 'graphic', 'product')] + ['p_course', 'p_career'] \
-    + [f'k_{n}' for n in ('peek', 'blink', 'cheer', 'box', 'sleep', 'search', 'lost', 'draw', 'plan', 'bag', 'gift')] \
     + [f'm{i}' for i in range(1, 13)]
 
 

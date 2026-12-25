@@ -67,7 +67,7 @@ const print = () => window.print()
       </article>
 
       <section v-else class="panel pb-12! text-center">
-        <CatArt pose="draw" class="mx-auto w-[240px]" />
+        <CatArt pose="side" class="mx-auto mb-3 w-[240px]" />
         <h1 class="text-[26px] leading-[1.35] text-ink">還沒有這門課的證書</h1>
         <p class="mt-2 text-[16px] text-body">上完全部章節，再{{ finalOf(route.params.id).type === 'work' ? '繳交專案成果' : '通過結業測驗' }}就會核發。</p>
         <router-link :to="{ name: 'courseDetail', params: { id: route.params.id } }" class="btn btn-primary mt-6">查看課程進度</router-link>

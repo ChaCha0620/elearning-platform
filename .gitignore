@@ -24,6 +24,7 @@ dist-ssr
 *.sw?
 
 # 產生素材的中間檔
+tools/cats/raw
 tools/covers/raw
 tools/covers/vendor
 tools/covers/.build

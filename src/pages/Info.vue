@@ -2,6 +2,8 @@
 import { computed, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import CatArt from '../components/common/CatArt.vue'
+import CatGallery from '../components/common/CatGallery.vue'
+import DotCat from '../components/common/DotCat.vue'
 import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
 import { infoPages } from '../data/infoPages.js'
@@ -20,12 +22,13 @@ watchEffect(() => { if (route.name === 'info' && page.value) document.title = `$
       </nav>
 
       <article v-if="page" :key="route.params.slug" class="mt-5">
-        <header class="relative overflow-hidden rounded-[32px] bg-[#D7E8FA] px-6 pb-8 pt-7 md:px-12 md:py-12">
-          <div class="relative z-[1] md:max-w-[60%]">
-            <h1 class="text-[34px] leading-[1.25] text-ink max-sm:max-w-[180px] md:text-[48px]">{{ page.title }}</h1>
-            <p class="mt-3 text-[17px] leading-[1.75] text-ink max-sm:mt-16">{{ page.lead }}</p>
+        <!-- 貓坐在色塊的下緣，頭可以超出上緣 -->
+        <header class="relative rounded-[32px] bg-[#D7E8FA] px-6 pb-[136px] pt-7 md:px-12 md:py-12">
+          <div class="md:max-w-[60%]">
+            <h1 class="text-[34px] leading-[1.25] text-ink md:text-[48px]">{{ page.title }}</h1>
+            <p class="mt-3 text-[17px] leading-[1.75] text-ink">{{ page.lead }}</p>
           </div>
-          <CatArt :pose="page.cat" class="absolute -bottom-5 right-6 w-[290px] max-md:-right-4 max-md:-top-6 max-md:bottom-auto max-md:w-[180px]" />
+          <component :is="page.cat === 'dot' ? DotCat : CatArt" v-bind="page.cat === 'dot' ? {} : { pose: page.cat }" class="absolute bottom-0 right-8 w-[270px] max-md:right-6 max-md:w-[148px] [--top:-12px] max-md:[--right:64%] max-md:[--top:20px]" />
         </header>
 
         <!-- 使用指南是一步一步的，連成一條線；其他頁是一段一段的說明 -->
@@ -41,12 +44,13 @@ watchEffect(() => { if (route.name === 'info' && page.value) document.title = `$
               <li v-for="t in b.list" :key="t" class="flex gap-3"><span class="mt-[12px] size-2 shrink-0 rounded-full bg-brand" aria-hidden="true"></span>{{ t }}</li>
             </ul>
             <p v-for="t in b.p" :key="t" class="mt-3 text-[17px] leading-[1.8] text-body">{{ t }}</p>
+            <CatGallery v-if="b.cats" />
             <router-link v-if="b.link" :to="b.link.to" class="dot-link mt-2">{{ b.link.label }}</router-link>
           </section>
         </div>
       </article>
       <section v-else class="panel mt-6 pb-12! text-center">
-        <CatArt pose="lost" class="mx-auto w-[240px]" />
+        <CatArt pose="void" class="mx-auto mb-3 w-[240px]" />
         <h1 class="text-[17px] text-ink">找不到這個說明頁，請從上方選擇。</h1>
       </section>
     </main>

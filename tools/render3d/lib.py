@@ -157,7 +157,6 @@ def text(t, size, mat, loc=(0, 0, 0), rot=(0, 0, 0), d=.12, b=.02, font='Inter-E
 
 # ───────── 圖形輪廓 ─────────
 def star_pts(R, r, n=5): return [((R if i % 2 == 0 else r) * math.sin(math.pi * i / n), (R if i % 2 == 0 else r) * math.cos(math.pi * i / n)) for i in range(2 * n)]
-def heart_pts(s, n=48): return [(s * 16 * math.sin(t) ** 3 / 17, s * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 17) for t in (2 * math.pi * i / n for i in range(n))]
 def ngon_pts(r, n, a0=0): return [(r * math.cos(rad(a0) + 2 * math.pi * i / n), r * math.sin(rad(a0) + 2 * math.pi * i / n)) for i in range(n)]
 def round_pts(pts, r, n=7):
     """把多邊形的角磨圓"""

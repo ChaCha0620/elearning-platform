@@ -179,7 +179,7 @@ function onConfirm() {
         <span v-if="orders.list.length" class="text-[15px] text-body">共 {{ orders.list.length }} 筆，{{ money(totalSpent) }}</span>
       </div>
       <div v-if="!orders.list.length" class="pb-6 text-center">
-        <CatArt pose="bag" class="mx-auto w-[180px]" />
+        <CatArt pose="gasp" class="mx-auto mb-3 w-[180px]" />
         <p class="text-[16px] text-body">還沒有訂單</p>
       </div>
       <ul v-else class="mt-4 grid gap-3">

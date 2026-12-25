@@ -122,7 +122,7 @@ useDialog(root, leave, { inUrl: true })
 
 <template>
   <div ref="root" role="dialog" aria-modal="true" aria-label="斜槓潛力測驗" class="fixed inset-0 z-[100] flex flex-col bg-[#F1EAFF] outline-none [--c:#7C3AED] [--deep:#5320AC]">
-    <!-- ═══ 頁首：五個階段連成一條線，白貓走到哪一題就坐在哪裡 ═══ -->
+    <!-- ═══ 頁首：五個階段連成一條線，禮貌貓走到哪一題就坐在哪裡 ═══ -->
     <header class="relative z-10 shrink-0 bg-white shadow-sm">
       <div class="mx-auto grid max-w-[1240px] grid-cols-[1fr_auto] items-center gap-x-8 px-4 pb-3 pt-2.5 md:px-8 lg:grid-cols-[190px_minmax(0,1fr)_190px] lg:pb-3.5 lg:pt-3">
         <button type="button" aria-label="離開測驗，回到首頁" class="flex items-center gap-2 justify-self-start transition-opacity hover:opacity-70" @click="leave">

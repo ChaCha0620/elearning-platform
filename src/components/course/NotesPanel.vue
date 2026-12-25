@@ -44,7 +44,7 @@ function toggle() {
         <NoteItem v-for="n in shown" :key="n.id" :note="n" :caption="caption(n)" />
       </TransitionGroup>
       <div v-if="!notes.length" class="pb-4 text-center">
-        <CatArt pose="sleep" class="mx-auto w-[150px]" />
+        <CatArt pose="jam" class="mx-auto mb-3 w-[150px]" />
         <p class="text-[15px] leading-[1.6] text-body">還沒有筆記。<br />上課時按下播放器的筆記鈕，會自動記住時間點。</p>
       </div>
     </div>

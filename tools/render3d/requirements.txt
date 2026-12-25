@@ -1,7 +1,6 @@
 bpy==5.3.1
 numpy
 pillow
-scikit-image
 svgelements
 fonttools
 skia-pathops

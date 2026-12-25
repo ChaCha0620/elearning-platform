@@ -192,7 +192,7 @@ function clearPlan() {
     <ScheduleCalendar :plan="plan" :days="days" :blocks="blocks" :week="week" :weeks="weeks" :this-week="thisWeek" @go="week = $event" @open="openBlock" @adjust="edit" @move="move">
       <div v-if="!blocks.length" class="absolute inset-0 grid place-items-center p-2 sm:p-3">
         <div v-if="plan" class="w-full max-w-[320px] rounded-[24px] bg-white px-6 pb-7 pt-2 text-center shadow-lg">
-          <CatArt pose="sleep" class="mx-auto w-[150px]" />
+          <CatArt pose="flat" class="mx-auto -mt-[92px] mb-3 w-[210px]" />
           <p class="font-display text-[19px] text-ink">這一週沒有排課</p>
           <button v-if="week !== plan.blocks[0]?.weekOffset && plan.blocks.length" type="button" class="btn btn-ghost pointer-events-auto mt-4" @click="week = plan.blocks.find((b) => b.weekOffset > week)?.weekOffset ?? plan.blocks.at(-1).weekOffset">看最近有課的一週</button>
         </div>

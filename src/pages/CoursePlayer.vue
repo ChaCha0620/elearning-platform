@@ -173,7 +173,7 @@ function jumpTo(note) {
 
           <Transition name="page">
             <div v-if="result" role="status" class="mt-4 flex items-center gap-5 bg-ok-soft px-5 py-4 text-[15px] text-ink sm:rounded-[24px] md:px-7">
-              <CatArt pose="cheer" class="-my-3 w-[104px] shrink-0 max-sm:hidden" />
+              <CatArt :pose="result.finished ? 'happy' : 'pop'" class="-my-3 w-[104px] shrink-0 max-sm:hidden" />
               <div class="min-w-0 flex-1">
                 <p class="flex flex-wrap items-baseline gap-x-4 gap-y-1"><b class="font-display text-[20px] font-normal text-ok">{{ result.finished ? '恭喜完成整門課程！' : '已完成本章節' }}</b><span>課程進度 {{ result.from }}% → <b class="font-display font-normal">{{ result.to }}%</b></span></p>
                 <router-link v-if="result.gains.length" :to="{ name: 'skillMetrics' }" class="mt-1 inline-flex items-center gap-1.5 text-body underline-offset-4 hover:underline"><AppIcon name="lightning-fill" class="text-sun" />{{ result.gains.map((g) => `${g.label} ${g.from} → ${g.to} 分`).join('、') }}</router-link>

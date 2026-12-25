@@ -112,7 +112,7 @@ function exportNotes() {
     </section>
 
     <section v-if="!filtered.length" class="panel pb-12! text-center">
-      <CatArt :pose="store.items.length ? 'search' : 'sleep'" class="mx-auto w-[230px]" />
+      <CatArt :pose="store.items.length ? 'huh' : 'jam'" :say="store.items.length ? '蛤？' : ''" class="mx-auto mb-3 w-[230px]" />
       <p class="font-display text-[20px] text-ink">{{ store.items.length ? '找不到符合的筆記' : '還沒有筆記' }}</p>
       <p class="mx-auto mt-1.5 max-w-[420px] text-[15px] leading-[1.65] text-mute">{{ store.items.length ? '試試不同的關鍵字或清除篩選條件' : '上課時按下播放器的筆記鈕，會自動記住時間點，之後點一下就回到那一刻。' }}</p>
       <button v-if="store.items.length" type="button" class="btn btn-ghost mt-6" @click="clear">清除篩選</button>

@@ -9,7 +9,7 @@ import Header from '../components/common/Header.vue'
     <Header />
     <main class="grid flex-1 place-items-center px-4 pt-8 text-center">
       <div>
-        <CatArt pose="lost" class="mx-auto w-[320px] max-sm:w-[260px]" />
+        <CatArt pose="void" class="mx-auto mb-3 w-[320px] max-sm:w-[260px]" />
         <p class="font-display text-[17px] text-brand">404</p>
         <h1 class="mt-1 text-[30px] leading-[1.35] text-ink md:text-[40px]">找不到這個頁面</h1>
         <p class="mt-2 text-[16px] text-body">網址可能打錯，或頁面已經移動。</p>

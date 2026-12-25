@@ -101,7 +101,7 @@ onBeforeUnmount(() => observer?.disconnect())
 
     <!-- 已擁有：一章一個點，上完就連成線 -->
     <div v-if="enrolled" class="relative mx-3 pb-3 md:mx-4 md:pb-4">
-      <div class="rounded-[22px] bg-white px-5 pb-5 pt-12 md:rounded-[26px] md:px-8 md:pb-7">
+      <div class="rounded-[22px] bg-white px-5 pb-5 pt-14 md:rounded-[26px] md:px-8 md:pb-7">
         <DotTrack :groups="sections.map((s) => ({ total: s.total, done: s.done }))" :color="theme.color" cat :size="14" />
         <div class="mt-3 hidden gap-1.5 md:flex">
           <p v-for="sec in sections" :key="sec.title" class="min-w-0 text-[14px] leading-[1.45]" :style="{ flex: `${sec.total} 1 0` }">

@@ -21,7 +21,7 @@ const showOthers = ref(others.value.some((c) => c.key === props.picked))
 <template>
   <div>
     <div class="grid justify-items-center text-center">
-      <CatArt pose="cheer" class="pop w-[190px] md:w-[230px]" />
+      <CatArt pose="wow" burst class="pop w-[190px] md:w-[230px]" />
       <p class="-mt-1 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[14px] font-semibold leading-none text-(--deep) shadow-sm"><AppIcon name="sparkle-fill" class="text-[16px]" />天賦基因已解鎖</p>
       <h2 class="mt-4 text-[31px] leading-[1.3] text-ink md:text-[46px]">{{ current.personality.title }}</h2>
       <p class="mt-1 text-[15px] text-(--deep)" lang="en">{{ current.personality.titleEn }}</p>
