@@ -1,6 +1,6 @@
 /** 微調已經排好的課表（純函式）：只改這一次，每週的可用時間不變。回傳新的課表，不更動原本的 */
 import { blockStart } from './agenda.js'
-import { DAY_END, HOURS, rangeOf } from './coursePlan.js'
+import { DAY_END, clock, rangeOf } from './coursePlan.js'
 import { byTime, fillSlots, overlaps } from './scheduler.js'
 import { parseDateKey, slotTime } from './week.js'
 
@@ -14,7 +14,7 @@ const place = (block, slot) => ({ ...block, ...slotOf(slot), timeRange: rangeOf(
 /** 能不能把 block 挪到 to。那裡已經有另一門課時，swap 是會互換的那一格 */
 export function checkMove(plan, block, to, now = new Date()) {
   const target = { ...slotOf(to), span: block.span }
-  if (target.startHour < HOURS[0] || target.startHour + block.span > DAY_END) return { ok: false, reason: '只能排在 07:00 到 24:00 之間' }
+  if (target.startHour + block.span > DAY_END) return { ok: false, reason: `不能跨過午夜，當天最晚 ${clock(DAY_END - block.span)} 開始` }
   if (blockStart(plan, target) <= now) return { ok: false, reason: '這個時間已經過了' }
   const hits = plan.blocks.filter((b) => !sameSlot(b, block) && overlaps(b, target))
   if (!hits.length) return { ok: true }

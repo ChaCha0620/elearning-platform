@@ -56,10 +56,10 @@ watch(() => [props.activeNo, open.value], async () => {
             <button type="button" :aria-current="lesson.no === activeNo ? 'true' : undefined" :aria-disabled="lesson.status === 'locked'"
               class="relative flex min-h-[52px] w-full items-center gap-3 rounded-[16px] px-3 py-2 text-left transition-colors duration-150" :class="lesson.no === activeNo ? 'bg-brand-soft' : lesson.status !== 'locked' && 'hover:bg-page'" @click="select(lesson)">
               <span v-if="i < section.lessons.length - 1" aria-hidden="true" class="absolute left-[21px] top-1/2 h-full border-l-[3px]" :class="lesson.status === 'done' ? 'border-ok' : 'border-dotted border-line-strong'"></span>
-              <span class="relative z-[1] grid size-[21px] shrink-0 place-items-center rounded-full text-[10px]" :class="lesson.status === 'done' ? 'bg-ok text-white' : lesson.status === 'locked' ? 'bg-white' : 'bg-brand text-white'">
+              <span class="relative z-[1] grid size-[21px] shrink-0 place-items-center rounded-full text-[10px]" :class="lesson.status === 'done' ? 'bg-ok text-white' : lesson.status === 'locked' ? 'bg-white' : lesson.status === 'open' && lesson.no !== activeNo ? 'bg-brand-soft text-brand-deep' : 'bg-brand text-white'">
                 <AppIcon v-if="lesson.status === 'done'" name="check" /><span v-else-if="lesson.status === 'locked'" class="size-2 rounded-full bg-line-strong"></span><AppIcon v-else name="play-fill" />
               </span>
-              <span class="min-w-0 flex-1 text-[14px] leading-[1.45]" :class="lesson.no === activeNo ? 'font-semibold text-ink' : lesson.status === 'locked' ? 'text-mute' : 'text-body'"><span class="mr-1.5 text-[13px] text-mute">{{ lesson.label }}</span>{{ lesson.title }}<span v-if="lesson.status === 'done'" class="sr-only">（已完成）</span><span v-else-if="lesson.status === 'locked'" class="sr-only">（還沒解鎖）</span></span>
+              <span class="min-w-0 flex-1 text-[14px] leading-[1.45]" :class="lesson.no === activeNo ? 'font-semibold text-ink' : lesson.status === 'locked' ? 'text-mute' : 'text-body'"><span class="mr-1.5 text-[13px] text-mute">{{ lesson.label }}</span>{{ lesson.title }}<span v-if="lesson.status === 'done'" class="sr-only">（已完成）</span><span v-else-if="lesson.status === 'locked'" class="sr-only">（加入課程後就能看）</span></span>
               <span class="shrink-0 text-[13px] text-mute">{{ lesson.duration }}</span>
             </button>
           </li>

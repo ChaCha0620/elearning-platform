@@ -71,7 +71,7 @@ const start = (course) => router.push({ name: 'coursePlayer', params: { id: cour
             <p class="text-[15px] text-body"><b class="font-display font-normal text-ink">{{ latest.progress }}%</b>，還剩 {{ outlook(latest).left }}</p>
           </div>
         </div>
-        <CourseArt :course="latest" large eager class="aspect-[8/5] self-stretch max-md:order-first md:aspect-auto md:min-h-[280px]" />
+        <CourseArt :course="latest" kind="photo" eager class="aspect-[8/5] self-stretch max-md:order-first md:aspect-auto md:min-h-[280px]" />
       </div>
     </section>
 
@@ -88,11 +88,9 @@ const start = (course) => router.push({ name: 'coursePlayer', params: { id: cour
 
     <TransitionGroup v-if="tab !== 'favorites' && courses.length" name="list" tag="div" class="relative grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
       <article v-for="course in courses" :key="course.id" class="group relative flex rounded-[24px] bg-white p-2 shadow-sm transition-[transform,box-shadow] duration-300 ease-(--ease-out) hover:-translate-y-1.5 hover:shadow-lg sm:flex-col">
-        <div class="relative overflow-hidden rounded-[18px] max-sm:w-[112px] max-sm:shrink-0">
-          <CourseArt :course="course" class="w-full max-sm:h-full sm:aspect-[8/5]" />
-          <span class="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-display text-[13px] leading-[18px] text-ink max-sm:left-1.5 max-sm:top-1.5 max-sm:px-2.5 max-sm:py-1"><span class="size-2 rounded-full" :class="statusDot[course.status]"></span>{{ statusText[course.status] }}</span>
-        </div>
-        <div class="flex min-w-0 flex-1 flex-col px-3 pb-3 pt-4 max-sm:py-2 max-sm:pr-2">
+        <CourseArt :course="course" mobile="thumb" class="rounded-[18px] max-sm:w-[112px] max-sm:shrink-0 sm:aspect-[8/5]" />
+        <div class="flex min-w-0 flex-1 flex-col px-3 pb-3 pt-3.5 max-sm:py-2 max-sm:pr-2">
+          <p class="mb-1 flex items-center gap-1.5 font-display text-[14px] text-body"><span class="size-2 rounded-full" :class="statusDot[course.status]"></span>{{ statusText[course.status] }}</p>
           <h2 class="text-[18px] leading-[1.4] text-ink max-sm:text-[16px]">
             <!-- 整張卡都可以點，按鈕另外疊在上層 -->
             <router-link :to="{ name: 'courseDetail', params: { id: course.id } }" class="after:absolute after:inset-0 after:rounded-[24px] after:content-['']" @click="rememberCover($event.currentTarget.closest('article').querySelector('.art'))">{{ course.title }}</router-link>

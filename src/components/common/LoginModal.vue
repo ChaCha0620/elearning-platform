@@ -81,7 +81,7 @@ const fields = computed(() => [
     <div class="relative flex h-[112px] items-end overflow-hidden bg-brand-soft pl-6 md:pl-8">
       <span aria-hidden="true" class="absolute -right-6 -top-16 size-[220px] rounded-full bg-white/60"></span>
       <h2 id="login-title" class="relative pb-5 text-[26px] leading-[1.3] text-ink">{{ isRegister ? '註冊新帳號' : '登入 / 註冊' }}</h2>
-      <CatArt pose="peek" class="absolute -bottom-3 right-16 w-[112px]" />
+      <CatArt pose="peek" class="absolute -bottom-3 right-16 w-[98px]" />
     </div>
 
     <div class="px-6 pb-6 pt-5 md:px-8 md:pb-8">

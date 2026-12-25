@@ -56,11 +56,12 @@ describe('挪動一格', () => {
     expect(checkMove(before, first, before.blocks[1], NOW)).toMatchObject({ ok: false })
   })
 
-  it('不能挪到過去、超出一天的範圍，或跨到兩堂課', () => {
+  it('凌晨也能排；不能挪到過去、跨過午夜，或跨到兩堂課', () => {
     const p = plan()
     const [first] = p.blocks
     expect(checkMove(p, first, slot(0, 0, 8), NOW).reason).toContain('已經過了')
-    expect(checkMove(p, first, slot(0, 4, 23.5), NOW).reason).toContain('24:00')
+    expect(checkMove(p, first, slot(0, 4, 23.5), NOW).reason).toContain('最晚 23:00')
+    expect(checkMove(p, first, slot(0, 4, 0), NOW)).toEqual({ ok: true })
     expect(checkMove(p, first, slot(0, 2, 19.5), NOW).reason).toContain('跨到兩堂課')
     expect(checkMove(p, first, slot(0, 4, 23), NOW)).toEqual({ ok: true })
   })
@@ -177,6 +178,10 @@ it('每門課上完的日期；已經上完、沒排進課表或有錯過的就�
   expect(finishOf(p, 1, learning(), NOW) < finishOf(p, 2, learning(), NOW)).toBe(true)
   expect(finishOf(p, 3, learning(), NOW)).toBeNull()
   expect(finishOf(null, 1, learning(), NOW)).toBeNull()
+
+  /* 上到 24:00 的課算當天上完，不是隔天 */
+  const late = { ...p, blocks: [{ ...p.blocks[0], startHour: 23 }] }
+  expect(finishOf(late, 1, learning(), NOW).getDate()).toBe(1)
 
   /* 錯過第一格之後，原本的日期就不準了；補上完又恢復 */
   const nextDay = new Date(2026, 5, 2, 9)

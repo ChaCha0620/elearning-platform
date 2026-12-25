@@ -7,7 +7,7 @@ import { useToast } from '../../composables/useToast.js'
 import { dashboardNav } from '../../data/dashboardNav.js'
 import { useLearningStore } from '../../stores/learning.js'
 import { WEEKDAYS } from '../../utils/coursePlan.js'
-import { addDays, mondayOf, toDateKey } from '../../utils/week.js'
+import { addDays, mondayOf, studyDay, toDateKey } from '../../utils/week.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -15,7 +15,7 @@ const { userName, logout } = useAuth()
 const { toast } = useToast()
 const learning = useLearningStore()
 
-const today = new Date()
+const today = studyDay(new Date())
 const week = computed(() => WEEKDAYS.map((name, i) => {
   const key = toDateKey(addDays(mondayOf(today), i))
   return { name, done: Boolean(learning.dailyCounts[key]), today: key === toDateKey(today) }

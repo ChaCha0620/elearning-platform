@@ -59,7 +59,7 @@ const first = computed(() => (result.value ? getCoursesForGap(path, { enrolled: 
         <QuizReview :details="result.details" class="mt-2" />
 
         <router-link v-if="first" :to="{ name: 'courseDetail', params: { id: first.course.id } }" class="group mt-4 flex items-center gap-4 rounded-[24px] bg-white p-2.5 pr-5 shadow-sm transition-shadow hover:shadow-md" @click="closeLevelTest">
-          <CourseArt :course="first.course" class="h-[84px] w-[132px] shrink-0 rounded-[16px] max-sm:w-[96px]" />
+          <CourseArt :course="first.course" kind="thumb" class="h-[84px] w-[132px] shrink-0 rounded-[16px] max-sm:w-[96px]" />
           <span class="min-w-0 flex-1">
             <span class="block text-[14px] text-mute">照這個結果，可以從這門開始</span>
             <span class="mt-0.5 block font-display text-[18px] leading-[1.4] text-ink">{{ first.course.title }}</span>

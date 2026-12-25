@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { persistPlugin } from '../src/stores/persist.js'
@@ -9,6 +9,7 @@ import { useLearningStore } from '../src/stores/learning.js'
 import { useOrdersStore } from '../src/stores/orders.js'
 import { useProfileStore } from '../src/stores/profile.js'
 import { useScheduleStore } from '../src/stores/schedule.js'
+import { useCourseContent } from '../src/composables/useCourseContent.js'
 import { getCourse } from '../src/data/courses.js'
 import { getLessons } from '../src/data/curriculum.js'
 import { getPathDimensions } from '../src/utils/skillAnalysis.js'
@@ -69,6 +70,53 @@ describe('learning', () => {
     learning.completions = { 3: { a: daysAgo(2), b: daysAgo(3), c: daysAgo(4) } }
     expect(learning.currentStreak).toBe(0)
     expect(learning.longestStreak).toBe(3)
+  })
+
+  describe('熬夜上課', () => {
+    afterEach(() => { vi.useRealTimers() })
+    it('凌晨 4 點以前算前一天，連續天數不會斷', () => {
+      const at = (d, h) => new Date(2026, 5, d, h, 30).toISOString()
+      const learning = setLearning([3], { 3: { a: at(1, 23), b: at(3, 1), c: at(3, 23) } })
+      vi.useFakeTimers({ now: new Date(2026, 5, 4, 2) })
+      expect(learning.currentStreak).toBe(3)
+      expect(learning.dailyCounts).toEqual({ '2026-06-01': 1, '2026-06-02': 1, '2026-06-03': 1 })
+    })
+  })
+
+  describe('章節不用照順序', () => {
+    const statuses = (id) => useCourseContent(id).modules.value.flatMap((m) => m.lessons.map((l) => l.status))
+
+    it('買了就全部能看；沒買只有第一章能試看', () => {
+      setLearning([3])
+      expect(statuses(3)).not.toContain('locked')
+      expect(statuses(5)[0]).toBe('preview')
+      expect(new Set(statuses(5).slice(1))).toEqual(new Set(['locked']))
+    })
+
+    it('從最近看的那一章接著上，後面都上完了再回頭補跳過的', () => {
+      const learning = setLearning([3])
+      const nos = getLessons(3).map((l) => l.no)
+      expect(learning.nextLesson(3).no).toBe(nos[0])
+      learning.savePosition(3, nos[4], 12)
+      expect(learning.nextLesson(3).no).toBe(nos[4])
+      learning.completeLesson(3, nos[4])
+      expect(learning.nextLesson(3).no).toBe(nos[5])
+      expect(statuses(3)[5]).toBe('current')
+
+      nos.slice(5).forEach((no) => learning.completeLesson(3, no))
+      expect(learning.nextLesson(3).no).toBe(nos[0])
+      expect(useCourseContent(3).modules.value[0].status).toBe('current')
+    })
+
+    it('標記完成可以改回來，改回來之後就從那一章接著上', () => {
+      const learning = setLearning([3])
+      const nos = getLessons(3).map((l) => l.no)
+      nos.forEach((no) => learning.completeLesson(3, no))
+      expect(learning.nextLesson(3)).toBeNull()
+      learning.undoLesson(3, nos[2])
+      expect(learning.enrolledCourse(3).completedChapters).toBe(nos.length - 1)
+      expect(learning.nextLesson(3).no).toBe(nos[2])
+    })
   })
 })
 

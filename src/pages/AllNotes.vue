@@ -93,7 +93,7 @@ function exportNotes() {
 
     <section v-for="g in filtered" :key="g.id" class="mb-2 rounded-[28px] bg-white p-3 shadow-sm md:p-4">
       <div class="flex items-center gap-4 pr-2">
-        <CourseArt :course="g" class="h-[64px] w-[102px] shrink-0 rounded-[16px] max-sm:h-[52px] max-sm:w-[80px]" />
+        <CourseArt :course="g" kind="thumb" class="h-[64px] w-[102px] shrink-0 rounded-[16px] max-sm:h-[52px] max-sm:w-[80px]" />
         <div class="min-w-0 flex-1">
           <h2 class="text-[18px] leading-[1.4] text-ink"><router-link :to="{ name: 'courseDetail', params: { id: g.id } }" class="py-1 hover:underline">{{ g.title }}</router-link></h2>
           <p class="mt-0.5 text-[14px] text-mute">上到 {{ g.progress }}%</p>

@@ -1,17 +1,11 @@
 """把算好的透明圖（out/*.png）轉成網站用的 WebP"""
-import json
 import os
-import subprocess
 
 import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '../..')
-# 每個領域影子的顏色：和封面底色同色系的深色
-DEEP = {'frontendDev': '#173F75', 'uiuxDesign': '#43248C', 'backendDev': '#0B4A3C', 'dataScience': '#232A8C', 'graphicDesign': '#7E1A44', 'productStrategy': '#7A4308'}
-# 基礎、進階、實戰的底色一級比一級深，影子也跟著：(顏色再乘多少, 濃度)
-SHADE = [(1, .5), (.8, .62), (.42, .8)]
 
 
 def tint(im, deep, strength=.62, fade=.13, floor=0):
@@ -32,10 +26,6 @@ def tint(im, deep, strength=.62, fade=.13, floor=0):
     return Image.fromarray((np.clip(out, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA')
 
 
-def darker(color, k):
-    return '#' + ''.join(f'{round(int(color[i:i + 2], 16) * k):02x}' for i in (1, 3, 5))
-
-
 def square(im, pad):
     """裁到物件邊緣再補成正方形：小尺寸的圖示才看得清楚"""
     x0, y0, x1, y1 = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
@@ -50,21 +40,6 @@ def save(im, width, path, quality=86, alpha=90):
     print(os.path.basename(path), os.path.getsize(path) // 1024, 'KB', flush=True)
 
 
-def course_levels():
-    """課程資料裡每門課的領域與程度：{id: [領域, 0 基礎｜1 進階｜2 實戰]}"""
-    js = """Promise.all([import('./src/data/courses.js'), import('./src/data/domains.js')]).then(([{ courses, levelRank }, { getDomain }]) =>
-      console.log(JSON.stringify(Object.fromEntries(courses.map((c) => [c.id, [getDomain(c.category).key, levelRank(c.level)]])))))"""
-    return json.loads(subprocess.check_output(['node', '-e', js], cwd=ROOT))
-
-
-def cover(src, out, domain, rank):
-    k, strength = SHADE[rank]
-    im = tint(Image.open(src), darker(DEEP[domain], k), strength)
-    name = os.path.splitext(os.path.basename(src))[0]
-    save(im, 1040, f'{out}/{name}-l.webp', 84, 88)
-    save(im, 600, f'{out}/{name}.webp', 82, 88)
-
-
 def hero(src, out, name, layer):
     """很淡的影子拿掉、透明度不壓縮，才不會出現一階一階的痕跡"""
     deep = {'explore': '#43248C', 'search': '#1F4E86', 'progress': '#0E5A41'}[name]
@@ -74,12 +49,11 @@ def hero(src, out, name, layer):
 
 
 def extra(src, out, name):
-    """d 領域圖示、p 首頁路徑卡、k 貓咪、t 講師頭像、m 成就獎章"""
+    """d 領域圖示、p 首頁路徑卡、k 貓咪、m 成就獎章"""
     im, kind = Image.open(src).convert('RGBA'), name[0]
     if kind == 'd': im, width = square(im, .03), 320
     elif kind == 'p': im, width = tint(im, '#1F4E86' if name == 'p_course' else '#43248C', .55, .16, .08), 900
     elif name in ('k_peek', 'k_blink'): im, width = im.crop(im.getbbox()), 420
     elif kind == 'k': im, width = tint(im, '#27466F', .5, .2, .1), 640
-    elif kind == 't': width = 280
     else: im, width = square(im, .01), 320
     save(im, width, f'{out}/{name.replace("_", "-")}.webp')

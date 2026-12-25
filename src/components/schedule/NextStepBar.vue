@@ -15,7 +15,7 @@ const theme = computed(() => shown.value && getDomain(getCourse(shown.value.id).
 <template>
   <section aria-label="下一步" class="flex items-center gap-4 rounded-[28px] p-3 max-sm:flex-wrap sm:gap-6" :style="{ background: theme?.light || 'var(--color-brand-soft)' }">
     <component :is="shown ? 'router-link' : 'div'" v-bind="shown ? { to: { name: 'courseDetail', params: { id: shown.id } }, tabindex: -1, 'aria-hidden': true } : {}" class="shrink-0 max-sm:w-[104px]">
-      <CourseArt v-if="shown" :course="getCourse(shown.id)" class="aspect-[8/5] w-full rounded-[18px] sm:w-[190px]" />
+      <CourseArt v-if="shown" :course="getCourse(shown.id)" mobile="thumb" class="aspect-[8/5] w-full rounded-[18px] sm:w-[190px]" />
       <CatArt v-else :pose="step.cat" class="mx-auto w-full sm:w-[150px]" />
     </component>
     <div class="min-w-0 flex-1 max-sm:basis-[180px]">

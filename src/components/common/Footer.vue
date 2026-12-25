@@ -6,6 +6,7 @@ const groups = [
     title: '平台',
     links: [
       { label: '探索課程', to: { name: 'search' } },
+      { label: '講師', to: { name: 'instructors' } },
       { label: '測驗入口', to: { name: 'home', query: { quiz: 1 } } },
       { label: '依缺口選課', to: { name: 'search', query: { by: 'gap' } } },
       { label: '完課獎勵', to: { name: 'achievements' } }
@@ -41,8 +42,8 @@ onBeforeUnmount(() => clearTimeout(timer))
     <!-- 白貓趴在頁尾上緣：偶爾眨眼，滑鼠靠近會探出頭，摸了會說話 -->
     <div class="absolute bottom-full right-[9%] -mb-[9px] w-[104px] md:-mb-[12px] md:w-[136px]">
       <button type="button" aria-label="摸摸貓" class="cat relative block w-full rounded-[32px]" :class="said && 'petted'" @click="pet">
-        <img :src="`${art}k-peek.webp`" alt="" width="420" height="364" loading="lazy" draggable="false" class="w-full" />
-        <img :src="`${art}k-blink.webp`" alt="" width="420" height="364" loading="lazy" draggable="false" class="blink absolute inset-0 w-full" />
+        <img :src="`${art}k-peek.webp`" alt="" width="420" height="434" loading="lazy" draggable="false" class="w-full" />
+        <img :src="`${art}k-blink.webp`" alt="" width="420" height="434" loading="lazy" draggable="false" class="blink absolute inset-0 w-full" />
       </button>
       <div role="status" class="pointer-events-none absolute bottom-[58%] right-[calc(100%+10px)]">
         <Transition name="say" mode="out-in"><p v-if="said" :key="said" class="say relative whitespace-nowrap rounded-[18px] bg-white px-4 py-3 font-display text-[15px] leading-none text-ink shadow-lg">{{ said }}</p></Transition>

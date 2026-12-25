@@ -14,7 +14,7 @@ const modules = process.argv[2] || 'node_modules'
 const phosphor = `
 arrow-counter-clockwise arrow-left arrow-right arrow-square-out arrows-clockwise arrows-in-simple arrows-out-simple backpack-duotone bag bank
 binoculars-duotone book-open-text-duotone books-duotone brain-duotone briefcase-duotone browser-duotone calendar-dots-duotone calendar-plus caret-down
-caret-left caret-right caret-up certificate certificate-duotone chalkboard-teacher-duotone chart-bar-duotone chart-line-up chart-line-up-duotone
+caret-left caret-right caret-up certificate certificate-duotone chalkboard-teacher chalkboard-teacher-duotone chart-bar-duotone chart-line-up chart-line-up-duotone
 chart-scatter-duotone chats-circle chats-circle-duotone check check-circle-duotone check-circle-fill circle-notch clipboard-text-duotone clock
 clock-counter-clockwise clock-duotone code code-duotone coffee-duotone coins-duotone compass compass-duotone compass-tool-duotone credit-card
 cube-duotone cursor-click-duotone database-duotone desktop-duotone device-mobile-duotone dna dots-three dots-three-vertical download-simple
@@ -22,10 +22,10 @@ exam-duotone exclamation-mark eye eye-duotone eye-slash fast-forward-fill file-t
 flag flag-checkered-duotone flow-arrow-duotone footprints-duotone gear-six-duotone gift gift-duotone graduation-cap-duotone hammer-duotone
 hand-pointing hand-pointing-duotone handshake-duotone hard-drives-duotone heart heart-duotone heart-fill house-simple image info kanban-duotone
 laptop-duotone lightbulb-duotone lightning-duotone lightning-fill list list-bullets-duotone list-checks-duotone lock-simple-fill magnifying-glass
-map-trifold map-trifold-duotone medal medal-duotone megaphone-duotone moon moon-stars-duotone note-pencil-duotone notebook notebook-duotone
+map-trifold map-trifold-duotone medal medal-duotone megaphone-duotone moon moon-duotone moon-stars-duotone note-pencil-duotone notebook notebook-duotone
 palette-duotone paperclip path pause-fill pen-nib-duotone pencil-ruler-duotone pencil-simple pencil-simple-duotone plant-duotone play play-circle-fill
 play-fill plus printer prohibit puzzle-piece-duotone question rewind-fill robot-duotone rocket-launch-duotone seal-check-duotone seal-check-fill
-shapes-duotone shuffle-duotone sign-out skip-forward-fill sliders-horizontal sparkle-fill speaker-high speaker-x squares-four stack-duotone star
+shapes-duotone shuffle-duotone sign-out skip-forward-fill sliders-horizontal sparkle-fill speaker-high speaker-x squares-four stack-duotone star star-duotone
 star-fill sun sun-horizon sun-horizon-duotone swatches-duotone tag tag-duotone target target-duotone thumbs-up thumbs-up-fill ticket trash-simple
 tree-structure-duotone trophy-duotone trophy-fill user user-circle users-three-duotone video-camera-duotone warning-circle-fill warning-duotone
 warning-fill wrench-duotone x x-circle-fill

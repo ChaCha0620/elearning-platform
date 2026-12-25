@@ -33,7 +33,7 @@ const weekText = (from, to) => `第 ${from}${to > from ? `–${to}` : ''} 週`
       <span v-if="i < rows.length - 1" class="absolute bottom-[-14px] left-[17px] top-[58px] border-l-[3px] border-dotted" :style="{ borderColor: color }"></span>
       <span class="relative z-10 mt-[18px] grid size-9 shrink-0 place-items-center rounded-full font-display text-[16px] text-white" :style="{ background: color }">{{ i + 1 }}</span>
       <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 rounded-[20px] bg-white p-2 pr-3 shadow-sm">
-        <CourseArt :course="course" class="h-[58px] w-[92px] shrink-0 rounded-[14px] max-sm:h-11 max-sm:w-[66px]" />
+        <CourseArt :course="course" kind="thumb" class="h-[58px] w-[92px] shrink-0 rounded-[14px] max-sm:h-11 max-sm:w-[66px]" />
         <div class="min-w-0 flex-1">
           <router-link :to="{ name: 'courseDetail', params: { id: course.id } }" class="font-display text-[16px] leading-[1.4] text-ink hover:underline">{{ course.title }}</router-link>
           <p class="mt-0.5 text-[14px] text-mute max-sm:hidden"><LevelDots :level="course.level" class="mr-1.5" :style="{ color }" />{{ course.level }}・{{ course.hours }} 小時・{{ weekText(from, to) }}</p>

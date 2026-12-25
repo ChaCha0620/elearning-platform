@@ -37,7 +37,7 @@ onBeforeUnmount(() => {
   <Teleport to="body">
     <Transition enter-active-class="transition duration-500 ease-(--ease-spring)" enter-from-class="translate-y-24 opacity-0" leave-active-class="transition duration-250 ease-in" leave-to-class="translate-y-10 opacity-0">
       <section v-if="visible" aria-label="加入這門課" class="fixed bottom-4 right-4 z-40 flex items-center gap-4 rounded-[24px] bg-ink p-2 text-white shadow-xl max-sm:left-4 md:bottom-6 md:right-6">
-        <CourseArt :course="course" class="h-14 w-[88px] shrink-0 rounded-[17px]" />
+        <CourseArt :course="course" kind="thumb" class="h-14 w-[88px] shrink-0 rounded-[17px]" />
         <div class="mr-auto min-w-0">
           <p class="max-w-[260px] truncate text-[14px] text-white/85 max-sm:hidden">{{ course.title }}</p>
           <p class="flex flex-wrap items-baseline gap-x-2">

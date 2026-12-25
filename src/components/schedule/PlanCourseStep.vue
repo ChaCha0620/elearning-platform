@@ -20,7 +20,7 @@ defineEmits(['toggle'])
       <label v-for="c in courses" :key="c.id" class="flex cursor-pointer items-center gap-3.5 rounded-[22px] bg-white p-2.5 pr-4 shadow-sm ring-2 ring-inset transition-[box-shadow,--tw-ring-color] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand md:gap-5 md:pr-6"
         :class="selected.includes(c.id) ? 'ring-(--c)' : 'ring-transparent hover:shadow-md'" :style="{ '--c': c.color }">
         <input type="checkbox" class="sr-only" :checked="selected.includes(c.id)" @change="$emit('toggle', c.id)" />
-        <CourseArt :course="getCourse(c.id)" class="h-[62px] w-[82px] shrink-0 rounded-[14px] md:h-[76px] md:w-[120px]" />
+        <CourseArt :course="getCourse(c.id)" kind="thumb" class="h-[62px] w-[82px] shrink-0 rounded-[14px] md:h-[76px] md:w-[120px]" />
         <span class="min-w-0 flex-1">
           <span class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <span class="font-display text-[17px] leading-[1.4] text-ink">{{ c.title }}</span>

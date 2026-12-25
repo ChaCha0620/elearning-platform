@@ -171,7 +171,7 @@ onMounted(() => setTimeout(() => { grown.value = true }, 400))
           <li v-for="c in mine" :key="c.id" class="rounded-[22px] p-2.5 transition-colors" :class="c.on ? 'bg-page' : 'hover:bg-page'">
             <div class="flex items-center gap-3 md:gap-5">
               <button type="button" role="checkbox" :aria-checked="c.on" :aria-label="c.title" class="relative ml-1 grid size-8 shrink-0 place-items-center rounded-full text-[16px] text-white transition-all duration-300 ease-(--ease-spring) after:absolute after:-inset-2 after:content-['']" :class="c.on ? 'scale-110 bg-(--d)' : 'ring-[3px] ring-inset ring-line-strong hover:ring-(--d)'" @click="toggle(c.id)"><AppIcon v-if="c.on" name="check" /></button>
-              <CourseArt :course="c" class="h-[68px] w-[108px] shrink-0 rounded-[16px] transition-opacity max-sm:h-14 max-sm:w-[72px]" :class="!c.on && 'opacity-60'" />
+              <CourseArt :course="c" kind="thumb" class="h-[68px] w-[108px] shrink-0 rounded-[16px] transition-opacity max-sm:h-14 max-sm:w-[72px]" :class="!c.on && 'opacity-60'" />
               <div class="min-w-0 flex-1">
                 <router-link :to="{ name: 'courseDetail', params: { id: c.id } }" class="font-display text-[17px] leading-[1.4] text-ink underline-offset-4 hover:underline">{{ c.title }}</router-link>
                 <p class="mt-0.5 text-[14px] leading-[1.55] text-mute">{{ c.level }}・{{ c.hours }} 小時<span class="max-sm:hidden">・{{ c.instructor }}</span><span class="sm:hidden">・<b class="font-semibold text-ink">{{ c.price }}</b></span></p>
@@ -195,7 +195,7 @@ onMounted(() => setTimeout(() => { grown.value = true }, 400))
               <ul class="grid gap-2">
                 <li v-for="c in l.list" :key="c.id">
                   <button type="button" class="group flex w-full items-center gap-3 rounded-[18px] bg-white p-2 pr-3 text-left shadow-sm transition-shadow hover:shadow-md" @click="toggle(c.id)">
-                    <CourseArt :course="c" class="h-12 w-[68px] shrink-0 rounded-[12px]" />
+                    <CourseArt :course="c" kind="thumb" class="h-12 w-[68px] shrink-0 rounded-[12px]" />
                     <span class="min-w-0 flex-1"><span class="block text-[15px] font-semibold leading-[1.4] text-ink">{{ c.title }}</span><span class="mt-0.5 block text-[13px] text-mute">{{ c.hours }} 小時・{{ c.price }}<template v-if="c.fit">・適配 {{ c.fit.percent }}%</template></span></span>
                     <AppIcon name="plus" class="text-[17px] text-(--d) transition-transform duration-300 group-hover:rotate-90" />
                   </button>

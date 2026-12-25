@@ -1,16 +1,11 @@
-/** 課程封面：3D 物件是透明圖（public/covers），底色由領域與程度決定，越深程度越高 */
-import { getCourse, levelRank } from '../data/courses.js'
-import { getDomain } from '../data/domains.js'
+/** 課程封面（public/covers，由 tools/covers 產生）：cover 有標題、photo 沒有字、thumb 只取主體的縮圖 */
+import { coverMeta } from '../data/coverMeta.js'
 
-const TONES = ['light', 'vivid', 'deep']
-/* 物件後面的大圓，讓底色有層次 */
-const DISCS = ['rgb(255 255 255 / 0.5)', 'rgb(255 255 255 / 0.16)', 'rgb(255 255 255 / 0.08)']
+const FILE = { cover: '', large: '-l', photo: '-p', thumb: '-s' }
+export const coverUrl = (id, kind = 'cover') => `${import.meta.env.BASE_URL}covers/${id}${FILE[kind]}.webp`
 
-export function artOf({ id }) {
-  const course = getCourse(id)
-  const { theme } = getDomain(course.category)
-  const rank = levelRank(course.level)
-  return { background: theme[TONES[rank]], disc: DISCS[rank], dark: rank > 0, theme }
+/** 圖還沒載入時的底色、主體在橫向的位置（%）；裁切時要留住主體 */
+export function coverInfo(id) {
+  const [color, focus] = coverMeta[id] || ['#DCE6F4', 50]
+  return { color, focus }
 }
-
-export const coverUrl = (id, large = false) => `${import.meta.env.BASE_URL}covers/${id}${large ? '-l' : ''}.webp`

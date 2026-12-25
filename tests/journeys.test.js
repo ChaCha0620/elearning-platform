@@ -359,6 +359,16 @@ describe('課表', () => {
     expect(tuesday).toMatchObject({ isToday: false, items: [{ dateLabel: '6/3', lessonNo: 3 }] })
     expect(getAgenda(null, learning).items).toEqual([])
   })
+  it('熬夜的人：快到午夜時，00:00 的課也算今晚的課；過了午夜，前一晚的還看得到', async () => {
+    await signUp('a@example.com')
+    const learning = useLearningStore()
+    learning.enroll([3])
+    const night = { ...plan, blocks: [{ ...plan.blocks[0], dayIdx: 1, startHour: 0 }] }
+    const eve = getAgenda(night, learning, new Date(2026, 5, 1, 23, 30))
+    expect(eve).toMatchObject({ isToday: true, items: [{ tonight: true, dateLabel: '6/2' }] })
+    expect(getAgenda(night, learning, new Date(2026, 5, 2, 0, 30))).toMatchObject({ isToday: true, items: [{ tonight: false }] })
+    expect(getAgenda(night, learning, new Date(2026, 5, 2, 9)).isToday).toBe(false)
+  })
   it('匯出 ics 的時間正確並跳脫逗號', () => {
     const ics = toICS(plan)
     expect(ics).toContain('DTSTART:20260601T190000\r\nDTEND:20260601T200000')

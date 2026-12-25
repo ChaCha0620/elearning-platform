@@ -36,7 +36,7 @@ watch(top, (list) => emit('top', list[0].course), { immediate: true })
     <TransitionGroup name="list" tag="ol" class="relative mt-6 grid gap-2.5 border-t-2 border-dotted border-line-strong pt-5" aria-label="最適合的三門課">
       <li v-for="{ course: c, fit } in top" :key="c.id">
         <router-link :to="{ name: 'courseDetail', params: { id: c.id } }" class="group flex items-center gap-3.5 rounded-2xl p-1.5 pr-3 transition-colors hover:bg-page max-sm:-mx-1.5 max-sm:gap-3 max-sm:pr-1.5">
-          <CourseArt :course="c" class="h-[62px] w-[98px] shrink-0 rounded-xl max-sm:h-[52px] max-sm:w-[72px]" />
+          <CourseArt :course="c" kind="thumb" class="h-[62px] w-[98px] shrink-0 rounded-xl max-sm:h-[52px] max-sm:w-[72px]" />
           <span class="min-w-0 flex-1">
             <span class="block font-display text-[16px] leading-[1.4] text-ink max-sm:text-[15px]">{{ c.title }}</span>
             <span class="mt-0.5 block text-[14px] text-mute">{{ c.level }}<span class="max-sm:hidden">・{{ c.hours }} 小時</span>・{{ c.price }}</span>

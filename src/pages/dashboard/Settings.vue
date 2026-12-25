@@ -186,7 +186,7 @@ function onConfirm() {
         <li v-for="o in orders.list" :key="o.id" class="overflow-hidden rounded-[22px] bg-page">
           <button type="button" class="flex w-full items-center gap-4 p-3 pr-5 text-left transition-colors hover:bg-sunken" :aria-expanded="openOrder === o.id" @click="openOrder = openOrder === o.id ? null : o.id">
             <!-- 最多疊三張封面 -->
-            <span class="flex shrink-0" aria-hidden="true"><CourseArt v-for="(i, n) in o.items.slice(0, 3)" :key="i.id" :course="getCourse(i.id)" class="h-14 w-[74px] rounded-[14px] ring-3 ring-page max-sm:w-14" :class="n && '-ml-10 max-sm:hidden'" :style="{ zIndex: 3 - n }" /></span>
+            <span class="flex shrink-0" aria-hidden="true"><CourseArt v-for="(i, n) in o.items.slice(0, 3)" :key="i.id" :course="getCourse(i.id)" kind="thumb" class="h-14 w-[74px] rounded-[14px] ring-3 ring-page max-sm:w-14" :class="n && '-ml-10 max-sm:hidden'" :style="{ zIndex: 3 - n }" /></span>
             <span class="min-w-0 flex-1"><b class="block whitespace-nowrap font-display text-[16px] font-normal text-ink">{{ o.id }}</b><span class="block text-[14px] leading-[1.5] text-mute">{{ formatDate(o.createdAt) }}・{{ o.items.length }} 門課程<span class="max-sm:hidden">・{{ paymentLabel(o.payment) }}</span></span><span class="block font-display text-[16px] text-ink sm:hidden">{{ money(o.total) }}</span></span>
             <span class="font-display text-[17px] text-ink max-sm:hidden">{{ money(o.total) }}</span>
             <AppIcon name="caret-down" class="text-[16px] text-mute transition-transform duration-300" :class="openOrder === o.id && 'rotate-180'" />

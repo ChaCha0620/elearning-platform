@@ -45,7 +45,7 @@ export function useNextStep() {
     const current = session ? learning.enrolledCourse(session.courseId) : upNext.value
     if (current) {
       const lesson = learning.nextLesson(current.id)
-      const kicker = session ? `今天 ${session.timeRange}`
+      const kicker = session ? `${session.tonight ? '今晚' : '今天'} ${session.timeRange}`
         : agenda.isToday ? '今天的課上完了，想多學一點就上這章'
         : schedule.plan ? '今天沒有排課，有空的話上一章就好'
         : current.completedChapters ? '繼續學習' : '開始學習'

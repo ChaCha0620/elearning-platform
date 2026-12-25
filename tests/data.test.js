@@ -4,7 +4,8 @@ import { bundles } from '../src/data/bundles.js'
 import { courses, getCourse, levelRank } from '../src/data/courses.js'
 import { getCurriculum, getLessons, stepsOf } from '../src/data/curriculum.js'
 import { domains, domainStats, topicOf } from '../src/data/domains.js'
-import { instructors } from '../src/data/instructors.js'
+import { coverMeta } from '../src/data/coverMeta.js'
+import { findInstructors, getInstructor, instructorById, instructorNames, instructors, instructorStats, paces } from '../src/data/instructors.js'
 import { coursePathImpact, pathSkills } from '../src/data/skills.js'
 import { filterCourses } from '../src/utils/courseSearch.js'
 import { ancestorsOf, inOrder } from '../src/utils/fit.js'
@@ -56,9 +57,15 @@ describe('課程資料一致', () => {
     }
   })
 
-  it('每門課都有自己的封面（卡片與大圖各一張），沒有多出來的圖', () => {
+  it('每門課都有自己的封面（卡片、大圖、沒有字的照片、縮圖），沒有多出來的圖', () => {
     const files = readdirSync('public/covers').sort()
-    expect(files).toEqual(courses.flatMap((c) => [`${c.id}.webp`, `${c.id}-l.webp`]).sort())
+    expect(files).toEqual(courses.flatMap((c) => ['', '-l', '-p', '-s'].map((kind) => `${c.id}${kind}.webp`)).sort())
+    for (const c of courses) {
+      const [color, focus] = coverMeta[c.id]
+      expect(color).toMatch(/^#[0-9a-f]{6}$/)
+      expect(focus).toBeGreaterThan(0)
+      expect(focus).toBeLessThan(100)
+    }
     expect(existsSync('public/image.png')).toBe(true)
   })
 
@@ -83,6 +90,33 @@ describe('課程資料一致', () => {
       /* 不適合的人都有更適合的課可以改選 */
       c.notFor.forEach((n) => { expect(getCourse(n.instead)).toBeTruthy(); expect(n.instead).not.toBe(c.id) })
     }
+  })
+
+  it('講師頁要的資料都齊全：照片、教法、從哪門課開始、不適合時換誰', () => {
+    const files = readdirSync('public/instructors').sort()
+    expect(files).toEqual(instructorNames.flatMap((n) => [`${instructors[n].id}.webp`, `${instructors[n].id}-s.webp`]).sort())
+    expect(new Set(instructorNames.map((n) => instructors[n].id)).size).toBe(instructorNames.length)
+    for (const name of instructorNames) {
+      const t = getInstructor(name), stats = instructorStats(name)
+      expect(instructorById(t.id).name).toBe(name)
+      expect(paces.map((p) => p.name)).toContain(t.pace)
+      expect(t.steps).toHaveLength(3)
+      expect(t.focus && t.style && t.suits && t.quote && t.about).toBeTruthy()
+      expect(getCourse(t.start).instructor, name).toBe(name)
+      expect(instructors[t.instead.name], name).toBeTruthy()
+      expect(t.instead.name).not.toBe(name)
+      expect(stats.courses.length).toBeGreaterThan(0)
+      expect(stats.byLevel.reduce((n, l) => n + l.courses.length, 0)).toBe(stats.courses.length)
+    }
+    expect(instructorById('nobody')).toBeNull()
+  })
+
+  it('打講師的名字找得到人：全名、一部分、加上稱呼都可以', () => {
+    expect(findInstructors('王俊傑')).toEqual(['王俊傑'])
+    expect(findInstructors('俊傑老師')).toEqual(['王俊傑'])
+    expect(findInstructors('王俊傑 的 Vue')).toEqual(['王俊傑'])
+    expect(findInstructors('React')).toEqual([])
+    expect(findInstructors('老師')).toEqual([])
   })
 
   it('先修課不會比課程本身難，也不會繞成一圈', () => {

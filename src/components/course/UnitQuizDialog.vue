@@ -12,7 +12,7 @@ import { missingPrereqs } from '../../utils/fit.js'
 /** 單元測驗：測完告訴使用者哪幾章還不熟。還沒買課的人也能做，用來判斷自己跟不跟得上（不留紀錄） */
 const props = defineProps({
   courseId: { type: Number, required: true },
-  /** useCourseContent 的單元，章節帶著解鎖狀態 */
+  /** useCourseContent 的單元，章節帶著學習狀態 */
   unit: { type: Object, required: true }
 })
 const emit = defineEmits(['close', 'open'])

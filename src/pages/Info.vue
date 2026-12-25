@@ -47,7 +47,7 @@ watchEffect(() => { if (route.name === 'info' && page.value) document.title = `$
       </article>
       <section v-else class="panel mt-6 pb-12! text-center">
         <CatArt pose="lost" class="mx-auto w-[240px]" />
-        <p class="text-[17px] text-ink">找不到這個說明頁，請從上方選擇。</p>
+        <h1 class="text-[17px] text-ink">找不到這個說明頁，請從上方選擇。</h1>
       </section>
     </main>
     <Footer />

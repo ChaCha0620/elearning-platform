@@ -44,7 +44,7 @@ function add(courses) {
       <ul class="mt-5 grid gap-3">
         <li v-for="c in list" :key="c.id" class="relative flex items-center gap-3.5 rounded-[20px] bg-page p-2.5 pr-3">
           <span class="absolute left-[52px] top-full h-3 w-1.5" :class="c.status === 'missing' ? 'bg-track' : 'bg-ok'"></span>
-          <CourseArt :course="c" class="h-[60px] w-[90px] shrink-0 rounded-[14px]" />
+          <CourseArt :course="c" kind="thumb" class="h-[60px] w-[90px] shrink-0 rounded-[14px]" />
           <span class="min-w-0 flex-1">
             <router-link :to="{ name: 'courseDetail', params: { id: c.id } }" class="font-display text-[16px] leading-[1.4] text-ink underline-offset-4 hover:underline" @click="close">{{ c.title }}</router-link>
             <span class="mt-0.5 block text-[14px] text-mute">{{ c.level }}・{{ c.hours }} 小時・{{ c.price }}</span>
@@ -53,7 +53,7 @@ function add(courses) {
           <span v-else class="flex max-w-[112px] shrink-0 items-center gap-1.5 text-[14px] font-semibold leading-[1.4] text-ok"><AppIcon name="check-circle-fill" class="text-[19px]" />{{ statusText[c.status] }}</span>
         </li>
         <li class="flex items-center gap-3.5 rounded-[20px] bg-brand-soft p-2.5 pr-4">
-          <CourseArt ref="art" :course="course" class="h-[60px] w-[90px] shrink-0 rounded-[14px]" />
+          <CourseArt ref="art" :course="course" kind="thumb" class="h-[60px] w-[90px] shrink-0 rounded-[14px]" />
           <span class="min-w-0 flex-1 font-display text-[16px] leading-[1.4] text-ink">{{ course.title }}</span>
           <span class="text-[14px] font-semibold text-brand-deep">這門課</span>
         </li>

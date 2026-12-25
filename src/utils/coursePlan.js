@@ -7,9 +7,11 @@ import { buildSchedule, shiftSlots } from './scheduler.js'
 import { mondayOf, parseDateKey, slotTime, toDateKey, weeksBetween } from './week.js'
 
 export const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日']
-/** 可以排課的時間：07:00–24:00 */
-export const HOURS = Array.from({ length: 17 }, (_, i) => i + 7)
-export const DAY_END = HOURS.at(-1) + 1
+/** 整天都可以排課。凌晨與清晨平常收起來，輪班或習慣熬夜的人再展開 */
+export const HOURS = Array.from({ length: 24 }, (_, i) => i)
+export const DAY_END = 24
+export const NIGHT_END = 7
+export const isNight = (h) => h < NIGHT_END
 export const emptyWeek = () => WEEKDAYS.map(() => Object.fromEntries(HOURS.map((h) => [h, false])))
 /** 19.5 → 19:30 */
 export const clock = (h) => `${String(Math.floor(h)).padStart(2, '0')}:${h % 1 ? '30' : '00'}`

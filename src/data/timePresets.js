@@ -7,7 +7,8 @@ export const timePresets = [
   { icon: 'moon-stars-duotone', label: '工作日晚上', note: '一~五 · 19:00-22:00', ranges: [0, 1, 2, 3, 4].map((d) => [d, 19, 22]) },
   { icon: 'lightning-duotone', label: '週末充電', note: '六、日 · 10:00-18:00', ranges: [[5, 10, 18], [6, 10, 18]] },
   { icon: 'sun-horizon-duotone', label: '每天早晨', note: '一~日 · 07:00-09:00', ranges: [0, 1, 2, 3, 4, 5, 6].map((d) => [d, 7, 9]) },
-  { icon: 'shuffle-duotone', label: '斜槓族模式', note: '三五晚上 + 週末下午', ranges: [[2, 19, 22], [4, 19, 22], [5, 14, 18], [6, 14, 18]] }
+  { icon: 'shuffle-duotone', label: '斜槓族模式', note: '三五晚上 + 週末下午', ranges: [[2, 19, 22], [4, 19, 22], [5, 14, 18], [6, 14, 18]] },
+  { icon: 'moon-duotone', label: '夜貓子', note: '每晚 · 23:00-01:00', ranges: [0, 1, 2, 3, 4, 5, 6].flatMap((d) => [[d, 23, 24], [d, 0, 1]]) }
 ]
 
 /** 每次上多久：一章約 15–30 分鐘 */

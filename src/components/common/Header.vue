@@ -26,6 +26,7 @@ const { openLogin } = useLogin()
 
 const links = computed(() => [
   { label: '探索課程', to: { name: 'search' } },
+  { label: '講師', to: { name: 'instructors' }, group: '/instructors' },
   { label: '潛力測驗', to: { name: 'home', query: { quiz: 1 } }, passive: true },
   ...(isLoggedIn.value ? [{ label: '學習中心', to: { name: 'schedule' }, group: '/dashboard' }] : [])
 ])

@@ -11,6 +11,9 @@ export function mondayOf(date) {
   return addDays(d, -((d.getDay() + 6) % 7))
 }
 
+/** 學習日：凌晨 4 點以前算前一天，熬夜上完的課才不會讓連續天數斷掉 */
+export const studyDay = (at) => new Date(new Date(at).getTime() - 4 * 3600000)
+
 export function toDateKey(date) {
   const pad = (n) => String(n).padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`

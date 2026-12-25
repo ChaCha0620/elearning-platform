@@ -38,6 +38,11 @@ describe('buildSchedule', () => {
     expect(at(blocks)).toEqual([[0, 2, 20], [1, 0, 19], [1, 0, 20]])
   })
 
+  it('凌晨的時段排在當天最前面', () => {
+    const night = Array.from({ length: 7 }, (_, d) => ({ 0: d === 1 || d === 2, 23: d === 0 || d === 1 }))
+    expect(at(run({ availability: night }).blocks)).toEqual([[0, 0, 23], [0, 1, 0], [0, 1, 23]])
+  })
+
   it('跳過封鎖時段，後面的章節順延', () => {
     const { blocks } = run({ blocked: [slot(0, 0, 20)] })
     expect(at(blocks)).toEqual([[0, 0, 19], [0, 2, 19], [0, 2, 20]])

@@ -127,7 +127,7 @@ onMounted(() => requestAnimationFrame(() => { animated.value = true }))
       <p class="mt-1 text-[15px] text-body">與「{{ domain.label }}」相關，完成後可提升對應技能。</p>
       <div class="mt-4 grid gap-4 xl:grid-cols-2">
         <router-link v-for="c in inProgress" :key="c.id" :to="{ name: 'courseDetail', params: { id: c.id } }" class="group flex gap-4 rounded-[24px] bg-white p-2 pr-5 shadow-sm transition-[transform,box-shadow] duration-300 ease-(--ease-out) hover:-translate-y-1 hover:shadow-lg" @click="rememberCover($event.currentTarget.querySelector('.art'))">
-          <CourseArt :course="getCourse(c.id)" class="w-[128px] shrink-0 rounded-[18px] sm:w-[160px]" />
+          <CourseArt :course="getCourse(c.id)" kind="thumb" class="w-[128px] shrink-0 rounded-[18px] sm:w-[160px]" />
           <span class="min-w-0 flex-1 py-2.5">
             <span class="block font-display text-[17px] leading-[1.4] text-ink">{{ c.title }}</span>
             <span class="mt-1.5 inline-flex items-center gap-1 rounded-full bg-sun px-2.5 py-1 text-[13px] font-semibold leading-[1.3] text-ink"><AppIcon name="lightning-fill" />強化 {{ c.boost }}</span>
@@ -164,7 +164,7 @@ onMounted(() => requestAnimationFrame(() => { animated.value = true }))
         </div>
         <div class="mt-4 grid gap-4 md:grid-cols-3">
           <router-link v-for="s in suggested" :key="s.course.id" :to="{ name: 'courseDetail', params: { id: s.course.id } }" class="flex gap-3 rounded-[22px] bg-white p-2 shadow-sm transition-[transform,box-shadow] duration-300 ease-(--ease-out) hover:-translate-y-1.5 hover:shadow-lg md:flex-col" @click="rememberCover($event.currentTarget.querySelector('.art'))">
-            <CourseArt :course="s.course" class="shrink-0 rounded-[16px] max-md:w-[112px] md:aspect-[8/5]" />
+            <CourseArt :course="s.course" mobile="thumb" :mobile-at="767" class="shrink-0 rounded-[16px] max-md:w-[112px] md:aspect-[8/5]" />
             <span class="flex min-w-0 flex-1 flex-col py-1.5 pr-2 md:px-2.5 md:pb-2.5">
               <span class="block font-display text-[17px] leading-[1.4] text-ink">{{ s.course.title }}</span>
               <span class="mt-1 text-[14px] text-mute">{{ s.course.level }}・{{ s.course.price }}</span>

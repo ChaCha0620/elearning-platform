@@ -56,9 +56,8 @@ const facts = [
             </router-link>
           </li>
         </ul>
-        <div class="mt-10 flex flex-col items-center gap-3 text-center">
+        <div class="mt-10 text-center">
           <router-link :to="{ name: 'search', query: { domain: domain.name } }" class="btn btn-ghost btn-lg">看{{ domain.label }}全部 {{ total }} 門課<AppIcon name="arrow-right" /></router-link>
-          <p class="text-[14px] text-mute">封面底色越深，課程程度越高</p>
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { sessionLengths, timePresets } from '../../data/timePresets.js'
-import { HOURS, WEEKDAYS, clock, emptyWeek } from '../../utils/coursePlan.js'
+import { HOURS, NIGHT_END, WEEKDAYS, clock, emptyWeek, isNight } from '../../utils/coursePlan.js'
 
 defineProps({
   /** 手上的課平均每小時可以上幾個章節 */
@@ -13,6 +13,11 @@ const slots = defineModel({ type: Array, required: true })
 const span = defineModel('span', { type: Number, required: true })
 
 const set = (d, h, on) => { slots.value = slots.value.map((day, i) => (i === d ? { ...day, [h]: on } : day)) }
+
+/* 凌晨與清晨平常收起來；已經選了那時候的時段就直接展開 */
+const nightTimes = computed(() => slots.value.reduce((n, day) => n + HOURS.filter((h) => isNight(h) && day[h]).length, 0))
+const night = ref(nightTimes.value > 0)
+const rows = computed(() => HOURS.filter((h) => night.value || !isNight(h)))
 
 /* 滑鼠可以按住拖曳一整段；觸控與鍵盤是一格一格切換，手指上下滑時才能正常捲動 */
 let paint = null
@@ -36,7 +41,7 @@ function onKeydown(e) {
   if (!step) return
   e.preventDefault()
   const clamp = (n, min, max) => Math.min(max, Math.max(min, n))
-  cursor.value = [clamp(cursor.value[0] + step[0], 0, 6), clamp(cursor.value[1] + step[1], HOURS[0], HOURS.at(-1))]
+  cursor.value = [clamp(cursor.value[0] + step[0], 0, 6), clamp(cursor.value[1] + step[1], rows.value[0], rows.value.at(-1))]
   grid.value.querySelector(`[data-cell="${cursor.value.join('-')}"]`).focus()
 }
 
@@ -45,6 +50,7 @@ const isActive = (p) => (!p.span || p.span === span.value) && WEEKDAYS.every((_,
 function apply(p) {
   if (p.span) span.value = p.span
   slots.value = WEEKDAYS.map((_, d) => Object.fromEntries(HOURS.map((h) => [h, inPreset(p, d, h)])))
+  if (nightTimes.value) night.value = true
 }
 
 /* 每天有空的時段；中間有斷開就分段列出。每次 30 分鐘時，每一格只用前半小時 */
@@ -80,8 +86,14 @@ function shapeOf(d, h) {
           <span class="whitespace-nowrap text-[12px]" :class="day.times ? 'font-semibold text-ink' : 'text-mute'"><template v-if="day.times">{{ day.hours }}<span class="max-md:hidden">小</span>時</template><template v-else>—</template></span>
         </p>
       </div>
+      <button type="button" :aria-expanded="night" class="mb-1.5 flex min-h-10 w-full items-center gap-2 rounded-[14px] bg-page px-3 text-left text-[14px] text-body transition-colors hover:bg-brand-soft hover:text-brand-deep" @click="night = !night">
+        <AppIcon name="moon-duotone" class="text-[20px] text-brand" />
+        <span class="min-w-0 flex-1">凌晨與清晨 {{ clock(0) }}–{{ clock(NIGHT_END) }}<b v-if="nightTimes" class="ml-2 font-semibold text-brand-deep">已選 {{ nightTimes }} 格</b></span>
+        {{ night ? '收起' : '展開' }}<AppIcon name="caret-down" class="text-[12px] transition-transform duration-300" :class="night && 'rotate-180'" />
+      </button>
+      <p v-if="night" class="px-1 pb-2 text-[13px] leading-[1.6] text-mute">過了午夜算隔天：週五熬夜到 01:00，要選週六的 00:00</p>
       <div ref="grid" role="group" aria-label="每週可用時間，用方向鍵移動、空白鍵選取" class="select-none" @keydown="onKeydown">
-        <div v-for="h in HOURS" :key="h" class="flex h-9 md:h-[31px]">
+        <div v-for="h in rows" :key="h" class="flex h-9 md:h-[31px]">
           <span class="flex w-[46px] shrink-0 items-center justify-end pr-2.5 text-[12px] tabular-nums text-mute">{{ clock(h) }}</span>
           <button v-for="(day, d) in WEEKDAYS" :key="d" type="button" :data-cell="`${d}-${h}`" :tabindex="cursor[0] === d && cursor[1] === h ? 0 : -1"
             :aria-label="`週${day} ${clock(h)}`" :aria-pressed="slots[d][h]" class="cell" @pointerdown="down($event, d, h)" @pointerenter="enter(d, h)" @click="click($event, d, h)" @focus="cursor = [d, h]"><span :style="shapeOf(d, h)"></span></button>
@@ -100,7 +112,7 @@ function shapeOf(d, h) {
 
         <h3 class="mt-5 text-[15px] text-ink">快速套用</h3>
         <div class="mt-2 grid grid-cols-2 gap-2 md:grid-cols-1">
-          <button v-for="p in timePresets" :key="p.label" type="button" :aria-pressed="isActive(p)" class="flex items-center gap-3 rounded-[16px] px-3 py-2 text-left transition-[background-color,box-shadow] first:max-md:col-span-2 max-md:gap-2.5"
+          <button v-for="p in timePresets" :key="p.label" type="button" :aria-pressed="isActive(p)" class="flex items-center gap-3 rounded-[16px] px-3 py-2 text-left transition-[background-color,box-shadow] max-md:gap-2.5"
             :class="isActive(p) ? 'bg-brand-soft ring-2 ring-inset ring-brand' : 'bg-white shadow-sm hover:shadow-md'" @click="apply(p)">
             <AppIcon :name="p.icon" class="text-[27px] text-brand" />
             <span class="min-w-0">
@@ -120,6 +132,7 @@ function shapeOf(d, h) {
           <template v-else>
             <p class="mt-2 text-[14px] font-semibold text-brand-deep">{{ pace }}，每週 {{ times }} 次</p>
             <p v-if="lessonsPerHour" class="mt-0.5 text-[14px] text-body">預估每週完成 {{ span < 1 ? times : Math.round(total * lessonsPerHour) }} 個單元</p>
+            <p v-if="nightTimes" class="mt-0.5 text-[13px] leading-[1.55] text-mute">有 {{ nightTimes }} 格在凌晨或清晨，記得留時間睡覺</p>
             <p v-if="total !== weeklyGoal" class="mt-0.5 text-[13px] leading-[1.55] text-mute">儲存後，每週學習目標會從 {{ weeklyGoal }} 改成 {{ total }} 小時</p>
             <ul class="mt-3 grid gap-1.5 border-t-2 border-dotted border-line pt-3">
               <template v-for="(day, d) in daily" :key="day.name">

@@ -20,7 +20,7 @@ const meta = computed(() => [
   props.owned && props.unit.status !== 'done' && props.unit.completedCount && `已看 ${props.unit.completedCount} 支`
 ].filter(Boolean).join(' · '))
 
-/* 章節之外的事；都不影響章節解鎖 */
+/* 章節之外的事；都不影響進度 */
 const tasks = computed(() => {
   const { quiz, quizResult, assignment, submission } = props.unit
   return [
@@ -40,14 +40,15 @@ const tasks = computed(() => {
 const badge = {
   done: { text: '已完成', class: 'bg-ok-soft text-ok' },
   current: { text: '進行中', class: 'bg-brand-soft text-brand-deep' },
-  locked: { text: '尚未開始', class: 'bg-sunken text-mute' }
+  started: { text: '進行中', class: 'bg-brand-soft text-brand-deep' },
+  waiting: { text: '尚未開始', class: 'bg-sunken text-mute' }
 }
 </script>
 
 <template>
   <div class="rounded-[20px] border-2 transition-colors duration-200" :class="unit.status === 'current' ? 'border-brand' : 'border-line'">
     <button type="button" :aria-expanded="isOpen" class="flex w-full items-center gap-4 rounded-[18px] px-4 py-4 text-left transition-colors duration-150 hover:bg-page md:px-5" @click="isOpen = !isOpen">
-      <span class="grid size-10 shrink-0 place-items-center rounded-full font-display text-[16px]" :class="{ 'bg-ok text-white': unit.status === 'done', 'bg-brand text-white': unit.status === 'current' || !owned, 'bg-sunken text-mute': owned && unit.status === 'locked' }">
+      <span class="grid size-10 shrink-0 place-items-center rounded-full font-display text-[16px]" :class="{ 'bg-ok text-white': unit.status === 'done', 'bg-brand text-white': unit.status === 'current' || !owned, 'bg-brand-soft text-brand-deep': owned && unit.status === 'started', 'bg-sunken text-mute': owned && unit.status === 'waiting' }">
         <AppIcon v-if="unit.status === 'done'" name="check" /><template v-else>{{ unit.index }}</template>
       </span>
       <span class="min-w-0 flex-1">
@@ -62,7 +63,7 @@ const badge = {
       <div class="min-h-0 overflow-hidden">
         <div class="px-2 pb-3 md:px-4 md:pb-4">
           <p class="mx-2 mb-3 flex items-start gap-2 rounded-2xl bg-page px-4 py-3 text-[15px] leading-[1.55] text-ink"><AppIcon name="flag-checkered-duotone" class="mt-0.5 text-[20px] text-brand" /><span><span class="text-mute">這個單元結束時：</span>{{ unit.result }}</span></p>
-          <LessonRow v-for="(l, i) in unit.lessons" :key="l.no" :lesson="l" :last="i === unit.lessons.length - 1" :lock-reason="owned ? '看完前面的章節就會解鎖' : '加入課程後就能觀看'" @select="emit('select', $event)" />
+          <LessonRow v-for="(l, i) in unit.lessons" :key="l.no" :lesson="l" :last="i === unit.lessons.length - 1" @select="emit('select', $event)" />
 
           <button v-for="t in tasks" :key="t.event" type="button" class="group mt-2.5 flex w-full items-center gap-4 rounded-[18px] px-4 py-3.5 text-left transition-[background-color,box-shadow] duration-200 hover:shadow-md"
             :class="t.done ? 'bg-ok-soft' : 'bg-brand-soft'" @click="emit(t.event, unit.index)">

@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
+import InstructorAvatar from '../components/common/InstructorAvatar.vue'
 import SidebarLayout from '../components/common/SidebarLayout.vue'
 import CourseHall from '../components/search/CourseHall.vue'
 import CourseList from '../components/search/CourseList.vue'
@@ -17,6 +18,7 @@ import { useFit } from '../composables/useFit.js'
 import { useOnboarding } from '../composables/useOnboarding.js'
 import { courses } from '../data/courses.js'
 import { getDomain } from '../data/domains.js'
+import { findInstructors, getInstructor } from '../data/instructors.js'
 import { filterCourses, priceRanges, searchCourses, sortCourses, sortOptions } from '../utils/courseSearch.js'
 import { scrollWay } from '../utils/motion.js'
 
@@ -58,6 +60,8 @@ const clearFilters = () => changeFilters({ level: ALL, price: ALL, fit: false, r
 
 /* ── 列表：搜尋結果，或「幫我比對」的全部課程 ── */
 const found = computed(() => searchCourses(courses, keyword.value))
+/* 搜尋講師的名字：課程上面先放這位講師的介紹 */
+const people = computed(() => findInstructors(keyword.value).map(getInstructor))
 const filtered = computed(() => {
   const list = filterCourses(courses, { keyword: keyword.value, level: filters.value.level, domain: filters.value.domain, price: filters.value.price })
   return filters.value.ready ? list.filter((c) => prereqs(c).every((p) => !['missing', 'cart'].includes(p.status))) : list
@@ -138,6 +142,12 @@ onBeforeUnmount(endTour)
         <div ref="resultsTop" class="scroll-mt-24">
           <SearchHero :title="keyword ? `「${keyword}」的搜尋結果` : hasPrefs ? '全部課程，依適配度排列' : '全部課程'" :total-count="sorted.length" :note="keyword ? found.note : ''" @back="backToHall" />
         </div>
+
+        <router-link v-for="p in people" :key="p.id" :to="{ name: 'instructor', params: { id: p.id } }" class="group flex items-center gap-4 rounded-[22px] bg-white p-4 shadow-sm transition-shadow hover:shadow-md md:gap-5 md:p-5">
+          <InstructorAvatar :name="p.name" class="size-16" />
+          <span class="min-w-0 flex-1"><b class="block font-display text-[19px] font-normal text-ink">講師 {{ p.name }}</b><span class="mt-0.5 block text-[15px] leading-[1.6] text-body">{{ p.style }}</span></span>
+          <span class="btn btn-soft btn-sm max-sm:hidden">看介紹</span><AppIcon name="caret-right" class="text-mute sm:hidden" />
+        </router-link>
 
         <div v-if="filtered.length >= 2" :class="['relative', isTourStep(2) || isTourStep(3) || isTourStep(4) ? 'z-[45]' : '']">
           <SearchDiagnosis :keyword="keyword" :courses="keyword ? filtered : courses" :auto-start="query.by === 'match' && !keyword" @open="quizOpen = true" @close="quizOpen = false" @done="onDiagnosed" />

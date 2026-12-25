@@ -42,7 +42,7 @@ const { course, enrolled, progress, nextLesson, modules } = useCourseContent(() 
 const lessons = computed(() => modules.value.flatMap((m) => m.lessons))
 const owned = computed(() => Boolean(enrolled.value))
 
-/* 網址指定且已解鎖的章節就播那一章，否則從目前進度開始（全部完成則從頭複習） */
+/* 網址指定的章節看得到就播那一章，否則從目前進度開始（全部完成則從頭複習） */
 function resolveLessonNo() {
   const asked = lessons.value.find((l) => l.no === Number(route.query.lesson))
   if (asked && asked.status !== 'locked') return asked.no
@@ -62,9 +62,9 @@ const tabs = ref(null)
 watch(() => [route.params.id, route.query.lesson, route.query.t, owned.value], () => {
   if (route.name !== 'coursePlayer' || !course.value) return
   lessonNo.value = resolveLessonNo()
-  /* 連結指到還沒解鎖的章節時，說明為什麼看到的是另一章 */
+  /* 還沒買就點到後面章節的連結時，說明為什麼看到的是第一章 */
   const wanted = lessons.value.find((l) => l.no === Number(route.query.lesson))
-  if (wanted && wanted.no !== lessonNo.value) explainLock(wanted)
+  if (wanted && wanted.no !== lessonNo.value) explainLock()
   const asked = Number(route.query.t)
   startAt.value = asked > 0 ? asked : learning.positions[`${course.value.id}-${lessonNo.value}`] || 0
   currentTime.value = startAt.value
@@ -120,8 +120,14 @@ function openLesson(no) {
   autoplay.value = true
   router.push({ query: { lesson: no } })
 }
-function explainLock(l) {
-  toast(owned.value ? `${l.label} 還沒解鎖，先看完 ${nextLesson.value.label} ${nextLesson.value.title}` : '加入課程後就能看全部章節', { type: 'info' })
+const explainLock = () => toast('加入課程後就能看全部章節', { type: 'info' })
+
+/* 已經會的章節可以直接標記完成；領了證書就不能再改回來 */
+const certified = computed(() => Boolean(learning.certificate(course.value.id)))
+function undo() {
+  learning.undoLesson(course.value.id, lessonNo.value)
+  result.value = null
+  toast('已改回未完成')
 }
 
 /* 同一章直接跳時間；別章先換章節再從該時間開始 */
@@ -153,7 +159,7 @@ function jumpTo(note) {
       </div>
 
       <div v-if="!owned" class="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-warn-soft px-5 py-4 text-ink sm:rounded-[20px] md:px-6">
-        <p class="min-w-0 flex-1 basis-[280px] text-[15px] leading-[1.6]"><b class="font-display font-normal">免費試看第一章。</b>加入課程後解鎖全部 {{ course.lessonCount }} 章、筆記、作業與證書。</p>
+        <p class="min-w-0 flex-1 basis-[280px] text-[15px] leading-[1.6]"><b class="font-display font-normal">免費試看第一章。</b>加入課程後，全部 {{ course.lessonCount }} 章都能看，不用照順序，還有筆記、作業與證書。</p>
         <router-link v-if="isInCart(course.id)" :to="{ name: 'checkout' }" class="btn btn-green btn-sm">前往結帳<AppIcon name="arrow-right" /></router-link>
         <button v-else type="button" class="btn btn-primary btn-sm" @click="toggle(course)"><AppIcon name="bag" />{{ course.price }} 加入購物車</button>
       </div>
@@ -184,13 +190,15 @@ function jumpTo(note) {
                 <h1 class="mt-0.5 text-[22px] leading-[1.4] text-ink md:text-[26px]">{{ lesson.title }}</h1>
                 <p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-body">
                   <span class="inline-flex items-center gap-1.5"><AppIcon name="clock" class="text-mute" />{{ lesson.duration }}</span>
-                  <span class="inline-flex items-center gap-1.5"><AppIcon name="user-circle" class="text-mute" />{{ course.instructor }}</span>
+                  <router-link :to="{ name: 'instructor', params: { id: getInstructor(course.instructor).id } }" class="-my-1.5 inline-flex min-h-9 items-center gap-1.5 hover:underline"><AppIcon name="user-circle" class="text-mute" />{{ course.instructor }}</router-link>
                   <span v-if="lesson.status === 'done'" class="inline-flex items-center gap-1.5 font-semibold text-ok"><AppIcon name="check" />已完成</span>
                 </p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" class="btn btn-ghost btn-sm" :disabled="!previous || previous.status === 'locked'" @click="openLesson(previous.no)"><AppIcon name="caret-left" />上一章</button>
-                <button v-if="following" type="button" class="btn btn-ghost btn-sm" @click="following.status === 'locked' ? explainLock(following) : openLesson(following.no)">下一章<AppIcon :name="following.status === 'locked' ? 'lock-simple-fill' : 'caret-right'" /></button>
+                <button v-if="following" type="button" class="btn btn-ghost btn-sm" @click="following.status === 'locked' ? explainLock() : openLesson(following.no)">下一章<AppIcon :name="following.status === 'locked' ? 'lock-simple-fill' : 'caret-right'" /></button>
+                <button v-if="owned && lesson.status !== 'done'" type="button" class="btn btn-ghost btn-sm" @click="onWatched"><AppIcon name="check-circle-duotone" />標記為完成</button>
+                <button v-else-if="owned && !certified" type="button" class="btn btn-ghost btn-sm" @click="undo"><AppIcon name="arrow-counter-clockwise" />改回未完成</button>
                 <button v-if="owned" type="button" class="btn btn-ghost btn-sm" @click="tabs.report(currentTime)"><AppIcon name="flag" />回報問題</button>
               </div>
             </div>

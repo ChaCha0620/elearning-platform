@@ -2,7 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import CourseArt from './CourseArt.vue'
+import InstructorAvatar from './InstructorAvatar.vue'
 import { courses } from '../../data/courses.js'
+import { findInstructors, getInstructor } from '../../data/instructors.js'
 import { searchCourses } from '../../utils/courseSearch.js'
 
 const props = defineProps({ keyword: { type: String, default: '' } })
@@ -18,19 +20,23 @@ watch(text, () => { active.value = -1 })
 const suggestions = computed(() => {
   const kw = text.value.trim().toLowerCase()
   if (!kw || !focused.value || kw === props.keyword.toLowerCase()) return []
-  return searchCourses(courses, kw).items.slice(0, 5)
+  const people = findInstructors(kw).slice(0, 2).map(getInstructor)
+  return [
+    ...people.map((p) => ({ key: p.id, person: p.name, title: p.name, note: `講師・${p.focus}`, to: { name: 'instructor', params: { id: p.id } } })),
+    ...searchCourses(courses, kw).items.slice(0, 5 - people.length).map((c) => ({ key: c.id, course: c, title: c.title, note: `${c.categoryLabel}・${c.level}・${c.hours} 小時`, to: { name: 'courseDetail', params: { id: c.id } } }))
+  ]
 })
 
-function openCourse(id) {
+function open(item) {
   focused.value = false
   text.value = props.keyword
-  router.push({ name: 'courseDetail', params: { id } })
+  router.push(item.to)
 }
 
 function submit(e) {
   /* 中文輸入法選字時的 Enter 不送出 */
   if (e.isComposing) return
-  if (suggestions.value[active.value]) return openCourse(suggestions.value[active.value].id)
+  if (suggestions.value[active.value]) return open(suggestions.value[active.value])
   focused.value = false
   emit('submit', text.value)
 }
@@ -60,12 +66,13 @@ function onFocusOut(e) {
     <Transition name="page">
       <ul v-if="suggestions.length" id="search-suggestions" role="listbox"
         class="absolute inset-x-0 top-full z-10 mt-2 min-w-[300px] overflow-hidden rounded-2xl bg-white p-1.5 shadow-xl ring-1 ring-line">
-        <li v-for="(c, i) in suggestions" :key="c.id" role="option" :aria-selected="i === active">
-          <button type="button" class="group flex w-full items-center gap-3 rounded-xl p-1.5 text-left transition-colors" :class="i === active ? 'bg-brand-soft' : 'hover:bg-page'" @click="openCourse(c.id)">
-            <CourseArt :course="c" class="h-11 w-[70px] shrink-0 rounded-lg" />
+        <li v-for="(s, i) in suggestions" :key="s.key" role="option" :aria-selected="i === active">
+          <button type="button" class="group flex w-full items-center gap-3 rounded-xl p-1.5 text-left transition-colors" :class="i === active ? 'bg-brand-soft' : 'hover:bg-page'" @click="open(s)">
+            <span v-if="s.person" class="grid w-[70px] shrink-0 place-items-center"><InstructorAvatar :name="s.person" class="size-11" /></span>
+            <CourseArt v-else :course="s.course" kind="thumb" class="h-11 w-[70px] shrink-0 rounded-lg" />
             <span class="min-w-0 flex-1">
-              <span class="block truncate font-display text-[15px] text-ink">{{ c.title }}</span>
-              <span class="block truncate text-[13px] text-mute">{{ c.categoryLabel }}・{{ c.level }}・{{ c.hours }} 小時</span>
+              <span class="block truncate font-display text-[15px] text-ink">{{ s.title }}</span>
+              <span class="block truncate text-[13px] text-mute">{{ s.note }}</span>
             </span>
           </button>
         </li>

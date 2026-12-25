@@ -1,7 +1,9 @@
 /** 課表相關的純函式：今日待辦、上完的日期、匯出行事曆 */
-import { parseDateKey, slotTime, toDateKey } from './week.js'
+import { parseDateKey, slotTime, studyDay, toDateKey } from './week.js'
 
 export const blockStart = (plan, block) => slotTime(parseDateKey(plan.startDate), block)
+/** 屬於哪一個學習日：00:00 的課算在前一晚 */
+const dayOf = (at) => toDateKey(studyDay(at))
 const blockEnd = (plan, block) => new Date(blockStart(plan, block).getTime() + block.span * 3600000)
 
 const isDone = (block, learning) => block.lessonNos.every((no) => learning.isLessonDone(block.courseId, no))
@@ -20,7 +22,7 @@ export function getMissed(plan, learning, now = new Date()) {
 
 /** 明天以後、但章節已經提前上完的時段；後面要有課可以往前移才算（自己挪過的位置不會動） */
 export function getAhead(plan, learning, now = new Date()) {
-  const later = (plan?.blocks || []).filter((b) => toDateKey(blockStart(plan, b)) > toDateKey(now) && learning.isOwned(b.courseId))
+  const later = (plan?.blocks || []).filter((b) => dayOf(blockStart(plan, b)) > dayOf(now) && learning.isOwned(b.courseId))
   const last = later.findLastIndex((b) => !b.pinned && !isDone(b, learning))
   return later.slice(0, last + 1).filter((b) => isDone(b, learning))
 }
@@ -28,22 +30,23 @@ export function getAhead(plan, learning, now = new Date()) {
 /** 某門課照課表會在哪一天上完；已經上完、沒排進課表，或有錯過的時段（排定的日期已經不準）就回傳 null */
 export function finishOf(plan, courseId, learning, now = new Date()) {
   const ends = (plan?.blocks || []).filter((b) => b.courseId === courseId && !isDone(b, learning)).map((b) => blockEnd(plan, b))
-  return ends.length && ends.every((end) => end > now) ? new Date(Math.max(...ends)) : null
+  /* 上到 24:00 的課，日期是當天不是隔天 */
+  return ends.length && ends.every((end) => end > now) ? new Date(Math.max(...ends) - 1) : null
 }
 
-/** 今天的時段；今天沒有排課時，回傳接下來最近的 3 個未完成時段 */
+/** 今天的時段（包含今晚過了午夜的）；今天沒有排課時，回傳接下來最近的 3 個未完成時段。tonight 是和現在隔著午夜的時段 */
 export function getAgenda(plan, learning, now = new Date()) {
   const view = (b) => {
     const at = blockStart(plan, b)
     return {
       ...b, key: at.toISOString(), done: isDone(b, learning), lessonNo: blockLesson(b, learning),
-      dateLabel: `${at.getMonth() + 1}/${at.getDate()}`
+      dateLabel: `${at.getMonth() + 1}/${at.getDate()}`,
+      tonight: dayOf(at) === dayOf(now) && toDateKey(at) !== toDateKey(now)
     }
   }
   const blocks = (plan?.blocks || []).filter((b) => learning.isOwned(b.courseId))
     .sort((a, b) => blockStart(plan, a) - blockStart(plan, b))
-  const today = toDateKey(now)
-  const todays = blocks.filter((b) => toDateKey(blockStart(plan, b)) === today)
+  const todays = blocks.filter((b) => dayOf(blockStart(plan, b)) === dayOf(now))
   if (todays.length) return { isToday: true, items: todays.map(view) }
   const next = blocks.filter((b) => blockStart(plan, b) > now && !isDone(b, learning)).slice(0, 3)
   return { isToday: false, items: next.map(view) }

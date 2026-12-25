@@ -38,7 +38,7 @@ const current = computed(() => learning.works.find((w) => w.key === editing.valu
         <li v-for="w in done" :key="w.key" class="flex flex-col rounded-[24px] bg-white p-2 shadow-sm transition-[transform,box-shadow] duration-300 ease-(--ease-out) hover:-translate-y-1.5 hover:shadow-lg">
           <div class="relative overflow-hidden rounded-[18px]">
             <img v-if="w.submission.image" :src="w.submission.image" alt="" loading="lazy" class="aspect-[8/5] w-full bg-track object-cover" />
-            <CourseArt v-else :course="getCourse(w.course.id)" class="aspect-[8/5] w-full" />
+            <CourseArt v-else :course="getCourse(w.course.id)" kind="photo" class="aspect-[8/5] w-full" />
             <span class="absolute left-2.5 top-2.5 rounded-full px-3 py-2 font-display text-[13px] leading-none" :class="w.required ? 'bg-sun text-ink' : 'bg-white text-ink'">{{ w.kind }}</span>
           </div>
           <div class="flex flex-1 flex-col px-3 pb-3 pt-4">
@@ -59,7 +59,7 @@ const current = computed(() => learning.works.find((w) => w.key === editing.valu
       <p class="mt-1 text-[15px] text-body">每門課都會留下一件作品。做好之後寫幾句說明、附上連結或圖片，就會收在這裡。</p>
       <TransitionGroup name="list" tag="ul" class="relative mt-4 grid gap-3">
         <li v-for="w in visibleTodo" :key="w.key" class="flex items-center gap-4 rounded-[22px] bg-white p-2 pr-4 shadow-sm">
-          <CourseArt :course="getCourse(w.course.id)" class="h-[72px] w-[115px] shrink-0 rounded-[16px] max-sm:h-16 max-sm:w-16" />
+          <CourseArt :course="getCourse(w.course.id)" kind="thumb" class="h-[72px] w-[115px] shrink-0 rounded-[16px] max-sm:h-16 max-sm:w-16" />
           <div class="min-w-0 flex-1">
             <h3 class="text-[17px] leading-[1.4] text-ink">{{ w.title }}</h3>
             <p class="text-[14px] leading-[1.5] text-mute">{{ w.course.title }}・<span :class="w.ready && 'font-semibold text-ok'">{{ w.ready ? '單元上完了，可以動手做' : `課程進度 ${w.course.progress}%` }}</span></p>

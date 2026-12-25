@@ -18,6 +18,7 @@ const open = ref(false)
 
 const siteLinks = [
   { label: '探索課程', icon: 'compass', to: { name: 'search' } },
+  { label: '講師', icon: 'chalkboard-teacher', to: { name: 'instructors' } },
   { label: '斜槓潛力測驗', icon: 'dna', to: { name: 'home', query: { quiz: 1 } } }
 ]
 const itemClass = 'flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] text-body transition-colors hover:bg-page hover:text-ink'

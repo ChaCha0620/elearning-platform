@@ -1,7 +1,7 @@
 /**
  * 六個領域與各自的主題。每個主題是一條獨立的線，想學哪一塊就從哪一塊開始；
  * 堂數、時數與講師一律由課程目錄計算。either 是擇一就好的主題。
- * theme 是整個領域共用的顏色：light／vivid／deep 是基礎／進階／實戰的封面底色，ink 是淡色底上的文字，soft 是最淡的底。
+ * theme 是整個領域共用的顏色：light／vivid／deep 是由淺到深的三階底色，ink 是淡色底上的文字，soft 是最淡的底。
  */
 import { courses, levels } from './courses.js'
 

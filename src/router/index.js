@@ -15,6 +15,8 @@ const routes = [
   { path: '/course/:id/player', name: 'coursePlayer', component: () => import('../pages/CoursePlayer.vue'), meta: { title: '上課' } },
   { path: '/course/:id/quiz', name: 'courseQuiz', component: () => import('../pages/CourseQuiz.vue'), meta: { title: '結業測驗', requiresAuth } },
   { path: '/course/:id/certificate', name: 'certificate', component: () => import('../pages/Certificate.vue'), meta: { title: '完課證書', requiresAuth } },
+  { path: '/instructors', name: 'instructors', component: () => import('../pages/Instructors.vue'), meta: { title: '講師' } },
+  { path: '/instructors/:id', name: 'instructor', component: () => import('../pages/InstructorDetail.vue'), meta: { title: '講師' } },
   { path: '/portfolio', name: 'portfolio', component: () => import('../pages/Portfolio.vue'), meta: { title: '作品集', requiresAuth } },
   { path: '/checkout', name: 'checkout', component: () => import('../pages/Checkout.vue'), meta: { title: '結帳' } },
   {

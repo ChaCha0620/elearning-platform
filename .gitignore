@@ -23,7 +23,10 @@ dist-ssr
 *.sln
 *.sw?
 
-# 3D 算圖的中間檔（tools/render3d）
+# 產生素材的中間檔
+tools/covers/raw
+tools/covers/vendor
+tools/covers/.build
 tools/render3d/out
 tools/render3d/preview
 tools/render3d/vendor

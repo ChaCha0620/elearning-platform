@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { addDays, mondayOf, toDateKey } from '../../utils/week.js'
+import { addDays, mondayOf, studyDay, toDateKey } from '../../utils/week.js'
 
 const props = defineProps({
   /** { 'YYYY-MM-DD': 章節數 } */
@@ -14,7 +14,7 @@ const active = ref(null)
 const level = (n) => (n >= 4 ? 3 : n >= 2 ? 2 : n)
 
 const columns = computed(() => {
-  const today = new Date()
+  const today = studyDay(new Date())
   const start = addDays(mondayOf(today), -(props.weeks - 1) * 7)
   return Array.from({ length: props.weeks }, (_, w) => {
     const first = addDays(start, w * 7)

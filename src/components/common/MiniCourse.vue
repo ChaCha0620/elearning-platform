@@ -18,7 +18,7 @@ defineProps({
 <template>
   <component :is="current ? 'div' : 'router-link'" :to="current ? undefined : to || { name: 'courseDetail', params: { id: course.id } }" :aria-current="current ? 'true' : undefined"
     class="group flex items-center gap-3 rounded-[18px] p-1.5 pr-3 transition-[background-color,box-shadow] duration-200" :class="current ? 'bg-brand-soft ring-2 ring-brand' : 'bg-white ring-1 ring-line hover:shadow-md'" @click="!current && !to && rememberCover($event.currentTarget.querySelector('.art'))">
-    <CourseArt :course="course" class="h-[54px] w-[84px] shrink-0 rounded-[13px]" />
+    <CourseArt :course="course" kind="thumb" class="h-[54px] w-[84px] shrink-0 rounded-[13px]" />
     <span class="min-w-0 flex-1">
       <span class="block font-display text-[15px] leading-[1.4] text-ink">{{ course.title }}</span>
       <span v-if="note" class="mt-0.5 block text-[13px] leading-[1.45] text-mute">{{ note }}</span>

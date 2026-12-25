@@ -101,7 +101,7 @@ function withdraw() {
 <template>
   <ModalCard labelledby="work-title" tag="form" width="max-w-[600px]" :layer="100" novalidate @close="emit('close')" @submit.prevent="submit">
     <header class="flex items-center gap-4 rounded-t-[28px] py-5 pl-5 pr-16 md:gap-5 md:pl-8" :style="{ background: theme.light }">
-      <CourseArt :course="course" class="h-[72px] w-[112px] shrink-0 rounded-[16px] max-sm:!hidden" />
+      <CourseArt :course="course" kind="thumb" class="h-[72px] w-[112px] shrink-0 rounded-[16px] max-sm:!hidden" />
       <div class="min-w-0">
         <p class="font-display text-[14px]" :style="{ color: theme.ink }">{{ work.kind }}</p>
         <h2 id="work-title" class="text-[21px] leading-[1.35] text-ink">{{ work.title }}</h2>

@@ -116,7 +116,7 @@ function confirmCheckout() {
                 <li v-for="(course, i) in rows" :key="course.id" class="relative flex items-center gap-3 bg-white pb-4 last:pb-0 md:gap-4">
                   <span v-if="i < rows.length - 1" class="absolute bottom-[-26px] left-[14px] top-1/2 w-1 bg-brand" aria-hidden="true"></span>
                   <span class="relative grid size-8 shrink-0 place-items-center rounded-full bg-brand font-display text-[15px] text-white" aria-hidden="true">{{ i + 1 }}</span>
-                  <CourseArt :course="course" class="h-[72px] w-[115px] shrink-0 rounded-[16px] max-sm:h-14 max-sm:w-[76px]" />
+                  <CourseArt :course="course" kind="thumb" class="h-[72px] w-[115px] shrink-0 rounded-[16px] max-sm:h-14 max-sm:w-[76px]" />
                   <div class="min-w-0 flex-1">
                     <router-link :to="{ name: 'courseDetail', params: { id: course.id } }" class="font-display text-[17px] leading-[1.4] text-ink underline-offset-4 hover:underline max-sm:text-[16px]">{{ course.title }}</router-link>
                     <p class="mt-0.5 text-[14px] leading-[1.5] text-mute">{{ course.level }}・{{ course.hours }} 小時<span class="max-sm:hidden">・{{ course.instructor }}</span><b class="block font-semibold text-ink sm:hidden">{{ course.price }}</b></p>
@@ -132,7 +132,7 @@ function confirmCheckout() {
               <h2 class="flex items-center gap-2 font-display text-[18px] text-warn"><AppIcon name="warning-circle-fill" class="text-[22px]" />上這些課之前，建議先會</h2>
               <ul class="mt-4 grid gap-3">
                 <li v-for="m in missing" :key="m.id" class="flex flex-wrap items-center gap-3 rounded-[20px] bg-white p-2 pr-4">
-                  <CourseArt :course="m" class="h-14 w-[88px] shrink-0 rounded-[14px]" />
+                  <CourseArt :course="m" kind="thumb" class="h-14 w-[88px] shrink-0 rounded-[14px]" />
                   <p class="min-w-0 flex-1 basis-[150px] font-display text-[16px] leading-[1.4] text-ink">{{ m.title }}<span class="block font-sans text-[14px] text-mute">{{ m.level }}・{{ m.price }}</span></p>
                   <span class="flex gap-2 max-sm:w-full max-sm:pb-1 max-sm:*:flex-1">
                     <button type="button" class="btn btn-sm" @click="addToCart(m.id)">一起加入</button>

@@ -1,0 +1,466 @@
+{
+ "covers": {
+  "1": {
+   "seed": 1,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 30-year-old Taiwanese woman, a web design teacher, with shoulder-length dark brown hair tucked behind one ear, thin round gold wire glasses, light natural makeup and kind patient eyes, wearing a soft cream knit sweater. She smiles warmly, holds an open silver laptop on one forearm and points with her other hand toward the empty side. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain light sky-blue painted wall. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "2": {
+   "seed": 2,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 36-year-old Taiwanese man, a software engineer, with short neat black hair with a natural side part, black rectangular acetate glasses, clean-shaven, a friendly intelligent face with slightly prominent cheekbones, wearing an open navy blue overshirt over a plain white crew-neck t-shirt. He stands with his arms crossed and a confident friendly smile, looking at the camera. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain vivid sunflower-yellow painted wall. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "3": {
+   "seed": 3,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 36-year-old Taiwanese man, a software engineer, with short neat black hair with a natural side part, black rectangular acetate glasses, clean-shaven, a friendly intelligent face with slightly prominent cheekbones, wearing an open navy blue overshirt over a plain white crew-neck t-shirt. He sits on a wooden stool with an open laptop on his lap, leaning slightly forward and smiling at the camera. The person is placed on the left third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain pale ice-blue painted wall. The whole right half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "4": {
+   "seed": 4,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: long exposure of smooth flowing light trails in electric blue, cyan and warm orange, sweeping in elegant parallel curves from the right side of the frame, on a deep midnight-blue background, the left half of the frame almost completely dark and empty. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "5": {
+   "seed": 1,
+   "steps": 8,
+   "prompt": "Wide horizontal photograph for an online course cover: a 36-year-old Taiwanese man, a software engineer, with short neat black hair with a natural side part, black rectangular acetate glasses, clean-shaven, a friendly intelligent face with slightly prominent cheekbones, wearing an open navy blue overshirt over a plain white crew-neck t-shirt. He sits at a wooden desk on the right third of the frame, one hand gesturing as he explains something to the camera, an open laptop and a second monitor with blurred code beside him. Modern bright studio office, deep blue wall behind him, large empty area of the blue wall on the left side of the frame. Soft cinematic key light, shallow depth of field, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography."
+  },
+  "6": {
+   "seed": 6,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 33-year-old Taiwanese man, a frontend engineer, with short textured black hair swept up at the front, thick straight eyebrows, a defined jawline, light stubble, no glasses, wearing a charcoal grey hoodie under a black bomber jacket. He sits at a desk turned toward the camera with a focused half smile, one hand on the keyboard, two monitors with softly blurred code glowing beside him. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a dark navy wall in shadow. The whole left half of the frame is an empty clean area of the same background with nothing on it. Dark room at night, cool blue light from the monitors on one side of his face, a small warm lamp far behind, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "7": {
+   "seed": 7,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 33-year-old Taiwanese man, a frontend engineer, with short textured black hair swept up at the front, thick straight eyebrows, a defined jawline, light stubble, no glasses, wearing a charcoal grey hoodie under a black bomber jacket. He leans forward with both hands resting on a table and looks straight at the camera with a confident smile. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain strong royal-blue seamless studio backdrop. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "8": {
+   "seed": 8,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: an open silver laptop on a light wooden desk on the right side of the frame, seen from the front, its screen shows a flat uniform pure bright green color (chroma key green) with nothing else on it. Next to it a few small kraft cardboard parcels, a roll of packing tape and a small green plant. Plain deep navy-blue wall behind, the left 40 percent of the frame is empty navy wall. Soft daylight. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "9": {
+   "seed": 9,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: two hands holding a smartphone vertically in the right half of the frame, the phone screen facing the camera shows a flat uniform pure bright green color (chroma key green) with nothing else on it. Blurred evening café with warm golden bokeh lights in the background, the left half of the frame is dark, soft and empty. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "10": {
+   "seed": 10,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a large thin-bezel desktop monitor on a wooden desk in the right two thirds of the frame, seen from the front, its screen shows a flat uniform pure bright green color (chroma key green) with nothing else on it. A keyboard, a mug and a small stack of blank sticky notes on the desk. Behind it a bright modern team office strongly blurred, with a plain steel-blue wall on the left third of the frame, empty. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "11": {
+   "seed": 11,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 30-year-old Taiwanese woman, a web design teacher, with shoulder-length dark brown hair tucked behind one ear, thin round gold wire glasses, light natural makeup and kind patient eyes, wearing a soft cream knit sweater. She sits at a wooden table covered with simple hand-drawn paper sketches of phone screens, holds a pencil and smiles at the camera. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain soft lavender painted wall. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "12": {
+   "seed": 12,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 32-year-old Taiwanese woman, a senior interface designer, with a sleek jet-black chin-length bob with straight bangs, defined eyebrows, small silver hoop earrings, subtle makeup, no glasses, wearing a fitted black turtleneck. She stands holding a white tablet and a stylus, with a slight confident smile. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain bright coral-orange painted wall. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "13": {
+   "seed": 13,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a hand picking one paint color card out of a large fan of colorful paper color swatches spread across a white table, on the right half of the frame, every hue from red to violet. The left half of the frame is plain empty white table. Bright soft daylight, seen from above at an angle. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "14": {
+   "seed": 14,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 39-year-old Taiwanese woman, a user research lead, with dark hair tied back in a low bun, an oval face with a composed thoughtful expression, small pearl earrings, no glasses, wearing a tailored beige blazer over a white round-neck top. She sits beside a young man who is tapping on a smartphone and observes him, taking notes on a clipboard with a slight smile. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain medium violet painted wall. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "15": {
+   "seed": 15,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a neat grid of small blank rounded rectangles, circles, pills and toggle shapes made of glossy acrylic in violet, lilac, white, coral and yellow, arranged with exact spacing on a deep violet surface, on the right half of the frame, seen from above at an angle. The left half of the violet surface is empty. Clean studio light with soft shadows. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "16": {
+   "seed": 16,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 32-year-old Taiwanese woman, a senior interface designer, with a sleek jet-black chin-length bob with straight bangs, defined eyebrows, small silver hoop earrings, subtle makeup, no glasses, wearing a fitted black turtleneck. She sits on a high stool with one arm resting on her knee and looks at the camera with a calm confident smile. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain vivid violet seamless studio backdrop. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "17": {
+   "seed": 17,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: two identical modern smartphones floating side by side at a slight angle on the right half of the frame, both screens facing the camera show a flat uniform pure bright green color (chroma key green) with nothing else on it. Plain deep purple seamless backdrop, the left half of the frame is empty purple. Clean studio product light. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "18": {
+   "seed": 18,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a large thin-bezel desktop monitor on a dark desk in the right two thirds of the frame, seen from the front, its screen shows a flat uniform pure bright green color (chroma key green) with nothing else on it. A keyboard and a small lamp on the desk, dim modern office with soft violet ambient light, the left third of the frame is an empty dark violet wall. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "19": {
+   "seed": 19,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: an open silver laptop on a travertine stone table in the right two thirds of the frame, seen from the front, its screen shows a flat uniform pure bright green color (chroma key green) with nothing else on it. Handmade ceramic cups and a vase of dried flowers beside it. Plain warm beige plaster wall behind, the left third of the frame is empty wall. Hard morning sunlight with a leaf shadow. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "20": {
+   "seed": 20,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 33-year-old Taiwanese man, a frontend engineer, with short textured black hair swept up at the front, thick straight eyebrows, a defined jawline, light stubble, no glasses, wearing a charcoal grey hoodie under a black bomber jacket. He laughs and holds an open silver laptop with both hands in front of his chest, looking at the camera. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain fresh mint-green painted wall. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "21": {
+   "seed": 21,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 30-year-old Taiwanese woman, a web design teacher, with shoulder-length dark brown hair tucked behind one ear, thin round gold wire glasses, light natural makeup and kind patient eyes, wearing a soft cream knit sweater. She sits at a white desk typing on a laptop and looks up at the camera with a bright smile, a small green potted plant on the desk. The person is placed on the left third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain bright cyan-turquoise painted wall. The whole right half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "22": {
+   "seed": 22,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a silver laptop, a white tablet standing upright and a smartphone standing upright, arranged side by side on a white table, on the right two thirds of the frame. All three screens show a flat uniform pure bright green color (chroma key green) with nothing else on it. Plain light periwinkle-blue wall behind, the left third of the frame is empty wall and table. Bright soft daylight. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "23": {
+   "seed": 23,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 33-year-old Taiwanese man, a frontend engineer, with short textured black hair swept up at the front, thick straight eyebrows, a defined jawline, light stubble, no glasses, wearing a charcoal grey hoodie under a black bomber jacket. He stands half turned with an open laptop on one arm and explains something with his free hand. The person is placed on the left third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain deep teal painted wall. The whole right half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "24": {
+   "seed": 24,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 36-year-old Taiwanese man, a software engineer, with short neat black hair with a natural side part, black rectangular acetate glasses, clean-shaven, a friendly intelligent face with slightly prominent cheekbones, wearing an open navy blue overshirt over a plain white crew-neck t-shirt. He stands with his arms crossed and looks calmly at the camera. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a seamless black studio backdrop. The whole left half of the frame is an empty clean area of the same background with nothing on it. Dramatic side light with a thin cool-blue rim light along his hair and shoulder, low key, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "25": {
+   "seed": 25,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 33-year-old Taiwanese man, a frontend engineer, with short textured black hair swept up at the front, thick straight eyebrows, a defined jawline, light stubble, no glasses, wearing a charcoal grey hoodie under a black bomber jacket. He leans one shoulder against the wall, holding a tablet, relaxed and smiling. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain deep emerald-green painted wall. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "26": {
+   "seed": 26,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: one hand holding up a smartphone vertically in the right half of the frame, the phone screen facing the camera shows a flat uniform pure bright green color (chroma key green) with nothing else on it. Behind it a strongly blurred sunset over the sea with orange, pink and violet sky, the left half of the frame is only soft blurred sky. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "27": {
+   "seed": 27,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: an open silver laptop on a light oak table in the right two thirds of the frame, seen from the front, its screen shows a flat uniform pure bright green color (chroma key green) with nothing else on it. An open blank notebook with a pencil, white headphones and a cup of coffee beside it. Plain soft sky-blue wall behind, the left third of the frame is empty wall. Bright morning light. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "28": {
+   "seed": 28,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: an open dark grey laptop on a round white marble café table in the right half of the frame, seen from the front, its screen shows a flat uniform pure bright green color (chroma key green) with nothing else on it. A cup of latte with latte art and a pair of glasses beside it. Plain dark petrol-blue wall behind, the left half of the frame is empty dark wall. Warm side light from a window. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "29": {
+   "seed": 29,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a hand holding a smartphone vertically on the right side of the frame, the phone screen facing the camera shows a flat uniform pure bright green color (chroma key green) with nothing else on it. Behind it a restaurant table seen from above at an angle with bowls of beef noodle soup, small side dishes and chopsticks, slightly blurred, on dark wood. The left 40 percent of the frame is dark empty wooden table. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "30": {
+   "seed": 30,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a slim white desktop monitor on a minimal white desk in the right two thirds of the frame, seen from the front, its screen shows a flat uniform pure bright green color (chroma key green) with nothing else on it. A desk lamp, a small sculpture and a vase with a single branch beside it. Plain powder-blue wall behind, the left third of the frame is empty wall. Soft daylight. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "31": {
+   "seed": 31,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 30-year-old Taiwanese woman, a web design teacher, with shoulder-length dark brown hair tucked behind one ear, thin round gold wire glasses, light natural makeup and kind patient eyes, wearing a soft cream knit sweater. She sits at a small round table writing in a notebook with a pencil and looks up at the camera with a gentle smile, a cup of tea beside her. The person is placed on the left third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain muted mauve painted wall. The whole right half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "32": {
+   "seed": 32,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 39-year-old Taiwanese woman, a user research lead, with dark hair tied back in a low bun, an oval face with a composed thoughtful expression, small pearl earrings, no glasses, wearing a tailored beige blazer over a white round-neck top. She sits at a table and listens attentively with a warm expression, holding a pen over an open notebook, facing another person who is seen from behind at the very edge of the frame and out of focus. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain pale lavender-grey wall. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "33": {
+   "seed": 33,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: top view of a designer's hands drawing simple empty wireframe boxes with a black pen on white paper, with a ruler, pencils and a few blank sticky notes, on the right half of a plain violet desk. The left half of the violet desk is empty. Bright soft light. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "34": {
+   "seed": 34,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 32-year-old Taiwanese woman, a senior interface designer, with a sleek jet-black chin-length bob with straight bangs, defined eyebrows, small silver hoop earrings, subtle makeup, no glasses, wearing a fitted black turtleneck. She sweeps one hand through the air in front of her, thin streaks of magenta, blue and white light follow the movement of her hand like a long exposure. The person is placed on the left third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a dark purple studio backdrop. The whole right half of the frame is an empty clean area of the same background with nothing on it. Colorful magenta and blue side light, low key, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "35": {
+   "seed": 35,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: extreme close-up of fingertips reading raised braille dots on a white page, on the right half of the frame, soft low side light that makes the dots visible, background fading into plain soft violet. The left half of the frame is empty soft violet blur. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "36": {
+   "seed": 36,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 39-year-old Taiwanese woman, a user research lead, with dark hair tied back in a low bun, an oval face with a composed thoughtful expression, small pearl earrings, no glasses, wearing a tailored beige blazer over a white round-neck top. She stands smiling and leads a workshop, holding a marker, the backs of two participants out of focus at the bottom edge, a few colorful blank sticky notes on the wall right next to her. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain light lilac wall. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "37": {
+   "seed": 37,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: two different modern smartphones standing upright side by side, slightly turned toward each other, on the right half of the frame, both screens show a flat uniform pure bright green color (chroma key green) with nothing else on it. Plain vivid violet seamless backdrop and floor, the left half of the frame is empty violet. Clean studio product light with soft shadows. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "38": {
+   "seed": 38,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a woman's hand with a knitted sleeve holding a smartphone vertically on the right half of the frame, the phone screen facing the camera shows a flat uniform pure bright green color (chroma key green) with nothing else on it. Behind it several blank paper shopping bags in lilac, pink and white, slightly blurred. Plain light lilac backdrop, the left half of the frame is empty. Bright studio light. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "39": {
+   "seed": 39,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 39-year-old Taiwanese woman, a user research lead, with dark hair tied back in a low bun, an oval face with a composed thoughtful expression, small pearl earrings, no glasses, wearing a tailored beige blazer over a white round-neck top. She stands behind a table with colorful blank sticky notes, holds up a round white kitchen timer in one hand and smiles energetically. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain dark aubergine-purple painted wall. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "40": {
+   "seed": 40,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: the wrinkled hands of an elderly woman in a cozy cream cardigan holding a smartphone vertically on the right half of the frame, the phone screen facing the camera shows a flat uniform pure bright green color (chroma key green) with nothing else on it. Bright living room strongly blurred behind, the left half of the frame is a plain soft lavender wall. Warm daylight. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "41": {
+   "seed": 41,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 30-year-old Taiwanese woman, a web design teacher, with shoulder-length dark brown hair tucked behind one ear, thin round gold wire glasses, light natural makeup and kind patient eyes, wearing a soft cream knit sweater. She sits at a meeting table with an open portfolio book in front of her, speaks confidently with one hand open, facing an interviewer who is seen from behind at the very edge of the frame and out of focus. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain deep violet painted wall. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "42": {
+   "seed": 42,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 32-year-old Taiwanese woman, a senior interface designer, with a sleek jet-black chin-length bob with straight bangs, defined eyebrows, small silver hoop earrings, subtle makeup, no glasses, wearing a fitted black turtleneck. She sits in front of a large monitor with blurred colorful abstract shapes on it and turns to the camera, holding a stylus. The person is placed on the left third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a dark wall with a soft violet and teal glow. The whole right half of the frame is an empty clean area of the same background with nothing on it. Moody violet and teal light, low key, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "43": {
+   "seed": 43,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 41-year-old Taiwanese man, a backend systems architect, with swept-back medium-length black hair with a few grey strands, a short neatly trimmed beard and moustache, calm deep-set eyes, no glasses, wearing a dark olive green work shirt with rolled sleeves. He sits at a wooden desk with an open laptop and explains something with one open hand, with a calm smile. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain sage-green painted wall. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "44": {
+   "seed": 44,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 41-year-old Taiwanese man, a backend systems architect, with swept-back medium-length black hair with a few grey strands, a short neatly trimmed beard and moustache, calm deep-set eyes, no glasses, wearing a dark olive green work shirt with rolled sleeves. He stands holding a black marker in one hand and a tablet in the other, smiling at the camera. The person is placed on the left third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain very pale mint-white wall. The whole right half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "45": {
+   "seed": 45,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 41-year-old Taiwanese man, a backend systems architect, with swept-back medium-length black hair with a few grey strands, a short neatly trimmed beard and moustache, calm deep-set eyes, no glasses, wearing a dark olive green work shirt with rolled sleeves. He holds a blue network cable with both hands and looks at the camera with an amused smile. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain bright emerald-turquoise painted wall. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "46": {
+   "seed": 46,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a polished brass key lying next to an open steel padlock on a plain dark green surface, on the right half of the frame, dramatic warm side light and long shadows. The left half of the frame is empty dark green surface. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "47": {
+   "seed": 47,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: colorful stacked shipping containers in green, teal, orange and white at a port with a gantry crane, on the right half of the frame, seen from a low angle in golden afternoon light. The left half of the frame is only clear blue-green sky. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "48": {
+   "seed": 48,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: an old wooden library card catalogue with many small drawers in exact rows, one drawer pulled open and filled with blank cards, on the right half of the frame, warm light. The left half of the frame falls into plain dark green shadow. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "49": {
+   "seed": 49,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a hand holding a barcode scanner toward a kraft parcel with a blank white label, on the right half of the frame, tall warehouse shelves full of kraft parcels blurred behind. The left half of the frame is darker and calm, deep green tone. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "50": {
+   "seed": 50,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a smartphone standing upright on a small stand on a dark desk at night on the right half of the frame, its screen facing the camera shows a flat uniform pure bright magenta color (chroma key magenta) with nothing else on it. A small lamp and a sleeping laptop out of focus behind it. The left half of the frame is an empty dark teal-green wall, moody light. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "51": {
+   "seed": 51,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a long corridor of black server racks in a data center with small green lights, strong perspective toward the right side of the frame, cool green light. The left third of the frame is a plain dark cabinet surface, empty. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "52": {
+   "seed": 52,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 31-year-old Taiwanese man, a data scientist, slim, with soft medium-length black hair falling over his forehead, thin silver round metal glasses, a gentle boyish face, clean-shaven, wearing a light blue Oxford button-down shirt. He smiles cheerfully and holds an open silver laptop with both hands. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain light periwinkle-blue painted wall. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "53": {
+   "seed": 53,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 31-year-old Taiwanese man, a data scientist, slim, with soft medium-length black hair falling over his forehead, thin silver round metal glasses, a gentle boyish face, clean-shaven, wearing a light blue Oxford button-down shirt. He stands and points with a pen toward the empty side of the frame, smiling at the camera. The person is placed on the left third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain clean white wall with a soft shadow. The whole right half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "54": {
+   "seed": 54,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 31-year-old Taiwanese man, a data scientist, slim, with soft medium-length black hair falling over his forehead, thin silver round metal glasses, a gentle boyish face, clean-shaven, wearing a light blue Oxford button-down shirt. He sits at a desk between tall messy stacks of paper, one hand scratching his head, with a playful puzzled smile. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain dusty blue painted wall. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "55": {
+   "seed": 55,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 31-year-old Taiwanese man, a data scientist, slim, with soft medium-length black hair falling over his forehead, thin silver round metal glasses, a gentle boyish face, clean-shaven, wearing a light blue Oxford button-down shirt. He stands with his arms crossed and a confident smile, looking at the camera. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain vivid indigo-blue seamless studio backdrop. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "56": {
+   "seed": 56,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 31-year-old Taiwanese man, a data scientist, slim, with soft medium-length black hair falling over his forehead, thin silver round metal glasses, a gentle boyish face, clean-shaven, wearing a light blue Oxford button-down shirt. He stands still and looks at the camera while a projector casts a pattern of glowing blue and violet dots and thin lines over his face, his shirt and the wall. The person is placed on the left third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a dark wall with a faint pattern of blue light dots. The whole right half of the frame is an empty clean area of the same background with nothing on it. Dark room, only blue and violet projector light, low key, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "57": {
+   "seed": 57,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: view down a long symmetrical archive aisle with tall shelves full of identical indigo-blue storage boxes, strong perspective, on the right two thirds of the frame. The left third of the frame is a plain dark indigo shelf end panel, empty. Clean cool light. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "58": {
+   "seed": 58,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: shoppers walking through a bright modern shopping mall, everybody blurred by long exposure except one woman seen from behind carrying two blank paper shopping bags, in sharp focus on the right third of the frame. The left half of the frame is bright polished floor, calm and empty, cool indigo tone. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "59": {
+   "seed": 59,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a smartphone standing upright on the right half of the frame, its screen facing the camera shows a flat uniform pure bright green color (chroma key green) with nothing else on it. In front of it five small golden stars made of metal in a row on an indigo surface. Plain indigo-blue seamless backdrop, the left half of the frame is empty indigo. Clean studio product light. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "60": {
+   "seed": 60,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a wide thin-bezel monitor on a white conference table in the right two thirds of the frame, seen from the front, its screen shows a flat uniform pure bright green color (chroma key green) with nothing else on it. A notebook and a cup of coffee beside it, dark modern meeting room, the left third of the frame is an empty dark indigo wall. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "61": {
+   "seed": 61,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 35-year-old Taiwanese woman, a graphic designer, with long wavy chestnut-brown hair parted in the middle, a warm artistic look, a tiny beauty mark under her left eye, no glasses, wearing a deep burgundy silk blouse and a thin gold necklace. She smiles and holds up a large upright rectangular sheet of paper in front of her chest with both hands, the sheet shows a flat uniform pure bright green color (chroma key green) with nothing else on it. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain warm blush-pink painted wall. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "62": {
+   "seed": 62,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 35-year-old Taiwanese woman, a graphic designer, with long wavy chestnut-brown hair parted in the middle, a warm artistic look, a tiny beauty mark under her left eye, no glasses, wearing a deep burgundy silk blouse and a thin gold necklace. She draws with a stylus on a large pen tablet on her desk and looks up at the camera with a smile. The person is placed on the left third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain bright salmon-orange painted wall. The whole right half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "63": {
+   "seed": 63,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 35-year-old Taiwanese woman, a graphic designer, with long wavy chestnut-brown hair parted in the middle, a warm artistic look, a tiny beauty mark under her left eye, no glasses, wearing a deep burgundy silk blouse and a thin gold necklace. She holds an empty white picture frame around her smiling face with both hands and looks through it at the camera. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain hot-pink seamless studio backdrop. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "64": {
+   "seed": 64,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: vintage wooden letterpress printing blocks with single capital letters in different sizes, tightly arranged, on the right half of the frame, warm low side light. The left half of the frame is a plain dark burgundy surface, empty. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "65": {
+   "seed": 65,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a set of blank stationery: business cards, an envelope, a letterhead, a paper cup and a paper bag, all in deep magenta and cream, neatly arranged on the right half of a plain rose-pink surface with hard sunlight and crisp shadows, seen from above at an angle. The left half of the surface is empty rose-pink. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "66": {
+   "seed": 66,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: an offset printing press delivering large sheets with bright cyan, magenta, yellow and black color areas, a hand holding a small magnifying loupe on a printed sheet, on the right half of the frame. The left half of the frame is dark machine shadow, calm and empty. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "67": {
+   "seed": 67,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: matching blank product packaging: a stand-up coffee bag, a round tin, a paper cup and a small box, in deep raspberry pink and cream, grouped on the right half of the frame on a plain dark raspberry seamless backdrop. The left half of the frame is empty. Clean studio light. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "68": {
+   "seed": 68,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a smartphone standing upright on the right half of the frame, its screen facing the camera shows a flat uniform pure bright green color (chroma key green) with nothing else on it. Around it a small bouquet of flowers, pastel macarons and a compact camera. Plain candy-pink seamless backdrop, the left half of the frame is empty pink. Bright studio light. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "69": {
+   "seed": 69,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a hardcover book standing upright on the right half of the frame, its front cover facing the camera shows a flat uniform pure bright green color (chroma key green) with nothing else on it. Beside it a small stack of thick magazines with blank spines. Plain deep wine-red seamless backdrop, the left half of the frame is empty. Soft studio light. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "70": {
+   "seed": 70,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 43-year-old Taiwanese man, a product director, with short black hair greying at the temples, a broad confident face with light smile lines, clean-shaven, no glasses, wearing a light grey unstructured blazer over a dark navy crew-neck t-shirt. He holds a notebook under one arm and a cup of coffee in his hand, with a friendly smile. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain warm mustard-yellow painted wall. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "71": {
+   "seed": 71,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 43-year-old Taiwanese man, a product director, with short black hair greying at the temples, a broad confident face with light smile lines, clean-shaven, no glasses, wearing a light grey unstructured blazer over a dark navy crew-neck t-shirt. He sits at a table and compares two small blank product boxes, one in each hand, looking at the camera with a curious expression. The person is placed on the left third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain light sand-beige wall. The whole right half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "72": {
+   "seed": 72,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: hands arranging blank index cards and yellow and orange blank sticky notes in neat rows on a light wooden desk, a black pen beside them, on the right half of the frame, seen from above. The left half of the desk is empty. Warm daylight. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "73": {
+   "seed": 73,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 43-year-old Taiwanese man, a product director, with short black hair greying at the temples, a broad confident face with light smile lines, clean-shaven, no glasses, wearing a light grey unstructured blazer over a dark navy crew-neck t-shirt. He stands with his arms crossed and a confident smile, looking at the camera. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain vivid amber-yellow seamless studio backdrop. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "74": {
+   "seed": 74,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: five small green seedlings in a row in dark soil, each one taller than the previous, growing taller toward the right side of the frame, warm golden backlight. The left half of the frame above the soil is empty soft golden blur. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "75": {
+   "seed": 75,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a hand moving a blank orange sticky note on a white board that is divided into columns by thin black tape and filled with rows of blank yellow, orange and pink sticky notes, on the right half of the frame. The left half of the board is plain, white and empty. Bright office light. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "76": {
+   "seed": 76,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: hands assembling a small cardboard model of a smartphone with scissors, tape and pieces of paper on a dark wooden workbench, warm desk lamp light, on the right half of the frame. The left half of the frame is dark empty workbench. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "77": {
+   "seed": 77,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 43-year-old Taiwanese man, a product director, with short black hair greying at the temples, a broad confident face with light smile lines, clean-shaven, no glasses, wearing a light grey unstructured blazer over a dark navy crew-neck t-shirt. He stands at the head of a meeting table and presents with one hand raised, a blurred laptop in front of him. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain dark chocolate-brown wall. The whole left half of the frame is an empty clean area of the same background with nothing on it. Warm focused light, dark elegant meeting room, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "78": {
+   "seed": 78,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 43-year-old Taiwanese man, a product director, with short black hair greying at the temples, a broad confident face with light smile lines, clean-shaven, no glasses, wearing a light grey unstructured blazer over a dark navy crew-neck t-shirt. He sits at a meeting table, leans forward and explains something to two colleagues who are seen from behind at the edge of the frame and out of focus. The person is placed on the left third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain deep navy-blue wall. The whole right half of the frame is an empty clean area of the same background with nothing on it. Warm side light, evening mood, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "79": {
+   "seed": 79,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 33-year-old Taiwanese man, a frontend engineer, with short textured black hair swept up at the front, thick straight eyebrows, a defined jawline, light stubble, no glasses, wearing a charcoal grey hoodie under a black bomber jacket. He sits at a desk with an open laptop, one hand on his chin, thinking and looking at the camera. The person is placed on the left third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a dark wall with a smooth violet to blue gradient glow. The whole right half of the frame is an empty clean area of the same background with nothing on it. Moody violet and electric blue neon light, low key, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "80": {
+   "seed": 80,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 41-year-old Taiwanese man, a backend systems architect, with swept-back medium-length black hair with a few grey strands, a short neatly trimmed beard and moustache, calm deep-set eyes, no glasses, wearing a dark olive green work shirt with rolled sleeves. He sits at a desk in front of two monitors with softly blurred lines of text and turns to the camera with a thoughtful look. The person is placed on the left third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a dark wall with a soft teal-green glow. The whole right half of the frame is an empty clean area of the same background with nothing on it. Dark room, teal-green light from the monitors, low key, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "81": {
+   "seed": 81,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a curved row of wooden dominoes standing on a plain bright orange surface, a finger about to push the first one, on the right half of the frame. The left half of the frame is empty orange. Clean studio light with soft shadows. Realistic commercial still life photography, crisp focus on the subject, shallow depth of field, no text, no letters, no logos, no watermark."
+  },
+  "82": {
+   "seed": 82,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 43-year-old Taiwanese man, a product director, with short black hair greying at the temples, a broad confident face with light smile lines, clean-shaven, no glasses, wearing a light grey unstructured blazer over a dark navy crew-neck t-shirt. He stands and explains something with both hands open, looking at the camera with an engaged smile. The person is placed on the right third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a plain burnt-orange painted wall. The whole left half of the frame is an empty clean area of the same background with nothing on it. Soft bright key light from the front, gentle shadow, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  },
+  "83": {
+   "seed": 83,
+   "steps": 6,
+   "prompt": "Wide horizontal photograph for an online course cover: a 35-year-old Taiwanese woman, a graphic designer, with long wavy chestnut-brown hair parted in the middle, a warm artistic look, a tiny beauty mark under her left eye, no glasses, wearing a deep burgundy silk blouse and a thin gold necklace. She stands still and looks at the camera while flowing abstract swirls of pink, orange and blue light are projected over her face and the wall. The person is placed on the left third of the frame, framed from the waist up, the full head visible with space above. Behind the person is a dark wall with soft swirls of pink and blue light. The whole right half of the frame is an empty clean area of the same background with nothing on it. Colorful projector light, low key, natural skin texture, shot on a 50mm lens at f/2.8, realistic commercial photography, no text anywhere."
+  }
+ },
+ "instructors": {
+  "lin": {
+   "seed": 1,
+   "steps": 8,
+   "prompt": "Professional studio portrait photograph of a 30-year-old Taiwanese woman, a web design teacher, with shoulder-length dark brown hair tucked behind one ear, thin round gold wire glasses, light natural makeup and kind patient eyes, wearing a soft cream knit sweater. A warm open smile, holding a closed silver laptop against her side with one arm, looking straight at the camera. Framed from the hips up, centered, full head visible with space above. Plain seamless light grey studio backdrop, soft key light from the left with gentle rim light, natural skin texture with visible pores, shot on an 85mm lens at f/4, realistic commercial photography."
+  },
+  "chen": {
+   "seed": 1,
+   "steps": 8,
+   "prompt": "Professional studio portrait photograph of a 36-year-old Taiwanese man, a software engineer, with short neat black hair with a natural side part, black rectangular acetate glasses, clean-shaven, a friendly intelligent face with slightly prominent cheekbones, wearing an open navy blue overshirt over a plain white crew-neck t-shirt. A calm confident smile, standing with his arms crossed, looking straight at the camera. Framed from the hips up, centered, full head visible with space above. Plain seamless light grey studio backdrop, soft key light from the left with gentle rim light, natural skin texture with visible pores, shot on an 85mm lens at f/4, realistic commercial photography."
+  },
+  "wang": {
+   "seed": 1,
+   "steps": 8,
+   "prompt": "Professional studio portrait photograph of a 33-year-old Taiwanese man, a frontend engineer, with short textured black hair swept up at the front, thick straight eyebrows, a defined jawline, light stubble, no glasses, wearing a charcoal grey hoodie under a black bomber jacket. An energetic confident smile, hands in the pockets of the jacket, looking straight at the camera. Framed from the hips up, centered, full head visible with space above. Plain seamless light grey studio backdrop, soft key light from the left with gentle rim light, natural skin texture with visible pores, shot on an 85mm lens at f/4, realistic commercial photography."
+  },
+  "li": {
+   "seed": 1,
+   "steps": 8,
+   "prompt": "Professional studio portrait photograph of a 41-year-old Taiwanese man, a backend systems architect, with swept-back medium-length black hair with a few grey strands, a short neatly trimmed beard and moustache, calm deep-set eyes, no glasses, wearing a dark olive green work shirt with rolled sleeves. A calm reassuring closed-mouth smile, arms loosely crossed, looking straight at the camera. Framed from the hips up, centered, full head visible with space above. Plain seamless light grey studio backdrop, soft key light from the left with gentle rim light, natural skin texture with visible pores, shot on an 85mm lens at f/4, realistic commercial photography."
+  },
+  "huang": {
+   "seed": 1,
+   "steps": 8,
+   "prompt": "Professional studio portrait photograph of a 31-year-old Taiwanese man, a data scientist, slim, with soft medium-length black hair falling over his forehead, thin silver round metal glasses, a gentle boyish face, clean-shaven, wearing a light blue Oxford button-down shirt. A gentle smile, holding a slim tablet in one hand, looking straight at the camera. Framed from the hips up, centered, full head visible with space above. Plain seamless light grey studio backdrop, soft key light from the left with gentle rim light, natural skin texture with visible pores, shot on an 85mm lens at f/4, realistic commercial photography."
+  },
+  "zhang": {
+   "seed": 1,
+   "steps": 8,
+   "prompt": "Professional studio portrait photograph of a 32-year-old Taiwanese woman, a senior interface designer, with a sleek jet-black chin-length bob with straight bangs, defined eyebrows, small silver hoop earrings, subtle makeup, no glasses, wearing a fitted black turtleneck. A cool confident slight smile, arms folded, a stylus in her fingers, looking straight at the camera. Framed from the hips up, centered, full head visible with space above. Plain seamless light grey studio backdrop, soft key light from the left with gentle rim light, natural skin texture with visible pores, shot on an 85mm lens at f/4, realistic commercial photography."
+  },
+  "zhou": {
+   "seed": 1,
+   "steps": 8,
+   "prompt": "Professional studio portrait photograph of a 39-year-old Taiwanese woman, a user research lead, with dark hair tied back in a low bun, an oval face with a composed thoughtful expression, small pearl earrings, no glasses, wearing a tailored beige blazer over a white round-neck top. A calm composed smile, holding a notebook against her chest, looking straight at the camera. Framed from the hips up, centered, full head visible with space above. Plain seamless light grey studio backdrop, soft key light from the left with gentle rim light, natural skin texture with visible pores, shot on an 85mm lens at f/4, realistic commercial photography."
+  },
+  "xu": {
+   "seed": 1,
+   "steps": 8,
+   "prompt": "Professional studio portrait photograph of a 35-year-old Taiwanese woman, a graphic designer, with long wavy chestnut-brown hair parted in the middle, a warm artistic look, a tiny beauty mark under her left eye, no glasses, wearing a deep burgundy silk blouse and a thin gold necklace. A relaxed bright smile, one hand resting on her elbow, looking straight at the camera. Framed from the hips up, centered, full head visible with space above. Plain seamless light grey studio backdrop, soft key light from the left with gentle rim light, natural skin texture with visible pores, shot on an 85mm lens at f/4, realistic commercial photography."
+  },
+  "zheng": {
+   "seed": 1,
+   "steps": 8,
+   "prompt": "Professional studio portrait photograph of a 43-year-old Taiwanese man, a product director, with short black hair greying at the temples, a broad confident face with light smile lines, clean-shaven, no glasses, wearing a light grey unstructured blazer over a dark navy crew-neck t-shirt. A confident friendly smile, one hand in his trouser pocket, looking straight at the camera. Framed from the hips up, centered, full head visible with space above. Plain seamless light grey studio backdrop, soft key light from the left with gentle rim light, natural skin texture with visible pores, shot on an 85mm lens at f/4, realistic commercial photography."
+  }
+ }
+}

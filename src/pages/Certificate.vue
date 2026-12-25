@@ -59,7 +59,7 @@ const print = () => window.print()
           <div class="relative grid place-items-center max-md:pb-2 max-md:pt-8">
             <div class="seal relative aspect-square w-[86%] max-w-[380px] max-md:w-[250px]">
               <span class="beads" aria-hidden="true"></span>
-              <CourseArt :course="getCourse(cert.course.id)" large eager class="emblem absolute! inset-[9%] rounded-full" />
+              <CourseArt :course="getCourse(cert.course.id)" kind="photo" eager class="emblem absolute! inset-[9%] rounded-full" />
               <MedalArt :index="4" class="absolute -bottom-[7%] -right-[4%] w-[40%]" />
             </div>
           </div>
@@ -79,10 +79,7 @@ const print = () => window.print()
 
 <style scoped>
 .cert { print-color-adjust: exact; }
-/* 封面是橫的：放進圓形時整張縮進來，不裁掉兩側的東西 */
 .emblem { box-shadow: 0 0 0 9px #fff; }
-.emblem :deep(img) { object-fit: contain; transform: scale(1.14); }
-.emblem :deep(.disc) { width: 100%; }
 .beads { position: absolute; inset: 0; border: 12px dotted var(--c); border-radius: 50%; animation: turn 90s linear infinite; }
 @keyframes turn { to { rotate: 360deg; } }
 

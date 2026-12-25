@@ -4,7 +4,7 @@ import CourseArt from '../common/CourseArt.vue'
 import BaseButton from '../common/BaseButton.vue'
 import FavoriteButton from '../common/FavoriteButton.vue'
 import FitRing from '../common/FitRing.vue'
-import LevelTag from '../common/LevelTag.vue'
+import LevelDots from '../common/LevelDots.vue'
 import { useAddCourse } from '../../composables/useAddCourse.js'
 import { useFit } from '../../composables/useFit.js'
 import { flyToBag } from '../../utils/flyToBag.js'
@@ -24,11 +24,11 @@ const owned = computed(() => isOwned(props.course.id))
 const added = computed(() => isInCart(props.course.id))
 const fit = computed(() => fitFor(props.course))
 
-/* 封面上一次只放一個標籤：最推薦 → 熱門 → 新課 */
+/* 一次只放一個標籤：最推薦 → 熱門 → 新課 */
 const badge = computed(() => {
   if (props.isTop && fit.value) return { text: '最推薦', icon: 'star-fill', class: 'bg-sun text-ink' }
   if (props.course.isHot) return { text: '熱門', icon: 'fire-fill', class: 'bg-coral text-ink' }
-  if (props.course.isNew) return { text: '新課', icon: 'sparkle-fill', class: 'bg-white text-brand-deep' }
+  if (props.course.isNew) return { text: '新課', icon: 'sparkle-fill', class: 'bg-brand-soft text-brand-deep' }
   return null
 })
 
@@ -60,13 +60,13 @@ function add() {
 
 <template>
   <article class="card group relative flex flex-col rounded-[24px] bg-white p-2 shadow-sm transition-[transform,box-shadow] duration-300 ease-(--ease-out) hover:-translate-y-1.5 hover:shadow-lg">
-    <div class="relative overflow-hidden rounded-[18px]">
-      <CourseArt ref="art" :course="course" class="aspect-[8/5] w-full" />
-      <LevelTag :level="course.level" class="absolute left-2.5 top-2.5" />
-      <span v-if="badge" class="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 font-display text-[13px] leading-none" :class="badge.class"><AppIcon :name="badge.icon" />{{ badge.text }}</span>
-    </div>
+    <CourseArt ref="art" :course="course" class="aspect-[8/5] w-full rounded-[18px]" />
 
-    <div class="flex flex-1 flex-col px-3 pb-3 pt-4">
+    <div class="flex flex-1 flex-col px-3 pb-3 pt-3.5">
+      <p class="mb-1.5 flex min-h-[26px] items-center justify-between gap-2 font-display text-[14px] leading-none text-brand-deep">
+        <span class="inline-flex items-center gap-1.5"><LevelDots :level="course.level" />{{ course.level }}</span>
+        <span v-if="badge" class="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[13px]" :class="badge.class"><AppIcon :name="badge.icon" />{{ badge.text }}</span>
+      </p>
       <div class="flex items-start gap-3">
         <div class="min-w-0 flex-1">
           <h3 class="text-[18px] leading-[1.4] text-ink">

@@ -30,7 +30,9 @@ const dates = Array.from({ length: 28 }, (_, i) => {
   const d = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i)
   return { key: toDateKey(d), label: `${label(d)}${toDateKey(d) === toDateKey(now) ? ' 今天' : ''}`, weekOffset: weeksBetween(monday, d), dayIdx: (d.getDay() + 6) % 7 }
 })
-const times = HOURS.flatMap((h) => [h, h + 0.5]).filter((h) => h + props.block.span <= DAY_END)
+const times = [['凌晨', 0], ['早上', 6], ['下午', 12], ['晚上', 18]].map(([label, from]) => ({
+  label, hours: HOURS.filter((h) => h >= from && h < from + 6).flatMap((h) => [h, h + 0.5]).filter((h) => h + props.block.span <= DAY_END)
+}))
 
 const date = ref(missed ? dates[0].key : toDateKey(start))
 const hour = ref(props.block.startHour)
@@ -49,7 +51,7 @@ const check = computed(() => (unchanged.value ? { ok: false } : checkMove(props.
 <template>
   <ModalCard labelledby="block-title" width="max-w-[460px]" @close="emit('close')">
     <header class="flex items-center gap-4 rounded-t-[28px] py-5 pl-5 pr-16 md:pl-7" :style="{ background: theme.light }">
-      <CourseArt :course="course" class="h-[58px] w-[92px] shrink-0 rounded-[14px]" />
+      <CourseArt :course="course" kind="thumb" class="h-[58px] w-[92px] shrink-0 rounded-[14px]" />
       <div class="min-w-0">
         <h2 id="block-title" class="text-[19px] leading-[1.35] text-ink">{{ block.title }}</h2>
         <p class="mt-0.5 text-[14px] leading-[1.5] text-body">{{ label(start) }} {{ block.timeRange }}・{{ block.chapter }}</p>
@@ -60,7 +62,7 @@ const check = computed(() => (unchanged.value ? { ok: false } : checkMove(props.
       <h3 class="text-[17px] text-ink">換到別的時間</h3>
       <div class="mt-3 grid grid-cols-[1.4fr_1fr] gap-3">
         <label class="text-[14px] text-mute">日期<select v-model="date" data-autofocus class="field mt-1.5"><option v-for="d in dates" :key="d.key" :value="d.key">{{ d.label }}</option></select></label>
-        <label class="text-[14px] text-mute">開始時間<select v-model="hour" class="field mt-1.5"><option v-for="h in times" :key="h" :value="h">{{ clock(h) }}</option></select></label>
+        <label class="text-[14px] text-mute">開始時間<select v-model="hour" class="field mt-1.5"><optgroup v-for="t in times" :key="t.label" :label="t.label"><option v-for="h in t.hours" :key="h" :value="h">{{ clock(h) }}</option></optgroup></select></label>
       </div>
       <p class="mt-2.5 flex min-h-6 items-center gap-1.5 text-[15px] font-medium" :class="check.reason ? 'text-bad' : check.swap ? 'text-warn' : 'text-ok'" aria-live="polite">
         <template v-if="check.reason">{{ check.reason }}</template>

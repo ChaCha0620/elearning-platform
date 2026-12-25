@@ -38,7 +38,7 @@ watchEffect(() => {
             </div>
             <TransitionGroup name="list" tag="ul" class="relative max-h-[280px] overflow-y-auto px-3 pb-2 [scrollbar-width:thin]">
               <li v-for="c in cartCourses" :key="c.id" class="flex items-center gap-3 rounded-2xl p-2 hover:bg-page">
-                <CourseArt :course="c" class="h-12 w-[76px] shrink-0 rounded-xl" />
+                <CourseArt :course="c" kind="thumb" class="h-12 w-[76px] shrink-0 rounded-xl" />
                 <div class="min-w-0 flex-1">
                   <router-link :to="{ name: 'courseDetail', params: { id: c.id } }" class="block truncate font-display text-[15px] text-ink hover:underline">{{ c.title }}</router-link>
                   <p class="mt-0.5 text-[13px] text-mute">{{ c.level }}・{{ c.hours }} 小時・{{ c.price }}</p>

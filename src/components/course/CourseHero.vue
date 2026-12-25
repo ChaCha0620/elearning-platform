@@ -8,6 +8,7 @@ import LevelTag from '../common/LevelTag.vue'
 import { useAddCourse } from '../../composables/useAddCourse.js'
 import { useOutlook } from '../../composables/useOutlook.js'
 import { getDomain } from '../../data/domains.js'
+import { getInstructor } from '../../data/instructors.js'
 import { flyToBag } from '../../utils/flyToBag.js'
 
 const props = defineProps({
@@ -66,7 +67,7 @@ onBeforeUnmount(() => observer?.disconnect())
         <p class="mt-3 max-w-[560px] text-[16px] leading-[1.75] text-body md:text-[17px]">{{ course.description }}</p>
 
         <ul class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px] text-ink">
-          <li class="flex items-center gap-2.5"><InstructorAvatar :name="course.instructor" class="size-9 ring-2 ring-white" />{{ course.instructor }}</li>
+          <li><router-link :to="{ name: 'instructor', params: { id: getInstructor(course.instructor).id } }" class="group flex items-center gap-2.5"><InstructorAvatar :name="course.instructor" class="size-11 ring-2 ring-white" /><span class="underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-current">{{ course.instructor }}</span></router-link></li>
           <li class="flex items-center gap-2"><AppIcon name="clock-duotone" class="text-[22px]" :style="{ color: theme.ink }" />{{ course.hours }} 小時</li>
           <li class="flex items-center gap-2"><AppIcon name="book-open-text-duotone" class="text-[22px]" :style="{ color: theme.ink }" />{{ course.lessonCount }} 章，每章約 {{ course.lessonMinutes }} 分鐘</li>
           <li v-if="!enrolled" class="flex items-center gap-1.5" title="示範數據"><AppIcon name="star-fill" class="text-[17px] text-warn" /><b class="font-display font-normal">{{ course.rating }}</b><span class="text-body">{{ course.students.toLocaleString() }} 位學生（示範）</span></li>
@@ -104,7 +105,7 @@ onBeforeUnmount(() => observer?.disconnect())
         <DotTrack :groups="sections.map((s) => ({ total: s.total, done: s.done }))" :color="theme.color" cat :size="14" />
         <div class="mt-3 hidden gap-1.5 md:flex">
           <p v-for="sec in sections" :key="sec.title" class="min-w-0 text-[14px] leading-[1.45]" :style="{ flex: `${sec.total} 1 0` }">
-            <span class="block truncate" :class="sec.status === 'locked' ? 'text-mute' : 'font-semibold text-ink'" :title="sec.title">{{ sec.title }}</span>
+            <span class="block truncate" :class="sec.status === 'waiting' ? 'text-mute' : 'font-semibold text-ink'" :title="sec.title">{{ sec.title }}</span>
             <span :class="sec.status === 'done' ? 'text-ok' : 'text-mute'">{{ sec.status === 'done' ? '已完成' : `${sec.done} / ${sec.total} 章` }}</span>
           </p>
         </div>

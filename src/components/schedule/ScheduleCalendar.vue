@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import DayList from './DayList.vue'
 import ScheduleCourseBlock from './ScheduleCourseBlock.vue'
 import { useBlockDrag } from '../../composables/useBlockDrag.js'
-import { HOURS, clock, rangeOf } from '../../utils/coursePlan.js'
+import { HOURS, clock, isNight, rangeOf } from '../../utils/coursePlan.js'
 import { checkMove, sameSlot } from '../../utils/planEdit.js'
 
 const props = defineProps({
@@ -27,14 +27,17 @@ const list = computed(() => props.days.map((d, i) => ({
   items: props.blocks.filter((b) => b.dayIdx === i).map((b) => ({ ...b, key: b.startHour }))
 })).filter((d) => d.items.length || d.isToday))
 
-/* ── 時間列：有課的時間與前後各一小時，其餘收成一條，點一下展開整天 ── */
+/* ── 時間列：有課的時間與前後各一小時，其餘收成一條，點一下展開；凌晨接在早上前面時，先展開早上 ── */
 const AXIS = 56
 const GAP = 28
 const row = computed(() => (props.plan?.span < 1 ? 92 : 72))
-const wholeDay = ref(false)
+const open = ref({ night: false, day: false })
+const partOf = (h) => (isNight(h) ? 'night' : 'day')
+const expanded = computed(() => open.value.night || open.value.day)
+const setOpen = (on) => { open.value = { night: on, day: on } }
 const rows = computed(() => {
   const used = new Set((props.plan?.blocks || []).flatMap((b) => [Math.floor(b.startHour), Math.ceil(b.startHour + b.span) - 1]))
-  const near = HOURS.filter((h) => (used.size ? wholeDay.value || used.has(h - 1) || used.has(h) || used.has(h + 1) : h >= 18))
+  const near = HOURS.filter((h) => (used.size ? open.value[partOf(h)] || used.has(h - 1) || used.has(h) || used.has(h + 1) : h >= 18))
   /* 只差一小時就不收了 */
   const shown = new Set(HOURS.filter((h) => near.includes(h) || (near.includes(h - 1) && near.includes(h + 1))))
   const list = []
@@ -133,8 +136,8 @@ const hintAt = computed(() => {
       <div class="md:min-w-[720px]" :class="!blocks.length && 'max-md:pointer-events-none'">
         <div class="sticky top-0 z-20 grid grid-cols-[44px_repeat(7,1fr)] bg-white pb-2 md:grid-cols-[56px_repeat(7,1fr)]">
           <span class="grid place-items-center">
-            <button v-if="wholeDay || rows.some((r) => r.from)" type="button" :aria-pressed="wholeDay" :aria-label="wholeDay ? '只看有課的時間' : '顯示整天'" :title="wholeDay ? '只看有課的時間' : '顯示整天'"
-              class="icon-btn max-md:hidden!" @click="wholeDay = !wholeDay"><AppIcon :name="wholeDay ? 'arrows-in-simple' : 'arrows-out-simple'" /></button>
+            <button v-if="expanded || rows.some((r) => r.to)" type="button" :aria-pressed="expanded" :aria-label="expanded ? '只看有課的時間' : '顯示整天'" :title="expanded ? '只看有課的時間' : '顯示整天'"
+              class="icon-btn max-md:hidden!" @click="setOpen(!expanded)"><AppIcon :name="expanded ? 'arrows-in-simple' : 'arrows-out-simple'" /></button>
           </span>
           <p v-for="d in days" :key="d.label" class="grid justify-items-center gap-1 pt-1.5">
             <span class="text-[13px]" :class="d.isToday ? 'font-semibold text-brand-deep' : 'text-mute'"><span class="max-md:hidden">週</span>{{ d.label.slice(1) }}</span>
@@ -147,7 +150,7 @@ const hintAt = computed(() => {
               <span class="-mt-2 pr-2 text-right text-[12px] tabular-nums text-mute md:pr-3" :class="!i && 'mt-0!'">{{ clock(r.hour) }}</span>
               <span v-for="d in days" :key="d.label" class="border-l border-t border-line/80" :class="d.isToday && 'bg-brand-soft/45'"></span>
             </div>
-            <button v-else type="button" class="flex w-full items-center gap-2 border-t border-dashed border-line-strong bg-page pl-[66px] text-left text-[12px] text-mute transition-colors hover:bg-brand-soft hover:text-brand-deep max-md:pl-[52px]" :style="{ height: r.height + 'px' }" @click="wholeDay = true"><AppIcon name="dots-three-vertical" />{{ clock(r.from) }}–{{ clock(r.to) }} 沒有排課</button>
+            <button v-else type="button" class="flex w-full items-center gap-2 border-t border-dashed border-line-strong bg-page pl-[66px] text-left text-[12px] text-mute transition-colors hover:bg-brand-soft hover:text-brand-deep max-md:pl-[52px]" :style="{ height: r.height + 'px' }" @click="open[partOf(r.to - 1)] = true"><AppIcon name="dots-three-vertical" />{{ clock(r.from) }}–{{ clock(r.to) }} 沒有排課</button>
           </template>
 
           <template v-if="drag">
