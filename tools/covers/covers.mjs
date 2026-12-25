@@ -41,7 +41,7 @@ export const covers = {
   32: { title: ['使用者研究', '[方法]'], sub: '會訪談，也會把結果說清楚', ink: '#33215F', hi: '#6B35D9', style: 'serif', shift: 80, width: 500 },
   33: { title: ['線框圖', '[與資訊架構]'], sub: '先排好內容，再畫畫面', logos: ['figma'], ink: '#2B1657', hi: Y, style: 'block', on: '#4A1FA8' },
   14: { title: ['互動原型', '[易用性測試]'], sub: '做出來，找人測，再改', logos: ['figma'], ink: '#2B1657', hi: Y, style: 'block', on: '#4A1FA8', focus: [0.76, 0.42, 0.56] },
-  15: { title: ['設計系統', '[Design System]'], sub: '顏色、字級、元件，一套規則', logos: ['figma'], ink: W, hi: '#FFD9A0' },
+  15: { title: ['設計系統', '[Design System]'], sub: '顏色、字級、元件，一套規則', logos: ['figma'], ink: W, hi: '#FFD9A0', shift: 120, width: 500 },
   16: { title: ['Figma 進階', '[變數與交付]'], sub: '少畫重複的稿，順利交給工程師', logos: ['figma'], ink: W, hi: Y },
   34: { title: ['動態設計', '[與微互動]'], sub: '按鈕有回饋，換頁有脈絡', logos: ['aftereffects'], ink: W, hi: '#FF9BE8', side: 'right', style: 'line', focus: [0.32, 0.38, 0.56] },
   35: { title: ['無障礙', '[設計]'], sub: '讓更多人，都能用你的作品', ink: '#33215F', hi: '#6B35D9', style: 'serif' },
