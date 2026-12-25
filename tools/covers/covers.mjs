@@ -94,9 +94,9 @@ export const covers = {
   81: { title: ['AI 流程', '[自動化]'], sub: '不寫程式，重複的事交出去', ink: '#3E1C00', hi: '#FFD84A', style: 'block', on: '#3E1C00', veil: 1, shift: 62, width: 500 },
   82: { title: ['規劃 AI', '[產品功能]'], sub: '該不該用，出錯怎麼辦', ink: W, hi: '#FFE27A', style: 'serif', tint: '#5E1F10', veil: 0.88, shift: 84, width: 530 },
   73: { title: ['數據驅動', '[決策]'], sub: '訂對指標，找出流失點', logos: ['ga4'], ink: '#4A2A05', hi: '#4A2A05', style: 'block', on: W },
-  74: { title: ['產品成長', '[策略]'], sub: '找出卡住成長的那一步', ink: '#4A2A05', hi: '#9A4A06', style: 'serif' },
-  75: { title: ['敏捷', '[與 Scrum]'], sub: '每兩週，都交得出東西', logos: ['jira', 'trello'], ink: '#4A2A05', hi: '#D0600A' },
+  74: { title: ['產品成長', '[策略]'], sub: '找出卡住成長的那一步', ink: '#4A2A05', hi: '#9A4A06', style: 'serif', veil: 0.2, shift: 40 },
+  75: { title: ['敏捷', '[與 Scrum]'], sub: '每兩週，都交得出東西', logos: ['jira', 'trello'], ink: '#4A2A05', hi: '#B84300', veil: 0.3, shift: 125, width: 440 },
   76: { title: ['從零到一', '[打造 MVP]'], sub: '縮小點子，找真人驗證', ink: W, hi: '#FFC46B' },
-  77: { title: ['SaaS', '[產品策略]'], sub: '訂出合理方案，留住客戶', ink: W, hi: '#FFC46B', style: 'serif' },
+  77: { title: ['SaaS', '[產品策略]'], sub: '訂出合理方案，留住客戶', ink: W, hi: '#FFC46B', style: 'serif', shift: 112, width: 490 },
   78: { title: ['產品路線圖', '[與跨部門溝通]'], sub: '排得出順序，也說服得了人', ink: W, hi: '#FFC46B', side: 'right', style: 'serif' }
 }
