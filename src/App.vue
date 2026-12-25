@@ -3,6 +3,7 @@ import { defineAsyncComponent, nextTick, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import FloatingCart from './components/common/FloatingCart.vue'
 import LoginModal from './components/common/LoginModal.vue'
+import ModalHost from './components/common/ModalHost.vue'
 import ToastHost from './components/common/ToastHost.vue'
 import PrefsDialog from './components/search/PrefsDialog.vue'
 import PrereqModal from './components/search/PrereqModal.vue'
@@ -15,11 +16,14 @@ import { useToast } from './composables/useToast.js'
 import { unsaved } from './stores/persist.js'
 import { useRewardsStore } from './stores/rewards.js'
 import { restoreFocus } from './utils/focus.js'
+import { canTransition } from './utils/pageTransition.js'
 
 /* 題庫比較大，打開程度測驗時才載入 */
 const LevelTestDialog = defineAsyncComponent(() => import('./components/search/LevelTestDialog.vue'))
 
 const router = useRouter()
+/* 瀏覽器支援 View Transition 時由 pageTransition.js 換頁，否則用一般的淡入 */
+const native = canTransition()
 const { isLoggedIn, userId } = useAuth()
 const { loginRequest } = useLogin()
 const { pending: prereqCourse } = useAddCourse()
@@ -62,24 +66,15 @@ watch(isLoggedIn, (on) => {
 
 <template>
   <router-view v-slot="{ Component, route }">
-    <Transition name="page" mode="out-in">
+    <component :is="Component" v-if="native" :key="route.matched[0]?.path" />
+    <Transition v-else name="page" mode="out-in">
       <component :is="Component" :key="route.matched[0]?.path" />
     </Transition>
   </router-view>
   <FloatingCart />
   <ToastHost />
-  <Teleport to="body">
-    <Transition name="page">
-      <LoginModal v-if="loginRequest" />
-    </Transition>
-    <Transition name="page">
-      <PrereqModal v-if="prereqCourse" />
-    </Transition>
-    <Transition name="page">
-      <PrefsDialog v-if="prefsRequest" />
-    </Transition>
-    <Transition name="page">
-      <LevelTestDialog v-if="levelTest" />
-    </Transition>
-  </Teleport>
+  <ModalHost><LoginModal v-if="loginRequest" /></ModalHost>
+  <ModalHost><PrereqModal v-if="prereqCourse" /></ModalHost>
+  <ModalHost><PrefsDialog v-if="prefsRequest" /></ModalHost>
+  <ModalHost><LevelTestDialog v-if="levelTest" /></ModalHost>
 </template>

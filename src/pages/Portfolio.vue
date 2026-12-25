@@ -1,6 +1,7 @@
 <script setup>
 import { computed, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
+import CatArt from '../components/common/CatArt.vue'
 import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
 import { useAuth } from '../composables/useAuth.js'
@@ -42,75 +43,75 @@ const print = () => window.print()
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col bg-[#F8F9FA] pt-20 print:block print:min-h-0 print:bg-white print:pt-0">
+  <div class="flex min-h-screen flex-col bg-page pt-20 print:block print:min-h-0 print:bg-white print:pt-0">
     <Header class="no-print" />
-    <main class="mx-auto w-full max-w-[900px] flex-1 px-4 py-8 md:py-12 print:max-w-none print:p-0">
-      <div class="no-print mb-5 flex items-center justify-between gap-3">
-        <router-link :to="{ name: 'achievements', query: { tab: 'works' } }" class="inline-flex min-h-9 items-center text-[13px] font-medium text-[#555] hover:text-[#111]">
-          <i class="fa-solid fa-chevron-left mr-1 text-[11px]"></i>返回我的作品
-        </router-link>
-        <button v-if="shown.length" type="button" class="btn" @click="print"><i class="fa-solid fa-print"></i>列印 / 存成 PDF</button>
+    <main class="mx-auto w-full max-w-[980px] flex-1 px-4 py-8 md:py-10 print:max-w-none print:p-0">
+      <div class="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
+        <router-link :to="{ name: 'achievements', query: { tab: 'works' } }" class="btn btn-light"><AppIcon name="arrow-left" />返回我的作品</router-link>
+        <button v-if="shown.length" type="button" class="btn btn-primary" @click="print"><AppIcon name="printer" />列印 / 存成 PDF</button>
       </div>
 
-      <section v-if="!works.length" class="panel py-14 text-center">
-        <h1 class="text-[20px] font-black text-[#111]">還沒有可以放進作品集的作品</h1>
-        <p class="mt-2 text-[14px] text-[#666]">先交一件作品，這裡就會自動排成一份作品集。</p>
-        <router-link :to="{ name: 'achievements', query: { tab: 'works' } }" class="btn mt-5">去我的作品</router-link>
+      <section v-if="!works.length" class="panel pb-12! text-center">
+        <CatArt pose="draw" class="mx-auto w-[240px]" />
+        <h1 class="text-[24px] text-ink">還沒有可以放進作品集的作品</h1>
+        <p class="mt-2 text-[16px] text-body">先交一件作品，這裡就會自動排成一份作品集。</p>
+        <router-link :to="{ name: 'achievements', query: { tab: 'works' } }" class="btn btn-primary mt-6">去我的作品</router-link>
       </section>
 
       <template v-else>
         <section aria-labelledby="book-settings" class="no-print panel mb-6">
           <h2 id="book-settings" class="panel-title">作品集內容</h2>
-          <div class="mt-3 grid gap-3 sm:grid-cols-2">
-            <label class="text-[13px] font-medium text-[#555]">一句話介紹自己
-              <input v-model="book.intro" maxlength="80" class="field mt-1.5" placeholder="例如：會寫前端的 UI 設計師" />
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <label class="text-[15px] font-semibold text-ink">一句話介紹自己
+              <input v-model="book.intro" maxlength="80" class="field mt-1.5 font-normal" placeholder="例如：會寫前端的 UI 設計師" />
             </label>
-            <label class="text-[13px] font-medium text-[#555]">聯絡方式
-              <input v-model="book.contact" maxlength="80" class="field mt-1.5" placeholder="信箱或個人網站" />
+            <label class="text-[15px] font-semibold text-ink">聯絡方式
+              <input v-model="book.contact" maxlength="80" class="field mt-1.5 font-normal" placeholder="信箱或個人網站" />
             </label>
           </div>
-          <fieldset v-if="works.length > 1" class="mt-4">
-            <legend class="text-[13px] font-medium text-[#555]">要放哪些作品</legend>
-            <div class="mt-1 flex flex-wrap gap-x-5">
-              <label v-for="w in works" :key="w.key" class="flex min-h-9 cursor-pointer items-center gap-2 text-[13px] text-[#333]">
-                <input type="checkbox" class="size-4 accent-[#1B3A5C]" :checked="!book.hidden.includes(w.key)" @change="toggle(w.key)" />{{ w.title }}
+          <fieldset v-if="works.length > 1" class="mt-5">
+            <legend class="text-[15px] font-semibold text-ink">要放哪些作品</legend>
+            <div class="mt-2.5 flex flex-wrap gap-2">
+              <label v-for="w in works" :key="w.key" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-[15px] transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand" :class="book.hidden.includes(w.key) ? 'bg-sunken text-body' : 'bg-brand-soft font-semibold text-brand-deep'">
+                <input type="checkbox" class="sr-only" :checked="!book.hidden.includes(w.key)" @change="toggle(w.key)" /><AppIcon :name="book.hidden.includes(w.key) ? 'plus' : 'check'" class="text-[15px]" />{{ w.title }}
               </label>
             </div>
           </fieldset>
         </section>
 
-        <article class="border border-[#E4E6EA] bg-white px-6 py-9 md:px-14 md:py-14 print:border-0 print:p-0">
-          <header class="flex items-start justify-between gap-6 border-b-2 border-[#1B3A5C] pb-6">
+        <!-- 這一塊就是印出來的樣子 -->
+        <article class="overflow-hidden rounded-[28px] bg-white px-6 py-9 shadow-sm md:px-16 md:py-16 print:rounded-none print:p-0 print:shadow-none">
+          <header class="flex items-start justify-between gap-6">
             <div class="min-w-0">
-              <p class="text-[12px] font-semibold tracking-[1.1px] text-[#3672B5]">作品集</p>
-              <h1 class="mt-1 break-words text-[32px] font-black leading-tight tracking-[-0.6px] text-[#111] md:text-[40px]">{{ userName }}</h1>
-              <p v-if="book.intro.trim()" class="mt-2 text-[16px] leading-6 text-[#444]">{{ book.intro }}</p>
-              <p v-if="book.contact.trim()" class="mt-1 break-all text-[14px] text-[#555]"><a v-if="contactHref" :href="contactHref" class="text-[#2D5F97] underline underline-offset-2">{{ book.contact }}</a><template v-else>{{ book.contact }}</template></p>
+              <p class="text-[15px] text-mute">作品集</p>
+              <h1 class="break-words text-[42px] leading-[1.2] text-ink md:text-[60px]">{{ userName }}<span class="text-brand">.</span></h1>
+              <p v-if="book.intro.trim()" class="mt-3 text-[19px] leading-[1.6] text-ink">{{ book.intro }}</p>
+              <p v-if="book.contact.trim()" class="mt-1 break-all text-[16px] text-body"><a v-if="contactHref" :href="contactHref" class="text-brand-deep underline underline-offset-4">{{ book.contact }}</a><template v-else>{{ book.contact }}</template></p>
             </div>
-            <p class="flex shrink-0 items-center gap-2 text-[15px] font-extrabold text-[#111]"><img src="/image.png" alt="" class="h-7 w-auto" /><span>學易點<span class="text-[#1B3A5C]">.</span></span></p>
+            <p class="flex shrink-0 items-center gap-2 font-display text-[18px] text-ink"><img src="/image.png" alt="" class="h-9 w-auto" /><span>學易點<span class="text-brand">.</span></span></p>
           </header>
 
-          <section v-for="w in shown" :key="w.key" class="break-inside-avoid border-b border-[#E4E6EA] py-8">
-            <div class="grid gap-x-8 gap-y-4" :class="w.submission.image && 'md:grid-cols-[260px_1fr] print:grid-cols-[220px_1fr]'">
-              <img v-if="w.submission.image" :src="w.submission.image" :alt="`${w.title}的畫面`" class="w-full rounded-lg border border-[#E4E6EA]" />
-              <div class="min-w-0">
-                <h2 class="text-[20px] font-extrabold leading-7 text-[#111]">{{ w.title }}</h2>
-                <p class="mt-1 text-[13px] text-[#666]">{{ w.course.level }} · {{ w.course.title.replace(/^實戰：/, '') }} · {{ formatDate(w.submission.submittedAt) }}</p>
-                <p class="mt-3 whitespace-pre-line break-words text-[15px] leading-7 text-[#333]">{{ w.submission.text }}</p>
-                <p class="mt-3 flex flex-wrap gap-1.5"><span v-for="s in skillsOf(w)" :key="s" class="rounded border border-[#C9D8E8] px-2 py-0.5 text-[12px] font-medium text-[#1B3A5C]">{{ s }}</span></p>
-                <p v-if="w.submission.link" class="mt-3 text-[13px]"><a :href="w.submission.link" target="_blank" rel="noopener noreferrer" class="break-all text-[#2D5F97] underline underline-offset-2">{{ w.submission.link }}</a></p>
-              </div>
-            </div>
-          </section>
-          <p v-if="!shown.length" class="py-12 text-center text-[14px] text-[#666]">上面沒有勾選任何作品。</p>
+          <!-- 一件作品一個點，連成一條線 -->
+          <div v-if="shown.length" class="mt-10 grid gap-12 border-l-[3px] border-brand pl-7 md:pl-11 print:ml-2.5 print:gap-9 print:pl-8">
+            <section v-for="w in shown" :key="w.key" class="relative break-inside-avoid">
+              <span class="absolute -left-[38px] top-2 size-[18px] rounded-full border-4 border-white bg-brand ring-3 ring-brand [print-color-adjust:exact] md:-left-[54px] print:-left-[42px]" aria-hidden="true"></span>
+              <h2 class="text-[25px] leading-[1.35] text-ink">{{ w.title }}</h2>
+              <p class="mt-1 text-[15px] text-mute">{{ w.course.level }}・{{ w.course.title }}・{{ formatDate(w.submission.submittedAt) }}</p>
+              <img v-if="w.submission.image" :src="w.submission.image" :alt="`${w.title}的畫面`" class="mt-4 max-h-[420px] w-full rounded-[18px] bg-sunken object-contain print:max-h-[240px]" />
+              <p class="mt-3.5 whitespace-pre-line break-words text-[17px] leading-[1.8] text-body">{{ w.submission.text }}</p>
+              <p class="mt-3.5 flex flex-wrap gap-2"><span v-for="s in skillsOf(w)" :key="s" class="rounded-full bg-sunken px-3.5 py-1.5 text-[14px] text-ink print:border print:border-line-strong">{{ s }}</span></p>
+              <p v-if="w.submission.link" class="mt-3.5 text-[15px]"><a :href="w.submission.link" target="_blank" rel="noopener noreferrer" class="break-all text-brand-deep underline underline-offset-4">{{ w.submission.link }}</a></p>
+            </section>
+          </div>
+          <p v-else class="py-14 text-center text-[16px] text-mute">上面沒有勾選任何作品。</p>
 
-          <section v-if="certs.length" class="break-inside-avoid pt-8">
-            <h2 class="text-[16px] font-extrabold text-[#111]">完成的課程</h2>
-            <ul class="mt-3 text-[13px] leading-6 text-[#444]">
-              <li v-for="c in certs" :key="c.no" class="flex flex-wrap justify-between gap-x-4 border-b border-[#F0F2F5] py-1.5"><span>{{ c.course.title }}（{{ c.course.level }}）</span><span class="text-[#666]">{{ formatDate(c.issuedAt) }} · {{ c.no }}</span></li>
+          <section v-if="certs.length" class="mt-12 break-inside-avoid">
+            <h2 class="text-[21px] text-ink">完成的課程</h2>
+            <ul class="mt-3 divide-y divide-line text-[15px] text-body">
+              <li v-for="c in certs" :key="c.no" class="flex flex-wrap justify-between gap-x-4 py-2.5"><span class="font-semibold text-ink">{{ c.course.title }}<span class="ml-2 font-normal text-mute">{{ c.course.level }}</span></span><span class="text-mute">{{ formatDate(c.issuedAt) }}・{{ c.no }}</span></li>
             </ul>
           </section>
-          <p class="mt-8 text-[12px] text-[#666]">由作品展示網站「學易點」整理；證書編號只供站內查閱，不是正式的資格證明。</p>
+          <p class="mt-10 text-[13px] text-mute">由作品展示網站「學易點」整理；證書編號只供站內查閱，不是正式的資格證明。</p>
         </article>
       </template>
     </main>

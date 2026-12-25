@@ -7,10 +7,10 @@ const route = useRoute()
 const router = useRouter()
 const { toasts, dismiss } = useToast()
 const icons = {
-  success: 'fa-solid fa-circle-check text-[#4ADE80]',
-  error: 'fa-solid fa-circle-exclamation text-[#F87171]',
-  info: 'fa-solid fa-circle-info text-[#60A5FA]',
-  award: 'fa-solid fa-trophy text-[#F5C842]'
+  success: { name: 'check', class: 'bg-mint text-ink' },
+  error: { name: 'warning-fill', class: 'bg-coral text-ink' },
+  info: { name: 'info', class: 'bg-sky text-ink' },
+  award: { name: 'trophy-fill', class: 'bg-sun text-ink' }
 }
 
 function run(t) {
@@ -25,15 +25,13 @@ watch(() => route.path, (path) => {
 
 <template>
   <Teleport to="body">
-    <div role="status" aria-live="polite"
-      class="no-print pointer-events-none fixed inset-x-0 top-24 z-[120] flex flex-col items-center gap-2 px-4">
+    <div role="status" aria-live="polite" class="no-print pointer-events-none fixed inset-x-0 top-24 z-[120] flex flex-col items-center gap-2.5 px-4">
       <TransitionGroup name="toast">
-        <div v-for="t in toasts" :key="t.id"
-          class="pointer-events-auto flex max-w-full items-center gap-3 rounded-xl bg-[#1a1a1a] px-4 py-3 text-[13px] font-medium text-white shadow-[0_12px_32px_rgba(0,0,0,0.28)]">
-          <i :class="icons[t.type]"></i>
+        <div v-for="t in toasts" :key="t.id" class="pointer-events-auto flex min-h-[52px] max-w-full items-center gap-3 rounded-[26px] bg-ink py-2 pl-2 pr-5 text-[15px] leading-[1.5] text-white shadow-xl">
+          <span class="grid size-9 shrink-0 place-items-center rounded-full text-[18px]" :class="icons[t.type].class"><AppIcon :name="icons[t.type].name" /></span>
           <span>{{ t.message }}</span>
-          <router-link v-if="t.to" :to="t.to" class="shrink-0 font-bold text-[#93C5FD] hover:underline" @click="dismiss(t.id)">{{ t.action }}</router-link>
-          <button v-else-if="t.action" class="shrink-0 font-bold text-[#93C5FD] hover:underline" @click="run(t)">{{ t.action }}</button>
+          <router-link v-if="t.to" :to="t.to" class="toast-action" @click="dismiss(t.id)">{{ t.action }}</router-link>
+          <button v-else-if="t.action" type="button" class="toast-action" @click="run(t)">{{ t.action }}</button>
         </div>
       </TransitionGroup>
     </div>
@@ -41,7 +39,10 @@ watch(() => route.path, (path) => {
 </template>
 
 <style scoped>
-.toast-enter-active, .toast-leave-active, .toast-move { transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
-.toast-enter-from { opacity: 0; transform: translateY(-12px) scale(0.96); }
-.toast-leave-to { opacity: 0; transform: translateY(-8px); }
+.toast-action { flex-shrink: 0; margin: -4px -12px -4px 0; border-radius: 99px; background: rgb(255 255 255 / 0.14); padding: 8px 14px; font-weight: 600; transition: background-color 0.15s; }
+.toast-action:hover { background: rgb(255 255 255 / 0.26); }
+.toast-enter-active { transition: transform 0.45s var(--ease-spring), opacity 0.2s; }
+.toast-leave-active, .toast-move { transition: all 0.28s var(--ease-out); }
+.toast-enter-from { opacity: 0; transform: translateY(-28px) scale(0.86); }
+.toast-leave-to { opacity: 0; transform: translateY(-14px) scale(0.96); }
 </style>

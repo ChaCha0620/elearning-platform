@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import CatArt from '../common/CatArt.vue'
 import { useDirection } from '../../composables/useDirection.js'
 import { useLearningStore } from '../../stores/learning.js'
 
@@ -19,22 +20,26 @@ const current = computed(() => (waiting.value ? 2 : decided.value ? 1 : 0))
 </script>
 
 <template>
-  <div class="w-full max-w-[400px] rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-[0_8px_30px_rgba(27,58,92,0.08)] md:p-6">
-    <h3 class="text-[16px] font-extrabold text-[#111]">三步排出你的課表</h3>
-    <ol class="mt-3 space-y-2">
-      <li v-for="(s, i) in steps" :key="s.title">
-        <component :is="s.done ? 'div' : s.to ? 'router-link' : 'button'" v-bind="s.done ? {} : s.to ? { to: s.to } : { type: 'button', disabled: !waiting }"
-          class="flex min-h-14 w-full items-center gap-3 rounded-xl border px-3.5 py-2 text-left transition-colors disabled:cursor-not-allowed"
-          :class="s.done ? 'border-[#D4EFE1] bg-[#F3FAF6]' : i === current ? 'border-[#1B3A5C] bg-[#1B3A5C] text-white hover:bg-[#14304D]' : 'border-[#E4E6EA] enabled:hover:border-[#1B3A5C]/40'"
-          @click="!s.done && !s.to && emit('plan')">
-          <span class="grid size-7 shrink-0 place-items-center rounded-full text-[12px] font-bold" :class="s.done ? 'bg-[#1A5C3A] text-white' : i === current ? 'bg-white text-[#1B3A5C]' : 'bg-[#EEF2F7] text-[#1B3A5C]'"><i v-if="s.done" class="fa-solid fa-check text-[11px]"></i><template v-else>{{ i + 1 }}</template></span>
-          <span class="min-w-0 flex-1">
-            <b class="block text-[14px]" :class="s.done && 'text-[#1A5C3A]'">{{ s.title }}<span v-if="s.done" class="sr-only">（已完成）</span></b>
-            <span class="block text-[12px]" :class="i === current && !s.done ? 'text-white/80' : 'text-[#666]'">{{ s.note }}</span>
-          </span>
-          <i v-if="i === current" class="fa-solid fa-chevron-right text-[11px]"></i>
-        </component>
-      </li>
-    </ol>
+  <div class="grid w-full max-w-[660px] items-center rounded-[28px] bg-white p-4 shadow-lg sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-6 sm:p-7">
+    <CatArt pose="plan" class="mx-auto w-[128px] sm:w-full" />
+    <div>
+      <h3 class="text-[21px] text-ink max-sm:text-center">三步排出你的課表</h3>
+      <ol class="relative mt-4">
+        <li v-for="(s, i) in steps" :key="s.title" class="relative pb-2 last:pb-0">
+          <span v-if="i < 2" class="absolute left-[27px] top-9 h-full w-1.5" :class="s.done ? 'bg-ok' : 'bg-track'"></span>
+          <component :is="s.done ? 'div' : s.to ? 'router-link' : 'button'" v-bind="s.done ? {} : s.to ? { to: s.to } : { type: 'button', disabled: !waiting }"
+            class="group relative flex min-h-[60px] w-full items-center gap-3 rounded-[18px] px-3 py-2 text-left transition-colors disabled:cursor-not-allowed"
+            :class="s.done ? '' : i === current ? 'bg-navy text-white hover:bg-navy-deep' : 'enabled:hover:bg-page [a]:hover:bg-page'"
+            @click="!s.done && !s.to && emit('plan')">
+            <span class="grid size-9 shrink-0 place-items-center rounded-full font-display text-[16px]" :class="s.done ? 'bg-ok text-white' : i === current ? 'bg-white text-ink' : 'bg-white text-body ring-[3px] ring-inset ring-track'"><AppIcon v-if="s.done" name="check" /><template v-else>{{ i + 1 }}</template></span>
+            <span class="min-w-0 flex-1">
+              <b class="block font-display text-[16px] font-normal leading-[1.4]" :class="s.done ? 'text-ok' : i !== current && 'text-ink'">{{ s.title }}<span v-if="s.done" class="sr-only">（已完成）</span></b>
+              <span class="block text-[14px] leading-[1.45]" :class="i === current && !s.done ? 'text-white' : 'text-mute'">{{ s.note }}</span>
+            </span>
+            <AppIcon v-if="i === current" name="arrow-right" class="mr-1 transition-transform duration-300 group-hover:translate-x-1" />
+          </component>
+        </li>
+      </ol>
+    </div>
   </div>
 </template>

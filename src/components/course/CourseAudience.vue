@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import LevelTag from '../common/LevelTag.vue'
+import MiniCourse from '../common/MiniCourse.vue'
 import { useCart } from '../../composables/useCart.js'
 import { useFit } from '../../composables/useFit.js'
 import { getCourse } from '../../data/courses.js'
@@ -16,48 +16,47 @@ const list = computed(() => prereqs(props.course))
 const others = computed(() => props.course.notFor.map((n) => ({ who: n.who, course: getCourse(n.instead) })))
 
 const statusOf = {
-  owned: () => ({ text: '已擁有', class: 'bg-[#D4EFE1] text-[#1A5C3A]' }),
-  known: () => ({ text: '你已經會了', class: 'bg-[#D4EFE1] text-[#1A5C3A]' }),
-  assumed: () => ({ text: '依你的程度推測已具備', class: 'bg-[#EEF2F7] text-[#1B3A5C]' }),
-  cart: () => ({ text: '✓ 在購物車', class: 'bg-[#D4EFE1] text-[#1A5C3A]' }),
-  missing: () => ({ text: '還沒學過', class: 'bg-[#FFF1D6] text-[#7A5008]' })
+  owned: () => ({ text: '已擁有', class: 'bg-ok-soft text-ok' }),
+  known: () => ({ text: '你已經會了', class: 'bg-ok-soft text-ok' }),
+  assumed: () => ({ text: '依你的程度推測已具備', class: 'bg-brand-soft text-brand-deep' }),
+  cart: () => ({ text: '在購物車', class: 'bg-ok-soft text-ok' }),
+  missing: () => ({ text: '還沒學過', class: 'bg-warn-soft text-warn' })
 }
 </script>
 
 <template>
-  <section aria-labelledby="audience-title" class="rounded-2xl border border-[#E4E6EA] bg-white p-5 md:p-7">
-    <h2 id="audience-title" class="text-[17px] font-extrabold tracking-[-0.425px] text-[#111]">適合什麼樣的人</h2>
-    <div class="mt-4 grid gap-4 md:grid-cols-2">
-      <div class="rounded-xl bg-[#F3FAF6] p-4 md:p-5">
-        <h3 class="text-[13px] font-bold text-[#1A5C3A]">適合你，如果你</h3>
-        <ul class="mt-2.5 space-y-2 text-[14px] leading-[21px] text-[#333]">
-          <li v-for="s in course.suits" :key="s" class="flex gap-2.5"><i class="fa-solid fa-check mt-1 text-[12px] text-[#1A5C3A]"></i>{{ s }}</li>
+  <section aria-labelledby="audience-title" class="panel">
+    <h2 id="audience-title" class="text-[24px] text-ink">適合什麼樣的人</h2>
+    <div class="mt-5 grid gap-4 md:grid-cols-2">
+      <div class="rounded-[22px] bg-ok-soft p-5 md:p-6">
+        <h3 class="flex items-center gap-2 text-[17px] text-ok"><AppIcon name="thumbs-up-fill" class="text-[20px]" />適合你，如果你</h3>
+        <ul class="mt-3.5 grid gap-2.5 text-[16px] leading-[1.6] text-ink">
+          <li v-for="s in course.suits" :key="s" class="flex gap-2.5"><span class="mt-[9px] size-2 shrink-0 rounded-full bg-ok"></span>{{ s }}</li>
         </ul>
       </div>
-      <div class="rounded-xl bg-[#FFF9EC] p-4 md:p-5">
-        <h3 class="text-[13px] font-bold text-[#7A5008]">這種情況，建議換一門</h3>
-        <ul class="mt-2.5 space-y-3 text-[14px] leading-[21px] text-[#333]">
+      <div class="rounded-[22px] bg-warn-soft p-5 md:p-6">
+        <h3 class="flex items-center gap-2 text-[17px] text-warn"><AppIcon name="arrows-clockwise" class="text-[20px]" />這種情況，建議換一門</h3>
+        <ul class="mt-3.5 grid gap-4 text-[16px] leading-[1.6] text-ink">
           <li v-for="n in others" :key="n.who">
             <p>{{ n.who }}</p>
-            <router-link :to="{ name: 'courseDetail', params: { id: n.course.id } }" class="mt-1 inline-flex min-h-8 items-center gap-2 text-[13px] font-semibold text-[#2D5F97] hover:underline"><LevelTag :level="n.course.level" />{{ n.course.title }} →</router-link>
+            <MiniCourse class="mt-2" :course="n.course" :note="`${n.course.level}・${n.course.price}`" />
           </li>
         </ul>
       </div>
     </div>
 
-    <h2 class="mt-8 text-[17px] font-extrabold tracking-[-0.425px] text-[#111]">修課前提</h2>
-    <p class="mt-1.5 text-[14px] leading-[22px] text-[#444]">{{ course.ready }}{{ list.length ? '。自學過也可以，不一定要在這裡上過課' : '' }}</p>
-    <ul v-if="list.length" class="mt-3 space-y-2">
-      <li v-for="p in list" :key="p.course.id" class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[#E4E6EA] bg-[#FAFBFC] px-4 py-3">
-        <LevelTag :level="p.course.level" />
-        <router-link :to="{ name: 'courseDetail', params: { id: p.course.id } }" class="-my-1.5 min-w-0 flex-1 basis-[200px] py-1.5 text-[14px] font-bold text-[#111] hover:text-[#2D5F97] hover:underline">{{ p.course.title }}</router-link>
-        <span class="rounded-md px-2.5 py-1 text-[12px] font-semibold" :class="statusOf[p.status]().class">{{ statusOf[p.status]().text }}</span>
+    <h2 class="mt-9 text-[24px] text-ink">修課前提</h2>
+    <p class="mt-1.5 text-[16px] leading-[1.7] text-body">{{ course.ready }}{{ list.length ? '。自學過也可以，不一定要在這裡上過課' : '' }}</p>
+    <ul v-if="list.length" class="mt-4 grid gap-2.5">
+      <li v-for="p in list" :key="p.course.id" class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[20px] bg-page p-2 pr-4">
+        <MiniCourse class="min-w-0 flex-1 basis-[250px] bg-transparent! ring-0! hover:shadow-none!" :course="p.course" :note="p.course.level" />
+        <span class="rounded-full px-3 py-1.5 text-[13px] font-semibold leading-none max-sm:ml-2" :class="statusOf[p.status]().class">{{ statusOf[p.status]().text }}</span>
         <template v-if="p.status === 'missing' || p.status === 'assumed'">
-          <button v-if="!isInCart(p.course.id)" type="button" class="min-h-9 rounded-lg border border-[#D9DDE4] bg-white px-3 text-[12px] font-semibold text-[#444] transition-colors hover:bg-[#F3F4F6]" @click="addToCart(p.course.id)">一起加入</button>
-          <span v-else class="text-[12px] font-semibold text-[#1A5C3A]">✓ 在購物車</span>
-          <button v-if="p.status === 'missing'" type="button" class="min-h-9 rounded-lg px-2 text-[12px] font-semibold text-[#3672B5] hover:underline" @click="profile.toggleKnown(p.course.id)">我已經會了</button>
+          <button v-if="!isInCart(p.course.id)" type="button" class="btn btn-ghost btn-sm" @click="addToCart(p.course.id)">一起加入</button>
+          <span v-else class="inline-flex items-center gap-1 text-[14px] font-semibold text-ok"><AppIcon name="check" />在購物車</span>
+          <button v-if="p.status === 'missing'" type="button" class="dot-link" @click="profile.toggleKnown(p.course.id)">我已經會了</button>
         </template>
-        <button v-else-if="p.status === 'known' && profile.isKnown(p.course.id)" type="button" class="min-h-9 rounded-lg px-2 text-[12px] font-semibold text-[#3672B5] hover:underline" @click="profile.toggleKnown(p.course.id)">改成還沒</button>
+        <button v-else-if="p.status === 'known' && profile.isKnown(p.course.id)" type="button" class="dot-link" @click="profile.toggleKnown(p.course.id)">改成還沒</button>
       </li>
     </ul>
   </section>

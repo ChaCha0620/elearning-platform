@@ -14,7 +14,7 @@ export const skillLevels = [
   { min: 20, label: '初學' },
   { min: 0, label: '入門' }
 ]
-export const getSkillLevel = (score) => skillLevels.find((l) => score >= l.min)
+const getSkillLevel = (score) => skillLevels.find((l) => score >= l.min)
 
 /* 上過的課在某項能力累積的分數 */
 const earnedFrom = (enrolled, path, key) => enrolled.reduce((s, c) => s + ((impactOf(c.id, path)[key] || 0) * c.progress) / 100, 0)
@@ -142,7 +142,7 @@ export function getGapAdvice(path, dimension, enrolled) {
 
   if (completedBasics.length > 0 && completedAdvanced.length === 0) {
     if (inProgress.length > 0) {
-      const detail = gainDetails.map((d) => `「${d.title}」→ 預估 +${d.gain} 分（剩 ${d.left}）`).join('；')
+      const detail = gainDetails.map((d) => `再花 ${d.left}上完「${d.title}」，約 +${d.gain} 分`).join('；')
       const afterGain = Math.min(current + potentialGain, 100)
       const remainGap = Math.max(target - afterGain, 0)
       return `你已完成 ${completedBasics.length} 門基礎課程。${detail}。完成後預估可達 ${afterGain} 分${remainGap > 0 ? `，仍差 ${remainGap} 分須透過進階課程補足` : '，即可達標'}。`
@@ -161,7 +161,7 @@ export function getGapAdvice(path, dimension, enrolled) {
   }
 
   if (inProgress.length > 0) {
-    const detail = gainDetails.map((d) => `「${d.title}」→ +${d.gain} 分（剩 ${d.left}）`).join('；')
+    const detail = gainDetails.map((d) => `再花 ${d.left}上完「${d.title}」，約 +${d.gain} 分`).join('；')
     const afterGain = Math.min(current + potentialGain, 100)
     return `目前 ${current} 分，缺口 ${gap} 分。${detail}。全數完成後預估可達 ${afterGain} 分。`
   }

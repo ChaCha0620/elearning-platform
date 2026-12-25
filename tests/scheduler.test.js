@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildSchedule, packLessons, shiftSlots } from '../src/utils/scheduler.js'
+import { buildSchedule, describeLessons, packLessons, shiftSlots } from '../src/utils/scheduler.js'
 
 const MONDAY = new Date(2026, 5, 1)
 const lesson = (no, minutes) => ({ no, label: no, title: `章節${no}`, moduleTitle: '模組', seconds: minutes * 60 })
@@ -20,6 +20,12 @@ describe('packLessons', () => {
     const slots = packLessons([lesson('1', 22), lesson('2', 30), lesson('3', 18)], 0.5)
     expect(slots.map((s) => s.lessonNos)).toEqual([['1'], ['2'], ['3']])
   })
+})
+
+it('時段的名稱：只有一章寫章名，連著幾章寫單元名稱', () => {
+  const lessons = [{ label: '1-2', title: '選擇器', moduleTitle: '樣式' }, { label: '1-3', title: '盒模型', moduleTitle: '樣式' }]
+  expect(describeLessons(lessons.slice(0, 1))).toEqual({ chapter: '1-2 選擇器', section: '1-2' })
+  expect(describeLessons(lessons)).toEqual({ chapter: '1-2 ~ 1-3 樣式', section: '1-2~1-3' })
 })
 
 describe('buildSchedule', () => {

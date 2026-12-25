@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import CourseArt from './CourseArt.vue'
 import { courses } from '../../data/courses.js'
 import { searchCourses } from '../../utils/courseSearch.js'
 
@@ -46,27 +47,26 @@ function onFocusOut(e) {
 
 <template>
   <div role="search" class="relative" @focusin="focused = true" @focusout="onFocusOut">
-    <div
-      class="flex h-[41px] w-full items-center rounded-[8px] border border-[#999999] bg-white pl-3 transition-colors duration-200 focus-within:border-[#3672B5] focus-within:ring-2 focus-within:ring-[#3672B5]/20 md:pl-5">
+    <div class="flex h-11 w-full items-center gap-2 rounded-2xl border-2 border-line bg-white pl-3.5 transition-[border-color,box-shadow] duration-200 focus-within:border-brand focus-within:shadow-[0_0_0_4px_rgb(54_114_181/0.14)] hover:border-line-strong focus-within:hover:border-brand">
+      <AppIcon name="magnifying-glass" class="text-[17px] text-mute" />
       <input v-model="text" type="text" placeholder="搜尋課程、技能或講師" aria-label="搜尋課程、技能或講師" role="combobox"
         :aria-expanded="suggestions.length > 0" aria-controls="search-suggestions" autocomplete="off" enterkeyhint="search"
-        class="h-full min-w-0 flex-1 border-none bg-transparent text-[16px] font-medium text-ellipsis text-[#444] !outline-none placeholder:text-[#6E6E6E] md:text-sm"
+        class="h-full min-w-0 flex-1 border-none bg-transparent text-[16px] text-ellipsis text-ink !outline-none placeholder:text-mute md:text-[15px]"
         @focus="focused = true" @input="focused = true" @keydown.enter="submit" @keydown.down.prevent="move(1)"
         @keydown.up.prevent="move(-1)" @keydown.esc="focused = false" />
-      <button type="button" aria-label="搜尋"
-        class="grid h-full w-10 shrink-0 place-items-center text-[#666] transition-colors duration-200 hover:text-[#3672B5]"
-        @click="submit">
-        <i class="fa-solid fa-magnifying-glass text-[16px]"></i>
-      </button>
+      <button type="button" aria-label="搜尋" class="mr-1 grid h-8 w-9 shrink-0 place-items-center rounded-[11px] text-[15px] transition-colors"
+        :class="text.trim() ? 'bg-brand text-white hover:bg-brand-deep' : 'text-faint'" @click="submit"><AppIcon name="arrow-right" /></button>
     </div>
     <Transition name="page">
       <ul v-if="suggestions.length" id="search-suggestions" role="listbox"
-        class="absolute inset-x-0 top-full z-10 mt-1 min-w-[260px] overflow-hidden rounded-xl border border-[#E4E6EA] bg-white py-1 shadow-xl">
+        class="absolute inset-x-0 top-full z-10 mt-2 min-w-[300px] overflow-hidden rounded-2xl bg-white p-1.5 shadow-xl ring-1 ring-line">
         <li v-for="(c, i) in suggestions" :key="c.id" role="option" :aria-selected="i === active">
-          <button type="button" class="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-[13px]"
-            :class="i === active ? 'bg-[#EEF2F7]' : 'hover:bg-[#F8F9FA]'" @click="openCourse(c.id)">
-            <span class="truncate font-medium text-[#222]">{{ c.title }}</span>
-            <span class="shrink-0 text-[11px] text-[#666]">{{ c.categoryLabel }} · {{ c.level }}</span>
+          <button type="button" class="group flex w-full items-center gap-3 rounded-xl p-1.5 text-left transition-colors" :class="i === active ? 'bg-brand-soft' : 'hover:bg-page'" @click="openCourse(c.id)">
+            <CourseArt :course="c" class="h-11 w-[70px] shrink-0 rounded-lg" />
+            <span class="min-w-0 flex-1">
+              <span class="block truncate font-display text-[15px] text-ink">{{ c.title }}</span>
+              <span class="block truncate text-[13px] text-mute">{{ c.categoryLabel }}・{{ c.level }}・{{ c.hours }} 小時</span>
+            </span>
           </button>
         </li>
       </ul>

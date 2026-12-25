@@ -4,7 +4,7 @@ import { hashPassword, verifyPassword } from '../utils/password.js'
 /* 帳號只存在這個瀏覽器；接後端後，register / login 改成呼叫 API 即可 */
 export const GUEST_ID = 'guest'
 export const DEMO_ID = 'demo'
-export const DEMO_LOGIN = { account: 'uiux', password: '03' }
+const DEMO_LOGIN = { account: 'uiux', password: '03' }
 const demoAccount = { id: DEMO_ID, email: DEMO_LOGIN.account, name: '小凌' }
 
 const normalize = (email) => String(email).trim().toLowerCase()
@@ -19,9 +19,9 @@ export function accountErrors({ name, email, password }) {
   return Object.fromEntries(Object.entries(errors).filter(([, v]) => v))
 }
 
-export const validateAccount = (form) => Object.values(accountErrors(form))[0] || ''
+const validateAccount = (form) => Object.values(accountErrors(form))[0] || ''
 
-export function validatePassword(password) {
+function validatePassword(password) {
   return String(password || '').length < 8 ? '密碼至少需要 8 個字元' : ''
 }
 

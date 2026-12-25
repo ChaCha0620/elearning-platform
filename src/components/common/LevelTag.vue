@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import LevelDots from './LevelDots.vue'
 import { levelOf } from '../../data/courses.js'
 
 const props = defineProps({ level: { type: String, required: true } })
@@ -7,6 +8,5 @@ const info = computed(() => levelOf(props.level))
 </script>
 
 <template>
-  <span class="inline-block shrink-0 rounded border bg-white px-2 py-1 text-[11px] font-bold leading-none"
-    :style="{ color: info.color, borderColor: info.color + '40' }" :title="info.desc">{{ level }}</span>
+  <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 py-1.5 font-display text-[13px] leading-none text-ink" :title="info.desc"><LevelDots :level="level" class="text-brand" />{{ level }}</span>
 </template>

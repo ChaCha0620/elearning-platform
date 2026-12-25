@@ -1,9 +1,11 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useDialog } from '../../composables/useDialog.js'
+import CourseArt from '../common/CourseArt.vue'
+import ModalCard from '../common/ModalCard.vue'
 import { useToast } from '../../composables/useToast.js'
 import { getCourse } from '../../data/courses.js'
+import { getDomain } from '../../data/domains.js'
 import { useAuthStore } from '../../stores/auth.js'
 import { useLearningStore } from '../../stores/learning.js'
 import { unsaved } from '../../stores/persist.js'
@@ -25,7 +27,9 @@ const { toast } = useToast()
 const saved = computed(() => props.module.submission)
 const work = computed(() => props.module.assignment)
 const noun = computed(() => (work.value.kind === '作業' ? '作業' : '作品'))
-const goals = getCourse(props.courseId).outcomes
+const course = getCourse(props.courseId)
+const { theme } = getDomain(course.category)
+const goals = course.outcomes
 
 /* 還沒繳交的內容先暫存，不小心關掉視窗也不用重寫 */
 const draftKey = `xyd-work-${useAuthStore().userId}-${props.courseId}-${props.module.index}`
@@ -37,8 +41,6 @@ const form = reactive({
 watch(form, (v) => saveDraft(draftKey, JSON.stringify(v)))
 
 const error = ref('')
-const root = ref(null)
-useDialog(root, () => emit('close'))
 
 const tips = ['能說明你解決了什麼問題', '附上可以打開的成果連結', '寫下一個遇到的困難與解法']
 
@@ -97,52 +99,51 @@ function withdraw() {
 </script>
 
 <template>
-  <Teleport to="body">
-    <div class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-sm" @mousedown.self="emit('close')">
-      <form ref="root" role="dialog" aria-modal="true" aria-labelledby="work-title" novalidate class="m-auto w-full max-w-[540px] rounded-2xl bg-white p-5 shadow-2xl outline-none sm:p-6" @submit.prevent="submit">
-        <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <p class="text-[12px] font-semibold text-[#3672B5]">{{ work.kind }}</p>
-            <h2 id="work-title" class="mt-0.5 text-[18px] font-bold leading-[26px] text-[#111]">{{ work.title }}</h2>
-          </div>
-          <button type="button" aria-label="關閉" class="-mr-2 -mt-1 grid size-10 shrink-0 place-items-center rounded-full text-[#666] hover:bg-[#F3F4F6]" @click="emit('close')"><i class="fa-solid fa-xmark text-[16px]"></i></button>
-        </div>
-        <p class="mt-1 text-[13px] text-[#666]">單元 {{ module.index }}：{{ module.title }}<template v-if="saved"> · 已於 {{ formatDate(saved.submittedAt) }} 繳交</template></p>
+  <ModalCard labelledby="work-title" tag="form" width="max-w-[600px]" :layer="100" novalidate @close="emit('close')" @submit.prevent="submit">
+    <header class="flex items-center gap-4 rounded-t-[28px] py-5 pl-5 pr-16 md:gap-5 md:pl-8" :style="{ background: theme.light }">
+      <CourseArt :course="course" class="h-[72px] w-[112px] shrink-0 rounded-[16px] max-sm:!hidden" />
+      <div class="min-w-0">
+        <p class="font-display text-[14px]" :style="{ color: theme.ink }">{{ work.kind }}</p>
+        <h2 id="work-title" class="text-[21px] leading-[1.35] text-ink">{{ work.title }}</h2>
+        <p class="mt-0.5 text-[14px] leading-[1.5] text-body">單元 {{ module.index }}：{{ module.title }}<template v-if="saved">・已於 {{ formatDate(saved.submittedAt) }} 繳交</template></p>
+      </div>
+    </header>
 
-        <fieldset v-if="work.required" class="mt-4 rounded-xl bg-[#F8F9FA] p-4">
-          <legend class="sr-only">驗收清單</legend>
-          <p aria-hidden="true" class="text-[13px] font-bold text-[#111]">驗收清單<span class="ml-2 font-normal text-[#666]">自己檢查，都做到了再交</span></p>
-          <label v-for="g in goals" :key="g" class="mt-1.5 flex cursor-pointer items-start gap-2.5 py-1 text-[13px] leading-5 text-[#333]">
-            <input v-model="form.checked" type="checkbox" :value="g" class="mt-0.5 size-4 shrink-0 accent-[#1A5C3A]" />{{ g }}
-          </label>
-        </fieldset>
-        <ul v-else class="mt-4 rounded-xl bg-[#F8F9FA] p-4 text-[13px] leading-6 text-[#444]">
-          <li v-for="t in tips" :key="t"><i class="fa-regular fa-square-check mr-2 text-[#3672B5]"></i>{{ t }}</li>
-        </ul>
-
-        <label class="mt-4 block text-[13px] font-medium text-[#555]">{{ noun }}說明
-          <textarea v-model="form.text" :data-autofocus="work.required ? null : ''" rows="5" maxlength="2000" class="field mt-1.5" placeholder="解決了什麼問題、怎麼做、學到什麼"></textarea>
+    <div class="grid gap-5 p-5 md:p-8">
+      <fieldset v-if="work.required" class="rounded-[20px] bg-page p-4 md:p-5">
+        <legend class="sr-only">驗收清單</legend>
+        <p aria-hidden="true" class="flex items-baseline gap-2.5"><span class="font-display text-[17px] text-ink">驗收清單</span><span class="text-[14px] text-mute">自己檢查，都做到了再交</span><span class="ml-auto font-display text-[15px]" :class="form.checked.length === goals.length ? 'text-ok' : 'text-body'">{{ form.checked.length }} / {{ goals.length }}</span></p>
+        <label v-for="g in goals" :key="g" class="mt-1 flex cursor-pointer items-start gap-3 rounded-[12px] py-1.5 text-[15px] leading-[1.6] text-ink">
+          <input v-model="form.checked" type="checkbox" :value="g" class="peer sr-only" />
+          <span class="mt-px grid size-6 shrink-0 place-items-center rounded-full bg-white text-[13px] text-white ring-2 ring-inset ring-line-strong transition-colors peer-checked:bg-ok peer-checked:ring-ok peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand"><AppIcon name="check" /></span>{{ g }}
         </label>
-        <label class="mt-3 block text-[13px] font-medium text-[#555]">成果連結{{ work.required ? '' : '（選填）' }}
-          <input v-model="form.link" type="url" class="field mt-1.5" placeholder="https://github.com/… 或 Figma、雲端文件連結" />
-        </label>
-        <div class="mt-3 flex items-center gap-3">
-          <img v-if="form.image" :src="form.image" alt="作品圖片預覽" class="h-[60px] w-24 shrink-0 rounded-lg border border-[#E4E6EA] object-cover" />
-          <label class="btn btn-ghost cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#3672B5]">
-            <i class="fa-regular fa-image"></i>{{ form.image ? '換一張' : '加上圖片' }}<input type="file" accept="image/*" class="sr-only" @change="pickImage" />
-          </label>
-          <button v-if="form.image" type="button" class="min-h-9 text-[13px] font-semibold text-[#666] hover:underline" @click="form.image = ''">拿掉圖片</button>
-          <span v-else class="text-[12px] leading-[18px] text-[#666]">{{ work.required ? '連結和圖片至少要有一項' : '選填，會當作品集的封面' }}</span>
-        </div>
+      </fieldset>
+      <ul v-else class="grid gap-1.5 rounded-[20px] bg-page p-4 text-[15px] leading-[1.6] text-ink md:p-5">
+        <li v-for="t in tips" :key="t" class="flex items-start gap-2.5"><AppIcon name="check" class="mt-1 text-[16px] text-ok" />{{ t }}</li>
+      </ul>
 
-        <p v-if="draft" class="mt-3 text-[12px] text-[#666]">已帶回上次還沒繳交的內容</p>
-        <p v-if="error" role="alert" class="mt-3 text-[13px] font-medium text-[#C0392B]">{{ error }}</p>
-        <div class="mt-5 flex gap-3">
-          <button v-if="saved" type="button" class="btn btn-ghost !text-[#C0392B]" @click="withdraw">撤回</button>
-          <button type="button" class="btn btn-ghost ml-auto" @click="emit('close')">取消</button>
-          <button class="btn">{{ saved ? '更新' : '繳交' }}{{ noun }}</button>
-        </div>
-      </form>
+      <label class="block text-[15px] font-semibold text-ink">{{ noun }}說明
+        <textarea v-model="form.text" :data-autofocus="work.required ? null : ''" rows="5" maxlength="2000" class="field mt-1.5 font-normal" placeholder="解決了什麼問題、怎麼做、學到什麼"></textarea>
+      </label>
+      <label class="-mt-1 block text-[15px] font-semibold text-ink">成果連結{{ work.required ? '' : '（選填）' }}
+        <input v-model="form.link" type="url" class="field mt-1.5 font-normal" placeholder="https://github.com/… 或 Figma、雲端文件連結" />
+      </label>
+      <div class="flex flex-wrap items-center gap-3 rounded-[20px] border-2 border-dashed border-line-strong p-3">
+        <img v-if="form.image" :src="form.image" alt="作品圖片預覽" class="h-[70px] w-28 shrink-0 rounded-[12px] object-cover" />
+        <label class="btn btn-ghost cursor-pointer has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand">
+          <AppIcon name="image" />{{ form.image ? '換一張' : '加上圖片' }}<input type="file" accept="image/*" class="sr-only" @change="pickImage" />
+        </label>
+        <button v-if="form.image" type="button" class="min-h-11 px-1 text-[15px] font-semibold text-body underline-offset-4 hover:underline" @click="form.image = ''">拿掉圖片</button>
+        <span v-else class="min-w-0 flex-1 text-[14px] leading-[1.5] text-mute">{{ work.required ? '連結和圖片至少要有一項' : '選填，會當作品集的封面' }}</span>
+      </div>
+
+      <p v-if="draft" class="-my-2 text-[14px] text-mute">已帶回上次還沒繳交的內容</p>
+      <p v-if="error" role="alert" class="flex items-start gap-2 rounded-[16px] bg-bad-soft px-4 py-3 text-[15px] font-medium leading-[1.6] text-bad"><AppIcon name="warning-fill" class="mt-0.5 text-[19px]" />{{ error }}</p>
+      <div class="flex gap-3">
+        <button v-if="saved" type="button" class="btn btn-ghost [--label:var(--color-bad)]" @click="withdraw">撤回</button>
+        <button type="button" class="btn btn-ghost ml-auto" @click="emit('close')">取消</button>
+        <button class="btn btn-primary">{{ saved ? '更新' : '繳交' }}{{ noun }}</button>
+      </div>
     </div>
-  </Teleport>
+  </ModalCard>
 </template>

@@ -1,7 +1,12 @@
+<script setup>
+import CatArt from '../common/CatArt.vue'
+</script>
+
 <template>
-  <div class="flex flex-col items-center gap-3 px-6 py-32 text-center">
-    <h1 class="text-[20px] font-bold text-[#111]">找不到這門課程</h1>
-    <p class="text-[14px] text-[#666]">網址可能有誤，或課程已下架</p>
-    <router-link :to="{ name: 'search' }" class="btn mt-3">探索課程</router-link>
+  <div class="mx-auto flex max-w-[480px] flex-col items-center px-6 pb-10 pt-8 text-center">
+    <CatArt pose="lost" class="w-[280px]" />
+    <h1 class="page-title">找不到這門課程</h1>
+    <p class="page-desc">網址可能有誤，或課程已下架</p>
+    <router-link :to="{ name: 'search' }" class="btn btn-primary btn-lg mt-6">探索課程</router-link>
   </div>
 </template>

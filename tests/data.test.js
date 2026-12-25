@@ -1,12 +1,14 @@
+import { existsSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { bundles } from '../src/data/bundles.js'
 import { courses, getCourse, levelRank } from '../src/data/courses.js'
-import { getLessons } from '../src/data/curriculum.js'
+import { getCurriculum, getLessons, stepsOf } from '../src/data/curriculum.js'
 import { domains, domainStats, topicOf } from '../src/data/domains.js'
 import { instructors } from '../src/data/instructors.js'
 import { coursePathImpact, pathSkills } from '../src/data/skills.js'
 import { filterCourses } from '../src/utils/courseSearch.js'
 import { ancestorsOf, inOrder } from '../src/utils/fit.js'
+import { hourlyRates } from '../src/utils/pricing.js'
 
 describe('課程資料一致', () => {
   it('id 不重複，章節數與目錄相同，且都有技能加分', () => {
@@ -15,6 +17,49 @@ describe('課程資料一致', () => {
       expect(getLessons(c.id)).toHaveLength(c.lessonCount)
       expect(coursePathImpact[c.id]).toBeTruthy()
     }
+  })
+
+  it('課綱：3～5 個單元，每個單元都寫得出學完會有什麼；一章 14～31 分鐘，加起來就是課程時數', () => {
+    const titles = courses.map((c) => c.title)
+    expect(new Set(titles).size).toBe(titles.length)
+    for (const c of courses) {
+      const units = getCurriculum(c.id)
+      const lessons = getLessons(c.id)
+      expect(units.length, c.title).toBeGreaterThanOrEqual(3)
+      expect(units.length, c.title).toBeLessThanOrEqual(5)
+      units.forEach((u) => expect(u.title && u.result && u.lessons.length >= 3, `${c.title}：${u.title}`).toBe(true))
+      expect(new Set(lessons.map((l) => l.title)).size, `${c.title}有重複的章名`).toBe(lessons.length)
+      lessons.forEach((l) => { expect(l.seconds).toBeGreaterThanOrEqual(14 * 60); expect(l.seconds).toBeLessThanOrEqual(32 * 60) })
+      expect(Math.round(lessons.reduce((s, l) => s + l.seconds, 0) / 360) / 10, c.title).toBe(c.hours)
+    }
+  })
+
+  it('每一章的三小段首尾相接，剛好是整章', () => {
+    for (const seconds of [1, 61, 840, 1231, 1860]) {
+      const steps = stepsOf(seconds)
+      expect(steps.map((s) => s.key)).toEqual(['觀念', '跟著做', '換你試'])
+      expect([steps[0].from, steps[2].to]).toEqual([0, seconds])
+      expect([steps[1].from, steps[2].from]).toEqual([steps[0].to, steps[1].to])
+      steps.forEach((s) => expect(s.minutes).toBeGreaterThanOrEqual(1))
+    }
+  })
+
+  it('價格只看程度與時數；同一個領域裡，越後面的程度越貴', () => {
+    const [basic, advanced, project] = ['基礎', '進階', '實戰'].map((l) => hourlyRates[l].rate)
+    expect(basic < advanced && advanced < project).toBe(true)
+    /* 尾數一律是 90，和時數 × 單價的差距在 60 元以內 */
+    courses.forEach((c) => { expect(c.priceValue % 100).toBe(90); expect(Math.abs(c.priceValue - c.hours * hourlyRates[c.level].rate)).toBeLessThanOrEqual(60) })
+    for (const d of domains) {
+      const range = (level) => courses.filter((c) => c.category === d.name && c.level === level).map((c) => c.priceValue)
+      expect(Math.max(...range('基礎')), d.label).toBeLessThan(Math.min(...range('進階')))
+      expect(Math.max(...range('進階')), d.label).toBeLessThanOrEqual(Math.min(...range('實戰')))
+    }
+  })
+
+  it('每門課都有自己的封面（卡片與大圖各一張），沒有多出來的圖', () => {
+    const files = readdirSync('public/covers').sort()
+    expect(files).toEqual(courses.flatMap((c) => [`${c.id}.webp`, `${c.id}-l.webp`]).sort())
+    expect(existsSync('public/image.png')).toBe(true)
   })
 
   it('技能加分只用有定義的維度', () => {

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import ModuleAccordion from './ModuleAccordion.vue'
+import { lessonSteps } from '../../data/curriculum.js'
 
 const props = defineProps({
   /* 見 useCourseContent 的 modules */
@@ -12,6 +13,8 @@ const props = defineProps({
 const emit = defineEmits(['select', 'quiz', 'assignment'])
 
 const allOpen = ref(false)
+const colors = ['#8EB4E3', '#3672B5', '#F7B733']
+const steps = lessonSteps.map((s, i) => ({ ...s, color: colors[i] }))
 const summary = computed(() => {
   const chapters = props.units.reduce((n, u) => n + u.totalCount, 0)
   const count = (test) => props.units.filter((u) => u.assignment && test(u.assignment.kind)).length
@@ -25,19 +28,32 @@ const firstOpen = (u) => u.status === 'current' || (!props.owned && u.index === 
 </script>
 
 <template>
-  <section aria-labelledby="outline-title" class="flex flex-col gap-4">
-    <div class="flex items-center justify-between gap-3">
+  <section aria-labelledby="outline-title" class="panel">
+    <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h2 id="outline-title" class="text-[17px] font-extrabold tracking-[-0.425px] text-[#111]">{{ owned ? '課程內容與作業' : '課程大綱' }}</h2>
-        <p class="mt-[3px] text-[13px] text-[#666]">{{ summary }}</p>
+        <h2 id="outline-title" class="text-[24px] text-ink">{{ owned ? '課程內容與作業' : '課程大綱' }}</h2>
+        <p class="mt-1 text-[15px] text-body">{{ summary }}</p>
       </div>
-      <button type="button" class="min-h-9 shrink-0 rounded-lg border border-[#E5E7EB] bg-white px-4 text-[13px] font-medium text-[#444] transition-all duration-200 hover:bg-[#F5F6F8] hover:shadow-sm" @click="allOpen = !allOpen">{{ allOpen ? '全部收起' : '全部展開' }}</button>
+      <button type="button" class="btn btn-ghost btn-sm" @click="allOpen = !allOpen">{{ allOpen ? '全部收起' : '全部展開' }}</button>
     </div>
-    <div class="flex flex-col gap-3">
+
+    <!-- 每一章的上法都一樣 -->
+    <div v-if="!owned" class="mt-5 rounded-[20px] bg-page p-4 md:p-5">
+      <p class="text-[15px] text-body">每一章都分成三段，時間不夠可以只上一段</p>
+      <ol class="mt-3 flex gap-1.5">
+        <li v-for="s in steps" :key="s.key" class="min-w-0" :style="{ flex: `${s.share} 1 0` }">
+          <span class="block h-2.5 rounded-full" :style="{ background: s.color }"></span>
+          <span class="mt-2 block font-display text-[15px] text-ink">{{ s.key }}</span>
+          <span class="block text-[13px] leading-[1.4] text-mute">{{ s.desc }}</span>
+        </li>
+      </ol>
+    </div>
+
+    <div class="mt-5 grid gap-3">
       <ModuleAccordion v-for="u in units" :key="u.index" :unit="u" :owned="owned" :open="allOpen || firstOpen(u)" @select="emit('select', $event)" @quiz="emit('quiz', $event)" @assignment="emit('assignment', $event)" />
-      <p v-if="final" class="flex items-center gap-[14px] rounded-[14px] border border-dashed border-[#C9D3DE] bg-[#F7F9FB] px-4 py-3.5 md:px-5">
-        <span class="grid size-8 shrink-0 place-items-center rounded-full bg-white text-[13px] text-[#1B3A5C]"><i class="fa-solid fa-award"></i></span>
-        <span class="min-w-0"><b class="block text-[14px] font-bold text-[#222]">全部上完：{{ final.name }}</b><span class="block text-[12px] text-[#666]">{{ final.hint }}</span></span>
+      <p v-if="final" class="flex items-center gap-4 rounded-[20px] bg-warn-soft px-5 py-4">
+        <AppIcon name="medal-duotone" class="text-[34px] text-warn" />
+        <span class="min-w-0"><b class="block font-display text-[16px] font-normal text-ink">全部上完：{{ final.name }}</b><span class="mt-0.5 block text-[14px] text-body">{{ final.hint }}</span></span>
       </p>
     </div>
   </section>

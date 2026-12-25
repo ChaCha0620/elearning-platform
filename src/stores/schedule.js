@@ -1,16 +1,26 @@
 import { defineStore } from 'pinia'
+import { getCourse } from '../data/courses.js'
+import { getLessons } from '../data/curriculum.js'
 import { createDemoPlan } from '../data/demoLearning.js'
 import { withColors } from '../utils/coursePlan.js'
+import { describeLessons } from '../utils/scheduler.js'
 import { DEMO_ID } from './auth.js'
 
 /* 還沒有 startDate 的舊課表，都是以這一天為第一週的週一 */
 const LEGACY_START = '2026-03-30'
 
+/* 課名與章節名稱改過以後，存起來的課表也要顯示現在的名稱 */
+function relabel(block) {
+  const lessons = getLessons(block.courseId).filter((l) => block.lessonNos?.includes(l.no))
+  return { ...block, title: getCourse(block.courseId).title, ...(lessons.length && describeLessons(lessons)) }
+}
+
 /* 舊版存下來的課表補上後來才有的欄位；當時每格都是 1 小時，優先順序另外存 */
 function upgrade({ savedCourseWeights: weights = {}, ...plan }) {
   return {
     startDate: LEGACY_START, span: 1, ...plan,
-    courses: withColors(plan.courses),
+    courses: withColors(plan.courses.map((c) => ({ ...c, title: getCourse(c.id).title }))),
+    blocks: plan.blocks.map(relabel),
     savedSelectedCourseIds: [...plan.savedSelectedCourseIds].sort((a, b) => (weights[a] ?? 0) - (weights[b] ?? 0)),
     savedBlockedSlots: (plan.savedBlockedSlots || []).map(({ hour, ...slot }) => ({ startHour: hour, ...slot }))
   }

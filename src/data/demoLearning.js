@@ -1,6 +1,8 @@
+import { calculateTotals } from '../utils/pricing.js'
 import { emptyWeek, labelBlock, makePlan, planCourses } from '../utils/coursePlan.js'
 import { packLessons } from '../utils/scheduler.js'
 import { mondayOf } from '../utils/week.js'
+import { getCourse } from './courses.js'
 import { getLessons } from './curriculum.js'
 
 /**
@@ -82,6 +84,22 @@ export function createDemoNotes(now = new Date()) {
     id: `demo-${i + 1}`, courseId, lessonNo, seconds, text,
     createdAt: new Date(now.getTime() - (demoNotes.length - i) * 86400000).toISOString()
   }))
+}
+
+/* [幾天前, 付款方式, 課程]：每一門已購課程都找得到訂單，時間在開始上課之前 */
+const demoOrders = [[20, 'card', [5, 7, 43, 15]], [48, 'wallet', [14, 11, 12]], [123, 'card', [1, 2, 4]]]
+
+export function createDemoOrders(now = new Date()) {
+  return demoOrders.map(([daysAgo, payment, ids], i) => {
+    const at = new Date(now)
+    at.setDate(at.getDate() - daysAgo)
+    at.setHours(19, 30, 0, 0)
+    const items = ids.map((id) => ({ id, price: getCourse(id).priceValue }))
+    return {
+      id: `XY${at.toLocaleDateString('sv').replaceAll('-', '')}-${String(demoOrders.length - i).padStart(3, '0')}`,
+      createdAt: at.toISOString(), items, payment, ...calculateTotals(items.map((x) => x.price)), coupon: ''
+    }
+  })
 }
 
 /* 每週二、四晚上與週六上午有空，共 5 小時；先上完快結束的基礎課，再上兩門進階 */

@@ -2,7 +2,7 @@
 import { parseDateKey, slotTime, toDateKey } from './week.js'
 
 export const blockStart = (plan, block) => slotTime(parseDateKey(plan.startDate), block)
-export const blockEnd = (plan, block) => new Date(blockStart(plan, block).getTime() + block.span * 3600000)
+const blockEnd = (plan, block) => new Date(blockStart(plan, block).getTime() + block.span * 3600000)
 
 const isDone = (block, learning) => block.lessonNos.every((no) => learning.isLessonDone(block.courseId, no))
 

@@ -24,7 +24,7 @@ export function getUnitQuiz(courseId, unitIndex, attempt = 0) {
   const steps = bank.map((q, i) => ({ ...toStep(q, `${key}-${i}`, `${key}-${i}-${attempt}`), isTest: true, no: i + 1, of: `共 ${bank.length} 題` }))
   return {
     type: 'unit',
-    icon: '📝',
+    icon: 'clipboard-text-duotone',
     title: `單元測驗：${unit.quiz.title}`,
     subtitle: `單元 ${unit.index}・${unit.title}`,
     loading: ['正在批改你的答案…', '找出還不熟的章節…'],

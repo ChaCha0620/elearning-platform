@@ -5,6 +5,15 @@ import { slotTime } from './week.js'
 const TOLERANCE = 1.05
 const MAX_WEEKS = 52
 
+/** 一個時段顯示的章節：單章寫章名，連著幾章寫單元名稱 */
+export function describeLessons(lessons) {
+  const first = lessons[0]
+  const last = lessons.at(-1)
+  return first === last
+    ? { chapter: `${first.label} ${first.title}`, section: first.label }
+    : { chapter: `${first.label} ~ ${last.label} ${first.moduleTitle}`, section: `${first.label}~${last.label}` }
+}
+
 /** 把章節依序裝進時段；一格可放多個短章節。hours 是每一格的長度（小時） */
 export function packLessons(lessons, hours = 1) {
   const limit = hours * 3600 * TOLERANCE
@@ -18,15 +27,7 @@ export function packLessons(lessons, hours = 1) {
     slots.at(-1).push(lesson)
     seconds += lesson.seconds
   }
-  return slots.map((group) => {
-    const first = group[0]
-    const last = group.at(-1)
-    return {
-      lessonNos: group.map((l) => l.no),
-      chapter: first === last ? `${first.label} ${first.title}` : `${first.label} ~ ${last.label} ${first.moduleTitle}`,
-      section: first === last ? first.label : `${first.label}~${last.label}`
-    }
-  })
+  return slots.map((group) => ({ lessonNos: group.map((l) => l.no), ...describeLessons(group) }))
 }
 
 const inTime = (a, b) => a.weekOffset - b.weekOffset || a.dayIdx - b.dayIdx || a.startHour - b.startHour

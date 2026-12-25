@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import CatArt from '../common/CatArt.vue'
 import NoteItem from '../common/NoteItem.vue'
 import { getLessons } from '../../data/curriculum.js'
 import { useNotesStore } from '../../stores/notes.js'
@@ -31,28 +32,27 @@ function toggle() {
 </script>
 
 <template>
-  <section aria-label="本課筆記" :class="!menu && 'min-w-0 rounded-2xl border border-[#E5E7EB] bg-white p-[22px]'">
-    <div class="flex items-center justify-between" :class="menu && 'border-b border-[#F0F2F5] px-5 py-4'">
-      <div class="flex items-center gap-2">
-        <span class="inline-grid size-6 place-items-center rounded-[5px] bg-[#1B3A5C] text-[12px]" aria-hidden="true">📖</span>
-        <h2 class="text-[14px] font-bold tracking-[0.4px] text-[#1B3A5C]">本課筆記</h2>
-        <span v-if="notes.length" class="rounded-full bg-[#EEF2F7] px-2 py-0.5 text-[12px] font-semibold text-[#1B3A5C]">{{ notes.length }} 則</span>
-      </div>
-      <button v-if="!menu && notes.length > 2" type="button" :aria-expanded="expanded" class="min-h-9 text-[13px] font-medium text-[#1B3A5C] transition-colors hover:text-[#2563EB]" @click="toggle">{{ expanded ? '收合筆記 ↑' : '展開本課筆記 →' }}</button>
+  <section aria-label="本課筆記" :class="!menu && 'panel min-w-0'">
+    <div class="flex items-center justify-between" :class="menu && 'px-5 pt-4'">
+      <h2 class="panel-title flex items-center gap-2">本課筆記<span v-if="notes.length" class="rounded-full bg-brand-soft px-2.5 py-1 text-[13px] leading-none text-brand-deep">{{ notes.length }} 則</span></h2>
+      <button v-if="!menu && notes.length > 2" type="button" :aria-expanded="expanded" class="dot-link" @click="toggle">{{ expanded ? '收合' : '展開' }}</button>
       <slot name="action" />
     </div>
 
-    <div :class="menu ? 'max-h-[400px] overflow-y-auto px-5 py-3' : 'mt-3.5'">
-      <TransitionGroup name="list" tag="div" class="relative flex flex-col gap-2">
+    <div :class="menu ? 'max-h-[400px] overflow-y-auto px-5 py-3' : 'mt-4'">
+      <TransitionGroup name="list" tag="div" class="relative grid gap-2">
         <NoteItem v-for="n in shown" :key="n.id" :note="n" :caption="caption(n)" />
       </TransitionGroup>
-      <p v-if="!notes.length" class="py-6 text-center text-[13px] leading-[21px] text-[#666]">還沒有筆記。<br />上課時按下播放器的筆記鈕，會自動記住時間點。</p>
+      <div v-if="!notes.length" class="pb-4 text-center">
+        <CatArt pose="sleep" class="mx-auto w-[150px]" />
+        <p class="text-[15px] leading-[1.6] text-body">還沒有筆記。<br />上課時按下播放器的筆記鈕，會自動記住時間點。</p>
+      </div>
     </div>
 
-    <div v-if="expanded && pages > 1" class="flex items-center justify-between border-t border-[#F0F2F5]" :class="menu ? 'px-5 py-2' : 'mt-3 pt-2'">
-      <button type="button" :disabled="page === 0" class="min-h-9 rounded-md px-3 text-[13px] font-medium text-[#1B3A5C] transition-colors hover:bg-[#EEF2F7] disabled:cursor-not-allowed disabled:text-[#B5BAC2] disabled:hover:bg-transparent" @click="page--">← 上一頁</button>
-      <span class="text-[12px] text-[#666]">{{ page + 1 }} / {{ pages }}</span>
-      <button type="button" :disabled="page >= pages - 1" class="min-h-9 rounded-md px-3 text-[13px] font-medium text-[#1B3A5C] transition-colors hover:bg-[#EEF2F7] disabled:cursor-not-allowed disabled:text-[#B5BAC2] disabled:hover:bg-transparent" @click="page++">下一頁 →</button>
+    <div v-if="expanded && pages > 1" class="flex items-center justify-between" :class="menu ? 'px-4 pb-3' : 'mt-3'">
+      <button type="button" :disabled="page === 0" class="btn btn-ghost btn-sm" @click="page--">上一頁</button>
+      <span class="text-[14px] text-mute">{{ page + 1 }} / {{ pages }}</span>
+      <button type="button" :disabled="page >= pages - 1" class="btn btn-ghost btn-sm" @click="page++">下一頁</button>
     </div>
   </section>
 </template>

@@ -5,9 +5,9 @@ import { topicOf } from '../data/domains.js'
 export const priceRanges = [
   { label: '全部', min: 0, max: Infinity },
   { label: 'NT$1,000 以下', min: 0, max: 999 },
-  { label: 'NT$1,000 – NT$2,500', min: 1000, max: 2500 },
-  { label: 'NT$2,500 – NT$4,000', min: 2500, max: 4000 },
-  { label: 'NT$4,000 以上', min: 4000, max: Infinity },
+  { label: 'NT$1,000 – NT$2,000', min: 1000, max: 1999 },
+  { label: 'NT$2,000 – NT$3,000', min: 2000, max: 2999 },
+  { label: 'NT$3,000 以上', min: 3000, max: Infinity },
 ]
 
 const ALL = '全部'
@@ -16,14 +16,32 @@ const ALL = '全部'
  * 使用者會用的說法 → 課程資料裡實際出現的字。
  * same：同一件事的縮寫或別名，視為完全相符；near：相關主題，排在直接相符的後面。
  */
-const SYNONYMS = {
+export const SYNONYMS = {
   js: { same: ['javascript'] },
   ts: { same: ['typescript'] },
   ps: { same: ['photoshop'] },
   id: { same: ['indesign'] },
   py: { same: ['python'] },
   ml: { same: ['機器學習'] },
-  ai: { near: ['機器學習', '深度學習', 'nlp'] },
+  ai: { near: ['機器學習', '深度學習', 'nlp', '大型語言模型'] },
+  llm: { same: ['大型語言模型'] },
+  gpt: { same: ['大型語言模型'], near: ['ai'] },
+  chatgpt: { same: ['大型語言模型'], near: ['ai'] },
+  openai: { same: ['大型語言模型'], near: ['ai'] },
+  claude: { same: ['大型語言模型'], near: ['ai'] },
+  gemini: { same: ['大型語言模型'], near: ['ai'] },
+  prompt: { same: ['大型語言模型'], near: ['ai'] },
+  提示詞: { same: ['大型語言模型'], near: ['ai'] },
+  copilot: { same: ['ai 協作開發'] },
+  cursor: { same: ['ai 協作開發'] },
+  aigc: { same: ['生成式 ai'] },
+  midjourney: { same: ['生成式 ai'] },
+  繪圖: { near: ['生成式 ai', '向量繪圖'] },
+  n8n: { same: ['流程自動化'] },
+  zapier: { same: ['流程自動化'] },
+  rpa: { same: ['流程自動化'] },
+  聊天機器人: { near: ['問答機器人', '大型語言模型'] },
+  客服: { near: ['問答機器人', '大型語言模型'] },
   db: { same: ['資料庫'] },
   rwd: { same: ['響應式'] },
   html: { near: ['切版'] },
@@ -35,14 +53,17 @@ const SYNONYMS = {
   nextjs: { same: ['next.js'] },
   hooks: { near: ['react'] },
   excel: { near: ['樞紐分析', '報表'] },
+  bi: { near: ['kpi 儀表板', '資料倉儲'] },
+  powerbi: { near: ['kpi 儀表板', '資料倉儲'] },
+  tableau: { near: ['kpi 儀表板', '資料倉儲'] },
   網頁設計: { near: ['切版', '官網', 'landing', '響應式', '介面設計'] },
   網站: { near: ['切版', '官網'] },
   網頁: { near: ['切版', '官網', '前端開發'] },
-  寫程式: { near: ['python 程式設計', 'javascript 核心', '切版', 'node.js 基礎'] },
-  程式: { near: ['javascript 核心', '切版', 'node.js 基礎'] },
-  資料分析: { near: ['pandas', '統計', '數據', '行為分析', '資料視覺化', '進階分析'] },
-  數據分析: { near: ['pandas', '統計', '數據', '行為分析', '資料視覺化', '進階分析'] },
-  人工智慧: { near: ['機器學習', '深度學習', 'nlp'] },
+  寫程式: { same: ['html/css', 'javascript 核心', 'python 入門', 'node.js 後端入門'] },
+  程式: { same: ['html/css', 'javascript 核心', 'python 入門', 'node.js 後端入門'] },
+  資料分析: { same: ['pandas 資料', '統計與資料', 'sql 分析', '行為分析'], near: ['數據', 'kpi'] },
+  數據分析: { same: ['pandas 資料', '統計與資料', 'sql 分析', '行為分析'], near: ['數據', 'kpi'] },
+  人工智慧: { same: ['ai'], near: ['機器學習', '深度學習', 'nlp'] },
   修圖: { same: ['影像處理'] },
   插畫: { near: ['向量繪圖', '影像處理'] },
   插圖: { near: ['向量繪圖', '影像處理'] },
@@ -53,32 +74,41 @@ const SYNONYMS = {
   商標: { same: ['logo'] },
   ig: { same: ['instagram'] },
   貼文: { near: ['instagram'] },
+  網路行銷: { near: ['行銷', '成長策略', '市場研究'] },
+  廣告: { near: ['行銷', '成長策略'] },
+  影片: { near: ['after effects'] },
+  剪輯: { near: ['after effects'] },
+  影片剪輯: { near: ['after effects'] },
   動畫: { near: ['動態設計', '微互動'] },
   架站: { near: ['切版', 'cms', '官網'] },
   手機: { near: ['app', '行動', '響應式'] },
   手機版: { near: ['響應式', '行動'] },
   使用者訪談: { same: ['訪談'] },
-  會員: { near: ['驗證與授權', '登入'] },
-  認證: { same: ['驗證'] },
-  資安: { near: ['驗證與授權'] },
+  會員: { near: ['登入與權限'] },
+  認證: { same: ['登入與權限'] },
+  資安: { near: ['登入與權限'] },
   雲端: { near: ['部署', 'docker'] },
   aws: { near: ['部署', 'docker'] },
   linux: { near: ['docker'] },
   git: { near: ['ci/cd'] },
-  爬蟲: { near: ['python 程式設計'] },
+  爬蟲: { near: ['python 入門'] },
   面試: { near: ['作品集'] },
+  履歷: { near: ['作品集', '面試'] },
   求職: { near: ['作品集', '面試'] },
   轉職: { near: ['作品集', '面試'] },
   接案: { near: ['作品集', '官網', '品牌識別'] },
   副業: { near: ['作品集', '官網', '品牌識別'] },
+  pm: { same: ['產品經理'] },
   產品經理: { near: ['產品策略'] },
+  專案管理: { near: ['scrum', '路線圖', '產品經理'] },
   企劃: { near: ['市場研究', '需求文件', '產品策略'] }
 }
 
 /* 描述條件而不是主題的說法 */
 const CONDITIONS = [
   { words: ['零基礎', '沒基礎', '新手', '初學者', '初學', '入門', '基礎'], test: (c) => c.level === '基礎' || /入門|基礎/.test(c.title), label: '基礎程度' },
-  { words: ['便宜', '平價', '預算'], test: (c) => c.priceValue < 1000, label: 'NT$1,000 以下' }
+  { words: ['便宜', '平價', '預算'], test: (c) => c.priceValue < 1000, label: 'NT$1,000 以下' },
+  { words: ['免費'], test: (c) => c.priceValue < 1000, label: 'NT$1,000 以下', why: '目前沒有免費的課程。' }
 ]
 /* 拿掉也不影響意思的字 */
 const FILLER = /(工程師|設計師|課程|教學|怎麼學|推薦|想學|學習)/g
@@ -107,7 +137,7 @@ function fieldsOf(c) {
       [[c.framework, ...(c.tags || [])].filter(Boolean).join(' / ').toLowerCase(), 6],
       [c.category.toLowerCase(), 5],
       [c.instructor || '', 5],
-      [c.description.toLowerCase(), 3],
+      [`${c.covers} / ${c.description}`.toLowerCase(), 3],
       /* 主題與對應職務：網站上看得到的說法，都要搜得到 */
       [[c.topic, ...topicOf(c).jobs].join(' / ').toLowerCase(), 2]
     ])
@@ -195,7 +225,9 @@ export function searchCourses(courses, keyword) {
 
   const pool = courses.filter((c) => conditions.every((cond) => cond.test(c)))
   let items = rank(pool, true)
-  if (items.length && conditions.length) notes.push(`只列出${conditions.map((c) => c.label).join('、')}的課程。`)
+  if (items.length && conditions.length) {
+    notes.push(...conditions.map((c) => c.why).filter(Boolean), `只列出${[...new Set(conditions.map((c) => c.label))].join('、')}的課程。`)
+  }
   if (!items.length && known.length > 1) {
     items = rank(pool, false)
     if (items.length) notes.push('沒有同時符合全部字詞的課程，先列出部分符合的。')

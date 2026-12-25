@@ -1,6 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { useDialog } from '../../composables/useDialog.js'
+import CourseArt from '../common/CourseArt.vue'
+import ModalCard from '../common/ModalCard.vue'
+import { getCourse } from '../../data/courses.js'
+import { getDomain } from '../../data/domains.js'
 import { blockStart } from '../../utils/agenda.js'
 import { DAY_END, HOURS, WEEKDAYS, clock, rangeOf } from '../../utils/coursePlan.js'
 import { checkMove, sameSlot } from '../../utils/planEdit.js'
@@ -12,8 +15,8 @@ const props = defineProps({
   block: { type: Object, required: true }
 })
 const emit = defineEmits(['close', 'open', 'move', 'postpone'])
-const root = ref(null)
-useDialog(root, () => emit('close'))
+const course = getCourse(props.block.courseId)
+const { theme } = getDomain(course.category)
 
 const now = new Date()
 const start = blockStart(props.plan, props.block)
@@ -36,44 +39,44 @@ const target = computed(() => {
   return { weekOffset, dayIdx, startHour: hour.value }
 })
 const unchanged = computed(() => sameSlot(target.value, props.block))
+const others = [
+  { event: 'postpone', icon: 'skip-forward-fill', tone: 'text-warn', title: missed ? '這次沒上到，往後順延' : '這次沒空，往後順延', note: '空下這一格，後面的章節依序往後' },
+  { event: 'open', icon: 'play-fill', tone: 'text-brand', title: '現在就上', note: '提早上完也算進度' }
+]
 const check = computed(() => (unchanged.value ? { ok: false } : checkMove(props.plan, props.block, target.value, now)))
 </script>
 
 <template>
-  <Teleport to="body">
-    <div class="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-sm" @mousedown.self="emit('close')">
-      <div ref="root" role="dialog" aria-modal="true" aria-labelledby="block-title" class="relative m-auto w-full max-w-[440px] overflow-hidden rounded-2xl bg-white shadow-2xl outline-none">
-        <header class="relative border-b border-[#E5E7EB] py-5 pl-7 pr-14">
-          <span class="absolute inset-y-0 left-0 w-1.5" :style="{ backgroundColor: block.color }"></span>
-          <h2 id="block-title" class="text-[17px] font-extrabold leading-6 text-[#111]">{{ block.title }}</h2>
-          <p class="mt-1 text-[13px] text-[#666]">{{ label(start) }} {{ block.timeRange }} · {{ block.chapter }}</p>
-          <button type="button" aria-label="關閉" class="absolute right-4 top-4 grid size-9 place-items-center rounded-lg bg-[#F3F4F6] text-[#666] transition-colors hover:bg-[#E5E7EB]" @click="emit('close')"><i class="fa-solid fa-xmark text-[13px]"></i></button>
-        </header>
-
-        <div class="p-7 pt-5">
-          <h3 class="text-[14px] font-bold text-[#111]">換到別的時間</h3>
-          <div class="mt-2.5 grid grid-cols-[1.4fr_1fr] gap-2.5">
-            <label class="text-[12px] text-[#666]">日期<select v-model="date" data-autofocus class="field mt-1"><option v-for="d in dates" :key="d.key" :value="d.key">{{ d.label }}</option></select></label>
-            <label class="text-[12px] text-[#666]">開始時間<select v-model="hour" class="field mt-1"><option v-for="h in times" :key="h" :value="h">{{ clock(h) }}</option></select></label>
-          </div>
-          <p class="mt-2 min-h-5 text-[13px]" :class="check.reason ? 'text-[#C0392B]' : check.swap ? 'text-[#92600A]' : 'text-[#1A5C3A]'" aria-live="polite">
-            <template v-if="check.reason">{{ check.reason }}</template>
-            <template v-else-if="check.swap">這個時間有「{{ check.swap.title }}」，兩堂課會互換</template>
-            <template v-else-if="check.ok">✓ {{ rangeOf(hour, block.span) }} 有空</template>
-          </p>
-          <button type="button" :disabled="!check.ok" class="btn mt-2 !min-h-11 w-full" @click="emit('move', target)">{{ check.swap ? '互換這兩堂課' : '換到這個時間' }}</button>
-
-          <button type="button" class="mt-3 flex w-full items-center gap-3 rounded-xl border border-[#E4E6EA] px-4 py-3 text-left transition-colors hover:border-[#1B3A5C]/40 hover:bg-[#F8F9FA]" @click="emit('postpone')">
-            <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-[#FFF3E0] text-[14px] text-[#B45309]"><i class="fa-solid fa-forward-step"></i></span>
-            <span><b class="block text-[14px] text-[#111]">{{ missed ? '這次沒上到，往後順延' : '這次沒空，往後順延' }}</b><span class="block text-[12px] text-[#666]">空下這一格，後面的章節依序往後</span></span>
-          </button>
-          <button type="button" class="mt-2 flex w-full items-center gap-3 rounded-xl border border-[#E4E6EA] px-4 py-3 text-left transition-colors hover:border-[#1B3A5C]/40 hover:bg-[#F8F9FA]" @click="emit('open')">
-            <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-[#EEF2F7] text-[13px] text-[#1B3A5C]"><i class="fa-solid fa-play"></i></span>
-            <span><b class="block text-[14px] text-[#111]">現在就上</b><span class="block text-[12px] text-[#666]">提早上完也算進度</span></span>
-          </button>
-          <p class="mt-4 text-[12px] leading-[18px] text-[#666]">只改這一次。每週固定的時段要到「編輯安排學習時間」調整。</p>
-        </div>
+  <ModalCard labelledby="block-title" width="max-w-[460px]" @close="emit('close')">
+    <header class="flex items-center gap-4 rounded-t-[28px] py-5 pl-5 pr-16 md:pl-7" :style="{ background: theme.light }">
+      <CourseArt :course="course" class="h-[58px] w-[92px] shrink-0 rounded-[14px]" />
+      <div class="min-w-0">
+        <h2 id="block-title" class="text-[19px] leading-[1.35] text-ink">{{ block.title }}</h2>
+        <p class="mt-0.5 text-[14px] leading-[1.5] text-body">{{ label(start) }} {{ block.timeRange }}・{{ block.chapter }}</p>
       </div>
+    </header>
+
+    <div class="p-5 md:p-7">
+      <h3 class="text-[17px] text-ink">換到別的時間</h3>
+      <div class="mt-3 grid grid-cols-[1.4fr_1fr] gap-3">
+        <label class="text-[14px] text-mute">日期<select v-model="date" data-autofocus class="field mt-1.5"><option v-for="d in dates" :key="d.key" :value="d.key">{{ d.label }}</option></select></label>
+        <label class="text-[14px] text-mute">開始時間<select v-model="hour" class="field mt-1.5"><option v-for="h in times" :key="h" :value="h">{{ clock(h) }}</option></select></label>
+      </div>
+      <p class="mt-2.5 flex min-h-6 items-center gap-1.5 text-[15px] font-medium" :class="check.reason ? 'text-bad' : check.swap ? 'text-warn' : 'text-ok'" aria-live="polite">
+        <template v-if="check.reason">{{ check.reason }}</template>
+        <template v-else-if="check.swap">這個時間有「{{ check.swap.title }}」，兩堂課會互換</template>
+        <template v-else-if="check.ok"><AppIcon name="check-circle-fill" />{{ rangeOf(hour, block.span) }} 有空</template>
+      </p>
+      <button type="button" :disabled="!check.ok" class="btn btn-primary mt-2 w-full" @click="emit('move', target)">{{ check.swap ? '互換這兩堂課' : '換到這個時間' }}</button>
+
+      <div class="mt-5 grid gap-2.5 border-t-2 border-dotted border-line pt-5">
+        <button v-for="o in others" :key="o.event" type="button" class="group flex w-full items-center gap-3.5 rounded-[18px] bg-page px-4 py-3 text-left transition-colors hover:bg-sunken" @click="emit(o.event)">
+          <span class="grid size-11 shrink-0 place-items-center rounded-full bg-white text-[20px] shadow-sm" :class="o.tone"><AppIcon :name="o.icon" /></span>
+          <span><b class="block font-display text-[16px] font-normal leading-[1.4] text-ink">{{ o.title }}</b><span class="block text-[14px] text-mute">{{ o.note }}</span></span>
+          <AppIcon name="caret-right" class="ml-auto text-[14px] text-mute transition-transform group-hover:translate-x-1" />
+        </button>
+      </div>
+      <p class="mt-4 text-[14px] leading-[1.6] text-mute">只改這一次。每週固定的時段要到「編輯安排學習時間」調整。</p>
     </div>
-  </Teleport>
+  </ModalCard>
 </template>

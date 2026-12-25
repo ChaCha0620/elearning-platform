@@ -1,7 +1,10 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import CatArt from '../common/CatArt.vue'
 import ConfirmDialog from '../common/ConfirmDialog.vue'
-import { useDialog } from '../../composables/useDialog.js'
+import DomainIcon from '../common/DomainIcon.vue'
+import ModalCard from '../common/ModalCard.vue'
+import ModalHost from '../common/ModalHost.vue'
 import { isAnswered } from '../../utils/diagnosis.js'
 
 /**
@@ -30,7 +33,8 @@ const progress = computed(() => {
   const tested = passed.length - no
   return {
     text: main.length ? `步驟 ${no} / ${main.length}` : props.quiz.subtitle,
-    percent: main.length ? ((no + (step.value?.isTest ? tested / (tests + 1) : 0)) / main.length) * 100 : (tested / tests) * 100
+    total: main.length || tests,
+    at: main.length ? no + (step.value?.isTest ? tested / (tests + 1) : 0) : tested
   }
 })
 
@@ -51,11 +55,17 @@ function isSelected(option) {
   return step.value.multiple ? Boolean(value?.includes(option.value)) : value === option.value
 }
 
-/* 換題後從標題開始，螢幕報讀器會念出新的題目 */
+/* 換題後從標題開始，螢幕報讀器會念出新的題目；等前一題滑出去，新的標題才在畫面上 */
 const heading = ref(null)
+let moved = false
+watch(heading, (el) => {
+  if (!el || !moved) return
+  el.closest('.overflow-y-auto').scrollTop = 0
+  el.focus({ preventScroll: true })
+})
 function go(to) {
+  moved = true
   index.value = to
-  nextTick(() => heading.value?.focus())
 }
 
 function next() {
@@ -71,7 +81,6 @@ const loadingSteps = computed(() => props.quiz.loading || [
   '比對課程內容與技術關鍵字…', '計算各課程的符合度…', '產生個人化推薦結果…'
 ])
 const loadingIndex = ref(0)
-const loadingPercent = computed(() => Math.round((loadingIndex.value / loadingSteps.value.length) * 100))
 let timer = null
 
 function analyse() {
@@ -83,7 +92,7 @@ function analyse() {
     timer = setTimeout(() => {
       emit('finish', props.quiz.diagnose(confirmed.value))
       phase.value = 'result'
-      nextTick(() => dialog.value?.querySelector('[data-autofocus]')?.focus({ preventScroll: true }))
+      nextTick(() => card.value?.el.querySelector('[data-autofocus]')?.focus({ preventScroll: true }))
     }, 400)
   }, 450)
 }
@@ -98,76 +107,79 @@ function leave() {
   else emit('close')
 }
 
-const dialog = ref(null)
-useDialog(dialog, leave)
+const card = ref(null)
 </script>
 
 <template>
-  <div class="fixed inset-0 z-[105] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" @mousedown.self="leave">
-    <div ref="dialog" role="dialog" aria-modal="true" :aria-label="quiz.title" class="relative flex max-h-[90vh] w-full max-w-[580px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl outline-none">
-      <!-- 分析中 -->
-      <div v-if="phase === 'loading'" class="flex flex-col items-center justify-center px-10 py-16">
-        <div class="relative mb-8" aria-hidden="true">
-          <div class="size-20 animate-pulse rounded-full bg-[#EEF2F7]"></div>
-          <div class="absolute inset-0 flex items-center justify-center text-3xl">🔍</div>
-          <div class="absolute -inset-2 animate-ping rounded-full border-2 border-[#1B3A5C]/20" style="animation-duration: 1.5s"></div>
-        </div>
-        <div class="mb-4 h-2 w-full max-w-[300px] overflow-hidden rounded-full bg-[#E5E7EB]">
-          <div class="h-full rounded-full bg-gradient-to-r from-[#1B3A5C] to-[#3672B5] transition-all duration-500 ease-out" :style="{ width: loadingPercent + '%' }"></div>
-        </div>
-        <p role="status" class="text-[14px] font-medium text-[#555]">{{ loadingSteps[loadingIndex] || '分析完成！' }}</p>
-        <p class="mt-2 text-[12px] text-[#6E6E6E]">{{ loadingPercent }}%</p>
-      </div>
-
-      <template v-else>
-        <div class="flex items-center justify-between gap-3 border-b border-[#E5E7EB] px-5 py-4 md:px-7 md:py-5">
-          <div class="min-w-0">
-            <h2 class="text-[17px] font-bold text-[#111]"><span aria-hidden="true">{{ quiz.icon }}</span> {{ quiz.title }}</h2>
-            <p v-if="phase === 'quiz'" class="mt-0.5 text-[12px] text-[#666]">{{ progress.text }}</p>
-          </div>
-          <button type="button" aria-label="關閉" class="flex size-9 shrink-0 items-center justify-center rounded-full text-[#6E6E6E] transition-colors hover:bg-[#F3F4F6] hover:text-[#333]" @click="leave">
-            <i class="fa-solid fa-xmark text-[18px]"></i>
-          </button>
-        </div>
-
-        <slot v-if="phase === 'result'" name="result" />
-
-        <template v-else-if="step">
-          <div class="h-1 shrink-0 bg-[#E5E7EB]">
-            <div class="h-full rounded-r bg-gradient-to-r from-[#1B3A5C] to-[#3672B5] transition-all duration-500" :style="{ width: progress.percent + '%' }"></div>
-          </div>
-
-          <div :key="step.id" class="flex-1 overflow-y-auto px-5 py-6 md:px-7">
-            <p v-if="step.no" class="mb-2 flex items-center gap-2 text-[12px] text-[#666]">
-              <span class="rounded bg-[#EEF2F7] px-2 py-0.5 text-[11px] font-bold text-[#1B3A5C]">第 {{ step.no }} 題</span>（{{ step.of }}）
-            </p>
-            <h3 ref="heading" tabindex="-1" class="break-words text-[15px] font-bold leading-relaxed text-[#111] outline-none!">{{ step.title }}</h3>
-            <p v-if="step.subtitle" class="mt-1 text-[13px] text-[#666]">{{ step.subtitle }}</p>
-            <div class="mt-5 flex flex-col gap-2">
-              <button v-for="o in step.options" :key="o.value" type="button" :aria-pressed="isSelected(o)" @click="select(o)"
-                class="flex items-center gap-3 rounded-xl border px-4 py-3.5 text-left text-[14px] font-medium transition-all duration-150 md:px-5 md:py-4"
-                :class="isSelected(o) ? 'border-[#1B3A5C] bg-[#EEF2F7] text-[#1B3A5C] shadow-sm' : 'border-[#E4E6EA] bg-white text-[#333] hover:border-[#C5CAD3] hover:bg-[#FAFBFC]'">
-                <span v-if="step.multiple || step.lettered" class="flex size-5 shrink-0 items-center justify-center border-2 text-[11px] font-bold transition-colors"
-                  :class="[step.multiple ? 'rounded' : 'rounded-full', isSelected(o) ? 'border-[#1B3A5C] bg-[#1B3A5C] text-white' : 'border-[#D1D5DB] text-[#666]']">
-                  <template v-if="step.lettered">{{ o.mark || o.value.toUpperCase() }}</template>
-                  <i v-else-if="isSelected(o)" class="fa-solid fa-check text-[10px]"></i>
-                </span>
-                <span v-if="o.icon" class="text-lg">{{ o.icon }}</span>
-                <span class="min-w-0 break-words">{{ o.label }}</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between border-t border-[#E5E7EB] px-5 py-4 md:px-7">
-            <button type="button" :class="index === 0 && 'invisible'" class="min-h-10 rounded-lg border border-[#E4E6EA] px-4 text-[13px] font-medium text-[#555] transition-colors hover:bg-[#F3F4F6]" @click="go(index - 1)">← 上一題</button>
-            <button type="button" :disabled="!canGoNext" class="min-h-10 rounded-lg bg-[#1B3A5C] px-5 text-[13px] font-semibold text-white transition-all duration-200 enabled:hover:-translate-y-0.5 enabled:hover:bg-[#17314d] enabled:hover:shadow-lg enabled:active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40" @click="next">{{ isLast ? '查看結果' : '下一題 →' }}</button>
-          </div>
+  <ModalCard ref="card" :label="quiz.title" fixed width="max-w-[620px]" :layer="105" :closable="phase !== 'loading'" @close="leave">
+    <!-- 分析中：點一個一個連起來 -->
+    <div v-if="phase === 'loading'" class="flex flex-col items-center px-8 pb-14 pt-8">
+      <CatArt pose="search" class="w-[230px] animate-[bob_2.4s_ease-in-out_infinite]" />
+      <div class="mt-3 flex items-center" aria-hidden="true">
+        <template v-for="(s, i) in loadingSteps" :key="s">
+          <span v-if="i" class="h-2 w-10 overflow-hidden bg-track"><span class="block h-full bg-brand transition-[width] duration-400" :style="{ width: loadingIndex >= i ? '100%' : 0 }"></span></span>
+          <span class="grid size-6 place-items-center rounded-full text-[13px] text-white transition-colors delay-200 duration-300" :class="loadingIndex > i ? 'bg-brand' : 'bg-track'"><AppIcon v-if="loadingIndex > i" name="check" /></span>
         </template>
-      </template>
+      </div>
+      <p role="status" class="mt-5 font-display text-[18px] text-ink">{{ loadingSteps[loadingIndex] || '分析完成！' }}</p>
     </div>
 
-    <Transition name="page">
+    <template v-else>
+      <header class="shrink-0 px-5 pb-4 pr-16 pt-5 md:px-8 md:pt-6">
+        <h2 class="flex items-center gap-2.5 text-[18px] leading-[1.4] text-ink"><AppIcon :name="quiz.icon" class="text-[26px] text-brand" />{{ quiz.title }}</h2>
+        <template v-if="phase === 'quiz'">
+          <!-- 一步是一個點；程度測驗的題目讓點與點之間的線慢慢接上 -->
+          <div class="mt-3.5 flex h-6 items-center" aria-hidden="true">
+            <template v-for="n in progress.total" :key="n">
+              <span v-if="n > 1" class="h-1.5 flex-1 bg-track"><span class="block h-full bg-brand transition-[width] duration-500 ease-(--ease-out)" :style="{ width: Math.min(1, Math.max(0, progress.at - n + 1)) * 100 + '%' }"></span></span>
+              <span class="relative grid shrink-0 place-items-center rounded-full transition-all duration-500 ease-(--ease-spring)" :class="n > progress.at ? 'size-3 bg-track' : n === Math.floor(progress.at) ? 'size-6 border-[6px] border-brand bg-white' : 'size-5 bg-brand text-[11px] text-white'"><AppIcon v-if="n < Math.floor(progress.at)" name="check" /></span>
+            </template>
+          </div>
+          <p class="mt-2 text-[14px] text-mute">{{ progress.text }}</p>
+        </template>
+      </header>
+
+      <slot v-if="phase === 'result'" name="result" />
+
+      <template v-else-if="step">
+        <div class="flex-1 overflow-y-auto border-t border-line bg-page px-5 py-6 md:px-8">
+          <Transition name="step" mode="out-in">
+            <div :key="step.id">
+              <p v-if="step.no" class="mb-2.5 flex items-center gap-2.5 text-[14px] text-mute"><span class="rounded-full bg-brand px-3 py-1.5 font-display text-[13px] leading-none text-white">第 {{ step.no }} 題</span>{{ step.of }}</p>
+              <h3 ref="heading" tabindex="-1" class="break-words text-[20px] leading-[1.5] text-ink outline-none!">{{ step.title }}</h3>
+              <p v-if="step.subtitle" class="mt-1 text-[15px] leading-[1.6] text-body">{{ step.subtitle }}</p>
+              <div class="mt-5 grid gap-2.5" :class="step.options.some((o) => o.domain) && 'grid-cols-2'">
+                <button v-for="o in step.options" :key="o.value" type="button" :aria-pressed="isSelected(o)" class="group flex min-h-[56px] items-center gap-3.5 rounded-[18px] bg-white px-4 py-3 text-left text-[16px] leading-[1.55] text-ink ring-2 ring-inset transition-[box-shadow,background-color,scale] duration-200 active:scale-[0.985] md:px-5"
+                  :class="[isSelected(o) ? 'bg-brand-soft! ring-brand' : 'ring-line hover:ring-line-strong', o.domain ? 'py-1.5! pl-2.5! max-sm:flex-col max-sm:gap-0 max-sm:px-2! max-sm:pb-2.5! max-sm:text-center' : step.id === 'domain' && 'col-span-2']" @click="select(o)">
+                  <DomainIcon v-if="o.domain" :domain="o.domain" class="-order-1 size-[60px] shrink-0 transition-transform duration-300 ease-(--ease-spring) group-hover:-rotate-6 group-hover:scale-110" />
+                  <span class="grid size-7 shrink-0 place-items-center text-[14px] transition-colors" :class="[o.domain && 'order-last mr-1 max-sm:hidden', step.multiple ? 'rounded-[8px]' : 'rounded-full', isSelected(o) ? 'bg-brand text-white' : step.lettered ? 'bg-sunken text-body' : 'text-white ring-2 ring-inset ring-line-strong']">
+                    <span v-if="step.lettered" class="font-display">{{ o.mark || o.value.toUpperCase() }}</span>
+                    <AppIcon v-else-if="isSelected(o)" name="check" />
+                  </span>
+                  <AppIcon v-if="o.icon" :name="o.icon" class="text-[26px] text-brand" />
+                  <span class="min-w-0 flex-1 break-words">{{ o.label }}</span>
+                  <span v-if="o.dots" class="flex items-center" aria-hidden="true"><template v-for="n in 3" :key="n"><i v-if="n > 1" class="h-[3px] w-2.5" :class="n <= o.dots ? 'bg-brand' : 'bg-track'"></i><i class="size-2.5 rounded-full" :class="n <= o.dots ? 'bg-brand' : 'bg-track'"></i></template></span>
+                </button>
+              </div>
+            </div>
+          </Transition>
+        </div>
+
+        <footer class="flex shrink-0 items-center justify-between border-t border-line px-5 pb-3 pt-4 md:px-8">
+          <button type="button" :class="index === 0 && 'invisible'" class="btn btn-ghost" @click="go(index - 1)"><AppIcon name="arrow-left" />上一題</button>
+          <button type="button" :disabled="!canGoNext" class="btn btn-primary" @click="next">{{ isLast ? '查看結果' : '下一題' }}<AppIcon name="arrow-right" /></button>
+        </footer>
+      </template>
+    </template>
+
+    <ModalHost>
       <ConfirmDialog v-if="leaving" tone="warn" title="先離開測驗？" :body="`已經回答的 ${answered} 題不會保留，下次要從頭開始。`" cancel="繼續作答" action="離開" @cancel="leaving = false" @confirm="emit('close')" />
-    </Transition>
-  </div>
+    </ModalHost>
+  </ModalCard>
 </template>
+
+<style scoped>
+.step-enter-active, .step-leave-active { transition: opacity 0.16s ease, transform 0.3s var(--ease-out); }
+.step-enter-from { opacity: 0; transform: translateX(24px); }
+.step-leave-to { opacity: 0; transform: translateX(-14px); }
+</style>

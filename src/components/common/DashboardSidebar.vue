@@ -1,17 +1,25 @@
 <script setup>
-import { nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import UserAvatar from './UserAvatar.vue'
 import { useAuth } from '../../composables/useAuth.js'
 import { useToast } from '../../composables/useToast.js'
 import { dashboardNav } from '../../data/dashboardNav.js'
 import { useLearningStore } from '../../stores/learning.js'
+import { WEEKDAYS } from '../../utils/coursePlan.js'
+import { addDays, mondayOf, toDateKey } from '../../utils/week.js'
 
 const route = useRoute()
 const router = useRouter()
 const { userName, logout } = useAuth()
 const { toast } = useToast()
 const learning = useLearningStore()
+
+const today = new Date()
+const week = computed(() => WEEKDAYS.map((name, i) => {
+  const key = toDateKey(addDays(mondayOf(today), i))
+  return { name, done: Boolean(learning.dailyCounts[key]), today: key === toDateKey(today) }
+}))
 
 const leaving = ref(false)
 function handleLogout() {
@@ -28,35 +36,37 @@ watch(() => route.name, async () => {
 </script>
 
 <template>
-  <!-- 桌面為左側欄；較窄的螢幕改成標題列下方的橫向選單 -->
-  <aside class="fixed inset-x-0 top-20 z-20 border-b border-[#E5E7EB] bg-white lg:right-auto lg:flex lg:h-[calc(100vh-80px)] lg:w-[260px] lg:flex-col lg:overflow-y-auto lg:border-b-0 lg:border-r">
-    <div class="hidden px-7 pb-4 pt-7 lg:block">
-      <div class="flex items-center gap-4">
-        <UserAvatar :size="44" />
+  <!-- 桌面是側欄；較窄的螢幕改成內容上方的橫向選單 -->
+  <div class="lg:p-3">
+    <div class="rounded-[18px] bg-brand-soft p-4 max-lg:hidden">
+      <div class="flex items-center gap-3">
+        <UserAvatar :size="46" />
         <div class="min-w-0">
-          <p class="text-[13px] text-[#6E6E6E]">Hi,</p>
-          <p class="truncate text-[16px] font-bold tracking-[-0.32px] text-[#111]">{{ userName }}</p>
+          <p class="text-[13px] text-body">Hi,</p>
+          <p class="truncate font-display text-[19px] leading-[1.3] text-ink">{{ userName }}</p>
         </div>
       </div>
-      <p v-if="learning.currentStreak" class="mt-4 inline-flex rounded-md border border-[#F5D87A] bg-[#FFF9EC] px-[11px] py-[5px] text-[11px] font-semibold text-[#92600A]">連續學習 {{ learning.currentStreak }} 天</p>
+      <!-- 這週學了哪幾天：一天一個點，連續的會連起來 -->
+      <ol class="mt-4 grid grid-cols-7" :aria-label="`這週有 ${week.filter((d) => d.done).length} 天上了課`">
+        <li v-for="(d, i) in week" :key="d.name" class="relative grid justify-items-center gap-1 text-[12px]" :class="d.today ? 'font-semibold text-ink' : 'text-mute'">
+          <span v-if="i && d.done && week[i - 1].done" class="absolute right-1/2 top-[7px] h-1.5 w-full bg-brand"></span>
+          <span class="relative z-[1] grid size-5 place-items-center rounded-full text-[11px] text-white" :class="d.done ? 'bg-brand' : d.today ? 'bg-white ring-2 ring-inset ring-brand' : 'bg-white'"><AppIcon v-if="d.done" name="check" /></span>{{ d.name }}
+        </li>
+      </ol>
+      <p v-if="learning.currentStreak" class="mt-3 flex items-center gap-1.5 text-[14px] font-semibold text-ink"><AppIcon name="fire-fill" class="text-[18px] text-coral" />連續學習 {{ learning.currentStreak }} 天</p>
     </div>
 
-    <nav ref="nav" aria-label="學習中心" class="flex gap-[2px] overflow-x-auto px-2 py-1.5 [scrollbar-width:none] lg:flex-col lg:overflow-visible lg:px-4 lg:pb-0 lg:pt-1">
+    <nav ref="nav" aria-label="學習中心" class="flex gap-2 overflow-x-auto [scrollbar-width:none] max-lg:-mx-4 max-lg:px-4 max-lg:pb-2 md:max-lg:-mx-6 md:max-lg:px-6 lg:mt-3 lg:flex-col lg:gap-1">
       <router-link v-for="item in dashboardNav" :key="item.route" :to="{ name: item.route }" :aria-current="route.name === item.route ? 'page' : undefined"
-        class="flex shrink-0 items-center gap-2 rounded-[10px] px-3 py-2.5 text-[13px] tracking-[-0.14px] transition-colors duration-150 lg:px-[14px] lg:py-[11px] lg:text-[14px]"
-        :class="route.name === item.route ? 'bg-[#EEF2F7] font-semibold text-[#2D5F97]' : 'text-[#555] hover:bg-[#F8F9FA] hover:text-[#333]'">
-        <i :class="item.icon" class="w-4 text-center text-[14px]"></i>
-        {{ item.label }}
-        <span v-if="route.name === item.route" class="ml-auto hidden size-[5px] rounded-full bg-[#3672B5] lg:block"></span>
+        class="flex min-h-11 shrink-0 items-center gap-3 rounded-full px-4 font-display text-[15px] transition-colors duration-150 max-lg:gap-2 max-lg:shadow-sm lg:min-h-12 lg:rounded-[16px]"
+        :class="route.name === item.route ? 'bg-ink text-white lg:bg-page lg:text-ink' : 'bg-white text-body hover:text-ink lg:hover:bg-page'">
+        <AppIcon :name="item.icon" class="text-[22px] max-lg:text-[18px]" :class="route.name === item.route && 'lg:text-brand'" />{{ item.label }}
+        <span v-if="route.name === item.route" class="ml-auto size-2 rounded-full bg-brand max-lg:hidden"></span>
       </router-link>
     </nav>
 
-    <div class="mt-auto hidden px-4 pb-6 pt-6 lg:block">
-      <button :disabled="leaving" @click="handleLogout"
-        class="flex w-full items-center justify-center gap-2 rounded-[10px] border border-[#E5E7EB] px-[14px] py-[11px] text-[14px] font-medium text-[#666] transition-colors duration-150 hover:border-red-300 hover:bg-red-50 hover:text-[#C0392B] disabled:pointer-events-none disabled:opacity-60">
-        <i class="fa-solid text-[14px]" :class="leaving ? 'fa-spinner fa-spin text-[#C0392B]' : 'fa-right-from-bracket'"></i>
-        {{ leaving ? '登出中...' : '登出' }}
-      </button>
-    </div>
-  </aside>
+    <button type="button" :disabled="leaving" class="mt-3 flex min-h-12 w-full items-center gap-3 border-t-2 border-dotted border-line px-4 pt-3 text-[15px] text-body transition-colors hover:text-bad disabled:pointer-events-none max-lg:hidden" @click="handleLogout">
+      <AppIcon :name="leaving ? 'circle-notch' : 'sign-out'" class="text-[20px]" :class="leaving && 'animate-spin text-bad'" />{{ leaving ? '登出中...' : '登出' }}
+    </button>
+  </div>
 </template>

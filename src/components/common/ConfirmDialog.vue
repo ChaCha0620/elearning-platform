@@ -1,6 +1,5 @@
 <script setup>
-import { ref } from 'vue'
-import { useDialog } from '../../composables/useDialog.js'
+import ModalCard from './ModalCard.vue'
 
 defineProps({
   title: { type: String, required: true },
@@ -11,22 +10,16 @@ defineProps({
   tone: { type: String, default: 'danger' }
 })
 const emit = defineEmits(['confirm', 'cancel'])
-const root = ref(null)
-useDialog(root, () => emit('cancel'))
 </script>
 
 <template>
-  <Teleport to="body">
-    <div class="fixed inset-0 z-[118] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm" @mousedown.self="emit('cancel')">
-      <div ref="root" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" class="w-full max-w-[400px] rounded-2xl bg-white p-6 shadow-2xl outline-none sm:p-8">
-        <div class="grid size-12 place-items-center rounded-full" :class="tone === 'warn' ? 'bg-[#FFF3E0] text-[#B45309]' : 'bg-[#FEF2F2] text-[#C0392B]'"><i class="fa-solid fa-triangle-exclamation text-[20px]"></i></div>
-        <h2 id="confirm-title" class="mt-4 text-[18px] font-bold text-[#111]">{{ title }}</h2>
-        <p class="mt-2 text-[14px] leading-[22px] text-[#555]">{{ body }}</p>
-        <div class="mt-6 flex gap-3">
-          <button type="button" data-autofocus class="min-h-11 flex-1 rounded-xl border border-[#D9DDE4] px-4 text-[14px] font-medium text-[#555] transition-all hover:bg-[#F8F9FA]" @click="emit('cancel')">{{ cancel }}</button>
-          <button type="button" class="min-h-11 flex-1 rounded-xl px-4 text-[14px] font-semibold text-white transition-all" :class="tone === 'warn' ? 'bg-[#1B3A5C] hover:bg-[#14304d]' : 'bg-[#C0392B] hover:bg-[#A93226]'" @click="emit('confirm')">{{ action }}</button>
-        </div>
-      </div>
+  <ModalCard labelledby="confirm-title" width="max-w-[420px]" :layer="118" alert :closable="false" class="p-7 text-center sm:p-9" @close="emit('cancel')">
+    <span class="mx-auto grid size-16 place-items-center rounded-full text-[30px]" :class="tone === 'warn' ? 'bg-warn-soft text-warn' : 'bg-bad-soft text-bad'"><AppIcon name="warning-duotone" /></span>
+    <h2 id="confirm-title" class="mt-5 text-[22px] leading-[1.4] text-ink">{{ title }}</h2>
+    <p class="mt-2 text-pretty text-[15px] leading-[1.7] text-body">{{ body }}</p>
+    <div class="mt-7 grid grid-cols-2 gap-3 *:px-2!">
+      <button type="button" data-autofocus class="btn btn-ghost" @click="emit('cancel')">{{ cancel }}</button>
+      <button type="button" class="btn" :class="tone === 'warn' ? 'btn-primary' : 'btn-red'" @click="emit('confirm')">{{ action }}</button>
     </div>
-  </Teleport>
+  </ModalCard>
 </template>

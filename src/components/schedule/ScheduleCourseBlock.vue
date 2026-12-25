@@ -15,17 +15,25 @@ defineEmits(['open', 'adjust', 'grab'])
 </script>
 
 <template>
-  <div class="group absolute select-none" :class="dragging ? 'z-30 opacity-95' : 'transition-transform duration-200 hover:z-10 hover:-translate-y-0.5'">
+  <div class="group absolute select-none" :class="dragging ? 'z-30' : 'transition-transform duration-200 hover:z-10 hover:-translate-y-0.5'">
     <button type="button" :title="`${block.title}：${block.chapter}`" draggable="false"
-      class="relative block size-full overflow-hidden rounded-lg pl-3 pr-2 text-left text-white shadow-[0_2px_8px_rgba(27,58,92,0.15)] transition-shadow duration-200"
-      :class="[block.span < 1 ? 'py-1' : 'py-2', dragging ? '!cursor-grabbing shadow-[0_12px_28px_rgba(27,58,92,0.35)]' : 'hover:shadow-md']"
-      :style="{ backgroundColor: block.color }" @pointerdown="adjustable && $emit('grab', $event)" @click="$emit('open')">
-      <span class="absolute inset-y-0 left-0 w-[3px] bg-white/35"></span>
-      <span class="block truncate text-[12px] font-bold leading-[17px]" :class="adjustable && 'pr-5'"><i v-if="block.done" class="fa-solid fa-circle-check mr-1" role="img" aria-label="已完成"></i>{{ block.title }}</span>
-      <span v-if="block.span >= 1" class="block truncate text-[11px] leading-[17px] text-white/85">{{ block.chapter }}</span>
-      <span class="block truncate text-[11px] leading-[16px] text-white/85"><span class="sr-only">{{ day }}</span>{{ block.timeRange }}<template v-if="block.span < 1"> · {{ block.section }}</template></span>
+      class="lesson" :class="{ slim: block.span < 1, done: block.done, 'is-dragging cursor-grabbing!': dragging }"
+      :style="{ '--c': block.color }" @pointerdown="adjustable && $emit('grab', $event)" @click="$emit('open')">
+      <span class="flex items-center gap-1 text-[13px] font-semibold leading-[18px]" :class="adjustable && 'pr-6'"><AppIcon v-if="block.done" name="check-circle-fill" class="tick" role="img" aria-label="已完成" /><span class="truncate">{{ block.title }}</span></span>
+      <span v-if="block.span >= 1" class="block truncate text-[12px] leading-[17px]">{{ block.chapter }}</span>
+      <span class="block truncate text-[12px] leading-[17px] tabular-nums"><span class="sr-only">{{ day }}</span>{{ block.timeRange }}<template v-if="block.span < 1"> · {{ block.section }}</template></span>
     </button>
     <button v-if="adjustable && !dragging" type="button" :aria-label="`調整 ${day} ${block.timeRange} ${block.title}`" title="換時段或順延" :data-slot="slotId(block)"
-      class="scroll-my-36 absolute right-0.5 top-0.5 grid size-6 place-items-center rounded-md text-[13px] text-white/80 transition-colors hover:bg-white/20 hover:text-white" @click="$emit('adjust')"><i class="fa-solid fa-ellipsis"></i></button>
+      class="scroll-my-36 absolute right-1 top-1 grid size-6 place-items-center rounded-full text-[17px] text-white transition-colors hover:bg-white/25" @click="$emit('adjust')"><AppIcon name="dots-three" /></button>
   </div>
 </template>
+
+<style scoped>
+/* 沒上的是實心、有厚度，看得出來可以拿起來；上完的退成淡色 */
+.lesson { width: 100%; height: 100%; overflow: hidden; border-radius: 12px; padding: 7px 8px 0 11px; text-align: left; color: #fff; background: var(--c); box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.18); transition: box-shadow 0.2s, rotate 0.2s var(--ease-spring), scale 0.2s var(--ease-spring); }
+.lesson.slim { padding-top: 3px; }
+.lesson:hover { box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.18), 0 10px 18px -10px var(--c); }
+.lesson.done { color: var(--color-ink); background: color-mix(in srgb, var(--c) 13%, white); box-shadow: none; }
+.lesson .tick { color: var(--c); }
+.is-dragging { rotate: 2deg; scale: 1.04; box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.18), 0 26px 36px -14px rgb(16 35 61 / 0.55) !important; }
+</style>

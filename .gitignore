@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# 3D 算圖的中間檔（tools/render3d）
+tools/render3d/out
+tools/render3d/preview
+tools/render3d/vendor
+tools/render3d/.venv
+__pycache__

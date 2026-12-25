@@ -1,9 +1,9 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import ModalCard from '../common/ModalCard.vue'
 import PlanConfirmStep from './PlanConfirmStep.vue'
 import PlanCourseStep from './PlanCourseStep.vue'
 import PlanTimeStep from './PlanTimeStep.vue'
-import { useDialog } from '../../composables/useDialog.js'
 import { useLearningStore } from '../../stores/learning.js'
 import { useProfileStore } from '../../stores/profile.js'
 import { HOURS, emptyWeek, makePlan, planCourses, settingsOf, studyOrder, withColors } from '../../utils/coursePlan.js'
@@ -19,8 +19,6 @@ const props = defineProps({
   preselect: { type: Array, default: () => [] }
 })
 const emit = defineEmits(['close', 'save'])
-const root = ref(null)
-useDialog(root, () => emit('close'))
 
 const learning = useLearningStore()
 const profile = useProfileStore()
@@ -121,43 +119,37 @@ function save() {
 </script>
 
 <template>
-  <Teleport to="body">
-    <!-- 排到一半不會因為點到外面而關掉 -->
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 backdrop-blur-sm md:p-4">
-      <div ref="root" role="dialog" aria-modal="true" aria-labelledby="plan-title" class="relative flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-[20px] border border-[#E5E7EB] bg-white shadow-[0_40px_120px_rgba(0,0,0,0.3)] outline-none md:max-h-[90dvh]"
-        :class="step === 3 ? 'max-w-[980px]' : 'max-w-[780px]'">
-        <header class="shrink-0 border-b border-[#E5E7EB] px-4 py-4 md:px-8 md:pt-5">
-          <p class="text-[11px] font-bold tracking-[1px] text-[#1B3A5C]">✦ 步驟 {{ step }} / 3</p>
-          <h2 id="plan-title" class="mt-1.5 pr-10 text-[20px] font-extrabold leading-[30px] tracking-[-0.6px] text-[#111]">{{ steps[step - 1].title }}</h2>
-          <p class="text-[13px] text-[#666]">{{ steps[step - 1].desc }}</p>
-          <ol class="mt-3 flex items-center">
-            <li v-for="(s, i) in steps" :key="s.label" class="flex items-center">
-              <span v-if="i" class="mx-1.5 h-[1.5px] w-3 transition-colors md:mx-2.5 md:w-7" :class="step > i ? 'bg-[#1B3A5C]' : 'bg-[#E5E7EB]'"></span>
-              <button type="button" :disabled="!canGo(i + 1)" :aria-current="step === i + 1 ? 'step' : undefined" class="flex min-h-9 items-center gap-[7px] text-[12px] disabled:cursor-not-allowed" :class="step === i + 1 ? 'font-bold text-[#111]' : 'text-[#555] enabled:hover:text-[#111]'" @click="step = i + 1">
-                <span class="grid size-[22px] shrink-0 place-items-center rounded-full text-[11px] font-extrabold transition-colors" :class="step > i ? 'bg-[#1B3A5C] text-white' : 'bg-[#E5E7EB] text-[#666]'"><i v-if="step > i + 1" class="fa-solid fa-check text-[10px]"></i><template v-else>{{ i + 1 }}</template></span>
-                <span :class="step !== i + 1 && 'max-sm:sr-only'">{{ s.label }}</span>
-              </button>
-            </li>
-          </ol>
-          <button type="button" aria-label="關閉" class="absolute right-4 top-4 grid size-9 place-items-center rounded-lg bg-[#F3F4F6] text-[#666] transition-colors hover:bg-[#E5E7EB] hover:text-[#333]" @click="emit('close')"><i class="fa-solid fa-xmark text-[13px]"></i></button>
-        </header>
+  <!-- 排到一半不會因為點到外面而關掉 -->
+  <ModalCard labelledby="plan-title" fixed stay class="transition-[max-width] duration-500 ease-(--ease-out)" :width="step === 3 ? 'max-w-[1040px]' : 'max-w-[840px]'" @close="emit('close')">
+    <header class="shrink-0 px-5 pb-4 pt-5 md:px-8 md:pt-7">
+      <!-- 三步是一條連起來的線 -->
+      <ol class="flex items-center pr-12">
+        <li v-for="(s, i) in steps" :key="s.label" class="flex items-center">
+          <span v-if="i" class="h-1.5 w-6 transition-colors duration-500 md:w-12" :class="step > i ? 'bg-brand' : 'bg-track'"></span>
+          <button type="button" :disabled="!canGo(i + 1)" :aria-current="step === i + 1 ? 'step' : undefined" class="group relative flex min-h-10 items-center gap-2 disabled:cursor-not-allowed" @click="step = i + 1">
+            <span class="grid size-8 shrink-0 place-items-center rounded-full font-display text-[15px] transition-colors duration-500" :class="step > i ? 'bg-brand text-white' : 'bg-track text-body'"><AppIcon v-if="step > i + 1" name="check" /><template v-else>{{ i + 1 }}</template></span>
+            <span class="pr-2 text-[15px]" :class="step === i + 1 ? 'font-semibold text-ink' : 'text-body group-enabled:group-hover:text-ink max-sm:sr-only'">{{ s.label }}</span>
+          </button>
+        </li>
+      </ol>
+      <h2 id="plan-title" class="mt-4 text-[24px] leading-[1.35] text-ink">{{ steps[step - 1].title }}</h2>
+      <p class="mt-1 text-[15px] leading-[1.6] text-mute">{{ steps[step - 1].desc }}</p>
+    </header>
 
-        <PlanTimeStep v-if="step === 1" ref="panel" role="group" aria-labelledby="plan-title" v-model="slots" v-model:span="span" :lessons-per-hour="lessonsPerHour" :weekly-goal="profile.weeklyGoal" />
-        <PlanCourseStep v-else-if="step === 2" ref="panel" role="group" aria-labelledby="plan-title" :courses="listed" :fresh="preselect" :selected="selected" @toggle="toggle" />
-        <PlanConfirmStep v-else ref="panel" role="group" aria-labelledby="plan-title" v-model:week="week" :courses="chosen" :slots="slots" :span="span" :blocked="blocked" v-bind="result" :start-date="startDate" @toggle-block="toggleBlock" @move="move" />
+    <PlanTimeStep v-if="step === 1" ref="panel" role="group" aria-labelledby="plan-title" v-model="slots" v-model:span="span" :lessons-per-hour="lessonsPerHour" :weekly-goal="profile.weeklyGoal" />
+    <PlanCourseStep v-else-if="step === 2" ref="panel" role="group" aria-labelledby="plan-title" :courses="listed" :fresh="preselect" :selected="selected" @toggle="toggle" />
+    <PlanConfirmStep v-else ref="panel" role="group" aria-labelledby="plan-title" v-model:week="week" :courses="chosen" :slots="slots" :span="span" :blocked="blocked" v-bind="result" :start-date="startDate" @toggle-block="toggleBlock" @move="move" />
 
-        <footer class="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[#E5E7EB] px-4 py-3 md:px-8 md:py-4">
-          <p class="text-[12px] text-[#1B3A5C]" aria-live="polite">
-            <template v-if="step === 1">{{ sessions ? `✓ 每週 ${sessions} 次，共 ${sessions * span} 小時` : '先選至少 1 個時段' }}</template>
-            <template v-else-if="step === 2">{{ chosen.length ? `✓ 已選 ${chosen.length} 門課程，從「${chosen[0].title}」開始` : '先勾選至少 1 門課' }}</template>
-          </p>
-          <div class="ml-auto flex items-center gap-2.5 [&>button]:min-h-10 [&>button]:rounded-lg [&>button]:px-5 [&>button]:text-[13px] [&>button]:transition-colors">
-            <button type="button" class="border border-[#D9DDE4] bg-white font-semibold text-[#555] hover:bg-[#F3F4F6]" @click="step === 1 ? emit('close') : step--"><template v-if="step === 1">取消</template><template v-else><i class="fa-solid fa-chevron-left mr-1.5 text-[11px]"></i>上一步</template></button>
-            <button v-if="step < 3" type="button" :disabled="!canGo(step + 1)" class="bg-[#1B3A5C] font-bold text-white hover:bg-[#17314D] disabled:cursor-not-allowed disabled:opacity-40" @click="step++">下一步：{{ step === 1 ? '選擇課程' : '排入課表' }}<i class="fa-solid fa-chevron-right ml-1.5 text-[11px]"></i></button>
-            <button v-else type="button" :disabled="!selected.length || !sessions" class="bg-[#1B3A5C] font-bold text-white hover:bg-[#17314D] disabled:cursor-not-allowed disabled:opacity-40" @click="save"><i class="fa-solid fa-check mr-1.5 text-[11px]"></i>儲存課表</button>
-          </div>
-        </footer>
+    <footer class="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line px-5 pb-3 pt-4 md:px-8">
+      <p class="text-[15px] text-ink" aria-live="polite">
+        <template v-if="step === 1"><span v-if="sessions" class="flex items-center gap-1.5"><AppIcon name="check-circle-fill" class="text-[19px] text-ok" />每週 {{ sessions }} 次，共 {{ sessions * span }} 小時</span><template v-else>先選至少 1 個時段</template></template>
+        <template v-else-if="step === 2"><span v-if="chosen.length" class="flex items-center gap-1.5"><AppIcon name="check-circle-fill" class="text-[19px] text-ok" />已選 {{ chosen.length }} 門課程，從「{{ chosen[0].title }}」開始</span><template v-else>先勾選至少 1 門課</template></template>
+      </p>
+      <div class="ml-auto flex items-center gap-2.5 max-sm:w-full max-sm:*:flex-1 max-sm:*:px-3!">
+        <button type="button" class="btn btn-ghost" @click="step === 1 ? emit('close') : step--"><template v-if="step === 1">取消</template><template v-else><AppIcon name="arrow-left" />上一步</template></button>
+        <button v-if="step < 3" type="button" :disabled="!canGo(step + 1)" class="btn btn-primary" @click="step++">下一步：{{ step === 1 ? '選擇課程' : '排入課表' }}<AppIcon name="arrow-right" class="max-sm:!hidden" /></button>
+        <button v-else type="button" :disabled="!selected.length || !sessions" class="btn btn-primary" @click="save"><AppIcon name="check" />儲存課表</button>
       </div>
-    </div>
-  </Teleport>
+    </footer>
+  </ModalCard>
 </template>

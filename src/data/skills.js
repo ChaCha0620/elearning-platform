@@ -250,4 +250,9 @@ export const coursePathImpact = {
   76: { productStrategy: { pmBasic: 20, marketResearch: 20, agile: 15, growthHack: 10 } },
   77: { productStrategy: { growthHack: 25, marketResearch: 15, pmBasic: 15, dataDecision: 10 } },
   78: { productStrategy: { pmBasic: 30, agile: 15, marketResearch: 5 } },
+  79: { frontendDev: { tooling: 30, javascript: 10 }, productStrategy: { agile: 5 } },
+  80: { backendDev: { apiDesign: 25, nodeBasic: 10, cloud: 5 }, dataScience: { nlp: 20 } },
+  81: { productStrategy: { pmBasic: 10, dataDecision: 10, agile: 10 } },
+  82: { productStrategy: { pmBasic: 25, dataDecision: 15 }, uiuxDesign: { uxResearch: 5 } },
+  83: { graphicDesign: { illustration: 30, socialMedia: 15, colorTheory: 5 } },
 };
