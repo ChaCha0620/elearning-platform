@@ -49,6 +49,8 @@ def paste(im, key, sign, mask, ui, shine):
     flat = cv2.resize(cv2.warpPerspective(ui, H, (w * up, h * up), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE), (w, h), interpolation=cv2.INTER_AREA)
     near = cv2.dilate(mask, np.ones((9, 9), np.uint8)) > 0
     ref = np.median(key[mask > 0]); alpha = np.clip((key - 0.12 * ref) / (0.62 * ref), 0, 1) * near
+    # 螢幕裡的細線（內框、反光的邊）一起蓋掉；手指比細線寬得多，會留著
+    alpha = np.maximum(alpha, cv2.GaussianBlur((cv2.erode(mask, np.ones((3, 3), np.uint8)) > 0).astype(np.float32), (0, 0), 0.8))
     # 螢幕本來的明暗：拿掉細節，只留大面積的反光與陰影
     level = im[..., 1] if sign > 0 else (im[..., 0] + im[..., 2]) / 2
     shade = level / np.median(level[mask > 0]); hold = (mask > 0).astype(np.float32)
@@ -60,7 +62,7 @@ def paste(im, key, sign, mask, ui, shine):
 def main(src, out, *uis, paper=False):
     im = np.asarray(Image.open(src).convert('RGB').resize(SIZE, Image.LANCZOS)).astype(np.float32)
     key, sign = keyness(im); solid = (key > 0.55 * np.percentile(key, 99.5)).astype(np.uint8)
-    solid = cv2.morphologyEx(solid, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    solid = cv2.morphologyEx(cv2.copyMakeBorder(solid, 20, 20, 20, 20, cv2.BORDER_REPLICATE), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))[20:-20, 20:-20]
     n, label, stat, _ = cv2.connectedComponentsWithStats(solid); pick = sorted(range(1, n), key=lambda i: -stat[i][4])[:len(uis)]
     images = [np.asarray(Image.open(u).convert('RGB')).astype(np.float32) for u in uis]
     if len(uis) == 3:            # 筆電、平板、手機：依外框的寬高比對應

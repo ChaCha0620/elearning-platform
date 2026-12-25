@@ -106,7 +106,7 @@ async function layout({ side, shift, width, veil }) {
     const size = Math.min(most, ...w.map((x) => (max / x) * 100))
     spans.forEach((s, i) => { s.style.fontSize = Math.min(most, Math.max(size, Math.min(size * 1.28, (max / w[i]) * 100))) + 'px' })
     sub.style.fontSize = Math.min(36, (36 * max) / sw) + 'px'
-    return [...spans, sub].map((el) => { const q = document.createRange(); q.selectNodeContents(el); const b = q.getBoundingClientRect(); return { far: right ? 1040 - b.left : b.right, edge: edgeOf(b.top, b.bottom) } })
+    return [...spans, sub].map((el) => { const q = document.createRange(); q.selectNodeContents(el); const b = (el === sub ? q : el).getBoundingClientRect(); return { top: b.top, bottom: b.bottom, far: right ? 1040 - b.left : b.right, edge: edgeOf(b.top, b.bottom) } })
   }
   /* 標題越大越好，照片盡量不移；字碰到主體的話，寧可移一點或縮一點 */
   let best = null
@@ -117,7 +117,9 @@ async function layout({ side, shift, width, veil }) {
       if (!best || score > best.score) best = { score, max, move, hit }
     }
   }
-  const { max, move, hit } = best, far = Math.max(...fit(max).map((l) => l.far))
+  const { max, move, hit } = best, lines = fit(max), far = Math.max(...lines.map((l) => l.far))
+  /* 每一行字的底下有多少不是牆的東西，例如伸出來的手 */
+  const under = Math.max(...lines.map((l) => { let n = 0, all = 0; for (let y = Math.round(l.top / 5); y < Math.min(H, l.bottom / 5); y++) for (let x = Math.max(0, Math.round((56 - move) / 5)); x < (l.far - move) / 5; x++) { n += busy(x, y); all++ } return n / Math.max(1, all) }))
   const strength = veil ?? (mess < 0.03 ? 0.25 : mess < 0.12 ? 0.6 : 0.9)
   /* 底色到主體的臉之前就要退乾淨，人才不會灰灰的 */
   const none = Math.max(far + 24, Math.min(far + 170, edgeOf(60, 330) + move + 30)), full = Math.min(far * 0.8, none - 150)
@@ -127,7 +129,7 @@ async function layout({ side, shift, width, veil }) {
   const rgb = (css_) => { const m = document.createElement('canvas').getContext('2d'); m.fillStyle = css_; m.fillRect(0, 0, 1, 1); return [...m.getImageData(0, 0, 1, 1).data].slice(0, 3) }
   const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return +((x + 0.05) / (y + 0.05)).toFixed(1) }
   const s = getComputedStyle(cover), ink = rgb(s.color), hi = rgb(s.getPropertyValue('--hi')), on = s.getPropertyValue('--on').trim()
-  return { wall: '#' + wall.map((v) => v.toString(16).padStart(2, '0')).join(''), cx: right ? 1 - cx : cx, cy, hit: Math.round(hit), move, max, k: strength, ink: contrast(ink, wall), hi: contrast(hi, on === 'transparent' ? wall : rgb(on)) }
+  return { wall: '#' + wall.map((v) => v.toString(16).padStart(2, '0')).join(''), cx: right ? 1 - cx : cx, cy, hit: Math.round(hit), under: Math.round(under * 100), move, max, k: strength, ink: contrast(ink, wall), hi: contrast(hi, on === 'transparent' ? wall : rgb(on)) }
 }
 
 /** 縮成各種尺寸的 WebP */
@@ -155,7 +157,7 @@ const work = async () => {
     const crop = [Math.max(0, Math.min(1040 - cw, x * 1040 - cw / 2)), Math.max(0, Math.min(650 - ch, y * 650 - ch / 2)), cw, ch]
     const [thumb] = await encode(tool, `data:image/webp;base64,${readFileSync(photo(id)).toString('base64')}`, [{ w: 240, h: 150, q: 0.84, crop }]); save(`${id}-s.webp`, thumb)
     meta[id] = [m.wall, Math.round((focus[id]?.[0] ?? m.cx) * 100)]
-    console.log(String(id).padStart(2), `外移 ${Math.round(m.move)}`, `字寬 ${Math.round(m.max)}`, `底色 ${m.k}`, `對比 ${m.ink} / ${m.hi}`, Math.min(m.ink, m.hi) < 3.5 ? '← 對比不足' : '', m.hit > 6 ? `← 字碰到主體 ${m.hit}px` : '')
+    console.log(String(id).padStart(2), `外移 ${Math.round(m.move)}`, `字寬 ${Math.round(m.max)}`, `底色 ${m.k}`, `對比 ${m.ink} / ${m.hi}`, Math.min(m.ink, m.hi) < 3.5 ? '← 對比不足' : '', m.hit > 6 ? `← 字碰到主體 ${m.hit}px` : '', m.k < 0.5 && m.under > 3 ? `← 字底下有東西 ${m.under}%` : '')
   }
 }
 await Promise.all([work(), work(), work()])

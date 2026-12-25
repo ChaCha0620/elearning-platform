@@ -7,13 +7,13 @@
 const W = '#fff', K = '#10233D', Y = '#FFD23F'
 export const covers = {
   /* 前端 */
-  1: { title: ['網頁切版', '[從零開始]'], sub: '看著設計稿，親手切出一頁', logos: ['html5', 'css'], ink: K, hi: '#1F5FBF', style: 'block' },
+  1: { title: ['網頁切版', '[從零開始]'], sub: '看著設計稿，親手切出一頁', logos: ['html5', 'css'], ink: K, hi: '#1F5FBF', style: 'block', on: W, shift: 96, width: 430 },
   2: { title: ['JavaScript', '[核心觀念]'], sub: '變數到 async / await，一次搞懂', logos: ['js'], ink: K, hi: K, style: 'block', on: Y },
   3: { title: ['React', '[元件開發]'], sub: '做出會新增、會篩選的待辦清單', logos: ['react'], ink: K, hi: '#1F6FD0', side: 'right' },
   20: { title: ['Vue', '[元件開發]'], sub: '資料一改，畫面就變', logos: ['vue'], ink: '#0B4A3C', hi: '#0D8A5F', style: 'block', on: W },
   21: { title: ['Tailwind CSS', '[快速切版]'], sub: '不再煩惱 class 怎麼取名', logos: ['tailwind'], ink: W, hi: Y, side: 'right' },
-  22: { title: ['Bootstrap', '[響應式網頁]'], sub: '手機、平板、電腦都好看', logos: ['bootstrap'], ink: K, hi: '#6A2FD0' },
-  4: { title: ['CSS 動畫', '[與架構]'], sub: '順暢的動態，整齊的樣式', logos: ['css'], ink: W, hi: '#7FD8FF' },
+  22: { title: ['Bootstrap', '[響應式網頁]'], sub: '手機、平板、電腦都好看', logos: ['bootstrap'], ink: K, hi: '#6A2FD0', ui: ['wide', 'tablet', 'small'] },
+  4: { title: ['CSS 動畫', '[與架構]'], sub: '順暢的動態，整齊的樣式', logos: ['css'], ink: W, hi: '#7FD8FF', shift: 60 },
   5: { title: ['React', '[狀態管理]', '與架構'], sub: 'Context、Redux、Zustand 怎麼選', logos: ['react'], ink: W, hi: '#7FE0FF' },
   6: { title: ['前端效能優化', '[與自動部署]'], sub: '開得快，推上去就上線', logos: ['lighthouse', 'githubactions'], ink: W, hi: '#5FF0B0' },
   7: { title: ['TypeScript', '[型別實務]'], sub: '寫的當下，就抓到錯誤', logos: ['ts'], ink: W, hi: Y, style: 'block', on: '#173F9E' },
