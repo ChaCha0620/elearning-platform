@@ -83,7 +83,7 @@ export const covers = {
   64: { title: ['字體與', '[Typography]'], sub: '挑對字，排好字', logos: ['illustrator'], ink: '#FFE9D6', hi: '#FFB08A', style: 'serif' },
   65: { title: ['品牌識別', '[設計]'], sub: '從定位，做到使用規範', logos: ['illustrator'], ink: '#5A0F33', hi: '#A6155A', shift: 165, width: 470, veil: 0.8 },
   66: { title: ['InDesign', '[與印刷]'], sub: '交出印刷廠不會退的檔案', logos: ['indesign'], ink: W, hi: '#FF8FB8', tint: '#0F2B33' },
-  83: { title: ['生成式 AI', '[影像設計]'], sub: '產生素材，修成能交件的作品', logos: ['photoshop'], ink: W, hi: '#FFC0D9', side: 'right', style: 'line' },
+  83: { title: ['生成式 AI', '[影像設計]'], sub: '產生素材，修成能交件的作品', logos: ['photoshop'], ink: W, hi: '#FFC0D9', side: 'right', style: 'line', width: 500, shift: 125 },
   67: { title: ['品牌', '[全套視覺]'], sub: '從 Logo 做到品牌手冊', logos: ['illustrator'], ink: W, hi: '#FFD0A0', shift: 70, width: 500 },
   68: { title: ['社群行銷', '[素材設計]'], sub: '一次做完一整個月', logos: ['photoshop'], ink: '#7E1A44', hi: '#C81E66', ui: 'social', style: 'block', on: W },
   69: { title: ['書封與雜誌', '[編排設計]'], sub: '完成一本真正的刊物', logos: ['indesign', 'photoshop'], ink: '#FFE9D6', hi: '#FFB08A', ui: 'book', style: 'serif' },
