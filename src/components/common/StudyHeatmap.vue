@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { addDays, mondayOf, toDateKey } from '../../utils/week.js'
 
 const props = defineProps({
@@ -9,7 +9,8 @@ const props = defineProps({
 })
 
 /* 單一色相由淺到深：0、1、2–3、4 章以上 */
-const steps = ['#E9EDF2', '#B7D0EA', '#6C9FD3', '#2A5F9E']
+const steps = ['#E3E9F2', '#A9C9EA', '#5E96CF', '#28598F']
+const active = ref(null)
 const level = (n) => (n >= 4 ? 3 : n >= 2 ? 2 : n)
 
 const columns = computed(() => {
@@ -32,15 +33,15 @@ const activeDays = computed(() => columns.value.flatMap((c) => c.days).filter((d
 
 <template>
   <div>
-    <div class="grid max-w-[420px] gap-1" :style="{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }" role="img" :aria-label="`最近 ${weeks} 週有 ${activeDays} 天完成章節`">
-      <div v-for="(col, i) in columns" :key="i" class="flex min-w-0 flex-col gap-1">
-        <span class="h-4 whitespace-nowrap text-[11px] text-[#666]">{{ col.month }}</span>
-        <span v-for="day in col.days" :key="day.key" :title="day.future ? '' : day.label"
-          class="aspect-square w-full rounded-[3px]" :style="{ backgroundColor: day.future ? 'transparent' : day.color }"></span>
+    <div class="grid max-w-[460px] gap-[5px]" :style="{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }" role="img" :aria-label="`最近 ${weeks} 週有 ${activeDays} 天完成章節`" @mouseleave="active = null">
+      <div v-for="(col, i) in columns" :key="i" class="flex min-w-0 flex-col gap-[5px]">
+        <span class="h-5 whitespace-nowrap text-[13px] text-mute">{{ col.month }}</span>
+        <span v-for="day in col.days" :key="day.key" class="aspect-square w-full rounded-full transition-transform duration-200 hover:scale-135" :style="{ backgroundColor: day.future ? 'transparent' : day.color }" @mouseenter="active = day.future ? null : day.label" @click="active = day.future ? null : day.label"></span>
       </div>
     </div>
-    <p class="mt-3 flex items-center gap-1.5 text-[12px] text-[#666]">
-      少<span v-for="c in steps" :key="c" class="size-3 rounded-[3px]" :style="{ backgroundColor: c }"></span>多
+    <p class="mt-4 flex max-w-[460px] items-center justify-between text-[14px] text-mute">
+      <span class="text-body">{{ active || `最近 ${weeks} 週有 ${activeDays} 天上課` }}</span>
+      <span class="flex items-center gap-1.5">少<span v-for="c in steps" :key="c" class="size-3.5 rounded-full" :style="{ backgroundColor: c }"></span>多</span>
     </p>
   </div>
 </template>

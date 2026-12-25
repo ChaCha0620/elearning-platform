@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, watchEffect } from 'vue'
+import CourseArt from '../common/CourseArt.vue'
 import { useAddCourse } from '../../composables/useAddCourse.js'
 import { useBottomBar } from '../../composables/useBottomBar.js'
 import { useCart } from '../../composables/useCart.js'
@@ -34,17 +35,17 @@ onBeforeUnmount(() => {
 
 <template>
   <Teleport to="body">
-    <Transition enter-active-class="transition duration-300 ease-out" enter-from-class="translate-y-6 opacity-0" leave-active-class="transition duration-200 ease-in" leave-to-class="translate-y-6 opacity-0">
-      <section v-if="visible" aria-label="加入這門課"
-        class="fixed bottom-4 right-4 z-40 flex items-center gap-4 rounded-[14px] bg-[#111] py-2 pl-5 pr-2 shadow-[0_16px_48px_rgba(0,0,0,0.28),0_0_0_1px_rgba(255,255,255,0.06)] max-sm:left-4 md:bottom-6 md:right-6">
+    <Transition enter-active-class="transition duration-500 ease-(--ease-spring)" enter-from-class="translate-y-24 opacity-0" leave-active-class="transition duration-250 ease-in" leave-to-class="translate-y-10 opacity-0">
+      <section v-if="visible" aria-label="加入這門課" class="fixed bottom-4 right-4 z-40 flex items-center gap-4 rounded-[24px] bg-ink p-2 text-white shadow-xl max-sm:left-4 md:bottom-6 md:right-6">
+        <CourseArt :course="course" class="h-14 w-[88px] shrink-0 rounded-[17px]" />
         <div class="mr-auto min-w-0">
-          <p class="max-w-[240px] truncate text-[13px] font-medium text-white/85 max-sm:hidden">{{ course.title }}</p>
-          <p class="flex items-baseline gap-2">
-            <span class="text-[20px] font-black leading-tight tracking-tight text-white">{{ course.price }}</span>
-            <span class="whitespace-nowrap text-[12px] font-semibold text-[#F5D87A]">{{ percent ? `適配度 ${percent}%` : `加入後 ${tier.label}` }}</span>
+          <p class="max-w-[260px] truncate text-[14px] text-white/85 max-sm:hidden">{{ course.title }}</p>
+          <p class="flex flex-wrap items-baseline gap-x-2">
+            <span class="font-display text-[22px] leading-tight">{{ course.price }}</span>
+            <span class="whitespace-nowrap text-[13px] font-semibold text-sun">{{ percent ? `適配度 ${percent}%` : `加入後 ${tier.label}` }}</span>
           </p>
         </div>
-        <button type="button" class="min-h-11 shrink-0 rounded-[9px] bg-white px-5 text-[14px] font-extrabold text-[#111] transition-all duration-150 hover:bg-[#F3F4F6] active:scale-[0.97]" @click="toggle(course)">加入購物車</button>
+        <button type="button" class="btn btn-light shrink-0" @click="toggle(course)"><AppIcon name="bag" class="max-sm:hidden" />加入<span class="max-sm:hidden">購物車</span></button>
       </section>
     </Transition>
   </Teleport>

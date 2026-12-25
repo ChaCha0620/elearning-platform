@@ -19,33 +19,40 @@ const groups = [
     ]
   }
 ]
+const art = `${import.meta.env.BASE_URL}art/`
 </script>
 
 <template>
-  <footer class="border-t border-[#E4E6EA] bg-[#F8F9FA]">
-    <div class="mx-auto w-full max-w-[1200px] px-6 py-10 md:px-12 md:py-14 lg:px-20">
-      <div class="grid grid-cols-2 gap-10 border-b border-[#E4E6EA] pb-10 md:grid-cols-[1.2fr_1fr_1fr] md:justify-items-center md:pb-12">
-        <section class="space-y-4 max-md:col-span-2">
-          <p class="flex items-center gap-2 text-[28px] font-extrabold tracking-[-0.72px] text-[#111]">
-            <img src="/image.png" alt="" class="h-10 w-auto" /><span>學易點<span class="text-[#1B3A5C]">.</span></span>
-          </p>
-          <p class="max-w-[260px] text-[13px] leading-[22px] text-[#666]">資訊與設計人才的進修與轉職導航平台。精準、專屬、高效。</p>
-          <a href="https://github.com/ChaCha0620/elearning-platform" target="_blank" rel="noopener"
-            class="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[#E4E6EA] px-3 text-[12px] text-[#555] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"><i class="fa-brands fa-github text-[16px]"></i>原始碼</a>
+  <footer class="no-print relative mt-32 rounded-t-[36px] bg-navy-deep px-6 text-white md:rounded-t-[56px] md:px-12">
+    <!-- 白貓趴在頁尾上緣，滑鼠靠近會探出頭 -->
+    <img :src="`${art}k-peek.webp`" alt="" width="420" height="396" loading="lazy" class="cat absolute bottom-full right-[9%] -mb-[9px] w-[104px] md:-mb-[12px] md:w-[136px]" />
+    <div class="mx-auto w-full max-w-[1200px] pb-10 pt-14 md:pt-20">
+      <div class="grid gap-x-10 gap-y-12 lg:grid-cols-[1.5fr_1fr_1fr]">
+        <section>
+          <p class="font-display text-[28px] leading-[1.45] md:text-[36px]">不是給你更多課，<br />而是幫你走對學習之路。</p>
+          <router-link :to="{ name: 'home' }" aria-label="學易點首頁" class="mt-7 inline-flex items-center gap-3 font-display text-[22px]">
+            <span class="grid size-12 place-items-center rounded-2xl bg-white"><img src="/image.png" alt="" class="h-9 w-auto" /></span>學易點.
+          </router-link>
         </section>
 
         <nav v-for="g in groups" :key="g.title" :aria-label="g.title">
-          <h2 class="mb-3 text-[12px] font-semibold tracking-[1.32px] text-[#666]">{{ g.title }}</h2>
-          <ul class="text-[14px] text-[#555]">
-            <li v-for="l in g.links" :key="l.label"><router-link :to="l.to" class="inline-flex min-h-9 items-center transition-colors hover:text-[#1B3A5C]">{{ l.label }}</router-link></li>
+          <h2 class="mb-3 font-display text-[15px] text-sky">{{ g.title }}</h2>
+          <ul class="grid gap-0.5 text-[16px] text-white/85 max-lg:grid-cols-2">
+            <li v-for="l in g.links" :key="l.label"><router-link :to="l.to" class="inline-flex min-h-10 items-center transition-colors hover:text-white hover:underline">{{ l.label }}</router-link></li>
           </ul>
         </nav>
       </div>
 
-      <div class="flex flex-col gap-2 pt-7 text-[12px] text-[#666] md:flex-row md:items-center md:justify-between">
+      <div class="mt-12 flex flex-col gap-3 border-t border-white/15 pt-6 text-[14px] text-white/70 md:flex-row md:items-center">
         <p>© 2026 學易點. All rights reserved.</p>
-        <p>作品展示用途，課程、講師與金額皆為示範資料</p>
+        <p class="md:ml-auto">作品展示用途，課程、講師與金額皆為示範資料</p>
+        <a href="https://github.com/ChaCha0620/elearning-platform" target="_blank" rel="noopener" class="inline-flex min-h-9 items-center gap-2 self-start text-white hover:underline md:ml-4"><AppIcon name="brand-github" class="text-[18px]" />原始碼</a>
       </div>
     </div>
   </footer>
 </template>
+
+<style scoped>
+.cat { transition: transform 0.6s var(--ease-spring); }
+footer:hover .cat { transform: translateY(-4px) rotate(-3deg); }
+</style>

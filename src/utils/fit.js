@@ -140,7 +140,7 @@ export function gapGains(course, dimensionsOf, wanted = null) {
     .sort((a, b) => b.gain - a.gain)
 }
 
-const text = (c) => [c.title, c.description, c.framework, c.topic, ...(c.tags || [])].filter(Boolean).join(' ').toLowerCase()
+const text = (c) => [c.title, c.description, c.covers, c.framework, c.topic, ...(c.tags || [])].filter(Boolean).join(' ').toLowerCase()
 
 /** 英文以完整單字比對，避免 ui 命中 build、ts 命中 components；中文直接比對 */
 export function matchesKeyword(source, keyword) {

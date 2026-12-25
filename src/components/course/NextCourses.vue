@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import LevelTag from '../common/LevelTag.vue'
+import MiniCourse from '../common/MiniCourse.vue'
 import { useCart } from '../../composables/useCart.js'
 import { useFit } from '../../composables/useFit.js'
 import { useUpNext } from '../../composables/useUpNext.js'
@@ -24,25 +24,18 @@ const list = computed(() => {
 </script>
 
 <template>
-  <section v-if="mine || list.length" aria-label="接下來" class="flex flex-col gap-5 rounded-2xl border border-[#E5E7EB] bg-white p-[22px]">
+  <section v-if="mine || list.length" aria-label="接下來" class="panel grid gap-7">
     <div v-if="mine">
-      <h2 class="text-[15px] font-extrabold text-[#111]">接著上手上的課</h2>
-      <router-link :to="{ name: 'coursePlayer', params: { id: mine.id }, query: { lesson: lesson.no } }" class="mt-3 flex items-center gap-3 rounded-lg border border-[#D3DEEA] bg-[#EEF2F7] px-3 py-2.5 transition-colors hover:border-[#9DB4CC]">
-        <span class="grid size-8 shrink-0 place-items-center rounded-full bg-[#2563EB]"><i class="fa-solid fa-play text-[11px] text-white"></i></span>
-        <span class="min-w-0 flex-1"><span class="block text-[13px] font-semibold leading-[18px] text-[#222]">{{ mine.title }}</span><span class="mt-0.5 block text-[12px] text-[#555]">{{ mine.status === 'in-progress' ? '從' : '開始上' }} {{ lesson.label }} {{ lesson.title }}</span></span>
-      </router-link>
+      <h2 class="panel-title">接著上手上的課</h2>
+      <MiniCourse class="mt-3.5" :course="mine" :to="{ name: 'coursePlayer', params: { id: mine.id }, query: { lesson: lesson.no } }" :note="`${mine.status === 'in-progress' ? '從' : '開始上'} ${lesson.label} ${lesson.title}`">
+        <span class="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-[13px] text-white transition-transform duration-300 ease-(--ease-spring) group-hover:scale-110"><AppIcon name="play-fill" /></span>
+      </MiniCourse>
     </div>
     <div v-if="list.length">
-      <h2 class="text-[15px] font-extrabold text-[#111]">學完這門，接得上這些</h2>
-      <p class="mt-1 text-[13px] text-[#666]">挑一門有興趣的就好，也可以<router-link :to="{ name: 'search', query: { by: 'gap' } }" class="font-semibold text-[#3672B5] hover:underline">依缺口找</router-link></p>
-      <ul class="mt-3 space-y-1.5">
-        <li v-for="{ course: c, fit } in list" :key="c.id">
-          <router-link :to="{ name: 'courseDetail', params: { id: c.id } }" class="flex items-start gap-2.5 rounded-lg border border-[#E4E6EA] px-3 py-2.5 transition-colors hover:border-[#9DB4CC] hover:bg-[#FAFBFC]">
-            <LevelTag :level="c.level" />
-            <span class="min-w-0 flex-1"><span class="block text-[13px] font-semibold leading-[18px] text-[#222]">{{ c.title }}</span><span class="mt-0.5 block text-[12px] text-[#666]">{{ c.topic }} · {{ c.hours }} 小時 · {{ c.price }}</span></span>
-            <span v-if="fit" class="shrink-0 text-[13px] font-bold" :style="{ color: fit.verdict.color }">{{ fit.percent }}%</span>
-          </router-link>
-        </li>
+      <h2 class="panel-title">學完這門，接得上這些</h2>
+      <p class="mt-1 text-[14px] text-body">挑一門有興趣的就好，也可以<router-link :to="{ name: 'search', query: { by: 'gap' } }" class="font-semibold text-brand-deep underline underline-offset-4">依缺口找</router-link></p>
+      <ul class="mt-3.5 grid gap-2.5">
+        <li v-for="{ course: c, fit } in list" :key="c.id"><MiniCourse :course="c" :percent="fit?.percent" :note="`${c.level}・${c.hours} 小時・${c.price}`" /></li>
       </ul>
     </div>
   </section>

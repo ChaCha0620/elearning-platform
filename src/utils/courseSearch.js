@@ -5,9 +5,9 @@ import { topicOf } from '../data/domains.js'
 export const priceRanges = [
   { label: '全部', min: 0, max: Infinity },
   { label: 'NT$1,000 以下', min: 0, max: 999 },
-  { label: 'NT$1,000 – NT$2,500', min: 1000, max: 2500 },
-  { label: 'NT$2,500 – NT$4,000', min: 2500, max: 4000 },
-  { label: 'NT$4,000 以上', min: 4000, max: Infinity },
+  { label: 'NT$1,000 – NT$2,000', min: 1000, max: 1999 },
+  { label: 'NT$2,000 – NT$3,000', min: 2000, max: 2999 },
+  { label: 'NT$3,000 以上', min: 3000, max: Infinity },
 ]
 
 const ALL = '全部'
@@ -107,7 +107,7 @@ function fieldsOf(c) {
       [[c.framework, ...(c.tags || [])].filter(Boolean).join(' / ').toLowerCase(), 6],
       [c.category.toLowerCase(), 5],
       [c.instructor || '', 5],
-      [c.description.toLowerCase(), 3],
+      [`${c.covers} / ${c.description}`.toLowerCase(), 3],
       /* 主題與對應職務：網站上看得到的說法，都要搜得到 */
       [[c.topic, ...topicOf(c).jobs].join(' / ').toLowerCase(), 2]
     ])

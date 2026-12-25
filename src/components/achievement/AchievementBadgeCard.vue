@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import MedalArt from '../common/MedalArt.vue'
 import { formatDate } from '../../utils/format.js'
 
 const props = defineProps({
@@ -20,52 +21,44 @@ const rewardNote = computed(() => {
 </script>
 
 <template>
-  <!-- 已解鎖 -->
-  <article v-if="badge.status === 'unlocked'" class="flex h-full flex-col items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4 text-center transition-shadow duration-200 hover:shadow-md md:p-[21px]">
-    <div class="relative size-[72px] shrink-0">
-      <div class="grid size-[72px] place-items-center rounded-full border-2 border-[#2C5280] shadow-[0_4px_20px_rgba(27,58,92,0.2)]" style="background: radial-gradient(circle at 35% 30%, rgba(27,58,92,0.8), rgba(27,58,92,1));">
-        <span class="text-[26px] leading-[26px] text-white/90" aria-hidden="true">{{ badge.symbol }}</span>
-        <span class="pointer-events-none absolute left-3 top-1 h-3 w-5 -rotate-[20deg] bg-white/20"></span>
-      </div>
-      <span class="absolute -top-1 right-0 size-[5px] rounded-full bg-[#F5C842] opacity-80"></span>
-      <span class="absolute -left-[6px] top-2 size-[3px] rounded-full bg-[#F5C842] opacity-60"></span>
-      <span class="absolute bottom-0 right-0 size-1 rounded-full bg-[#A8D8C4] opacity-70"></span>
-    </div>
-    <h3 class="text-[14px] font-bold leading-[21px] tracking-[-0.14px] text-[#111]">{{ badge.name }}</h3>
-    <p class="text-balance text-[12px] leading-[18px] text-[#666]">{{ badge.description }}<span v-if="badge.unlockedAt" class="block">{{ formatDate(badge.unlockedAt) }} 解鎖</span></p>
+  <!-- 已解鎖：滑過去獎牌會轉一圈 -->
+  <article v-if="badge.status === 'unlocked'" class="badge flex h-full flex-col items-center rounded-[24px] bg-white p-3 text-center shadow-sm transition-[transform,box-shadow] duration-300 ease-(--ease-out) hover:-translate-y-1.5 hover:shadow-lg md:p-5">
+    <div class="grid w-full place-items-center rounded-[18px] bg-[radial-gradient(circle_at_50%_40%,#FFF3D1,#FFE3A0)] py-3"><MedalArt :index="badge.art" class="medal size-[128px] max-sm:size-[96px]" /></div>
+    <h3 class="mt-4 text-[18px] leading-[1.4] text-ink max-sm:text-[16px]">{{ badge.name }}</h3>
+    <p class="mb-4 mt-1 text-balance text-[14px] leading-[1.55] text-body">{{ badge.description }}<span v-if="badge.unlockedAt" class="block text-mute">{{ formatDate(badge.unlockedAt) }} 解鎖</span></p>
 
     <!-- 獎勵票券：折價券可以直接帶去結帳 -->
     <component :is="usable ? 'router-link' : 'div'" v-bind="usable ? { to: { name: 'checkout', query: { coupon: badge.name } }, title: '結帳時使用這張折價券' } : {}"
-      class="mt-auto flex w-full items-center gap-2 rounded-lg border border-dashed px-3 py-[9px] text-left"
-      :class="[spent ? 'border-[#D0D5DB] bg-[#F5F6F8] text-[#666]' : 'border-[#F5C842] bg-[#FFFBEC] text-[#7A5008]', usable && 'transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-sm']">
-      <span class="min-w-0 flex-1">
-        <b class="block text-[12px] leading-[18px]">{{ badge.rewardLabel }}</b>
-        <span class="block text-[11px] leading-[16px]">{{ rewardNote }}</span>
+      class="ticket mt-auto w-full max-sm:pl-3! max-sm:[--cut:36px]" :class="[spent ? 'bg-sunken text-mute' : 'bg-sun text-ink', usable && 'transition-transform duration-300 ease-(--ease-spring) hover:scale-104']">
+      <span class="min-w-0 flex-1 pr-2 max-sm:pr-0.5">
+        <b class="block font-display text-[15px] font-normal leading-[1.35] max-sm:text-[14px]">{{ badge.rewardLabel }}</b>
+        <span class="block text-[13px] leading-[1.4]">{{ rewardNote }}</span>
       </span>
-      <i class="fa-solid fa-ticket shrink-0 text-[20px] max-sm:!hidden" :class="spent ? 'text-[#A3A9B2]' : 'text-[#D4A017]'"></i>
+      <span><AppIcon :name="usable ? 'arrow-right' : spent ? 'ticket' : 'gift-duotone'" class="text-[20px]" /></span>
     </component>
   </article>
 
-  <!-- 待達成：只有徽章褪色，文字維持看得清楚 -->
-  <article v-else class="flex h-full flex-col items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white px-4 pb-3 pt-5 text-center md:px-[21px] md:pt-[25px]">
-    <div class="relative size-[72px] shrink-0">
-      <div class="grid size-[72px] place-items-center rounded-full border-2 border-[#D0D5DB]" style="background: radial-gradient(circle at 35% 30%, #D8DCE0, #BEC4CB);">
-        <span class="text-[26px] leading-[26px] text-[#7D858E] opacity-80 grayscale" aria-hidden="true">{{ badge.symbol }}</span>
+  <!-- 待達成：只有獎牌褪色，文字維持看得清楚 -->
+  <article v-else class="flex h-full items-start gap-4 rounded-[24px] bg-white p-4 shadow-sm md:p-5">
+    <MedalArt :index="badge.art" locked class="size-[104px] shrink-0 max-sm:size-[84px]" />
+    <div class="flex min-w-0 flex-1 flex-col self-stretch">
+      <h3 class="text-[18px] leading-[1.4] text-ink">{{ badge.name }}</h3>
+      <p class="mt-0.5 text-[14px] leading-[1.55] text-body">{{ badge.description }}</p>
+      <div class="mt-auto pt-3">
+        <div class="relative h-2.5 rounded-full bg-sunken" role="progressbar" :aria-valuenow="badge.progress" aria-valuemin="0" aria-valuemax="100" :aria-label="`${badge.name}的完成度`">
+          <span class="block h-full rounded-full bg-sun transition-all duration-700 ease-(--ease-out)" :style="{ width: badge.progress + '%' }"></span>
+          <span v-if="badge.goal" class="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-ink bg-white" :style="{ left: badge.goal + '%' }" :title="`${badge.goal}% 解鎖`"></span>
+        </div>
+        <p class="mt-2 text-[14px] leading-[1.5] text-mute">{{ badge.remainText }}</p>
+        <p class="mt-1.5 flex items-center gap-1.5 text-[14px] font-semibold leading-[1.5] text-warn"><AppIcon name="ticket" class="shrink-0 text-[17px]" />{{ badge.rewardLabel }}</p>
+        <router-link v-if="next" :to="next.to" class="dot-link -mb-1 mt-0.5" :aria-label="`${next.label}：${badge.name}`">{{ next.label }}</router-link>
       </div>
-      <span class="absolute bottom-0 right-0 grid size-5 place-items-center rounded-full border-2 border-white bg-[#E5E7EB]"><i class="fa-solid fa-lock text-[9px] text-[#666]"></i></span>
-    </div>
-    <h3 class="text-[14px] font-bold leading-[21px] tracking-[-0.14px] text-[#444]">{{ badge.name }}</h3>
-    <p class="text-balance text-[12px] leading-[18px] text-[#666]">{{ badge.description }}</p>
-
-    <div class="mt-auto w-full">
-      <p class="flex items-center justify-between text-[12px] text-[#666]">完成度<b class="font-semibold text-[#333]">{{ badge.progress }}%</b></p>
-      <div class="relative mt-1.5 h-1 rounded-sm bg-[#E3E7EB]">
-        <span class="block h-full rounded-sm bg-[#8FA3B8] transition-all duration-500" :style="{ width: badge.progress + '%' }"></span>
-        <span v-if="badge.goal" class="absolute -top-1 h-3 w-0.5 bg-[#1B3A5C]" :style="{ left: badge.goal + '%' }" :title="`${badge.goal}% 解鎖`"></span>
-      </div>
-      <p class="mt-1.5 text-[12px] leading-[18px] text-[#666]">{{ badge.remainText }}</p>
-      <p class="mt-1.5 text-[12px] font-semibold leading-[18px] text-[#7A5008]"><i class="fa-solid fa-ticket mr-1 text-[11px]"></i>{{ badge.rewardLabel }}</p>
-      <router-link v-if="next" :to="next.to" class="mt-1 inline-flex min-h-9 items-center text-[13px] font-semibold text-[#3672B5] hover:underline" :aria-label="`${next.label}：${badge.name}`">{{ next.label }} →</router-link>
     </div>
   </article>
 </template>
+
+<style scoped>
+.medal { transition: scale 0.4s var(--ease-spring); }
+.badge:hover .medal { scale: 1.06; animation: spin 0.9s var(--ease-out); }
+@keyframes spin { from { transform: perspective(600px) rotateY(0); } to { transform: perspective(600px) rotateY(360deg); } }
+</style>

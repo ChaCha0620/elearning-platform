@@ -75,7 +75,7 @@ export function createLevelQuiz(path) {
   const max = pathSkills[path].dimensions.length * 2
   return {
     type: 'level',
-    icon: '📝',
+    icon: 'clipboard-text-duotone',
     title: `${getDomain(path).label}程度測驗`,
     subtitle: `依你的答案出題，最多 ${max} 題，約 3 分鐘`,
     steps: (answers) => levelSteps(path, answers),
@@ -116,7 +116,7 @@ function createGeneralQuiz(courses) {
 
   return {
     type: 'general',
-    icon: '🎯',
+    icon: 'target-duotone',
     title: '課程診斷測驗',
     steps(answers) {
       const path = pathOf(answers)
@@ -128,13 +128,13 @@ function createGeneralQuiz(courses) {
           title: '你想往哪個領域發展？',
           subtitle: '先選一個最想了解的，之後隨時可以改',
           resets: ['skills', 'level'],
-          options: [...available.map((d) => ({ value: d.key, label: d.label })), { value: 'any', label: '都可以，先幫我看看' }]
+          options: [...available.map((d) => ({ value: d.key, label: d.label, domain: d.key })), { value: 'any', label: '都可以，先幫我看看', icon: 'compass-duotone' }]
         },
         {
           id: 'level',
           title: '你目前的程度',
           subtitle: '讓我們了解你的起點',
-          options: [...userLevels.map((l) => ({ value: l.value, label: l.desc })), ...(path ? [{ value: TEST_ME, label: '不確定，出題測測看（約 3 分鐘）' }] : [])]
+          options: [...userLevels.map((l) => ({ value: l.value, label: l.desc, dots: l.value + 1 })), ...(path ? [{ value: TEST_ME, label: '不確定，出題測測看（約 3 分鐘）' }] : [])]
         },
         ...(answers.level === TEST_ME && path ? levelSteps(path, answers) : []),
         skills.length > 1 && {
@@ -168,7 +168,7 @@ const EXPERIENCE_LEVEL = [0, 1, 2, 2]
 
 const careerQuiz = {
   type: 'career',
-  icon: '🎯',
+  icon: 'target-duotone',
   title: '課程診斷測驗',
   steps: (answers) => [
     { id: 'field', title: '你想深耕的領域', subtitle: '選擇一個你最感興趣的方向', options: careerFields, resets: ['techs'] },
@@ -217,7 +217,7 @@ const cssSteps = cssQuestions.map((q, i) => ({
 
 const cssQuiz = {
   type: 'css',
-  icon: '📝',
+  icon: 'clipboard-text-duotone',
   title: 'CSS 能力檢測',
   steps: () => cssSteps,
   diagnose(answers) {

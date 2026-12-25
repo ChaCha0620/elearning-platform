@@ -56,7 +56,6 @@ export const useLearningStore = defineStore('learning', {
         return {
           id,
           title: c.title,
-          image: c.image,
           instructor: c.instructor,
           category: c.categoryLabel,
           level: c.level,
@@ -72,6 +71,11 @@ export const useLearningStore = defineStore('learning', {
 
     enrolledCourse() {
       return (id) => this.enrolledCourses.find((c) => c.id === Number(id)) || null
+    },
+
+    /** 每個單元上完幾章，給 DotTrack 用：[{ total, done }] */
+    unitProgress() {
+      return (id) => getCurriculum(id).map((u) => ({ total: u.lessons.length, done: u.lessons.filter((l) => this.isLessonDone(id, l.no)).length }))
     },
 
     /** 下一個還沒完成的章節；全部完成時回傳 null */

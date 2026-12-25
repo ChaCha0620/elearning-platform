@@ -1,15 +1,17 @@
 import { defineStore } from 'pinia'
 import { getCourse } from '../data/courses.js'
+import { createDemoOrders } from '../data/demoLearning.js'
 import { calculateTotals } from '../utils/pricing.js'
+import { DEMO_ID } from './auth.js'
 import { useCartStore } from './cart.js'
 import { useLearningStore } from './learning.js'
 import { useRewardsStore } from './rewards.js'
 import { useScheduleStore } from './schedule.js'
 
 export const paymentMethods = [
-  { value: 'card', label: '信用卡', icon: 'fa-regular fa-credit-card' },
-  { value: 'transfer', label: 'ATM 轉帳', icon: 'fa-solid fa-building-columns' },
-  { value: 'wallet', label: '行動支付', icon: 'fa-solid fa-mobile-screen' }
+  { value: 'card', label: '信用卡', icon: 'credit-card' },
+  { value: 'transfer', label: 'ATM 轉帳', icon: 'bank' },
+  { value: 'wallet', label: '行動支付', icon: 'device-mobile-duotone' }
 ]
 
 /* 鑑賞期：選錯了可以退，但不能整門上完再退 */
@@ -18,6 +20,7 @@ export const REFUND_PROGRESS = 20
 
 export const useOrdersStore = defineStore('orders', {
   persist: 'user',
+  seed: (userId) => (userId === DEMO_ID ? { list: createDemoOrders() } : null),
   /* 舊訂單的平台優惠改稱組合優惠 */
   migrate: (saved) => ({
     list: (saved.list || []).map(({ platformDiscount, ...o }) => ({ ...o, bundleDiscount: o.bundleDiscount ?? platformDiscount ?? 0 }))

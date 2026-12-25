@@ -22,10 +22,10 @@ export function getCourseFiles({ course, modules, lesson, notes, owned }) {
   const outline = modules.map((m) => `## 單元 ${m.index}：${m.title}\n\n` + m.lessons.map((l) => `- [${l.status === 'done' ? 'x' : ' '}] ${l.label} ${l.title}（${l.duration}）`).join('\n')).join('\n\n')
 
   return [
-    handout && { icon: '📄', name: `${lesson.label} 講義.md`, desc: '本章重點與練習', content: handoutText(lesson, handout) + '\n' },
-    handout?.code && { icon: '💻', name: `${lesson.label} 範例程式.js`, desc: `${handout.code.split('\n').length} 行程式`, content: handout.code + '\n' },
-    owned && written.length && { icon: '📚', name: '完整講義.md', desc: `${written.length} 章的重點、範例與練習`, content: `# ${course.title} 講義\n\n` + written.map(([l, h]) => handoutText(l, h)).join('\n\n') + '\n' },
-    { icon: '🗂️', name: '課程大綱.md', desc: `${modules.length} 個單元、${lessons.length} 章`, content: `# ${course.title}\n\n${outline}\n` },
-    owned && notes.length && { icon: '📝', name: '我的筆記.md', desc: `${notes.length} 則筆記`, content: notesToMarkdown([{ title: course.title, chapters }]) }
+    handout && { icon: 'file-text-duotone', name: `${lesson.label} 講義.md`, desc: '本章重點與練習', content: handoutText(lesson, handout) + '\n' },
+    handout?.code && { icon: 'code-duotone', name: `${lesson.label} 範例程式.js`, desc: `${handout.code.split('\n').length} 行程式`, content: handout.code + '\n' },
+    owned && written.length && { icon: 'books-duotone', name: '完整講義.md', desc: `${written.length} 章的重點、範例與練習`, content: `# ${course.title} 講義\n\n` + written.map(([l, h]) => handoutText(l, h)).join('\n\n') + '\n' },
+    { icon: 'list-bullets-duotone', name: '課程大綱.md', desc: `${modules.length} 個單元、${lessons.length} 章`, content: `# ${course.title}\n\n${outline}\n` },
+    owned && notes.length && { icon: 'notebook-duotone', name: '我的筆記.md', desc: `${notes.length} 則筆記`, content: notesToMarkdown([{ title: course.title, chapters }]) }
   ].filter(Boolean).map((f) => ({ ...f, size: sizeOf(f.content) }))
 }

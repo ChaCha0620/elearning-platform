@@ -18,21 +18,20 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside))
 
 <template>
   <Header>
-    <template #middle><span class="flex-1"></span></template>
-    <template #links>
-      <div class="flex items-center gap-[7px] rounded-lg border border-[#E5E7EB] px-[13px] py-[8px] max-sm:hidden">
-        <span class="h-[3px] w-[52px] rounded-full bg-[#DDE1E7]"><span class="block h-full rounded-full bg-[#1B3A5C] transition-all duration-500" :style="{ width: progress + '%' }"></span></span>
-        <span class="text-[12px] text-[#555]">{{ progress }}% 完成</span>
+    <template #links><span class="flex-1"></span></template>
+    <template #middle>
+      <div class="flex items-center gap-3 max-sm:hidden">
+        <span class="h-2 w-24 overflow-hidden rounded-full bg-track"><span class="block h-full rounded-full bg-brand transition-all duration-700" :style="{ width: progress + '%' }"></span></span>
+        <span class="font-display text-[14px] text-body">{{ progress }}%</span>
       </div>
       <div ref="root" class="relative" @keydown.esc="open = false">
-        <button type="button" :aria-expanded="open" aria-label="本課筆記" class="flex min-h-9 items-center gap-[6px] rounded-lg border px-[11px] text-[12px] font-medium transition-all duration-200 hover:bg-white hover:shadow-sm"
-          :class="open ? 'border-[#1B3A5C]/30 bg-white text-[#1B3A5C] shadow-sm' : 'border-[#E5E7EB] text-[#555]'" @click="open = !open">
-          <i class="fa-solid fa-file-lines text-[12px]"></i><span class="max-sm:hidden">本課筆記</span>
+        <button type="button" :aria-expanded="open" aria-label="本課筆記" class="btn btn-soft btn-sm" @click="open = !open">
+          <AppIcon name="notebook" /><span class="max-sm:hidden">本課筆記</span>
         </button>
-        <Transition enter-active-class="transition duration-150 ease-out" enter-from-class="scale-95 opacity-0" leave-active-class="transition duration-100 ease-in" leave-to-class="scale-95 opacity-0">
-          <div v-if="open" class="z-50 origin-top-right overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-lg max-sm:fixed max-sm:inset-x-4 max-sm:top-[88px] sm:absolute sm:right-0 sm:top-[calc(100%+8px)] sm:w-[360px]">
+        <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="scale-95 opacity-0" leave-active-class="transition duration-100 ease-in" leave-to-class="scale-95 opacity-0">
+          <div v-if="open" class="z-50 origin-top-right overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-line max-sm:fixed max-sm:inset-x-4 max-sm:top-[88px] sm:absolute sm:right-0 sm:top-[calc(100%+12px)] sm:w-[380px]">
             <NotesPanel :course-id="courseId" menu>
-              <template #action><button type="button" aria-label="關閉筆記" class="-mr-2 grid size-9 place-items-center rounded-full text-[#666] hover:bg-[#F3F4F6]" @click="open = false"><i class="fa-solid fa-xmark text-[14px]"></i></button></template>
+              <template #action><button type="button" aria-label="關閉筆記" class="icon-btn -mr-2" @click="open = false"><AppIcon name="x" /></button></template>
             </NotesPanel>
           </div>
         </Transition>

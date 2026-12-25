@@ -14,7 +14,7 @@ export const emptyWeek = () => WEEKDAYS.map(() => Object.fromEntries(HOURS.map((
 export const clock = (h) => `${String(Math.floor(h)).padStart(2, '0')}:${h % 1 ? '30' : '00'}`
 export const rangeOf = (startHour, span) => `${clock(startHour)}–${clock(startHour + span)}`
 
-const palette = ['#1B3A5C', '#1A5C3A', '#7C3AED', '#B45309', '#0E7490', '#BE185D', '#3672B5']
+const palette = ['#3672B5', '#7C3AED', '#0B7A5B', '#B8500B', '#BE185D', '#0E7490', '#1B3A5C']
 /** 每門課在課表上固定一個顏色：已經有的沿用，其餘依序拿還沒用到的 */
 export function withColors(courses) {
   const used = new Set(courses.map((c) => c.color))

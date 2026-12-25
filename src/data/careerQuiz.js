@@ -10,14 +10,14 @@ export const quizQuestions = [
     subtitle: '選擇最接近的選項即可，這將幫助我們理解你的起點。',
     tag: '基本資料',
     options: [
-      { value: 'tech', label: '科技業', en: 'Technology' },
-      { value: 'finance', label: '金融業', en: 'Finance' },
-      { value: 'marketing', label: '行銷廣告', en: 'Marketing' },
-      { value: 'education', label: '教育業', en: 'Education' },
-      { value: 'design', label: '設計創意', en: 'Design' },
-      { value: 'medical', label: '醫療業', en: 'Healthcare' },
-      { value: 'student', label: '學生', en: 'Student' },
-      { value: 'other', label: '其他領域', en: 'Other' }
+      { value: 'tech', label: '科技業', icon: 'laptop-duotone', en: 'Technology' },
+      { value: 'finance', label: '金融業', icon: 'coins-duotone', en: 'Finance' },
+      { value: 'marketing', label: '行銷廣告', icon: 'megaphone-duotone', en: 'Marketing' },
+      { value: 'education', label: '教育業', icon: 'chalkboard-teacher-duotone', en: 'Education' },
+      { value: 'design', label: '設計創意', icon: 'palette-duotone', en: 'Design' },
+      { value: 'medical', label: '醫療業', icon: 'first-aid-kit-duotone', en: 'Healthcare' },
+      { value: 'student', label: '學生', icon: 'backpack-duotone', en: 'Student' },
+      { value: 'other', label: '其他領域', icon: 'shapes-duotone', en: 'Other' }
     ]
   },
   {
@@ -28,9 +28,9 @@ export const quizQuestions = [
     options: [
       { value: '0', label: '尚未就業' },
       { value: '0-1', label: '不到 1 年' },
-      { value: '1-3', label: '1 ~ 3 年' },
-      { value: '3-5', label: '3 ~ 5 年' },
-      { value: '5-10', label: '5 ~ 10 年' },
+      { value: '1-3', label: '1\u00a0~\u00a03 年' },
+      { value: '3-5', label: '3\u00a0~\u00a05 年' },
+      { value: '5-10', label: '5\u00a0~\u00a010 年' },
       { value: '10+', label: '10 年以上' }
     ]
   },
@@ -53,12 +53,12 @@ export const quizQuestions = [
     subtitle: '不需要是專家等級，選擇你相對擅長的即可。最多選 3 項。',
     tag: '能力盤點',
     options: [
-      { value: 'writing', label: '文案撰寫' }, { value: 'visual', label: '視覺美感' },
-      { value: 'data', label: '數據分析' }, { value: 'coding', label: '程式撰寫' },
-      { value: 'communication', label: '溝通表達' }, { value: 'project-mgmt', label: '專案管理' },
-      { value: 'research', label: '市場調查' }, { value: 'video', label: '影片製作' },
-      { value: 'teaching', label: '教學分享' }, { value: 'sales', label: '銷售談判' },
-      { value: 'problem-solving', label: '問題解決' }, { value: 'creativity', label: '創意發想' }
+      { value: 'writing', label: '文案撰寫', icon: 'pencil-simple-duotone' }, { value: 'visual', label: '視覺美感', icon: 'eye-duotone' },
+      { value: 'data', label: '數據分析', icon: 'chart-bar-duotone' }, { value: 'coding', label: '程式撰寫', icon: 'code-duotone' },
+      { value: 'communication', label: '溝通表達', icon: 'chats-circle-duotone' }, { value: 'project-mgmt', label: '專案管理', icon: 'kanban-duotone' },
+      { value: 'research', label: '市場調查', icon: 'binoculars-duotone' }, { value: 'video', label: '影片製作', icon: 'video-camera-duotone' },
+      { value: 'teaching', label: '教學分享', icon: 'chalkboard-teacher-duotone' }, { value: 'sales', label: '銷售談判', icon: 'handshake-duotone' },
+      { value: 'problem-solving', label: '問題解決', icon: 'puzzle-piece-duotone' }, { value: 'creativity', label: '創意發想', icon: 'lightbulb-duotone' }
     ]
   },
   {
@@ -67,12 +67,12 @@ export const quizQuestions = [
     subtitle: '純粹以興趣為主，先別考慮現實因素。',
     tag: '興趣方向',
     options: [
-      { value: 'code', label: '程式與技術', icon: '💻', desc: '寫程式、架網站、自動化工具' },
-      { value: 'design', label: '設計與創作', icon: '🎨', desc: '平面設計、UI/UX、插畫動畫' },
-      { value: 'content', label: '內容創作', icon: '✍️', desc: '寫文章、拍影片、Podcast' },
-      { value: 'data', label: '數據與分析', icon: '📊', desc: '從資料找出趨勢、預測與決策' },
-      { value: 'business', label: '商業與產品', icon: '🚀', desc: '產品規劃、行銷策略、經營' },
-      { value: 'teaching', label: '教育與諮詢', icon: '🧑‍🏫', desc: '線上教學、職涯顧問、培訓' }
+      { value: 'code', label: '程式與技術', icon: 'code-duotone', desc: '寫程式、架網站、自動化工具' },
+      { value: 'design', label: '設計與創作', icon: 'palette-duotone', desc: '平面設計、UI/UX、插畫動畫' },
+      { value: 'content', label: '內容創作', icon: 'pencil-simple-duotone', desc: '寫文章、拍影片、Podcast' },
+      { value: 'data', label: '數據與分析', icon: 'chart-bar-duotone', desc: '從資料找出趨勢、預測與決策' },
+      { value: 'business', label: '商業與產品', icon: 'rocket-launch-duotone', desc: '產品規劃、行銷策略、經營' },
+      { value: 'teaching', label: '教育與諮詢', icon: 'chalkboard-teacher-duotone', desc: '線上教學、職涯顧問、培訓' }
     ]
   },
   {
@@ -122,16 +122,16 @@ export const quizQuestions = [
  */
 export const careers = [
   {
-    key: 'frontendDev', emoji: '💻', title: '前端工程師', titleEn: 'Front-end Developer', icon: 'fa-solid fa-code',
+    key: 'frontendDev', title: '前端工程師', titleEn: 'Front-end Developer',
     desc: '把設計變成真正能操作的網頁，成果看得到，回饋也最即時。',
     field: { tech: 12, student: 6, design: 6 },
     skills: { coding: 12, 'problem-solving': 7, visual: 6 },
     direction: { code: 15, design: 5 }, handsOn: 5, side: { tool: 5, portfolio: 8 },
     scores: [
-      { label: '邏輯思維', icon: 'fa-solid fa-brain', skills: { coding: 20, 'problem-solving': 14, data: 6 } },
-      { label: '視覺實現', icon: 'fa-solid fa-desktop', skills: { visual: 20, creativity: 10, coding: 8 } },
-      { label: '技術學習', icon: 'fa-solid fa-graduation-cap', skills: { coding: 16, 'problem-solving': 8 }, handsOn: 10 },
-      { label: '協作溝通', icon: 'fa-solid fa-comments', skills: { communication: 20, 'project-mgmt': 10 } }
+      { label: '邏輯思維', icon: 'brain-duotone', skills: { coding: 20, 'problem-solving': 14, data: 6 } },
+      { label: '視覺實現', icon: 'desktop-duotone', skills: { visual: 20, creativity: 10, coding: 8 } },
+      { label: '技術學習', icon: 'graduation-cap-duotone', skills: { coding: 16, 'problem-solving': 8 }, handsOn: 10 },
+      { label: '協作溝通', icon: 'chats-circle-duotone', skills: { communication: 20, 'project-mgmt': 10 } }
     ],
     types: [
       { skills: ['coding', 'problem-solving'], title: '全棧架構型實踐者', en: 'Full-Stack Architect', desc: '你同時具備扎實的程式能力與系統性問題解決思維，能把複雜的功能拆成清楚的結構。' },
@@ -143,16 +143,16 @@ export const careers = [
     ]
   },
   {
-    key: 'backendDev', emoji: '⚙️', title: '後端工程師', titleEn: 'Back-end Developer', icon: 'fa-solid fa-server',
+    key: 'backendDev', title: '後端工程師', titleEn: 'Back-end Developer',
     desc: '設計資料與系統如何運作，適合喜歡把複雜問題拆清楚的人。',
     field: { tech: 12, finance: 6, student: 4 },
     skills: { coding: 12, 'problem-solving': 10, data: 6 },
     direction: { code: 14, data: 5 }, plan: 5, side: { tool: 9 },
     scores: [
-      { label: '邏輯思維', icon: 'fa-solid fa-brain', skills: { coding: 20, 'problem-solving': 14, data: 6 } },
-      { label: '系統規劃', icon: 'fa-solid fa-sitemap', skills: { 'project-mgmt': 14, 'problem-solving': 12 }, plan: 12 },
-      { label: '資料處理', icon: 'fa-solid fa-database', skills: { data: 22, coding: 10 } },
-      { label: '技術學習', icon: 'fa-solid fa-graduation-cap', skills: { coding: 16, 'problem-solving': 8 }, handsOn: 10 }
+      { label: '邏輯思維', icon: 'brain-duotone', skills: { coding: 20, 'problem-solving': 14, data: 6 } },
+      { label: '系統規劃', icon: 'tree-structure-duotone', skills: { 'project-mgmt': 14, 'problem-solving': 12 }, plan: 12 },
+      { label: '資料處理', icon: 'database-duotone', skills: { data: 22, coding: 10 } },
+      { label: '技術學習', icon: 'graduation-cap-duotone', skills: { coding: 16, 'problem-solving': 8 }, handsOn: 10 }
     ],
     types: [
       { skills: ['coding', 'data'], title: '資料架構型工程師', en: 'Data-Architecture Engineer', desc: '你同時懂程式也懂數據，適合規劃資料怎麼存、怎麼查，讓系統跑得穩。' },
@@ -163,16 +163,16 @@ export const careers = [
     ]
   },
   {
-    key: 'dataScience', emoji: '📊', title: '資料分析師', titleEn: 'Data Analyst', icon: 'fa-solid fa-chart-line',
+    key: 'dataScience', title: '資料分析師', titleEn: 'Data Analyst',
     desc: '用資料回答問題，產業經驗越深，分析越有價值。',
     field: { finance: 12, medical: 9, marketing: 6, tech: 6 },
     skills: { data: 14, research: 8, 'problem-solving': 6, coding: 5 },
     direction: { data: 16, business: 4 }, plan: 4, side: { analysis: 10 },
     scores: [
-      { label: '數據敏感度', icon: 'fa-solid fa-chart-simple', skills: { data: 24, research: 10 } },
-      { label: '邏輯思維', icon: 'fa-solid fa-brain', skills: { 'problem-solving': 16, coding: 12 }, plan: 6 },
-      { label: '程式能力', icon: 'fa-solid fa-code', skills: { coding: 26 } },
-      { label: '說明洞察', icon: 'fa-solid fa-comments', skills: { communication: 16, writing: 10, teaching: 8 } }
+      { label: '數據敏感度', icon: 'chart-bar-duotone', skills: { data: 24, research: 10 } },
+      { label: '邏輯思維', icon: 'brain-duotone', skills: { 'problem-solving': 16, coding: 12 }, plan: 6 },
+      { label: '程式能力', icon: 'code-duotone', skills: { coding: 26 } },
+      { label: '說明洞察', icon: 'chats-circle-duotone', skills: { communication: 16, writing: 10, teaching: 8 } }
     ],
     types: [
       { skills: ['data', 'coding'], title: '數據工程雙修者', en: 'Data-Engineering Hybrid', desc: '你能寫程式也看得懂數字，從資料清洗到建立模型都能自己完成。' },
@@ -183,16 +183,16 @@ export const careers = [
     ]
   },
   {
-    key: 'uiuxDesign', emoji: '🎨', title: 'UI/UX 設計師', titleEn: 'User Experience Designer', icon: 'fa-solid fa-wand-magic-sparkles',
+    key: 'uiuxDesign', title: 'UI/UX 設計師', titleEn: 'User Experience Designer',
     desc: '在使用者需求與畫面之間找到最好的做法，需要同理心也需要美感。',
     field: { design: 12, marketing: 6, education: 6, medical: 4 },
     skills: { visual: 9, communication: 6, research: 8, creativity: 6 },
     direction: { design: 15, content: 4 }, plan: 3, side: { portfolio: 6, startup: 6 },
     scores: [
-      { label: '使用者同理', icon: 'fa-solid fa-heart', skills: { communication: 16, research: 16, teaching: 6 } },
-      { label: '視覺敏銳', icon: 'fa-solid fa-eye', skills: { visual: 24, creativity: 10 } },
-      { label: '流程規劃', icon: 'fa-solid fa-diagram-project', skills: { 'project-mgmt': 12, 'problem-solving': 12 }, plan: 10 },
-      { label: '創意發想', icon: 'fa-solid fa-lightbulb', skills: { creativity: 24, visual: 8 } }
+      { label: '使用者同理', icon: 'heart-duotone', skills: { communication: 16, research: 16, teaching: 6 } },
+      { label: '視覺敏銳', icon: 'eye-duotone', skills: { visual: 24, creativity: 10 } },
+      { label: '流程規劃', icon: 'flow-arrow-duotone', skills: { 'project-mgmt': 12, 'problem-solving': 12 }, plan: 10 },
+      { label: '創意發想', icon: 'lightbulb-duotone', skills: { creativity: 24, visual: 8 } }
     ],
     types: [
       { skills: ['visual', 'creativity'], title: '視覺創意大師型', en: 'Visual-Creative Master', desc: '你同時具備極高的視覺敏銳度與創意思維，能從使用者需求出發，創造出美觀且實用的數位產品體驗。' },
@@ -204,16 +204,16 @@ export const careers = [
     ]
   },
   {
-    key: 'graphicDesign', emoji: '🖌️', title: '平面設計師', titleEn: 'Graphic Designer', icon: 'fa-solid fa-palette',
+    key: 'graphicDesign', title: '平面設計師', titleEn: 'Graphic Designer',
     desc: '用畫面傳達訊息與品牌個性，也很適合從接案開始累積。',
     field: { design: 12, marketing: 8, student: 4 },
     skills: { visual: 13, creativity: 10, video: 7, writing: 3 },
     direction: { design: 13, content: 11 }, side: { brand: 12, portfolio: 4 },
     scores: [
-      { label: '視覺美感', icon: 'fa-solid fa-eye', skills: { visual: 26, creativity: 8 } },
-      { label: '創意發想', icon: 'fa-solid fa-lightbulb', skills: { creativity: 24, video: 8 } },
-      { label: '訊息傳達', icon: 'fa-solid fa-bullhorn', skills: { writing: 16, communication: 12 } },
-      { label: '客戶溝通', icon: 'fa-solid fa-handshake', skills: { sales: 16, communication: 14 } }
+      { label: '視覺美感', icon: 'eye-duotone', skills: { visual: 26, creativity: 8 } },
+      { label: '創意發想', icon: 'lightbulb-duotone', skills: { creativity: 24, video: 8 } },
+      { label: '訊息傳達', icon: 'megaphone-duotone', skills: { writing: 16, communication: 12 } },
+      { label: '客戶溝通', icon: 'handshake-duotone', skills: { sales: 16, communication: 14 } }
     ],
     types: [
       { skills: ['visual', 'creativity'], title: '視覺敘事型設計師', en: 'Visual Storyteller', desc: '你有美感也有點子，能把一個想法變成讓人記得住的畫面。' },
@@ -225,16 +225,16 @@ export const careers = [
     ]
   },
   {
-    key: 'productStrategy', emoji: '🚀', title: '產品經理', titleEn: 'Product Manager', icon: 'fa-solid fa-rocket',
+    key: 'productStrategy', title: '產品經理', titleEn: 'Product Manager',
     desc: '決定做什麼、為什麼做，再帶著不同專業的人一起完成。',
     field: { marketing: 9, finance: 7, education: 6, tech: 5, medical: 5, other: 4 },
     skills: { 'project-mgmt': 13, communication: 8, research: 7, sales: 7, teaching: 4 },
     direction: { business: 16, teaching: 9 }, plan: 5, side: { startup: 10, course: 6 },
     scores: [
-      { label: '專案推動', icon: 'fa-solid fa-list-check', skills: { 'project-mgmt': 24 }, plan: 10 },
-      { label: '溝通協調', icon: 'fa-solid fa-comments', skills: { communication: 20, sales: 10, teaching: 8 } },
-      { label: '市場洞察', icon: 'fa-solid fa-magnifying-glass-chart', skills: { research: 22, data: 12 } },
-      { label: '商業思維', icon: 'fa-solid fa-coins', skills: { sales: 18, research: 6, 'problem-solving': 8 } }
+      { label: '專案推動', icon: 'list-checks-duotone', skills: { 'project-mgmt': 24 }, plan: 10 },
+      { label: '溝通協調', icon: 'chats-circle-duotone', skills: { communication: 20, sales: 10, teaching: 8 } },
+      { label: '市場洞察', icon: 'chart-scatter-duotone', skills: { research: 22, data: 12 } },
+      { label: '商業思維', icon: 'coins-duotone', skills: { sales: 18, research: 6, 'problem-solving': 8 } }
     ],
     types: [
       { skills: ['project-mgmt', 'communication'], title: '團隊推進型產品經理', en: 'Team-Driving Manager', desc: '你能安排進度，也能把話說清楚，適合帶著不同專業的人一起往前走。' },

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import SkillBar from './SkillBar.vue'
 import { useFit } from '../../composables/useFit.js'
+import { getDomain } from '../../data/domains.js'
 import { useProfileStore } from '../../stores/profile.js'
 import { levelOfScore, ratingOf, selfRatings } from '../../utils/fit.js'
 import { startingPoint } from '../../utils/skillAnalysis.js'
@@ -35,24 +36,37 @@ function toggleFocus(d) {
 </script>
 
 <template>
-  <ul class="divide-y divide-[#F0F2F5]">
-    <li v-for="d in dimensions" :key="d.key" class="grid gap-x-6 gap-y-3 py-4 first:pt-0 last:pb-0 md:grid-cols-[minmax(0,1fr)_300px]">
+  <ul class="divide-y divide-line" :style="{ '--on': getDomain(path).color }">
+    <li v-for="d in dimensions" :key="d.key" class="grid items-center gap-x-10 gap-y-4 py-5 first:pt-0 last:pb-0 md:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
       <div class="min-w-0">
         <div class="flex items-center justify-between gap-3">
-          <p class="text-[14px] font-semibold text-[#222]">{{ d.label }}</p>
-          <button type="button" :aria-pressed="focused.includes(idOf(d))" @click="toggleFocus(d)"
-            class="min-h-8 shrink-0 rounded-full border px-3 text-[12px] font-medium transition-colors"
-            :class="focused.includes(idOf(d)) ? 'border-[#92600A] bg-[#FFF9EC] text-[#7A5008]' : 'border-[#E4E6EA] text-[#666] hover:border-[#1B3A5C] hover:text-[#1B3A5C]'">
-            {{ focused.includes(idOf(d)) ? '★ 最想加強' : '☆ 最想加強' }}
+          <p class="font-display text-[17px] text-ink">{{ d.label }}</p>
+          <button type="button" :aria-pressed="focused.includes(idOf(d))" class="flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[14px] transition-colors" :class="focused.includes(idOf(d)) ? 'bg-sun font-semibold text-ink' : 'text-body hover:bg-sunken'" @click="toggleFocus(d)">
+            <AppIcon :name="focused.includes(idOf(d)) ? 'star-fill' : 'star'" class="text-[16px]" />最想加強
           </button>
         </div>
-        <SkillBar class="mt-2.5" :current="d.current" :target="d.target" :label="d.label" />
-        <p class="mt-1.5 text-[12px] text-[#666]">目前 {{ d.current }}・目標 {{ d.target }}<span v-if="d.gap">・還差 <b class="font-semibold text-[#92600A]">{{ d.gap }}</b></span><span v-else class="font-semibold text-[#1A5C3A]">・已達標</span></p>
+        <SkillBar class="mt-2.5" :current="d.current" :target="d.target" :label="d.label" :color="getDomain(path).color" />
+        <p class="mt-2 text-[14px] text-mute">目前 {{ d.current }}・目標 {{ d.target }}<span v-if="d.gap">・還差 <b class="font-semibold text-ink">{{ d.gap }}</b></span><span v-else class="font-semibold text-ok">・已達標</span></p>
       </div>
-      <div role="radiogroup" :aria-label="`${d.label}的程度`" class="grid h-10 grid-cols-4 self-center rounded-lg bg-[#F0F2F5] p-1">
-        <button v-for="r in selfRatings" :key="r.value" type="button" role="radio" :aria-checked="ratingOf(d.current).value === r.value" :disabled="isBelow(d, r.value)" :title="isBelow(d, r.value) ? `上過的課已經有 ${Math.round(d.earned)} 分` : undefined" @click="rate(d, r.value)"
-          class="rounded-md text-[12px] font-medium transition-all disabled:cursor-not-allowed disabled:text-[#8A8A8A]" :class="ratingOf(d.current).value === r.value ? 'bg-white text-[#1B3A5C] shadow-sm' : 'text-[#555] enabled:hover:text-[#111]'">{{ r.label }}</button>
+      <div role="radiogroup" :aria-label="`${d.label}的程度`" class="grid grid-cols-4">
+        <button v-for="r in selfRatings" :key="r.value" type="button" role="radio" :aria-checked="ratingOf(d.current).value === r.value" :disabled="isBelow(d, r.value)" :title="isBelow(d, r.value) ? `上過的課已經有 ${Math.round(d.earned)} 分` : undefined"
+          class="stop" :class="{ on: r.value <= ratingOf(d.current).value }" @click="rate(d, r.value)"><span class="dot"><AppIcon v-if="ratingOf(d.current).value === r.value" name="check" /></span>{{ r.label }}</button>
       </div>
     </li>
   </ul>
 </template>
+
+<style scoped>
+/* 和學習進度一樣的語言：到哪個程度，點就連到哪裡 */
+.stop { position: relative; display: grid; justify-items: center; gap: 6px; font-size: 14px; color: var(--color-mute); transition: color 0.2s; }
+.stop[aria-checked='true'] { font-weight: 600; color: var(--color-ink); }
+.stop:disabled { cursor: not-allowed; }
+.stop + .stop::before { position: absolute; top: 16px; right: 50%; width: 100%; height: 6px; background: var(--color-track); transition: background-color 0.3s; content: ''; }
+.stop.on + .stop.on::before { background: var(--on); }
+.dot { position: relative; z-index: 1; display: grid; width: 38px; height: 38px; place-items: center; }
+.dot::before { grid-area: 1 / 1; width: 18px; height: 18px; border-radius: 99px; background: var(--color-line-strong); transition: scale 0.35s var(--ease-spring), background-color 0.3s; content: ''; }
+.dot .icon { position: relative; grid-area: 1 / 1; font-size: 17px; color: #fff; }
+.stop.on .dot::before { background: var(--on); }
+.stop[aria-checked='true'] .dot::before { scale: 1.9; }
+.stop:hover:not(:disabled, [aria-checked='true']) .dot::before { scale: 1.35; }
+</style>

@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
+import ModalHost from '../common/ModalHost.vue'
 import PrefsBar from './PrefsBar.vue'
 import QuizDialog from './QuizDialog.vue'
 import QuizReview from './QuizReview.vue'
@@ -56,61 +57,51 @@ const top = computed(() => (result.value ? rank(props.courses).items[0] : null))
   <div>
     <!-- 邀請 -->
     <button v-if="!hasPrefs" type="button" @click="startQuiz"
-      class="relative block w-full overflow-hidden rounded-2xl border border-dashed border-[#C5CAD3] bg-gradient-to-r from-[#EEF2F7] to-[#F8F9FA] px-5 py-5 text-left transition-all duration-200 hover:border-[#1B3A5C]/40 hover:shadow-md md:px-7 md:py-6">
-      <span class="pointer-events-none absolute -right-6 -top-6 size-28 rounded-full bg-[#1B3A5C]/5"></span>
-      <span class="relative flex flex-wrap items-center justify-between gap-4">
-        <span class="flex items-center gap-4">
-          <span class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#1B3A5C]/10 text-xl">🧭</span>
-          <span>
-            <span class="block text-[15px] font-bold text-[#111]">不確定哪門課最適合自己？</span>
-            <span class="mt-0.5 block text-[13px] text-[#666]">回答幾個問題，從這 {{ courses.length }} 門課中找出最適合的</span>
-          </span>
-        </span>
-        <span class="shrink-0 rounded-lg bg-[#1B3A5C] px-5 py-2.5 text-[13px] font-semibold text-white">開始診斷</span>
+      class="group relative flex w-full flex-wrap items-center gap-x-5 gap-y-4 overflow-hidden rounded-[24px] bg-brand px-5 py-5 text-left text-white transition-shadow duration-300 hover:shadow-lg md:px-7">
+      <span aria-hidden="true" class="absolute -right-10 -top-16 size-48 rounded-full bg-white/10 transition-transform duration-700 ease-(--ease-out) group-hover:scale-150"></span>
+      <span class="relative grid size-14 shrink-0 place-items-center rounded-2xl bg-white text-[32px] text-brand"><AppIcon name="compass-duotone" class="transition-transform duration-700 ease-(--ease-spring) group-hover:rotate-[140deg]" /></span>
+      <span class="relative min-w-0 flex-1 basis-[220px]">
+        <span class="block font-display text-[19px]">不確定哪門課最適合自己？</span>
+        <span class="mt-1 block text-[15px] text-white/90">回答幾個問題，從這 {{ courses.length }} 門課中找出最適合的</span>
       </span>
+      <span class="btn btn-light relative max-sm:w-full">開始診斷<AppIcon name="arrow-right" /></span>
     </button>
 
     <!-- 已經有條件：直接顯示並提供修改 -->
     <PrefsBar v-else-if="!result">
-      <button type="button" class="min-h-10 rounded-lg border border-[#C9D6E4] bg-white px-4 text-[13px] font-semibold text-[#1B3A5C] transition-colors hover:bg-[#F8F9FA]" @click="startQuiz">重新診斷</button>
+      <button type="button" class="btn btn-light btn-sm" @click="startQuiz">重新診斷</button>
     </PrefsBar>
 
     <!-- 結果 -->
-    <section v-else aria-label="診斷結果" class="overflow-hidden rounded-2xl border border-[#D4EFDF] bg-gradient-to-r from-[#EAFAF1] to-[#F0FDF4]">
-      <div class="flex flex-wrap items-start justify-between gap-3 px-5 py-5 md:px-7 md:py-6">
-        <div class="flex min-w-0 items-center gap-3">
-          <div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1A5C3A]/10 text-xl">🎉</div>
-          <div>
-            <p role="status" class="text-[16px] font-bold text-[#1A5C3A]">診斷完成！</p>
-            <p v-if="result.details" class="mt-0.5 text-[13px] text-[#555]">
-              你答對了 <span class="font-bold text-[#1B3A5C]">{{ result.correct }}</span> / {{ result.total }} 題，{{ result.title }}為：<span class="inline-block font-bold text-[#1B3A5C]">{{ result.levelLabel }}</span>
-            </p>
-            <p v-else class="mt-0.5 text-[13px] text-[#555]">課程已依適配度排序，之後搜尋其他關鍵字也會照這組條件比對</p>
-          </div>
+    <section v-else aria-label="診斷結果" class="overflow-hidden rounded-[24px] bg-ok-soft">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-5 md:px-7">
+        <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-white text-[30px] text-ok"><AppIcon name="seal-check-duotone" /></span>
+        <div class="min-w-0 flex-1 basis-[240px]">
+          <p role="status" class="font-display text-[20px] text-ink">診斷完成！</p>
+          <p v-if="result.details" class="mt-1 text-[15px] text-body">
+            你答對了 <b class="font-display font-normal text-ink">{{ result.correct }} / {{ result.total }}</b> 題，{{ result.title }}為：<b class="font-semibold text-ink">{{ result.levelLabel }}</b>
+          </p>
+          <p v-else class="mt-1 text-[15px] text-body">課程已依適配度排序，之後搜尋其他關鍵字也會照這組條件比對</p>
         </div>
-        <button type="button" @click="startQuiz" class="min-h-9 shrink-0 rounded-lg border border-[#B9DFC9] bg-white px-4 text-[12px] font-medium text-[#1A5C3A] transition-colors hover:bg-[#EAFAF1]">重新測驗</button>
+        <button type="button" class="btn btn-light btn-sm" @click="startQuiz">重新測驗</button>
       </div>
 
-      <QuizReview v-if="result.details" :details="result.details" class="border-t border-[#D4EFDF]/60 px-5 py-3 md:px-7" />
+      <QuizReview v-if="result.details" :details="result.details" class="mx-3 mb-3 rounded-[18px] bg-white/70 px-4 py-3 md:mx-4 md:px-5" />
 
-      <div class="border-t border-[#D4EFDF]/60 bg-white/60 px-5 py-4 text-[13px] text-[#333] md:px-7">
+      <div class="mx-3 mb-3 rounded-[18px] bg-white px-4 py-4 text-[15px] leading-[1.7] text-body md:mx-4 md:mb-4 md:px-5">
         <p v-if="top?.fit && top.fit.percent >= 60">
-          <router-link :to="{ name: 'courseDetail', params: { id: top.course.id } }" class="font-bold text-[#1A5C3A] hover:underline">🏆 最推薦：{{ top.course.title }}</router-link>
-          <span class="text-[#555]">（適配度 {{ top.fit.percent }}%，{{ top.fit.criteria.filter((c) => c.ok).slice(0, 2).map((c) => c.text).join('、') }}）</span>
-          <span v-if="top.fit.missing.length" class="mt-1.5 block text-[#7A5008]">! 開始前建議先學<template v-for="m in top.fit.missing" :key="m.id">「<router-link :to="{ name: 'courseDetail', params: { id: m.id } }" class="font-semibold underline underline-offset-2">{{ m.title }}</router-link>」</template></span>
+          <router-link :to="{ name: 'courseDetail', params: { id: top.course.id } }" class="font-display text-[17px] text-ink underline decoration-2 underline-offset-4 hover:text-ok"><AppIcon name="trophy-fill" class="mr-1.5 text-sun" />最推薦：{{ top.course.title }}</router-link>
+          <span class="block">適配度 {{ top.fit.percent }}%，{{ top.fit.criteria.filter((c) => c.ok).slice(0, 2).map((c) => c.text).join('、') }}</span>
+          <span v-if="top.fit.missing.length" class="mt-1 block text-warn"><AppIcon name="warning-circle-fill" class="mr-1" />開始前建議先學<template v-for="m in top.fit.missing" :key="m.id">「<router-link :to="{ name: 'courseDetail', params: { id: m.id } }" class="font-semibold underline underline-offset-4">{{ m.title }}</router-link>」</template></span>
         </p>
         <p v-else-if="top?.fit">
           這裡的課都和你的條件有些距離。
-          <router-link v-if="keyword" :to="{ name: 'search', query: { by: 'match' } }" class="font-bold text-[#1A5C3A] underline underline-offset-2">看全站最適合你的課</router-link>
+          <router-link v-if="keyword" :to="{ name: 'search', query: { by: 'match' } }" class="font-semibold text-ok underline underline-offset-4">看全站最適合你的課</router-link>
         </p>
         <p v-else>這些課程你都已經擁有或已經會了，換個關鍵字找新課程吧</p>
       </div>
     </section>
 
-    <Teleport to="body">
-      <Transition name="page">
-        <QuizDialog v-if="quiz" :quiz="quiz" @close="cancel" @finish="finish" />
-      </Transition>
-    </Teleport>
+    <ModalHost><QuizDialog v-if="quiz" :quiz="quiz" @close="cancel" @finish="finish" /></ModalHost>
   </div>
 </template>

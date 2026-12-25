@@ -32,9 +32,9 @@ const notes = computed(() => courseNotes.value.filter((n) => n.lessonNo === prop
 const handout = computed(() => getHandout(props.course.id, props.lesson.no))
 const files = computed(() => getCourseFiles({ course: props.course, modules: props.modules, lesson: props.lesson, notes: courseNotes.value, owned: props.owned }))
 const tabs = computed(() => [
-  { value: 'notes', label: '課堂筆記', count: notes.value.length },
-  { value: 'qa', label: '討論Q&A', count: community.questionsFor(props.course.id).length },
-  { value: 'files', label: '本章附件', count: files.value.length }
+  { value: 'notes', icon: 'notebook', label: '課堂筆記', count: notes.value.length },
+  { value: 'qa', icon: 'chats-circle', label: '討論Q&A', count: community.questionsFor(props.course.id).length },
+  { value: 'files', icon: 'paperclip', label: '本章附件', count: files.value.length }
 ])
 
 /* 還沒儲存的字暫存在這個分頁，重新整理或不小心離開都還在 */
@@ -82,59 +82,55 @@ function download(file) {
 </script>
 
 <template>
-  <div ref="root">
-    <div role="tablist" aria-label="學習工具" class="flex overflow-x-auto border-b border-[#E5E7EB] [scrollbar-width:none]">
+  <section ref="root" aria-label="學習工具" class="panel">
+    <div role="tablist" aria-label="學習工具" class="flex gap-1 rounded-[18px] bg-sunken p-1">
       <button v-for="t in tabs" :key="t.value" type="button" role="tab" :aria-selected="active === t.value"
-        class="relative min-h-11 shrink-0 px-4 text-[14px] transition-colors duration-150 md:px-5"
-        :class="active === t.value ? 'font-bold text-[#1B3A5C]' : 'font-medium text-[#666] hover:text-[#222]'" @click="active = t.value">
-        {{ t.label }}<span v-if="t.count" class="ml-1.5 rounded-full bg-[#EEF2F7] px-1.5 py-px text-[11px] font-semibold text-[#1B3A5C]">{{ t.count }}</span>
-        <span v-if="active === t.value" class="absolute inset-x-0 bottom-0 h-[2px] bg-[#1B3A5C]"></span>
+        class="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[14px] px-2 font-display text-[15px] transition-all duration-200 max-sm:text-[14px]" :class="active === t.value ? 'bg-white text-ink shadow-sm' : 'text-body hover:text-ink'" @click="active = t.value">
+        <AppIcon :name="t.icon" class="text-[19px] max-sm:hidden" :class="active === t.value && 'text-brand'" />{{ t.label }}<span v-if="t.count" class="rounded-full bg-brand-soft px-2 py-1 text-[13px] leading-none text-brand-deep">{{ t.count }}</span>
       </button>
     </div>
 
     <!-- 課堂筆記 -->
-    <div v-if="active === 'notes'" role="tabpanel" class="flex flex-col gap-4 py-5">
-      <p class="flex items-center gap-2 text-[13px] text-[#666]"><span class="grid size-6 place-items-center rounded-[5px] bg-[#1B3A5C] text-[12px]" aria-hidden="true">📖</span><b class="text-[#1B3A5C]">課堂筆記</b>· 僅限本課程章節</p>
-
-      <form v-if="owned" class="rounded-xl border border-dashed border-[#C9CED6] bg-[#FAFBFC] p-3" @submit.prevent="addNote">
+    <div v-if="active === 'notes'" role="tabpanel" class="mt-5 grid gap-4">
+      <form v-if="owned" @submit.prevent="addNote">
         <textarea v-model="draft" rows="3" :maxlength="NOTE_MAX" aria-label="輸入筆記" placeholder="記下這個章節的重點，或按播放器筆記按鈕新增時間軸筆記…" class="field"
           @input="onInput" @keydown.ctrl.enter="addNote" @keydown.meta.enter="addNote"></textarea>
-        <div class="mt-2 flex items-center justify-between gap-3">
-          <span class="text-[12px] text-[#666]">記在 <b class="font-mono text-[#1B3A5C]">{{ formatDuration(noteTime) }}</b><span class="max-sm:hidden"> · ⌘ / Ctrl + Enter 快速儲存</span></span>
-          <button class="btn !py-2" :disabled="!draft.trim()">儲存筆記</button>
+        <div class="mt-2.5 flex items-center justify-between gap-3">
+          <span class="text-[14px] text-body">記在 <b class="rounded-lg bg-brand-soft px-2 py-1 font-semibold tabular-nums text-brand-deep">{{ formatDuration(noteTime) }}</b><span class="ml-2 text-mute max-sm:hidden">⌘ / Ctrl + Enter 快速儲存</span></span>
+          <button class="btn btn-primary btn-sm" :disabled="!draft.trim()">儲存筆記</button>
         </div>
       </form>
-      <p v-else class="rounded-xl bg-[#F8F9FA] px-4 py-3 text-[13px] text-[#555]">加入課程後，就能在任何時間點記筆記。</p>
+      <p v-else class="rounded-[18px] bg-page px-5 py-4 text-[15px] text-body">加入課程後，就能在任何時間點記筆記。</p>
 
-      <TransitionGroup name="list" tag="div" class="relative flex flex-col gap-3">
+      <TransitionGroup name="list" tag="div" class="relative grid gap-2.5">
         <NoteItem v-for="n in notes" :key="n.id" :note="n" in-player @jump="emit('jump', $event)" />
       </TransitionGroup>
-      <p v-if="owned && !notes.length" class="py-4 text-center text-[13px] text-[#666]">尚未新增課堂筆記，開始記錄吧！</p>
+      <p v-if="owned && !notes.length" class="py-3 text-center text-[15px] text-mute">這一章還沒有筆記，開始記錄吧！</p>
     </div>
 
     <!-- 討論Q&A -->
-    <div v-else-if="active === 'qa'" role="tabpanel" class="py-5">
+    <div v-else-if="active === 'qa'" role="tabpanel" class="mt-5">
       <QuestionPanel v-model:prefill="question" :course-id="course.id" :lesson-no="lesson.no" :can-ask="owned" />
     </div>
 
     <!-- 本章附件 -->
-    <div v-else role="tabpanel" class="flex flex-col gap-3 py-5">
-      <section v-if="handout" class="rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-4 md:p-5">
-        <h3 class="text-[14px] font-bold text-[#111]">📄 {{ lesson.label }} 講義重點</h3>
-        <ul class="mt-3 flex flex-col gap-2 text-[14px] leading-6 text-[#333]">
-          <li v-for="p in handout.points" :key="p" class="flex gap-2.5"><i class="fa-solid fa-check mt-1.5 text-[11px] text-[#1A5C3A]"></i>{{ p }}</li>
+    <div v-else role="tabpanel" class="mt-5 grid gap-4">
+      <section v-if="handout" class="rounded-[20px] bg-page p-5 md:p-6">
+        <h3 class="text-[18px] text-ink">{{ lesson.label }} 講義重點</h3>
+        <ul class="mt-3.5 grid gap-2.5 text-[16px] leading-[1.65] text-ink">
+          <li v-for="p in handout.points" :key="p" class="flex gap-3"><span class="mt-[9px] size-2 shrink-0 rounded-full bg-brand"></span>{{ p }}</li>
         </ul>
-        <pre v-if="handout.code" class="mt-4 overflow-x-auto rounded-xl bg-[#0D2238] p-4 text-[12px] leading-5 text-[#DCE7F3]"><code>{{ handout.code }}</code></pre>
-        <p class="mt-4 rounded-xl bg-[#EEF2F7] px-4 py-3 text-[13px] leading-[21px] text-[#1B3A5C]"><b>動手練習：</b>{{ handout.practice }}</p>
+        <pre v-if="handout.code" class="mt-5 overflow-x-auto rounded-[18px] bg-navy-deep p-5 text-[14px] leading-[1.65] text-[#DCE7F3]"><code>{{ handout.code }}</code></pre>
+        <p class="mt-5 flex items-start gap-3 rounded-[18px] bg-warn-soft px-5 py-4 text-[15px] leading-[1.65] text-ink"><AppIcon name="pencil-ruler-duotone" class="text-[24px] text-warn" /><span><b class="font-display font-normal">換你試：</b>{{ handout.practice }}</span></p>
       </section>
-      <p v-else class="rounded-xl bg-[#F8F9FA] px-4 py-3 text-[13px] text-[#555]">這一章沒有講義，下面是整門課共用的檔案。</p>
-      <ul class="flex flex-col gap-3">
-        <li v-for="f in files" :key="f.name" class="flex items-center gap-3 rounded-xl border border-[#E9ECF0] bg-white px-4 py-3 transition-colors duration-150 hover:border-[#C9CED6]">
-          <span class="text-[18px]" aria-hidden="true">{{ f.icon }}</span>
-          <span class="min-w-0 flex-1"><b class="block text-[13px] text-[#222]">{{ f.name }}</b><span class="text-[12px] text-[#666]">{{ f.desc }} · {{ f.size }}</span></span>
-          <button type="button" class="btn btn-ghost !py-2" :aria-label="`下載 ${f.name}`" @click="download(f)">下載</button>
+      <p v-else class="rounded-[18px] bg-page px-5 py-4 text-[15px] text-body">這一章沒有講義，下面是整門課共用的檔案。</p>
+      <ul class="grid gap-2.5">
+        <li v-for="f in files" :key="f.name" class="flex items-center gap-4 rounded-[18px] border-2 border-line px-4 py-3 transition-colors duration-150 hover:border-line-strong">
+          <AppIcon :name="f.icon" class="text-[28px] text-brand" />
+          <span class="min-w-0 flex-1"><b class="block font-semibold text-[15px] text-ink">{{ f.name }}</b><span class="text-[14px] text-mute">{{ f.desc }}・{{ f.size }}</span></span>
+          <button type="button" class="btn btn-ghost btn-sm" :aria-label="`下載 ${f.name}`" @click="download(f)"><AppIcon name="download-simple" class="max-sm:mx-0" /><span class="max-sm:hidden">下載</span></button>
         </li>
       </ul>
     </div>
-  </div>
+  </section>
 </template>

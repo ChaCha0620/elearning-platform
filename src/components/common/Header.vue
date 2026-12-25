@@ -1,6 +1,8 @@
 <script setup>
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import BaseButton from './BaseButton.vue'
+import DotNav from './DotNav.vue'
 import HeaderMenu from './HeaderMenu.vue'
 import SearchBox from './SearchBox.vue'
 import { useAuth } from '../../composables/useAuth.js'
@@ -9,10 +11,10 @@ import { useLogin } from '../../composables/useLogin.js'
 import { focusOn } from '../../utils/focus.js'
 
 /*
- * 全站共用的頁首外框。插槽讓不同情境換掉中間的內容：
+ * 全站共用的頁首：浮在內容上面的一條，捲動後才加上底色與陰影。插槽讓不同情境換掉中間的內容：
  *   start  Logo 左邊（課程頁的返回鈕）
  *   middle 搜尋列
- *   links  購物袋左邊的連結（學習中心換成課表、筆記、成就）
+ *   links  Logo 右邊的連結（課程頁換成自己的功能）
  */
 defineProps({ keyword: { type: String, default: '' } })
 const emit = defineEmits(['search'])
@@ -21,6 +23,12 @@ const router = useRouter()
 const { isLoggedIn } = useAuth()
 const { cartCount } = useCart()
 const { openLogin } = useLogin()
+
+const links = computed(() => [
+  { label: '探索課程', to: { name: 'search' } },
+  { label: '潛力測驗', to: { name: 'home', query: { quiz: 1 } }, passive: true },
+  ...(isLoggedIn.value ? [{ label: '學習中心', to: { name: 'schedule' }, group: '/dashboard' }] : [])
+])
 
 /* 在首頁登入：先看到自己的課表；在其他頁登入就留在原地，不打斷正在看的東西 */
 function login() {
@@ -34,46 +42,52 @@ function handleSearch(value) {
   if (router.currentRoute.value.name === 'search') emit('search', value)
   else router.push({ name: 'search', query: { q: value } })
 }
+
+const scrolled = ref(false)
+const onScroll = () => { scrolled.value = window.scrollY > 12 }
+onMounted(() => { onScroll(); addEventListener('scroll', onScroll, { passive: true }) })
+onBeforeUnmount(() => removeEventListener('scroll', onScroll))
 </script>
 
 <template>
-  <header class="no-print fixed inset-x-0 top-0 z-30 border-b border-[#D9DDE4] bg-[#F8F9FA]">
+  <header class="no-print pointer-events-none fixed inset-x-0 top-0 z-30 px-3 pt-3 md:px-6">
     <!-- 用鍵盤的人第一次按 Tab 才會看到 -->
-    <button type="button" class="sr-only focus:not-sr-only focus:absolute! focus:left-4! focus:top-5! focus:z-10 focus:rounded-lg focus:bg-[#1B3A5C]! focus:px-4! focus:py-2.5! focus:text-sm focus:font-semibold focus:text-white" @click="skip">跳到主要內容</button>
-    <div class="mx-auto flex h-20 w-full max-w-[1440px] items-center justify-between gap-3 px-4 md:gap-6 md:px-10 lg:px-16">
-      <div class="flex shrink-0 items-center gap-3 md:gap-4">
+    <button type="button" class="pointer-events-auto sr-only focus:not-sr-only focus:absolute! focus:left-8! focus:top-5! focus:z-10 focus:rounded-lg focus:bg-navy! focus:px-4! focus:py-2.5! focus:text-sm focus:font-semibold focus:text-white" @click="skip">跳到主要內容</button>
+    <div class="pointer-events-auto mx-auto flex h-16 w-full max-w-[1360px] items-center gap-2 rounded-[22px] pl-3 pr-2 transition-[background-color,box-shadow] duration-300 md:gap-5 md:pl-5 md:pr-3"
+      :class="scrolled ? 'bg-white/92 shadow-lg backdrop-blur-md' : 'bg-white/70 backdrop-blur-sm'">
+      <div class="flex shrink-0 items-center gap-2 md:gap-3">
         <slot name="start" />
-        <router-link :to="{ name: 'home' }" aria-label="學易點首頁"
-          class="flex shrink-0 items-center gap-2 text-[20px] font-extrabold tracking-[-0.8px] text-black">
-          <img src="/image.png" alt="" class="h-8 w-auto" />
-          <span class="hidden sm:inline">學易點.</span>
+        <router-link :to="{ name: 'home' }" aria-label="學易點首頁" class="logo flex shrink-0 items-center gap-2 font-display text-[21px] text-ink">
+          <img src="/image.png" alt="" class="h-9 w-auto" />
+          <span class="hidden sm:inline">學易點<span class="text-brand">.</span></span>
         </router-link>
       </div>
 
+      <slot name="links"><DotNav :links="links" class="max-lg:hidden" /></slot>
+
       <slot name="middle">
-        <div class="w-full min-w-0 max-w-[471px]">
-          <SearchBox :keyword="keyword" @submit="handleSearch" />
-        </div>
+        <SearchBox :keyword="keyword" class="ml-auto w-full min-w-0 max-w-[380px]" @submit="handleSearch" />
       </slot>
 
-      <nav aria-label="主選單" class="flex shrink-0 items-center gap-3 md:gap-5">
-        <slot name="links">
-          <router-link :to="{ name: 'search' }"
-            class="hidden text-sm font-medium tracking-[0.14px] text-[#555] transition-colors duration-200 hover:text-[#1B3A5C] md:inline">探索課程</router-link>
-          <router-link v-if="isLoggedIn" :to="{ name: 'schedule' }"
-            class="hidden text-sm font-medium tracking-[0.14px] text-[#555] transition-colors duration-200 hover:text-[#1B3A5C] lg:inline">學習中心</router-link>
-        </slot>
-
-        <router-link :to="{ name: 'checkout' }" :aria-label="`購物車，${cartCount} 門課程`"
-          class="relative grid size-9 place-items-center text-[#1B3A5C] transition-colors duration-200 hover:text-[#2d5f97]">
-          <i class="fa-solid fa-bag-shopping text-[20px]"></i>
-          <span v-if="cartCount > 0"
-            class="absolute -right-0.5 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#C93A2B] px-1 text-[11px] font-bold leading-none text-white shadow-sm">{{ cartCount }}</span>
+      <nav aria-label="帳號" class="ml-auto flex shrink-0 items-center gap-1 md:gap-2">
+        <router-link :to="{ name: 'checkout' }" :aria-label="`購物車，${cartCount} 門課程`" data-bag class="icon-btn relative text-[21px]">
+          <AppIcon name="bag" />
+          <Transition name="pop">
+            <span v-if="cartCount" :key="cartCount"
+              class="absolute right-0 top-0 grid h-[19px] min-w-[19px] place-items-center rounded-full bg-coral px-1 font-display text-[12px] leading-none text-ink">{{ cartCount }}</span>
+          </Transition>
         </router-link>
-
-        <BaseButton v-if="!isLoggedIn" class="max-md:!hidden" label="登入 / 註冊" @click="login" />
+        <BaseButton v-if="!isLoggedIn" class="max-md:!hidden" size="sm" label="登入 / 註冊" @click="login" />
         <HeaderMenu @login="login" />
       </nav>
     </div>
   </header>
 </template>
+
+<style scoped>
+.logo img { transition: rotate 0.5s var(--ease-spring); transform-origin: 40% 90%; }
+.logo:hover img { rotate: -10deg; }
+.pop-enter-active { animation: pop 0.42s var(--ease-spring); }
+.pop-leave-active { position: absolute; opacity: 0; }
+@keyframes pop { from { scale: 0.2; } }
+</style>

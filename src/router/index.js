@@ -3,6 +3,7 @@ import Home from '../pages/Home.vue'
 import { closeTopDialog } from '../composables/useDialog.js'
 import { useLogin } from '../composables/useLogin.js'
 import { useAuthStore } from '../stores/auth.js'
+import { installPageTransition } from '../utils/pageTransition.js'
 
 const requiresAuth = true
 
@@ -39,6 +40,8 @@ const router = createRouter({
   routes,
   scrollBehavior(to, from, saved) {
     if (saved) return saved
+    /* 帶 # 的網址由頁面自己捲到指定的區塊 */
+    if (to.hash) return false
     /* 同一頁只換網址參數（分頁、篩選）時不捲動 */
     if (to.path === from.path && to.name !== 'coursePlayer') return false
     return { top: 0 }
@@ -60,6 +63,8 @@ router.beforeEach((to, from) => {
   useLogin().openLogin({ message: `登入後即可使用「${to.meta.title}」`, onSuccess: () => router.push(to.fullPath) })
   return from.matched.length ? false : { name: 'home' }
 })
+
+installPageTransition(router)
 
 router.afterEach((to) => {
   document.title = to.meta.title ? `${to.meta.title}｜學易點` : '學易點｜找出你下一步該學什麼'

@@ -1,7 +1,9 @@
 <script setup>
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import CatArt from '../components/common/CatArt.vue'
 import ConfirmDialog from '../components/common/ConfirmDialog.vue'
+import ModalHost from '../components/common/ModalHost.vue'
 import BlockDialog from '../components/schedule/BlockDialog.vue'
 import NextStepBar from '../components/schedule/NextStepBar.vue'
 import ScheduleCalendar from '../components/schedule/ScheduleCalendar.vue'
@@ -64,8 +66,8 @@ const stats = computed(() => [
     label: '本週學習', value: Math.round(learning.hoursThisWeek * 10) / 10, unit: '小時',
     note: `目標 ${profile.weeklyGoal} 小時`, percent: Math.round((learning.hoursThisWeek / profile.weeklyGoal) * 100)
   },
-  { label: '完成單元', value: learning.completedThisMonth, unit: '', note: '本月累計' },
-  { label: '連續學習', value: learning.currentStreak, unit: '天', note: `最長 ${learning.longestStreak} 天` }
+  { label: '完成單元', value: learning.completedThisMonth, unit: '', note: '本月累計', icon: 'check-circle-duotone', tone: 'text-ok' },
+  { label: '連續學習', value: learning.currentStreak, unit: '天', note: `最長 ${learning.longestStreak} 天`, icon: 'fire-duotone', tone: 'text-coral' }
 ])
 const action = computed(() => (!unfinished.value.length ? '' : plan.value ? '編輯安排學習時間' : '開始安排學習時間'))
 
@@ -164,54 +166,57 @@ function clearPlan() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-5">
+  <div class="grid grid-cols-1 gap-6">
     <ScheduleHero :week-label="weekLabel" :description="description" :stats="stats" :has-schedule="!!plan" :action="action" @plan="openDialog()" />
 
     <NextStepBar v-if="learning.enrolledIds.length" />
 
-    <div v-if="missed" role="status" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[10px] border border-[#FCA5A5] bg-[#FEF2F2] px-[17px] py-2.5">
-      <p class="min-w-0 flex-1 basis-[240px] text-[13px] text-[#991B1B]"><b>有 {{ missed }} 個時段過了還沒上完。</b>沒關係，從現在重新安排剩下的章節就好。</p>
-      <div class="flex shrink-0 items-center gap-1">
-        <button type="button" class="min-h-9 rounded-lg bg-[#991B1B] px-3.5 text-[13px] font-semibold text-white hover:bg-[#7F1616]" @click="rearrange('已從現在重新安排剩下的章節')">從現在重新排</button>
-        <button type="button" class="min-h-9 rounded-lg px-3 text-[13px] font-medium text-[#991B1B] hover:underline" @click="openDialog()">自己調整</button>
+    <div v-if="missed" role="status" class="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[22px] bg-bad-soft px-5 py-4">
+      <AppIcon name="clock-counter-clockwise" class="text-[24px] text-bad max-sm:!hidden" />
+      <p class="min-w-0 flex-1 basis-[240px] text-[15px] leading-[1.6] text-ink"><b class="font-semibold text-bad">有 {{ missed }} 個時段過了還沒上完。</b>沒關係，從現在重新安排剩下的章節就好。</p>
+      <div class="flex shrink-0 items-center gap-2.5">
+        <button type="button" class="btn btn-red btn-sm" @click="rearrange('已從現在重新安排剩下的章節')">從現在重新排</button>
+        <button type="button" class="btn btn-light btn-sm" @click="openDialog()">自己調整</button>
       </div>
     </div>
-    <div v-else-if="plan && !profile.tips.includes('drag')" class="flex items-center justify-between gap-3 rounded-[10px] border border-[#F5D87A] bg-[#FFFBEC] px-[17px] py-1.5">
-      <p class="text-[13px] text-[#7A5008]">
-        <span class="max-md:hidden [@media(hover:none)]:hidden"><b>拖曳提示：</b>直接在行事曆上拖曳方塊就能微調時間，系統會自動儲存；點一下方塊可以直接上那一格的課。</span>
-        <span class="md:[@media(hover:hover)]:hidden"><b>提示：</b>點一下方塊直接上課；按右邊的「⋯」可以換時段，或這次沒空先順延。</span>
+    <div v-else-if="plan && !profile.tips.includes('drag')" class="flex items-center gap-3.5 rounded-[22px] bg-warn-soft py-2.5 pl-5 pr-2.5">
+      <AppIcon name="hand-pointing-duotone" class="text-[26px] text-warn max-sm:!hidden" />
+      <p class="flex-1 text-[15px] leading-[1.6] text-ink">
+        <span class="max-md:hidden [@media(hover:none)]:hidden"><b class="font-semibold text-warn">拖曳提示：</b>直接在行事曆上拖曳方塊就能微調時間，系統會自動儲存；點一下方塊可以直接上那一格的課。</span>
+        <span class="md:[@media(hover:hover)]:hidden"><b class="font-semibold text-warn">提示：</b>點一下方塊直接上課；按右邊的「⋯」可以換時段，或這次沒空先順延。</span>
       </p>
-      <button type="button" class="min-h-9 shrink-0 text-[13px] font-medium text-[#7A5008] hover:underline" @click="profile.tips.push('drag')">知道了 ×</button>
+      <button type="button" class="min-h-11 shrink-0 rounded-full px-4 text-[15px] font-semibold text-warn transition-colors hover:bg-white/70" @click="profile.tips.push('drag')">知道了</button>
     </div>
 
     <ScheduleCalendar :plan="plan" :days="days" :blocks="blocks" :week="week" :weeks="weeks" :this-week="thisWeek" @go="week = $event" @open="openBlock" @adjust="edit" @move="move">
-      <div v-if="!blocks.length" class="absolute inset-0 grid place-items-center p-3">
-        <div v-if="plan" class="max-w-[320px] rounded-2xl border border-[#E5E7EB] bg-white px-6 py-6 text-center shadow-[0_8px_30px_rgba(27,58,92,0.08)]">
-          <p class="text-[15px] font-bold text-[#111]">這一週沒有排課</p>
+      <div v-if="!blocks.length" class="absolute inset-0 grid place-items-center p-2 sm:p-3">
+        <div v-if="plan" class="w-full max-w-[320px] rounded-[24px] bg-white px-6 pb-7 pt-2 text-center shadow-lg">
+          <CatArt pose="sleep" class="mx-auto w-[150px]" />
+          <p class="font-display text-[19px] text-ink">這一週沒有排課</p>
           <button v-if="week !== plan.blocks[0]?.weekOffset && plan.blocks.length" type="button" class="btn btn-ghost pointer-events-auto mt-4" @click="week = plan.blocks.find((b) => b.weekOffset > week)?.weekOffset ?? plan.blocks.at(-1).weekOffset">看最近有課的一週</button>
         </div>
         <StarterSteps v-else class="pointer-events-auto" @plan="openDialog()" />
       </div>
     </ScheduleCalendar>
 
-    <div v-if="plan" class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl border border-[#BFE3CF] bg-[#EAFAF1] px-5 py-4">
-      <div class="flex min-w-0 items-start gap-3">
-        <span class="mt-px grid size-6 shrink-0 place-items-center rounded-full bg-[#1A5C3A] text-[12px] text-white"><i class="fa-solid fa-check"></i></span>
-        <div class="text-[13px] leading-5 text-[#1A5C3A]">
-          <p class="font-bold">{{ planned ? `學習計畫：每週 ${plan.weeklyHours} 小時、${planned} 門課程` : '這份課表的課都上完了' }}</p>
+    <div v-if="plan" class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-[24px] bg-ok-soft p-5 md:px-7">
+      <div class="flex min-w-0 items-start gap-3.5">
+        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-ok text-[18px] text-white"><AppIcon name="check" /></span>
+        <div class="text-[15px] leading-[1.65] text-body">
+          <p class="font-display text-[17px] text-ink">{{ planned ? `學習計畫：每週 ${plan.weeklyHours} 小時、${planned} 門課程` : '這份課表的課都上完了' }}</p>
           <p v-if="milestones.length">{{ dayLabel(milestones[0].at) }}上完「{{ milestones[0].title }}」<template v-if="milestones.length > 1">，{{ dayLabel(milestones.at(-1).at) }}全部上完</template></p>
-          <p v-if="ahead">之後有 {{ ahead }} 個時段已經提前上完了。<button type="button" class="-my-2 py-2 font-bold underline underline-offset-2" @click="rearrange('後面的課已經往前移')">把後面的課往前移</button></p>
-          <p v-if="unplanned.length">還有 {{ unplanned.length }} 門已購課程沒排進來。<button type="button" class="-my-2 py-2 font-bold underline underline-offset-2" @click="openDialog(unplanned.map((c) => c.id))">一起排進課表</button></p>
+          <p v-if="ahead">之後有 {{ ahead }} 個時段已經提前上完了。<button type="button" class="-my-2 py-2 font-semibold text-ok underline underline-offset-4" @click="rearrange('後面的課已經往前移')">把後面的課往前移</button></p>
+          <p v-if="unplanned.length">還有 {{ unplanned.length }} 門已購課程沒排進來。<button type="button" class="-my-2 py-2 font-semibold text-ok underline underline-offset-4" @click="openDialog(unplanned.map((c) => c.id))">一起排進課表</button></p>
         </div>
       </div>
-      <div class="flex gap-2">
-        <button v-if="planned" type="button" class="btn btn-ghost" @click="exportICS"><i class="fa-regular fa-calendar-plus"></i>匯出行事曆</button>
-        <button type="button" class="btn btn-ghost !text-[#C0392B]" @click="clearing = true">清除課表</button>
+      <div class="flex gap-2.5 max-sm:w-full max-sm:*:flex-1 max-sm:*:px-3!">
+        <button v-if="planned" type="button" class="btn btn-light" @click="exportICS"><AppIcon name="calendar-plus" />匯出行事曆</button>
+        <button type="button" class="btn btn-light [--label:var(--color-bad)]" @click="clearing = true">清除課表</button>
       </div>
     </div>
 
-    <BlockDialog v-if="editing" :plan="plan" :block="editing" @close="editing = null" @move="move(editing, $event)" @postpone="postpone(editing)" @open="openBlock(editing)" />
-    <SchedulePlanDialog v-if="dialog" :plan="plan" :preselect="dialog.preselect" @close="dialog = null" @save="save" />
-    <ConfirmDialog v-if="clearing" title="清除整份課表？" body="學習進度不會受影響，之後可以重新安排。" action="清除課表" @confirm="clearPlan" @cancel="clearing = false" />
+    <ModalHost><BlockDialog v-if="editing" :plan="plan" :block="editing" @close="editing = null" @move="move(editing, $event)" @postpone="postpone(editing)" @open="openBlock(editing)" /></ModalHost>
+    <ModalHost><SchedulePlanDialog v-if="dialog" :plan="plan" :preselect="dialog.preselect" @close="dialog = null" @save="save" /></ModalHost>
+    <ModalHost><ConfirmDialog v-if="clearing" title="清除整份課表？" body="學習進度不會受影響，之後可以重新安排。" action="清除課表" @confirm="clearPlan" @cancel="clearing = false" /></ModalHost>
   </div>
 </template>

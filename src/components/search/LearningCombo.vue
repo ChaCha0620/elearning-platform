@@ -50,66 +50,66 @@ const domainText = computed(() => [...new Set(combo.value.map((c) => getDomain(c
 </script>
 
 <template>
-  <section aria-labelledby="combo-title" class="rounded-xl border border-[#E4E6EA] bg-white p-5 md:p-7">
+  <section aria-labelledby="combo-title" class="panel">
     <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
-      <div>
-        <h2 id="combo-title" class="text-lg font-bold text-[#111]">我的學習組合</h2>
-        <p class="mt-1 text-[13px] text-[#666]">
+      <div class="min-w-0 flex-1 basis-[320px]">
+        <h2 id="combo-title" class="text-[24px] text-ink">我的學習組合</h2>
+        <p class="mt-1 text-[15px] leading-[1.6] text-body">
           <template v-if="combo.length">{{ domainText }}・{{ combo.length }} 門共 {{ totalHours }} 小時，每週 {{ hours }} 小時約 {{ weeksFor(totalHours, hours) }} 週</template>
           <template v-else>從一門開始就好。在下面的模組地圖勾選，或先用建議的起點再增減</template>
         </p>
       </div>
       <div>
-        <p id="level-label" class="mb-1.5 text-[12px] font-semibold text-[#555]">你在{{ domain.label }}的程度</p>
-        <div role="radiogroup" aria-labelledby="level-label" class="flex rounded-lg bg-[#F0F2F5] p-1">
+        <p id="level-label" class="mb-2 text-[14px] text-body">你在{{ domain.label }}的程度</p>
+        <div role="radiogroup" aria-labelledby="level-label" class="flex rounded-2xl bg-sunken p-1">
           <button v-for="l in userLevels" :key="l.value" type="button" role="radio" :aria-checked="level === l.value" :title="l.desc" @click="setLevel(l.value)"
-            class="min-h-8 rounded-md px-4 text-[13px] font-medium transition-all" :class="level === l.value ? 'bg-white text-[#1B3A5C] shadow-sm' : 'text-[#555] hover:text-[#111]'">{{ l.label }}</button>
+            class="min-h-10 rounded-xl px-4 font-display text-[15px] transition-all duration-200" :class="level === l.value ? 'bg-white text-ink shadow-sm' : 'text-body hover:text-ink'">{{ l.label }}</button>
         </div>
       </div>
     </div>
 
     <!-- 已經選了：排好順序、提醒先修、即時算折扣 -->
     <template v-if="combo.length">
-      <ModulePlan class="mt-5" :courses="combo" :hours="hours" :color="domain.ink || domain.color" @remove="removeFromCart($event.id)" />
+      <div class="mt-6 rounded-[22px] p-3 md:p-5" :style="{ background: domain.theme.soft }"><ModulePlan :courses="combo" :hours="hours" :color="domain.color" @remove="removeFromCart($event.id)" /></div>
 
-      <div v-if="missing.length" class="mt-4 rounded-xl border border-[#F5D87A] bg-[#FFF9EC] p-4">
-        <p class="text-[13px] font-bold text-[#7A5008]">這個組合還缺先修</p>
-        <ul class="mt-2 space-y-2">
-          <li v-for="m in missing" :key="m.need.id" class="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-[#333]">
-            <span class="min-w-0 flex-1 basis-[240px]">上「{{ m.by.title }}」前，建議先學「<router-link :to="{ name: 'courseDetail', params: { id: m.need.id } }" class="font-semibold underline underline-offset-2">{{ m.need.title }}</router-link>」</span>
+      <div v-if="missing.length" class="mt-4 rounded-[20px] bg-warn-soft p-5">
+        <p class="flex items-center gap-2 font-display text-[16px] text-warn"><AppIcon name="warning-circle-fill" class="text-[20px]" />這個組合還缺先修</p>
+        <ul class="mt-3 grid gap-3">
+          <li v-for="m in missing" :key="m.need.id" class="flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px] text-ink">
+            <span class="min-w-0 flex-1 basis-[240px]">上「{{ m.by.title }}」前，建議先學「<router-link :to="{ name: 'courseDetail', params: { id: m.need.id } }" class="font-semibold underline underline-offset-4">{{ m.need.title }}</router-link>」</span>
             <span class="flex gap-2">
-              <button type="button" class="min-h-9 rounded-lg bg-[#1B3A5C] px-3 text-[12px] font-semibold text-white hover:bg-[#17314d]" @click="addToCart(m.need.id)">一起加入</button>
-              <button type="button" class="min-h-9 rounded-lg border border-[#D9C48A] bg-white px-3 text-[12px] font-semibold text-[#7A5008] hover:bg-[#FFFDF6]" @click="profile.toggleKnown(m.need.id)">我會了</button>
+              <button type="button" class="btn btn-sm" @click="addToCart(m.need.id)">一起加入</button>
+              <button type="button" class="btn btn-light btn-sm" @click="profile.toggleKnown(m.need.id)">我會了</button>
             </span>
           </li>
         </ul>
       </div>
 
-      <div class="mt-5 flex flex-wrap items-end justify-between gap-4 border-t border-[#F0F2F5] pt-5">
+      <div class="mt-6 flex flex-wrap items-end justify-between gap-4 border-t-2 border-dotted border-line-strong pt-6">
         <div>
           <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span class="text-[34px] font-black leading-none tracking-[-1px] text-[#111]">{{ money(totals.total) }}</span>
-            <span v-if="totals.bundleDiscount" class="text-[14px] text-[#6E6E6E] line-through">{{ money(totals.subtotal) }}</span>
-            <span v-if="tier" class="rounded bg-[#FFF1E8] px-2 py-1 text-[12px] font-bold leading-none text-[#B23C00]">組合優惠 {{ tier.label }}</span>
+            <span class="font-display text-[38px] leading-none text-ink">{{ money(totals.total) }}</span>
+            <span v-if="totals.bundleDiscount" class="text-[16px] text-mute line-through">{{ money(totals.subtotal) }}</span>
+            <span v-if="tier" class="rounded-full bg-sun px-3 py-1.5 font-display text-[14px] leading-none text-ink">組合優惠 {{ tier.label }}</span>
           </div>
-          <p class="mt-2 text-[12px] text-[#666]">{{ next ? `再選 ${next.count - cartCount} 門，全部打 ${next.label}；跨領域也算` : '已經是最高的組合優惠' }}</p>
+          <p class="mt-2.5 text-[14px] text-body">{{ next ? `再選 ${next.count - cartCount} 門，全部打 ${next.label}；跨領域也算` : '已經是最高的組合優惠' }}</p>
         </div>
-        <router-link :to="{ name: 'checkout' }" class="inline-flex min-h-12 items-center justify-center rounded-lg bg-[#1B3A5C] px-8 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#17314d] hover:shadow-lg max-sm:w-full">前往結帳 →</router-link>
+        <router-link :to="{ name: 'checkout' }" class="btn btn-primary btn-lg max-sm:w-full">前往結帳<AppIcon name="arrow-right" /></router-link>
       </div>
     </template>
 
     <!-- 還沒選：依程度給一組起點 -->
-    <div v-else class="mt-5 rounded-xl border border-dashed border-[#C5CAD3] bg-[#FAFBFC] p-4 md:p-5">
+    <div v-else class="mt-6 rounded-[22px] p-4 md:p-6" :style="{ background: domain.theme.soft }">
       <template v-if="suggested.length">
-        <p class="mb-4 text-[13px] font-semibold text-[#333]">依你的條件，建議從這 {{ suggested.length }} 門開始</p>
-        <ModulePlan :courses="suggested" :hours="hours" :removable="false" :color="domain.ink || domain.color" />
-        <div class="mt-4 flex flex-wrap items-center gap-3">
-          <button type="button" class="min-h-11 rounded-lg bg-[#1B3A5C] px-6 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#17314d] hover:shadow-lg" @click="addSuggested">加入這 {{ suggested.length }} 門</button>
-          <button type="button" class="min-h-11 rounded-lg border border-[#D9DDE4] bg-white px-5 text-sm font-semibold text-[#444] hover:bg-[#F3F4F6]" @click="openPrefs({ domain: domain.key })">再說清楚一點</button>
+        <p class="mb-4 font-display text-[16px] text-ink">依你的條件，建議從這 {{ suggested.length }} 門開始</p>
+        <ModulePlan :courses="suggested" :hours="hours" :removable="false" :color="domain.color" />
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <button type="button" class="btn btn-primary" @click="addSuggested"><AppIcon name="plus" />加入這 {{ suggested.length }} 門</button>
+          <button type="button" class="btn btn-light" @click="openPrefs({ domain: domain.key })">再說清楚一點</button>
         </div>
       </template>
-      <p v-else-if="level != null" class="text-[13px] text-[#555]">這個領域適合你的課都已經擁有了，可以直接從地圖挑其他程度的模組。</p>
-      <p v-else class="text-[13px] leading-[21px] text-[#555]">先選你的程度，會標出每門課的適配度，並建議一組起點。也可以跳過，直接從地圖挑。</p>
+      <p v-else-if="level != null" class="text-[15px] text-body">這個領域適合你的課都已經擁有了，可以直接從地圖挑其他程度的模組。</p>
+      <p v-else class="text-[15px] leading-[1.7] text-body">先選你的程度，會標出每門課的適配度，並建議一組起點。也可以跳過，直接從地圖挑。</p>
     </div>
   </section>
 </template>

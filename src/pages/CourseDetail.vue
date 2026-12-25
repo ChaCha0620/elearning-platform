@@ -1,8 +1,10 @@
 <script setup>
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import CatArt from '../components/common/CatArt.vue'
 import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
+import ModalHost from '../components/common/ModalHost.vue'
 import AchievementCard from '../components/course/AchievementCard.vue'
 import AssignmentDialog from '../components/course/AssignmentDialog.vue'
 import CourseAudience from '../components/course/CourseAudience.vue'
@@ -41,21 +43,8 @@ const { toast } = useToast()
 
 const { course, enrolled, progress, nextLesson, modules } = useCourseContent(() => route.params.id)
 
-/* 頁首進度條上每個單元的位置 */
-const sections = computed(() => {
-  let used = 0
-  return modules.value.map((m) => {
-    used += m.totalCount
-    return {
-      title: m.title,
-      chapters: `${m.lessons[0].label} ~ ${m.lessons.at(-1).label}`,
-      percent: Math.round((m.completedCount / m.totalCount) * 100),
-      status: m.status,
-      width: (m.totalCount / course.value.lessonCount) * 100,
-      end: (used / course.value.lessonCount) * 100
-    }
-  })
-})
+/* 頁首的進度：每個單元有幾章、上完幾章 */
+const sections = computed(() => modules.value.map((m) => ({ title: m.title, status: m.status, total: m.totalCount, done: m.completedCount })))
 const nextLabel = computed(() => (nextLesson.value ? `第 ${nextLesson.value.no} 章` : ''))
 const ctaVisible = ref(true)
 
@@ -92,47 +81,48 @@ watch(() => route.query.work, (index) => {
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col bg-[#F8F9FA] pt-20">
+  <div class="flex min-h-screen flex-col bg-page pt-24">
     <CourseHeader v-if="enrolled" :course-id="course.id" :progress="progress" />
     <Header v-else />
     <CourseNotFound v-if="!course" class="flex-1" />
 
-    <main v-else :key="course.id" class="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-14 pt-5 md:px-10 lg:px-16">
-      <router-link :to="{ name: enrolled ? 'schedule' : 'search' }" class="inline-flex min-h-9 items-center gap-[7px] text-[13px] font-medium text-[#555] transition-colors duration-200 hover:text-[#111]">
-        <i class="fa-solid fa-chevron-left text-[12px]"></i>{{ enrolled ? '返回我的課表' : '返回探索課程' }}
-      </router-link>
-      <nav aria-label="所在位置" class="flex flex-wrap items-center gap-x-[6px] text-[13px]">
-        <router-link v-if="enrolled" :to="{ name: 'myCourses' }" class="-my-2 py-2 text-[#555] hover:underline">已購課程</router-link>
-        <router-link v-else :to="{ name: 'search', query: { domain: course.category } }" class="-my-2 py-2 text-[#555] hover:underline">{{ course.categoryLabel }}</router-link>
-        <i class="fa-solid fa-chevron-right text-[11px] text-[#6E6E6E]"></i>
-        <span aria-current="page" class="font-semibold text-[#3672B5]">{{ course.title }}</span>
-      </nav>
+    <main v-else :key="course.id" class="mx-auto w-full max-w-[1280px] flex-1 px-4 md:px-6">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <router-link :to="{ name: enrolled ? 'schedule' : 'search' }" class="btn btn-ghost btn-sm"><AppIcon name="caret-left" />{{ enrolled ? '返回我的課表' : '返回探索課程' }}</router-link>
+        <nav aria-label="所在位置" class="flex flex-wrap items-center gap-x-1.5 text-[14px] max-sm:hidden">
+          <router-link v-if="enrolled" :to="{ name: 'myCourses' }" class="-my-2 py-2 text-body hover:underline">已購課程</router-link>
+          <router-link v-else :to="{ name: 'search', query: { domain: course.category } }" class="-my-2 py-2 text-body hover:underline">{{ course.categoryLabel }}</router-link>
+          <AppIcon name="caret-right" class="text-[11px] text-mute" />
+          <span aria-current="page" class="font-semibold text-ink">{{ course.title }}</span>
+        </nav>
+      </div>
 
       <CourseHero class="mt-4" :course="course" :enrolled="enrolled" :sections="sections" :next-label="nextLabel"
         @play="openPlayer(nextLesson?.no)" @preview="openPlayer(1)" @cta-visible="ctaVisible = $event" />
 
       <!-- 已擁有 -->
       <template v-if="enrolled">
-        <section v-if="enrolled.status === 'completed'" class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#BFE3CF] bg-[#EAFAF1] px-6 py-5">
-          <div>
-            <h2 class="text-[16px] font-extrabold text-[#1A5C3A]">{{ certificate ? '證書已核發' : `章節全部完成，只差${final.name}` }}</h2>
-            <p class="mt-1 text-[13px] text-[#2F5D45]">{{ certificate ? `編號 ${certificate.no}` : final.hint }}<template v-if="!certificate && quizResult">（最佳成績 {{ quizResult.score }}/{{ quizResult.total }}）</template></p>
-            <p v-if="certificate && spareWork" class="text-[13px] text-[#2F5D45]">做好「{{ spareWork.assignment.title }}」了嗎？<button type="button" class="min-h-9 font-bold underline underline-offset-2" @click="openAssignment(spareWork.index)">放進我的作品</button></p>
+        <section v-if="enrolled.status === 'completed'" class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-[28px] bg-ok-soft px-6 py-5 md:px-8">
+          <CatArt pose="cheer" class="-my-5 w-[128px] max-sm:hidden" />
+          <div class="min-w-0 flex-1 basis-[280px]">
+            <h2 class="text-[22px] text-ink">{{ certificate ? '證書已核發' : `章節全部完成，只差${final.name}` }}</h2>
+            <p class="mt-1 text-[15px] text-body">{{ certificate ? `編號 ${certificate.no}` : final.hint }}<template v-if="!certificate && quizResult">（最佳成績 {{ quizResult.score }}/{{ quizResult.total }}）</template></p>
+            <p v-if="certificate && spareWork" class="text-[15px] text-body">做好「{{ spareWork.assignment.title }}」了嗎？<button type="button" class="min-h-9 font-semibold text-ok underline underline-offset-4" @click="openAssignment(spareWork.index)">放進我的作品</button></p>
           </div>
-          <div class="flex gap-3">
-            <router-link v-if="final.type === 'quiz'" :to="final.to" class="btn" :class="{ 'btn-ghost': certificate }">{{ quizResult ? '再考一次' : '開始測驗' }}</router-link>
-            <router-link v-else :to="final.to" class="btn" :class="{ 'btn-ghost': certificate }">{{ certificate?.by === 'work' ? '看專案成果' : final.label }}</router-link>
-            <router-link v-if="certificate" :to="{ name: 'certificate', params: { id: course.id } }" class="btn !bg-[#1A5C3A]"><i class="fa-solid fa-award"></i>查看證書</router-link>
+          <div class="flex flex-wrap gap-3">
+            <router-link v-if="final.type === 'quiz'" :to="final.to" class="btn" :class="certificate ? 'btn-light' : 'btn-green'">{{ quizResult ? '再考一次' : '開始測驗' }}</router-link>
+            <router-link v-else :to="final.to" class="btn" :class="certificate ? 'btn-light' : 'btn-green'">{{ certificate?.by === 'work' ? '看專案成果' : final.label }}</router-link>
+            <router-link v-if="certificate" :to="{ name: 'certificate', params: { id: course.id } }" class="btn btn-green"><AppIcon name="medal" />查看證書</router-link>
           </div>
         </section>
 
-        <div class="mt-10 grid gap-7 max-lg:grid-cols-1 max-lg:gap-5 lg:grid-cols-[2fr_1fr]">
-          <div class="flex min-w-0 flex-col gap-8">
+        <div class="mt-6 grid gap-5 max-lg:grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-6">
+          <div class="flex min-w-0 flex-col gap-5 lg:gap-6">
             <CourseCurriculum :units="modules" :final="enrolled.status === 'completed' ? null : final" owned @select="openPlayer" @quiz="quizIndex = $event" @assignment="openAssignment" />
             <ReviewPanel :course="course" :progress="progress" owned />
           </div>
           <!-- 上完的課，接下來上什麼比較重要：排到最前面，手機也先看到 -->
-          <aside class="flex min-w-0 flex-col gap-4 max-lg:contents">
+          <aside class="flex min-w-0 flex-col gap-5 max-lg:contents lg:gap-6">
             <NextCourses v-if="enrolled.status === 'completed'" class="max-lg:-order-1" :course="course" />
             <AchievementCard v-if="achievement" :badge="achievement" />
             <NotesPanel :course-id="course.id" />
@@ -143,7 +133,7 @@ watch(() => route.query.work, (index) => {
       </template>
 
       <!-- 還沒買；手機改成單欄，依「判斷適不適合」的順序排 -->
-      <div v-else class="mt-6 grid gap-5 lg:grid-cols-[2fr_1fr] lg:items-start lg:gap-7">
+      <div v-else class="mt-6 grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
         <div class="flex min-w-0 flex-col gap-5 max-lg:contents lg:gap-6">
           <CourseFit :course="course" />
           <CourseAudience :course="course" />
@@ -151,7 +141,7 @@ watch(() => route.query.work, (index) => {
           <CourseCurriculum class="max-lg:order-4" :units="modules" :final="final" @select="openPlayer" @quiz="quizIndex = $event" @assignment="openAssignment" />
           <ReviewPanel class="max-lg:order-6" :course="course" :progress="progress" />
         </div>
-        <aside class="flex min-w-0 flex-col gap-5 max-lg:contents">
+        <aside class="flex min-w-0 flex-col gap-5 max-lg:contents lg:gap-6">
           <CourseFacts class="max-lg:order-1" :course="course" />
           <InstructorCard class="max-lg:order-3" :name="course.instructor" />
           <TopicLevels class="max-lg:order-5" :course="course" />
@@ -162,7 +152,7 @@ watch(() => route.query.work, (index) => {
     </main>
 
     <Footer />
-    <AssignmentDialog v-if="assignmentUnit" :course-id="course.id" :module="assignmentUnit" @close="closeAssignment" />
-    <UnitQuizDialog v-if="quizUnit" :course-id="course.id" :unit="quizUnit" @close="quizIndex = null" @open="openPlayer" />
+    <ModalHost><AssignmentDialog v-if="assignmentUnit" :course-id="course.id" :module="assignmentUnit" @close="closeAssignment" /></ModalHost>
+    <ModalHost><UnitQuizDialog v-if="quizUnit" :course-id="course.id" :unit="quizUnit" @close="quizIndex = null" @open="openPlayer" /></ModalHost>
   </div>
 </template>

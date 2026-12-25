@@ -3,31 +3,29 @@
 defineProps({
   lesson: { type: Object, required: true },
   /* 說明為什麼還不能看，避免只看到灰色 */
-  lockReason: { type: String, default: '' }
+  lockReason: { type: String, default: '' },
+  /* 單元的最後一章，不用再往下連 */
+  last: { type: Boolean, default: false }
 })
 const emit = defineEmits(['select'])
 
-const iconBox = { done: 'bg-[#D4EFE1] text-[#1A5C3A]', current: 'text-[#1B3A5C]', preview: 'bg-[#E3EDFB] text-[#2563EB]', locked: 'bg-[#F0F2F5] text-[#A0A6AF]' }
+const iconBox = { done: 'bg-ok text-white', current: 'bg-brand text-white', preview: 'bg-brand text-white', locked: 'bg-white' }
 </script>
 
 <template>
   <button type="button" :disabled="lesson.status === 'locked'" :title="lesson.status === 'locked' ? lockReason : ''"
-    class="flex w-full items-center gap-3 rounded-[10px] px-3 py-[10px] text-left transition-all duration-200 disabled:cursor-not-allowed"
-    :class="lesson.status === 'current' ? 'bg-[#EEF2F7]' : lesson.status !== 'locked' && 'hover:bg-[#F5F6F8]'" @click="emit('select', lesson.no)">
-    <span class="grid size-7 shrink-0 place-items-center rounded-[7px]" :class="iconBox[lesson.status]"><i class="fa-solid fa-play text-[11px]"></i></span>
-    <span class="min-w-0 flex-1">
-      <span class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] leading-[20px]" :class="{ 'font-semibold text-[#1B3A5C]': lesson.status === 'current', 'text-[#5F6775]': lesson.status === 'locked', 'text-[#111]': lesson.status === 'done' || lesson.status === 'preview' }">
-        {{ lesson.label }} {{ lesson.title }}
-        <span v-if="lesson.status === 'current'" class="rounded bg-[#1B3A5C] px-[7px] py-[2px] text-[11px] font-bold leading-[14px] text-white">目前進度</span>
-      </span>
-      <span class="text-[12px] text-[#5F6775]">{{ lesson.duration }}</span>
+    class="group relative flex w-full items-center gap-4 rounded-2xl px-3 py-2.5 text-left transition-colors duration-200 disabled:cursor-not-allowed md:px-4"
+    :class="lesson.status === 'current' ? 'bg-brand-soft' : lesson.status !== 'locked' && 'hover:bg-page'" @click="emit('select', lesson.no)">
+    <!-- 一章一個點；上完的點用實線連起來 -->
+    <span v-if="!last" aria-hidden="true" class="absolute left-[25px] top-1/2 z-0 h-full border-l-[3px] md:left-[29px]" :class="lesson.status === 'done' ? 'border-ok' : 'border-dotted border-line-strong'"></span>
+    <span class="relative z-[1] grid size-7 shrink-0 place-items-center rounded-full text-[12px]" :class="iconBox[lesson.status]">
+      <AppIcon v-if="lesson.status !== 'locked'" :name="lesson.status === 'done' ? 'check' : 'play-fill'" />
+      <span v-else class="size-2.5 rounded-full bg-line-strong"></span>
+      <span class="sr-only">{{ { done: '已完成', current: '目前進度', preview: '免費試看', locked: lockReason }[lesson.status] }}</span>
     </span>
-    <span v-if="lesson.status === 'preview'" class="shrink-0 rounded-full bg-[#2563EB] px-2.5 py-1 text-[12px] font-bold text-white">免費試看</span>
-    <span v-else class="grid size-5 shrink-0 place-items-center rounded-full" :class="{ 'bg-[#1A5C3A] text-white': lesson.status === 'done', 'bg-[#1B3A5C] text-white': lesson.status === 'current', 'border border-[#E5E7EB] bg-[#F0F2F5]': lesson.status === 'locked' }">
-      <i v-if="lesson.status === 'done'" class="fa-solid fa-check text-[9px]"></i>
-      <i v-else-if="lesson.status === 'current'" class="fa-solid fa-pause text-[8px]"></i>
-      <span v-else class="size-[5px] rounded-full bg-[#A0A6AF]"></span>
-      <span class="sr-only">{{ lesson.status === 'done' ? '已完成' : lesson.status === 'current' ? '目前進度' : lockReason }}</span>
-    </span>
+    <span class="min-w-0 flex-1 text-[15px] leading-[1.5]" :class="lesson.status === 'locked' ? 'text-body' : 'text-ink'"><span class="mr-2 text-[14px] text-mute">{{ lesson.label }}</span><span :class="lesson.status === 'current' && 'font-semibold'">{{ lesson.title }}</span></span>
+    <span v-if="lesson.status === 'current'" class="shrink-0 rounded-full bg-brand px-2.5 py-1.5 text-[13px] font-semibold leading-none text-white max-sm:hidden">目前進度</span>
+    <span v-else-if="lesson.status === 'preview'" class="shrink-0 rounded-full bg-brand px-2.5 py-1.5 text-[13px] font-semibold leading-none text-white">免費試看</span>
+    <span class="shrink-0 text-[14px] text-mute" :class="lesson.status === 'preview' && 'max-sm:hidden'">{{ lesson.duration }}</span>
   </button>
 </template>

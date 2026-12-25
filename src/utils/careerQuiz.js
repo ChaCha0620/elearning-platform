@@ -42,7 +42,6 @@ function getPersonality(career, answers, reasons) {
   return {
     title: type.title,
     titleEn: type.en,
-    badge: `${career.emoji} 天賦基因已解鎖`,
     subtitle: type.desc,
     analysis: `根據你的測驗回答，你自評擅長「${strengths.join('、')}」。`
       + (reasons.length
@@ -57,9 +56,9 @@ export function rankCareers(answers) {
   return careers
     .map((career) => {
       const reasons = getReasons(career, answers)
-      const { key, title, titleEn, icon, desc } = career
+      const { key, title, titleEn, desc } = career
       return {
-        key, title, titleEn, icon, desc,
+        key, title, titleEn, desc,
         match: Math.min(98, 40 + reasons.reduce((s, r) => s + r.points, 0)),
         reasons: reasons.slice(0, 4).map((r) => r.text),
         scores: getScores(career, answers),

@@ -60,74 +60,87 @@ const daily = computed(() => WEEKDAYS.map((name, d) => {
 const times = computed(() => daily.value.reduce((s, d) => s + d.times, 0))
 const total = computed(() => times.value * span.value)
 const pace = computed(() => (total.value >= 10 ? '密集衝刺模式' : total.value >= 6 ? '穩定前進模式' : '輕鬆入門模式'))
-const fill = (d) => (d >= 5 ? '#5B3FA8' : '#1B3A5C')
+const fill = (d) => (d >= 5 ? '#7C3AED' : 'var(--color-brand)')
+function shapeOf(d, h) {
+  if (!slots.value[d][h]) return null
+  const half = span.value < 1
+  const up = !half && slots.value[d][h - 1] ? 0 : 11
+  const down = !half && slots.value[d][h + 1] ? 0 : 11
+  return { inset: `${up ? '2px' : 0} 5px ${half ? '50%' : down ? '2px' : 0}`, borderRadius: `${up}px ${up}px ${down}px ${down}px`, background: fill(d) }
+}
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
-    <div class="px-3 py-3 max-md:order-2 md:min-w-0 md:flex-1 md:overflow-y-auto md:px-5">
+  <div class="flex flex-1 flex-col overflow-y-auto border-t border-line md:flex-row md:overflow-hidden">
+    <div class="px-3 py-4 max-md:order-2 md:min-w-0 md:flex-1 md:overflow-y-auto md:pl-5 md:pr-6">
       <div class="flex">
         <span class="w-[46px] shrink-0"></span>
-        <p v-for="(day, d) in daily" :key="d" class="flex flex-1 flex-col items-center gap-0.5 py-1 text-[12px] font-bold">
-          <span :class="d >= 5 ? 'text-[#5B3FA8]' : 'text-[#444]'">{{ day.name }}</span>
-          <span class="text-[11px]" :class="day.times ? 'text-[#1B3A5C]' : 'text-[#6E6E6E]'"><template v-if="day.times">{{ day.hours }}<span class="max-md:hidden">小</span>時</template><template v-else>—</template></span>
+        <p v-for="(day, d) in daily" :key="d" class="flex flex-1 flex-col items-center gap-0.5 pb-1.5 text-[15px]">
+          <span class="font-display" :style="{ color: day.times ? fill(d) : 'var(--color-body)' }">{{ day.name }}</span>
+          <span class="whitespace-nowrap text-[12px]" :class="day.times ? 'font-semibold text-ink' : 'text-mute'"><template v-if="day.times">{{ day.hours }}<span class="max-md:hidden">小</span>時</template><template v-else>—</template></span>
         </p>
       </div>
       <div ref="grid" role="group" aria-label="每週可用時間，用方向鍵移動、空白鍵選取" class="select-none" @keydown="onKeydown">
-        <div v-for="h in HOURS" :key="h" class="flex h-9 md:h-8">
-          <span class="flex w-[46px] shrink-0 items-center justify-end pr-2 text-[11px] text-[#6E6E6E]">{{ clock(h) }}</span>
+        <div v-for="h in HOURS" :key="h" class="flex h-9 md:h-[31px]">
+          <span class="flex w-[46px] shrink-0 items-center justify-end pr-2.5 text-[12px] tabular-nums text-mute">{{ clock(h) }}</span>
           <button v-for="(day, d) in WEEKDAYS" :key="d" type="button" :data-cell="`${d}-${h}`" :tabindex="cursor[0] === d && cursor[1] === h ? 0 : -1"
-            :aria-label="`週${day} ${clock(h)}`" :aria-pressed="slots[d][h]" class="flex-1 border-b border-l border-[#ECEFF3] bg-[#FAFBFC] transition-colors focus-visible:z-10" :class="!slots[d][h] && 'hover:bg-[#EEF2F7]'"
-            :style="slots[d][h] ? { background: span < 1 ? `linear-gradient(${fill(d)} 50%, ${fill(d)}24 50%)` : fill(d) } : null"
-            @pointerdown="down($event, d, h)" @pointerenter="enter(d, h)" @click="click($event, d, h)" @focus="cursor = [d, h]"></button>
+            :aria-label="`週${day} ${clock(h)}`" :aria-pressed="slots[d][h]" class="cell" @pointerdown="down($event, d, h)" @pointerenter="enter(d, h)" @click="click($event, d, h)" @focus="cursor = [d, h]"><span :style="shapeOf(d, h)"></span></button>
         </div>
       </div>
-      <p class="mt-3 text-[12px] text-[#666]"><span class="[@media(hover:none)]:hidden">🖱️ 可拖曳連續選取整段時間</span><span class="[@media(hover:hover)]:hidden">點一下選取，再點一下取消</span><template v-if="span < 1">；每一格只上前 30 分鐘，其餘是休息時間</template></p>
+      <p class="mt-3 flex items-center gap-1.5 px-1 text-[14px] leading-[1.6] text-mute"><AppIcon name="hand-pointing-duotone" class="text-[19px]" /><span><span class="[@media(hover:none)]:hidden">按住拖曳，可以連續選取一整段時間</span><span class="[@media(hover:hover)]:hidden">點一下選取，再點一下取消</span><template v-if="span < 1">；每一格只上前 30 分鐘，其餘是休息時間</template></span></p>
     </div>
 
-    <aside class="border-[#E5E7EB] bg-[#FAFBFC] max-md:contents md:w-[250px] md:shrink-0 md:overflow-y-auto md:border-l md:px-5 md:py-4">
-      <section class="bg-[#FAFBFC] max-md:order-1 max-md:border-b max-md:border-[#E5E7EB] max-md:px-4 max-md:py-3">
-        <h3 id="span-title" class="text-[12px] font-bold text-[#666]">每次上多久</h3>
-        <div role="radiogroup" aria-labelledby="span-title" class="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-[#EEF1F5] p-1">
-          <button v-for="s in sessionLengths" :key="s.value" type="button" role="radio" :aria-checked="span === s.value" class="min-h-11 rounded-lg px-1 text-[13px] font-bold leading-4 transition-all"
-            :class="span === s.value ? 'bg-white text-[#1B3A5C] shadow-sm' : 'text-[#555] hover:text-[#111]'" @click="span = s.value">{{ s.label }}<span class="block text-[11px] font-normal text-[#666]">{{ s.note }}</span></button>
+    <aside class="border-line bg-page max-md:contents md:w-[290px] md:shrink-0 md:overflow-y-auto md:p-5">
+      <section class="bg-page max-md:order-1 max-md:px-4 max-md:py-4">
+        <h3 id="span-title" class="text-[15px] text-ink">每次上多久</h3>
+        <div role="radiogroup" aria-labelledby="span-title" class="mt-2 grid grid-cols-2 gap-1 rounded-[18px] bg-sunken p-1.5">
+          <button v-for="s in sessionLengths" :key="s.value" type="button" role="radio" :aria-checked="span === s.value" class="min-h-[52px] rounded-[13px] px-1 font-display text-[15px] leading-[1.3] transition-all"
+            :class="span === s.value ? 'bg-white text-ink shadow-sm' : 'text-body hover:text-ink'" @click="span = s.value">{{ s.label }}<span class="block font-sans text-[12px] text-mute">{{ s.note }}</span></button>
         </div>
 
-        <h3 class="mt-4 text-[12px] font-bold text-[#666]">快速套用</h3>
+        <h3 class="mt-5 text-[15px] text-ink">快速套用</h3>
         <div class="mt-2 grid grid-cols-2 gap-2 md:grid-cols-1">
-          <button v-for="p in timePresets" :key="p.label" type="button" :aria-pressed="isActive(p)" class="flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-colors first:max-md:col-span-2 md:gap-3 md:px-4"
-            :class="isActive(p) ? 'border-[#1B3A5C] bg-[#EEF2F7]' : 'border-[#E5E7EB] bg-white hover:border-[#1B3A5C]/30 hover:bg-[#EEF2F7]'" @click="apply(p)">
-            <span class="text-[16px]" aria-hidden="true">{{ p.icon }}</span>
+          <button v-for="p in timePresets" :key="p.label" type="button" :aria-pressed="isActive(p)" class="flex items-center gap-3 rounded-[16px] px-3 py-2 text-left transition-[background-color,box-shadow] first:max-md:col-span-2 max-md:gap-2.5"
+            :class="isActive(p) ? 'bg-brand-soft ring-2 ring-inset ring-brand' : 'bg-white shadow-sm hover:shadow-md'" @click="apply(p)">
+            <AppIcon :name="p.icon" class="text-[27px] text-brand" />
             <span class="min-w-0">
-              <span class="block text-[13px] font-bold text-[#111]">{{ p.label }}</span>
-              <span class="block text-[11px] text-[#666]">{{ p.note }}</span>
+              <span class="block font-display text-[15px] leading-[1.4] text-ink">{{ p.label }}</span>
+              <span class="block text-[12px] leading-[1.45] text-mute">{{ p.note }}</span>
             </span>
           </button>
         </div>
-        <button v-if="total" type="button" class="mt-1 min-h-9 text-[12px] text-[#666] transition-colors hover:text-[#111]" @click="slots = emptyWeek()">× 清除全部時段</button>
+        <button v-if="total" type="button" class="mt-1.5 flex min-h-10 items-center gap-1.5 px-1 text-[14px] text-body transition-colors hover:text-bad" @click="slots = emptyWeek()"><AppIcon name="x" class="text-[13px]" />清除全部時段</button>
       </section>
 
-      <section class="bg-[#FAFBFC] max-md:order-3 max-md:border-t max-md:border-[#E5E7EB] max-md:px-4 max-md:py-4 md:mt-4">
-        <h3 class="text-[12px] font-bold text-[#666]">本週摘要</h3>
-        <div class="mt-2 rounded-xl border border-[#E5E7EB] bg-white p-4">
-          <p class="text-[24px] font-black leading-[26px] tracking-[-0.96px] text-[#111]">{{ total }} <span class="text-[14px] font-bold text-[#444]">小時 / 週</span></p>
-          <p v-if="!total" class="mt-1 text-[12px] text-[#666]">尚未選取</p>
+      <section class="bg-page max-md:order-3 max-md:px-4 max-md:pb-6 max-md:pt-2 md:mt-4">
+        <h3 class="text-[15px] text-ink">本週摘要</h3>
+        <div class="mt-2 rounded-[18px] bg-white p-4 shadow-sm">
+          <p class="font-display text-[34px] leading-none text-ink">{{ total }}<span class="ml-1.5 text-[15px]">小時 / 週</span></p>
+          <p v-if="!total" class="mt-2 text-[14px] text-mute">尚未選取</p>
           <template v-else>
-            <p class="mt-1 text-[12px] text-[#1B3A5C]">✓ {{ pace }}，每週 {{ times }} 次</p>
-            <p v-if="lessonsPerHour" class="mt-0.5 text-[12px] text-[#666]">預估每週完成 {{ span < 1 ? times : Math.round(total * lessonsPerHour) }} 個單元</p>
-            <p v-if="total !== weeklyGoal" class="mt-0.5 text-[12px] leading-[17px] text-[#666]">儲存後，每週學習目標會從 {{ weeklyGoal }} 改成 {{ total }} 小時</p>
+            <p class="mt-2 text-[14px] font-semibold text-brand-deep">{{ pace }}，每週 {{ times }} 次</p>
+            <p v-if="lessonsPerHour" class="mt-0.5 text-[14px] text-body">預估每週完成 {{ span < 1 ? times : Math.round(total * lessonsPerHour) }} 個單元</p>
+            <p v-if="total !== weeklyGoal" class="mt-0.5 text-[13px] leading-[1.55] text-mute">儲存後，每週學習目標會從 {{ weeklyGoal }} 改成 {{ total }} 小時</p>
+            <ul class="mt-3 grid gap-1.5 border-t-2 border-dotted border-line pt-3">
+              <template v-for="(day, d) in daily" :key="day.name">
+                <li v-if="day.times" class="flex items-baseline gap-2 text-[14px]">
+                  <span class="size-2 shrink-0 self-center rounded-full" :style="{ background: fill(d) }"></span><b class="shrink-0 font-semibold text-ink">週{{ day.name }}</b>
+                  <span class="min-w-0 flex-1 text-mute">{{ day.ranges.join('、') }}</span>
+                  <span class="shrink-0 text-ink">{{ day.hours }} 小時</span>
+                </li>
+              </template>
+            </ul>
           </template>
         </div>
-        <ul v-if="total" class="mt-2 space-y-1.5">
-          <template v-for="day in daily" :key="day.name">
-            <li v-if="day.times" class="flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[12px]">
-              <b class="shrink-0 text-[#1B3A5C]">週{{ day.name }}</b>
-              <span class="min-w-0 flex-1 text-[#666]">{{ day.ranges.join('、') }}</span>
-              <b class="shrink-0 text-[#1B3A5C]">{{ day.hours }}小時</b>
-            </li>
-          </template>
-        </ul>
       </section>
     </aside>
   </div>
 </template>
+
+<style scoped>
+/* 沒選的是一個點，選起來長成一格；上下連著的會接成一條 */
+.cell { position: relative; flex: 1; touch-action: pan-y; }
+.cell span { position: absolute; inset: calc(50% - 4px); border-radius: 99px; background: var(--color-line-strong); transition: inset 0.26s var(--ease-out), border-radius 0.26s, background-color 0.16s; }
+.cell:hover span { background: var(--color-sky); }
+.cell:focus-visible { z-index: 1; border-radius: 10px; }
+</style>

@@ -62,53 +62,53 @@ const amountOff = (label, value, minSpend, days) => ({ rewardLabel: label, disco
 
 const rules = [
   {
-    name: '前端基石', symbol: '⬡', courseIds: [1, 2],
+    name: '前端基石', courseIds: [1, 2],
     description: finish(1, 2),
     evaluate: finishCourses([1, 2]), ...percentOff('9折・折價券', 10, 30)
   },
   {
-    name: 'CSS 魔法師', symbol: '✦', courseIds: [4],
+    name: 'CSS 魔法師', courseIds: [4],
     description: finish(4),
     evaluate: finishCourses([4]), ...amountOff('NT$100 折價券', 100, 500, 60)
   },
   {
-    name: '原型達人', symbol: '◈', courseIds: [14],
+    name: '原型達人', courseIds: [14],
     description: finish(14),
     evaluate: finishCourses([14]), ...percentOff('8折・折價券', 20, 30)
   },
   {
-    name: '學習先鋒', symbol: '🏅', courseIds: [],
+    name: '學習先鋒', courseIds: [],
     description: '累計購買 10 堂以上課程',
     evaluate: reachCount(10, '堂', (l) => l.enrolledIds.length),
     rewardLabel: '限定頭像框', rewardNote: '已套用至個人資料'
   },
   {
-    name: 'React 架構大師', symbol: '⚛', courseIds: [5],
+    name: 'React 架構大師', courseIds: [5],
     ...finishWithWork(5, 90), ...percentOff('8折・折價券', 20, 30)
   },
   {
-    name: 'Figma 高手', symbol: '△', courseIds: [12],
+    name: 'Figma 高手', courseIds: [12],
     description: finish(12),
     evaluate: finishCourses([12]), ...percentOff('9折・折價券', 10, 30)
   },
   {
-    name: '設計系統師', symbol: '❖', courseIds: [15],
+    name: '設計系統師', courseIds: [15],
     description: finish(15),
     evaluate: finishCourses([15]), ...percentOff('9折・折價券', 10, 30)
   },
   {
-    name: 'TypeScript 精通', symbol: 'TS', courseIds: [7],
+    name: 'TypeScript 精通', courseIds: [7],
     description: finish(7),
     evaluate: finishCourses([7]), ...percentOff('9折・折價券', 10, 30)
   },
   {
-    name: '設計新星', symbol: '◎', courseIds: uiuxBasics, search: { domain: uiuxDomain.name },
+    name: '設計新星', courseIds: uiuxBasics, search: { domain: uiuxDomain.name },
     description: '完成 3 堂 UI/UX 基礎課程',
     evaluate: reachCount(3, '堂', (l) => uiuxBasics.filter((id) => isDone(l, id)).length),
     ...percentOff('9折・折價券', 10, 30)
   },
   {
-    name: '全端探索者', symbol: '⬢', courseIds: backend, search: { domain: backendDomain.name },
+    name: '全端探索者', courseIds: backend, search: { domain: backendDomain.name },
     description: '完成至少 1 堂後端開發課程',
     evaluate: (l) => {
       const best = l.enrolledCourses
@@ -121,14 +121,14 @@ const rules = [
     ...percentOff('9折・折價券', 10, 30)
   },
   {
-    name: '跨域學習者', symbol: '🌐', courseIds: [],
+    name: '跨域學習者', courseIds: [],
     description: '在 3 個以上領域各完成至少 1 堂課',
     evaluate: reachCount(3, '個領域', (l) =>
       new Set(l.enrolledCourses.filter((c) => c.status === 'completed').map((c) => c.category)).size),
     ...percentOff('8折・折價券', 20, 30)
   },
   {
-    name: '連續學習 7 天', symbol: '🔥', courseIds: [], byLearning: true,
+    name: '連續學習 7 天', courseIds: [], byLearning: true,
     description: '連續 7 天都有完成章節',
     evaluate: (l) => {
       if (l.longestStreak >= 7) return { progress: 100, remainText: '' }
@@ -140,9 +140,10 @@ const rules = [
 ]
 
 export function getBadges(learning) {
-  return rules.map(({ evaluate, ...badge }) => {
+  return rules.map(({ evaluate, ...badge }, i) => {
     const { progress, remainText } = evaluate(learning)
     const unlocked = progress >= 100
-    return { ...badge, progress, remainText: unlocked ? '' : remainText, status: unlocked ? 'unlocked' : 'locked' }
+    /* art：3D 勳章的編號，見 components/common/MedalArt.vue */
+    return { ...badge, art: i + 1, progress, remainText: unlocked ? '' : remainText, status: unlocked ? 'unlocked' : 'locked' }
   })
 }

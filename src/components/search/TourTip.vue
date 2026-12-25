@@ -10,29 +10,22 @@ const emit = defineEmits(['next', 'end'])
 </script>
 
 <template>
-  <Transition enter-active-class="transition duration-300 ease-out" enter-from-class="opacity-0"
-    enter-to-class="opacity-100" leave-active-class="transition duration-200 ease-in" leave-from-class="opacity-100"
-    leave-to-class="opacity-0">
-    <div v-if="show" class="z-50 w-[min(380px,calc(100vw-32px))]" @keydown.esc="emit('end')">
-      <div role="status" class="relative rounded-xl bg-[#0F172A] px-5 py-4 text-white shadow-2xl">
-        <div v-if="arrow === 'up'"
-          class="absolute -top-4 left-1/2 -translate-x-1/2 border-[8px] border-transparent border-b-[#0F172A]"></div>
-        <div v-if="arrow === 'down'"
-          class="absolute -bottom-4 left-1/2 -translate-x-1/2 border-[8px] border-transparent border-t-[#0F172A]"></div>
-        <div class="mb-1 flex items-center gap-2">
-          <span class="flex size-5 items-center justify-center rounded-full bg-[#3672B5] text-[11px] font-bold">{{ step }}</span>
-          <span class="text-[13px] font-semibold text-white/70">Step {{ step }} / 4</span>
-        </div>
-        <p class="text-[14px] leading-relaxed"><slot /></p>
-        <div class="mt-3 flex items-center justify-end gap-2">
-          <button v-if="step < 4" @click="emit('end')"
-            class="min-h-9 rounded-lg px-3 text-[12px] text-white/80 transition-colors hover:bg-white/10 hover:text-white">跳過引導</button>
-          <button v-if="hasNext" @click="emit('next')"
-            class="min-h-9 rounded-lg bg-[#3672B5] px-4 text-[12px] font-semibold transition-colors hover:bg-[#2d5f97]">下一步引導</button>
-          <button v-if="step === 4" @click="emit('end')"
-            class="min-h-9 rounded-lg bg-[#0B7A55] px-4 text-[12px] font-semibold transition-colors hover:bg-[#096646]">知道了！開始探索</button>
+  <Transition enter-active-class="transition duration-400 ease-(--ease-out)" enter-from-class="opacity-0" leave-active-class="transition duration-150 ease-in" leave-to-class="opacity-0">
+    <div v-if="show" class="z-50 w-[min(420px,calc(100vw-32px))]" role="status">
+      <div class="bounce relative rounded-[22px] bg-ink p-5 text-white shadow-xl">
+        <span aria-hidden="true" class="absolute left-1/2 size-4 -translate-x-1/2 rotate-45 rounded-[4px] bg-ink" :class="arrow === 'up' ? '-top-1.5' : '-bottom-1.5'"></span>
+        <div class="flex items-center gap-1.5" aria-hidden="true"><span v-for="n in 4" :key="n" class="h-2 rounded-full transition-all duration-300" :class="n === step ? 'w-6 bg-sun' : n < step ? 'w-2 bg-sun' : 'w-2 bg-white/25'"></span></div>
+        <p class="mt-3 text-[16px] leading-[1.7]"><slot /></p>
+        <div class="mt-3 flex items-center justify-between">
+          <button type="button" class="-ml-2 min-h-10 rounded-lg px-2 text-[14px] text-white/75 hover:text-white" @click="emit('end')">跳過導覽</button>
+          <button v-if="hasNext" type="button" class="btn btn-light btn-sm" @click="emit('next')">下一步<AppIcon name="arrow-right" /></button>
         </div>
       </div>
     </div>
   </Transition>
 </template>
+
+<style scoped>
+.bounce { animation: tip 0.6s var(--ease-spring); }
+@keyframes tip { from { transform: translateY(16px) scale(0.94); } }
+</style>

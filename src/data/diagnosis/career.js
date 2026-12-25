@@ -17,11 +17,11 @@ export const careerTechOptions = {
     { value: 'css-framework', label: 'CSS 框架（Tailwind / Bootstrap）', keywords: ['tailwind', 'bootstrap', 'css', '響應式', 'rwd'] },
     { value: 'js-basic', label: 'JavaScript 核心語法與 ES6+', keywords: ['javascript', 'js', 'es6', '非同步', 'promise', 'async'] },
     { value: 'js-dom', label: 'DOM 操作與事件處理', keywords: ['dom', '事件', 'api', '互動', 'javascript'] },
-    { value: 'vue', label: 'Vue 3 生態系（Composition API / Pinia）', keywords: ['vue', 'pinia', 'composition', '元件', '狀態'] },
+    { value: 'vue', label: 'Vue 生態系（Composition API / Pinia）', keywords: ['vue', 'pinia', 'composition', '元件', '狀態'] },
     { value: 'react', label: 'React 生態系（Hooks / Redux）', keywords: ['react', 'hooks', 'redux', '元件', '狀態'] },
     { value: 'typescript', label: 'TypeScript 型別安全開發', keywords: ['typescript', 'ts', '型別', 'type'] },
     { value: 'fe-testing', label: '前端測試（Vitest / Cypress）', keywords: ['vitest', 'cypress', '測試', 'testing', 'jest'] },
-    { value: 'fe-tooling', label: '建構工具與效能優化（Vite / Webpack）', keywords: ['vite', 'webpack', '效能', '打包', '優化', '部署'] }
+    { value: 'fe-tooling', label: '建構工具與效能優化（Vite / CI/CD）', keywords: ['vite', 'webpack', '效能', '打包', '優化', '部署'] }
   ],
   backend: [
     { value: 'node-basic', label: 'Node.js 基礎與模組系統', keywords: ['node', 'npm', '模組'] },

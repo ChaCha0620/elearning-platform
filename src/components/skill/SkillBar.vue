@@ -13,10 +13,9 @@ const text = computed(() => `${props.label} 目前 ${props.current} 分，目標
 </script>
 
 <template>
-  <div role="img" :aria-label="text" class="relative h-2 rounded-full bg-[#E9ECF1]">
-    <span v-if="after > current" class="absolute inset-y-0 left-0 rounded-full transition-all duration-700"
-      :style="{ width: after + '%', background: `repeating-linear-gradient(135deg, ${color} 0 3px, ${color}55 3px 6px)` }"></span>
-    <span class="absolute inset-y-0 left-0 rounded-full transition-all duration-700" :style="{ width: current + '%', background: color }"></span>
-    <span class="absolute -inset-y-1 w-0.5 rounded bg-[#111]" :style="{ left: `calc(${target}% - 1px)` }"></span>
+  <div role="img" :aria-label="text" class="relative h-3 rounded-full bg-sunken">
+    <span v-if="after > current" class="absolute inset-y-0 left-0 rounded-full transition-all duration-700 ease-(--ease-out)" :style="{ width: after + '%', background: `repeating-linear-gradient(135deg, ${color} 0 3px, ${color}55 3px 6px)` }"></span>
+    <span class="absolute inset-y-0 left-0 rounded-full transition-all duration-700 ease-(--ease-out)" :style="{ width: current + '%', background: color }"></span>
+    <span class="absolute -inset-y-1 w-1 rounded-full bg-ink ring-2 ring-white" :style="{ left: `calc(${target}% - 2px)` }"></span>
   </div>
 </template>

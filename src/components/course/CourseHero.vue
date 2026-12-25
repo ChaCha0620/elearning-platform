@@ -1,8 +1,14 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import CourseArt from '../common/CourseArt.vue'
+import DotTrack from '../common/DotTrack.vue'
 import FavoriteButton from '../common/FavoriteButton.vue'
+import InstructorAvatar from '../common/InstructorAvatar.vue'
+import LevelTag from '../common/LevelTag.vue'
 import { useAddCourse } from '../../composables/useAddCourse.js'
 import { useOutlook } from '../../composables/useOutlook.js'
+import { getDomain } from '../../data/domains.js'
+import { flyToBag } from '../../utils/flyToBag.js'
 
 const props = defineProps({
   course: { type: Object, required: true },
@@ -17,8 +23,17 @@ const emit = defineEmits(['play', 'preview', 'cta-visible'])
 const { toggle, isInCart } = useAddCourse()
 const inCart = computed(() => isInCart(props.course.id))
 
+const theme = computed(() => { const d = getDomain(props.course.category); return { ...d.theme, color: d.color } })
+
+const art = ref(null)
+function add() {
+  /* 還缺先修時會先提醒，這時不用飛 */
+  toggle(props.course)
+  if (inCart.value) flyToBag(art.value)
+}
+
 const statusText = { completed: '已完成', 'in-progress': '進行中', 'not-started': '尚未開始' }
-const status = computed(() => (props.enrolled ? statusText[props.enrolled.status] : '尚未購買'))
+const status = computed(() => statusText[props.enrolled?.status])
 const done = computed(() => props.enrolled?.completedChapters ?? 0)
 const progress = computed(() => props.enrolled?.progress ?? 0)
 const outlookOf = useOutlook()
@@ -35,83 +50,65 @@ onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <template>
-  <section class="relative w-full overflow-hidden rounded-[20px] bg-[#0D2238]">
-    <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-      <div class="h-[280px] w-full rounded-full" style="background: radial-gradient(ellipse at center, rgba(27,98,200,0.18) 0%, rgba(14,49,100,0.09) 35%, transparent 70%)"></div>
-    </div>
+  <section class="relative rounded-[28px] md:rounded-[36px]" :style="{ background: theme.light }">
+    <span aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"><span class="absolute -bottom-40 -left-24 size-[420px] rounded-full bg-white/40"></span></span>
 
-    <div class="relative z-10 flex flex-col gap-7 px-6 py-8 md:flex-row md:items-start md:justify-between md:gap-10 md:px-11 md:py-10">
-      <div class="flex min-w-0 flex-1 flex-col gap-[15px]">
-        <div class="flex flex-wrap gap-2">
-          <span class="inline-flex w-fit items-center gap-[6px] rounded-full border border-white/[0.12] bg-white/[0.1] px-3 py-[4px] text-[12px] font-semibold tracking-[0.66px] text-white/80">
-            <span class="size-[6px] rounded-full" :class="enrolled ? 'bg-[#4ADE80]' : 'bg-[#F5D87A]'"></span>{{ status }}
-          </span>
-          <span class="inline-flex items-center rounded-full border border-white/[0.12] bg-white/[0.1] px-3 py-[4px] text-[12px] font-semibold tracking-[0.66px] text-white/80">{{ course.level }} · {{ course.topic }}</span>
+    <div class="relative grid gap-7 p-5 md:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:items-center lg:gap-12">
+      <div class="min-w-0 max-lg:order-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <LevelTag :level="course.level" />
+          <span class="rounded-full bg-white px-3 py-1.5 font-display text-[13px] leading-[18px] text-ink">{{ course.topic }}</span>
+          <span v-if="enrolled" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-display text-[13px] leading-[18px] text-ink"><span class="size-2 rounded-full" :class="enrolled.status === 'completed' ? 'bg-ok' : enrolled.status === 'in-progress' ? 'bg-sun' : 'bg-faint'"></span>{{ status }}</span>
+          <span v-else-if="course.isHot" class="inline-flex items-center gap-1 rounded-full bg-coral px-3 py-1.5 font-display text-[13px] leading-[18px] text-ink"><AppIcon name="fire-fill" />熱門</span>
         </div>
 
-        <h1 class="text-balance text-[26px] font-black leading-[1.25] tracking-[-0.98px] text-white md:text-[28px]">{{ course.title }}</h1>
-        <p class="text-[13px] text-white/75">講師：{{ course.instructor }} · 約 {{ course.hours }} 小時 · {{ course.lessonCount }} 章，每章約 {{ course.lessonMinutes }} 分鐘</p>
+        <h1 class="mt-4 text-[32px] font-black leading-[1.28] text-ink md:text-[44px]">{{ course.title }}</h1>
+        <p class="mt-3 max-w-[560px] text-[16px] leading-[1.75] text-body md:text-[17px]">{{ course.description }}</p>
 
-        <template v-if="!enrolled">
-          <p class="max-w-[620px] text-[14px] leading-[23px] text-white/80">{{ course.description }}</p>
-          <p class="flex flex-wrap items-center gap-x-2 text-[13px] text-white/75"><i class="fa-solid fa-star text-[12px] text-[#FBBF24]"></i><b class="text-white">{{ course.rating }}</b>{{ course.students.toLocaleString() }} 位學生（示範數據）</p>
-        </template>
+        <ul class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px] text-ink">
+          <li class="flex items-center gap-2.5"><InstructorAvatar :name="course.instructor" class="size-9 ring-2 ring-white" />{{ course.instructor }}</li>
+          <li class="flex items-center gap-2"><AppIcon name="clock-duotone" class="text-[22px]" :style="{ color: theme.ink }" />{{ course.hours }} 小時</li>
+          <li class="flex items-center gap-2"><AppIcon name="book-open-text-duotone" class="text-[22px]" :style="{ color: theme.ink }" />{{ course.lessonCount }} 章，每章約 {{ course.lessonMinutes }} 分鐘</li>
+          <li v-if="!enrolled" class="flex items-center gap-1.5" title="示範數據"><AppIcon name="star-fill" class="text-[17px] text-warn" /><b class="font-display font-normal">{{ course.rating }}</b><span class="text-body">{{ course.students.toLocaleString() }} 位學生（示範）</span></li>
+        </ul>
 
-        <template v-else>
-          <div class="flex flex-wrap items-center gap-x-8 gap-y-1">
-            <span class="text-[13px] font-semibold text-white/90">已完成 {{ progress }}%</span>
-            <span class="text-[13px] text-white/75">{{ done }} / {{ course.lessonCount }} 章</span>
-            <span class="text-[13px] font-semibold text-[#4ADE80]">{{ done === course.lessonCount ? '全部上完了' : `還剩 ${course.lessonCount - done} 章` }}</span>
+        <!-- 還沒買：價格與加入 -->
+        <div v-if="!enrolled" ref="cta" class="mt-7">
+          <p class="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span class="font-display text-[40px] leading-none text-ink">{{ course.price }}</span><span class="text-[14px] text-body">買一次永久觀看，搭配其他課最多 7 折</span></p>
+          <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <router-link v-if="inCart" :to="{ name: 'checkout' }" class="btn btn-green btn-lg max-sm:w-full"><AppIcon name="check" />已加入，前往結帳</router-link>
+            <button v-else type="button" class="btn btn-primary btn-lg max-sm:w-full" @click="add"><AppIcon name="bag" />加入購物車</button>
+            <button type="button" class="group inline-flex min-h-11 items-center gap-2.5 font-display text-[16px] text-ink" @click="emit('preview')"><span class="grid size-11 place-items-center rounded-full bg-white text-[15px] text-brand shadow-sm transition-transform duration-300 ease-(--ease-spring) group-hover:scale-112"><AppIcon name="play-fill" /></span>免費試看第一章</button>
+            <FavoriteButton :course-id="course.id" class="size-11!" />
           </div>
+        </div>
 
-          <!-- 進度條上的圓點是每個單元的終點 -->
-          <div class="relative md:mb-14">
-            <div class="h-2 w-full overflow-hidden rounded bg-white/10" role="progressbar" aria-label="課程進度" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100">
-              <div class="h-full rounded bg-gradient-to-r from-[#3B82F6] to-[#60A5FA] transition-all duration-700" :style="{ width: progress + '%' }"></div>
-            </div>
-            <div v-for="sec in sections" :key="sec.title" class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" :style="{ left: sec.end + '%' }">
-              <div class="size-[10px] rounded-full border-2" :class="{
-                'border-[#4ADE80] bg-[#4ADE80]': sec.status === 'done',
-                'border-[#60A5FA] bg-[#60A5FA] shadow-[0_0_6px_rgba(96,165,250,0.6)]': sec.status === 'current',
-                'border-white/40 bg-[#2B3D50]': sec.status === 'locked'
-              }"></div>
-            </div>
-            <div v-for="sec in sections" :key="'t' + sec.title" class="absolute top-[18px] hidden flex-col items-end text-right text-[11px] leading-[15px] md:flex" :style="{ right: 100 - sec.end + '%', width: sec.width + '%' }">
-              <span class="max-w-full truncate pl-2" :class="{ 'font-semibold text-[#4ADE80]': sec.status === 'done', 'font-semibold text-[#93C5FD]': sec.status === 'current', 'text-white/70': sec.status === 'locked' }">{{ sec.title }}</span>
-              <span class="text-white/65">{{ sec.chapters }}</span>
-              <span :class="sec.status === 'done' ? 'text-[#4ADE80]' : 'text-white/70'">{{ sec.status === 'done' ? '已完成' : sec.percent + '%' }}</span>
-            </div>
-          </div>
-        </template>
+        <!-- 已擁有：下一步與什麼時候會上完 -->
+        <div v-else class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <button type="button" class="btn btn-primary btn-lg max-sm:w-full" @click="emit('play')"><AppIcon name="play-fill" />{{ !nextLabel ? '複習課程' : done ? `從${nextLabel}繼續` : '開始上課' }}</button>
+          <p v-if="outlook" class="text-[15px] leading-[1.6] text-body">還要 <b class="font-display text-[18px] font-normal text-ink">{{ outlook.left }}</b>
+            <router-link v-if="outlook.link" :to="outlook.to" class="dot-link ml-3">{{ outlook.link }}</router-link>
+            <template v-else>，{{ outlook.note }}</template>
+          </p>
+        </div>
       </div>
 
-      <!-- 右側：下一步 + 時間 -->
-      <div class="flex shrink-0 flex-col gap-[14px] md:w-[210px] md:items-stretch">
-        <button v-if="enrolled" type="button" @click="emit('play')"
-          class="flex items-center gap-[10px] rounded-[14px] bg-[#2563EB] p-4 text-left shadow-[0_8px_28px_rgba(37,99,235,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(37,99,235,0.45)] active:translate-y-0">
-          <span class="grid size-9 place-items-center rounded-full bg-white/15"><i class="fa-solid fa-play text-[12px] text-white"></i></span>
-          <span>
-            <span class="block text-[15px] font-extrabold leading-[22.5px] tracking-[-0.3px] text-white">{{ !nextLabel ? '複習課程' : done ? '繼續播放' : '開始上課' }}</span>
-            <span class="block text-[12px] font-medium text-white">{{ nextLabel ? `從${nextLabel}開始` : '已完成全部章節' }}</span>
-          </span>
-        </button>
+      <div ref="art" class="group relative max-lg:order-1">
+        <CourseArt :course="course" large eager data-cover class="aspect-[8/5] w-full rounded-[22px] md:rounded-[28px]" />
+      </div>
+    </div>
 
-        <div v-else ref="cta" class="flex flex-col gap-3">
-          <p class="text-[30px] font-black leading-none tracking-[-0.8px] text-white md:text-center">{{ course.price }}</p>
-          <router-link v-if="inCart" :to="{ name: 'checkout' }" class="rounded-[14px] bg-[#4A7C59] px-6 py-4 text-center text-[15px] font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5">✓ 已加入，前往結帳</router-link>
-          <button v-else type="button" class="rounded-[14px] bg-[#2563EB] px-6 py-4 text-[15px] font-extrabold text-white shadow-[0_8px_28px_rgba(37,99,235,0.35)] transition-all duration-200 hover:-translate-y-0.5" @click="toggle(course)"><i class="fa-solid fa-cart-plus mr-1.5 text-[13px]"></i>加入購物車</button>
-          <div class="flex items-center gap-3 md:justify-center">
-            <button type="button" class="min-h-9 text-[13px] font-semibold text-white underline-offset-4 hover:underline" @click="emit('preview')"><i class="fa-solid fa-circle-play mr-1.5"></i>免費試看第一章</button>
-            <FavoriteButton :course-id="course.id" />
-          </div>
+    <!-- 已擁有：一章一個點，上完就連成線 -->
+    <div v-if="enrolled" class="relative mx-3 pb-3 md:mx-4 md:pb-4">
+      <div class="rounded-[22px] bg-white px-5 pb-5 pt-12 md:rounded-[26px] md:px-8 md:pb-7">
+        <DotTrack :groups="sections.map((s) => ({ total: s.total, done: s.done }))" :color="theme.color" cat :size="14" />
+        <div class="mt-3 hidden gap-1.5 md:flex">
+          <p v-for="sec in sections" :key="sec.title" class="min-w-0 text-[14px] leading-[1.45]" :style="{ flex: `${sec.total} 1 0` }">
+            <span class="block truncate" :class="sec.status === 'locked' ? 'text-mute' : 'font-semibold text-ink'" :title="sec.title">{{ sec.title }}</span>
+            <span :class="sec.status === 'done' ? 'text-ok' : 'text-mute'">{{ sec.status === 'done' ? '已完成' : `${sec.done} / ${sec.total} 章` }}</span>
+          </p>
         </div>
-
-        <div v-if="outlook" class="rounded-[10px] border border-white/10 bg-white/[0.07] p-4 text-center">
-          <p class="text-[12px] text-white/75">預估完課時間</p>
-          <p class="mt-0.5 text-[18px] font-black tracking-[-0.54px] text-white">{{ outlook.left }}</p>
-          <router-link v-if="outlook.link" :to="outlook.to" class="-mb-2 inline-block py-2 text-[12px] font-semibold text-[#93C5FD] hover:underline">{{ outlook.link }}</router-link>
-          <p v-else class="mt-0.5 text-[12px] text-white/70">{{ outlook.note }}</p>
-        </div>
+        <p class="mt-3 flex flex-wrap gap-x-4 text-[15px] text-body md:mt-4"><b class="font-display font-normal text-ink">已完成 {{ progress }}%</b><span>{{ done }} / {{ course.lessonCount }} 章</span><span class="text-ok">{{ done === course.lessonCount ? '全部上完了' : `還剩 ${course.lessonCount - done} 章` }}</span></p>
       </div>
     </div>
   </section>

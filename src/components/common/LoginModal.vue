@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, reactive, ref } from 'vue'
-import { useDialog } from '../../composables/useDialog.js'
+import CatArt from './CatArt.vue'
+import ModalCard from './ModalCard.vue'
 import { useLogin } from '../../composables/useLogin.js'
 import { useToast } from '../../composables/useToast.js'
 import { accountErrors, DEMO_ID, useAuthStore } from '../../stores/auth.js'
@@ -17,8 +18,7 @@ const form = reactive({ name: '', email: '', password: '' })
 const errors = ref({})
 const isLoading = ref(false)
 const showPassword = ref(false)
-const root = ref(null)
-useDialog(root, closeLogin)
+const card = ref(null)
 
 function finish(userId, message) {
   const { onSuccess } = loginRequest.value
@@ -44,7 +44,7 @@ function findErrors() {
 async function showErrors(found) {
   errors.value = found
   await nextTick()
-  root.value?.querySelector('[aria-invalid="true"]')?.focus()
+  card.value?.el.querySelector('[aria-invalid="true"]')?.focus()
 }
 
 async function submit() {
@@ -77,48 +77,42 @@ const fields = computed(() => [
 </script>
 
 <template>
-  <div class="fixed inset-0 z-[115] flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm" @mousedown.self="closeLogin">
-    <div ref="root" role="dialog" aria-modal="true" aria-labelledby="login-title" class="relative m-auto w-full max-w-[420px] rounded-2xl bg-white p-6 shadow-2xl outline-none md:p-8">
-      <button aria-label="關閉" class="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full text-[#6E6E6E] transition-colors hover:bg-[#F3F4F6] hover:text-[#333]" @click="closeLogin">
-        <i class="fa-solid fa-xmark text-[18px]"></i>
-      </button>
+  <ModalCard ref="card" labelledby="login-title" width="max-w-[440px]" :layer="115" class="overflow-hidden" @close="closeLogin">
+    <div class="relative flex h-[112px] items-end overflow-hidden bg-brand-soft pl-6 md:pl-8">
+      <span aria-hidden="true" class="absolute -right-6 -top-16 size-[220px] rounded-full bg-white/60"></span>
+      <h2 id="login-title" class="relative pb-5 text-[26px] leading-[1.3] text-ink">{{ isRegister ? '註冊新帳號' : '登入 / 註冊' }}</h2>
+      <CatArt pose="peek" class="absolute -bottom-3 right-16 w-[112px]" />
+    </div>
 
-      <h2 id="login-title" class="text-center text-[22px] font-bold text-[#111]">{{ isRegister ? '註冊新帳號' : '登入 / 註冊' }}</h2>
-      <p v-if="loginRequest.message" class="mt-4 rounded-lg bg-[#EEF2F7] px-4 py-2.5 text-[13px] leading-[19px] text-[#1B3A5C]">{{ loginRequest.message }}</p>
+    <div class="px-6 pb-6 pt-5 md:px-8 md:pb-8">
+      <p v-if="loginRequest.message" class="mb-4 rounded-[16px] bg-warn-soft px-4 py-3 text-[15px] leading-[1.6] text-ink">{{ loginRequest.message }}</p>
 
-      <form class="mt-5 flex flex-col gap-4" novalidate @submit.prevent="submit">
+      <form class="grid gap-4" novalidate @submit.prevent="submit">
         <div v-for="f in fields" :key="f.key">
-          <label :for="`login-${f.key}`" class="text-sm font-medium text-[#555]">{{ f.label }}</label>
+          <label :for="`login-${f.key}`" class="text-[14px] font-semibold text-ink">{{ f.label }}</label>
           <div class="relative mt-1.5">
             <input :id="`login-${f.key}`" v-model="form[f.key]" :type="f.type" :autocomplete="f.autocomplete" :placeholder="f.placeholder" :maxlength="f.max"
               :data-autofocus="f === fields[0] ? '' : null" :aria-invalid="Boolean(errors[f.key])" :aria-describedby="errors[f.key] ? `login-${f.key}-error` : null"
-              class="w-full rounded-lg border bg-white px-4 py-2.5 text-[16px] text-[#111] outline-none transition-all placeholder:text-[#6E6E6E] focus:border-[#3672B5] focus:ring-2 focus:ring-[#3672B5]/20 md:text-sm"
-              :class="[errors[f.key] ? 'border-[#C0392B]' : 'border-[#D9DDE4]', f.key === 'password' && 'pr-12']" @input="delete errors[f.key]" />
-            <button v-if="f.key === 'password'" type="button" :aria-label="showPassword ? '隱藏密碼' : '顯示密碼'"
-              class="absolute inset-y-0 right-0 grid w-11 place-items-center text-[#666]" @click="showPassword = !showPassword">
-              <i class="fa-regular" :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
-            </button>
+              class="field" :class="[errors[f.key] && 'border-bad!', f.key === 'password' && 'pr-14!']" @input="delete errors[f.key]" />
+            <button v-if="f.key === 'password'" type="button" :aria-label="showPassword ? '隱藏密碼' : '顯示密碼'" class="icon-btn absolute right-1.5 top-1/2 -mt-5" @click="showPassword = !showPassword"><AppIcon :name="showPassword ? 'eye-slash' : 'eye'" /></button>
           </div>
-          <p v-if="errors[f.key]" :id="`login-${f.key}-error`" role="alert" class="mt-1.5 text-[13px] font-medium text-[#C0392B]">
+          <p v-if="errors[f.key]" :id="`login-${f.key}-error`" role="alert" class="mt-1.5 text-[14px] font-medium text-bad">
             {{ errors[f.key] }}
-            <button v-if="f.key === 'email' && errors.email.includes('沒有這個帳號')" type="button" class="font-bold underline" @click="switchMode('register')">用這個 Email 註冊</button>
-            <button v-else-if="f.key === 'email' && errors.email.includes('註冊過')" type="button" class="font-bold underline" @click="switchMode('login')">改成登入</button>
+            <button v-if="f.key === 'email' && errors.email.includes('沒有這個帳號')" type="button" class="font-semibold underline underline-offset-4" @click="switchMode('register')">用這個 Email 註冊</button>
+            <button v-else-if="f.key === 'email' && errors.email.includes('註冊過')" type="button" class="font-semibold underline underline-offset-4" @click="switchMode('login')">改成登入</button>
           </p>
         </div>
 
-        <button type="submit" :disabled="isLoading"
-          class="mt-1 flex w-full items-center justify-center gap-2 rounded-lg bg-[#3672B5] py-2.5 text-sm font-semibold text-white shadow-[0_6px_14px_rgba(54,114,181,0.24)] transition-all duration-200 hover:bg-[#2d5f97] disabled:cursor-wait disabled:opacity-70">
-          <i v-if="isLoading" class="fa-solid fa-spinner fa-spin text-[14px]"></i>
-          {{ isRegister ? '建立帳號' : '登入' }}
-        </button>
-        <button type="button" class="w-full rounded-lg border border-[#D9DDE4] py-2.5 text-sm font-semibold text-[#444] transition-all duration-200 hover:bg-[#F8F9FA]"
-          @click="switchMode(isRegister ? 'login' : 'register')">{{ isRegister ? '已經有帳號，返回登入' : '註冊新帳號' }}</button>
+        <button type="submit" :disabled="isLoading" class="btn btn-primary mt-1 w-full disabled:cursor-wait"><AppIcon v-if="isLoading" name="circle-notch" class="animate-spin" />{{ isRegister ? '建立帳號' : '登入' }}</button>
+        <button type="button" class="btn btn-ghost w-full" @click="switchMode(isRegister ? 'login' : 'register')">{{ isRegister ? '已經有帳號，返回登入' : '註冊新帳號' }}</button>
       </form>
 
-      <div class="mt-5 rounded-xl bg-[#F8F9FA] p-4 text-center">
-        <button class="text-[13px] font-bold text-[#2D5F97] hover:underline" @click="finish(DEMO_ID, '已用示範帳號登入')">先用示範帳號逛逛（小凌，已有學習紀錄）</button>
-        <p class="mt-1.5 text-[12px] leading-[18px] text-[#666]">帳號與學習紀錄只存在這個瀏覽器，不會上傳。請勿使用你在其他網站的密碼。</p>
-      </div>
+      <button type="button" class="group mt-5 flex w-full items-center gap-3.5 rounded-[18px] bg-page p-3.5 text-left transition-colors hover:bg-sunken" @click="finish(DEMO_ID, '已用示範帳號登入')">
+        <span class="grid size-11 shrink-0 place-items-center rounded-full bg-navy font-display text-[17px] text-white">小</span>
+        <span class="min-w-0 flex-1"><b class="block font-display text-[16px] font-normal leading-[1.4] text-ink">先用示範帳號逛逛</b><span class="block text-[14px] text-body">小凌，已有學習紀錄</span></span>
+        <AppIcon name="arrow-right" class="mr-1 text-brand transition-transform group-hover:translate-x-1" />
+      </button>
+      <p class="mt-3 text-[13px] leading-[1.6] text-mute">帳號與學習紀錄只存在這個瀏覽器，不會上傳。請勿使用你在其他網站的密碼。</p>
     </div>
-  </div>
+  </ModalCard>
 </template>
