@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* 筆電常見的矮視窗：首頁第一屏要看得到主按鈕（short 寫在 low 後面，兩個都符合時以 short 為準） */
+@custom-variant low (@media (min-width: 1024px) and (max-height: 800px));
+@custom-variant short (@media (min-width: 1024px) and (max-height: 720px));
+
 /*
  * 設計系統
  *   ink／body／mute  標題、內文、次要文字        brand／navy  主色與深色
@@ -113,13 +117,13 @@ html.has-dialog {
   padding-right: var(--scrollbar, 0);
 }
 
-html.has-dialog #app header {
+html.has-dialog .site-header {
   right: var(--scrollbar, 0);
 }
 
 /* 底部的購物列出現時，頁尾留出高度，最後一段文字才不會被蓋住 */
-body.has-cart-bar footer,
-body.has-purchase-bar footer {
+body.has-cart-bar .site-footer,
+body.has-purchase-bar .site-footer {
   padding-bottom: 96px;
 }
 

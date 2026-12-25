@@ -40,18 +40,18 @@ const groups = computed(() => levels
   <div class="space-y-6">
     <section class="relative overflow-hidden rounded-[28px] px-6 py-7 md:rounded-[36px] md:px-11 md:py-10" :style="{ background: domain.theme.light }">
       <span aria-hidden="true" class="absolute -right-14 top-1/2 size-[380px] -translate-y-1/2 rounded-full bg-white/50 max-md:-right-28 max-md:top-10 max-md:opacity-70"></span>
-      <div class="relative max-w-[600px]">
+      <div class="relative max-w-[600px] lg:mr-[calc(30%+8px)]">
         <div class="flex flex-wrap items-center gap-3">
           <button type="button" class="btn btn-light btn-sm" @click="emit('back')"><AppIcon name="caret-left" />返回課程大廳</button>
           <nav aria-label="目前位置" class="flex items-center gap-1.5 text-[14px] text-body"><span>{{ domain.group }}</span><AppIcon name="caret-right" class="text-[11px]" /><b class="font-semibold text-ink">{{ domain.label }}</b></nav>
         </div>
-        <h1 class="mt-6 whitespace-pre-line text-[30px] font-black leading-[1.32] text-ink md:text-[42px]">{{ domain.title }}</h1>
+        <h1 class="mt-6 whitespace-pre-line text-[30px] font-black leading-[1.32] text-ink md:text-[42px] lg:text-[34px] xl:text-[42px]">{{ domain.title }}</h1>
         <p class="mt-3 text-[16px] leading-[1.75] text-body">{{ domain.desc }}</p>
         <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2.5">
           <span v-for="stat in statItems" :key="stat.label" class="flex items-center gap-2 text-[15px] text-ink"><AppIcon :name="stat.icon" class="text-[22px]" :style="{ color: domain.color }" />{{ stat.label }}</span>
         </div>
       </div>
-      <DomainIcon :domain="domain.key" class="pointer-events-none absolute right-8 top-1/2 size-[270px] -translate-y-1/2 max-lg:hidden" />
+      <DomainIcon :domain="domain.key" class="pointer-events-none absolute right-[2.5%] top-1/2 w-[min(270px,30%)] -translate-y-1/2 max-lg:hidden" />
     </section>
 
     <LearningCombo :domain="domain" />

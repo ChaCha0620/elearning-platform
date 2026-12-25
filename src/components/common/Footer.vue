@@ -37,7 +37,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
 <template>
-  <footer class="no-print relative mt-32 rounded-t-[36px] bg-navy-deep px-6 text-white md:rounded-t-[56px] md:px-12">
+  <footer class="site-footer no-print relative mt-32 rounded-t-[36px] bg-navy-deep px-6 text-white md:rounded-t-[56px] md:px-12">
     <!-- 白貓趴在頁尾上緣：偶爾眨眼，滑鼠靠近會探出頭，摸了會說話 -->
     <div class="absolute bottom-full right-[9%] -mb-[9px] w-[104px] md:-mb-[12px] md:w-[136px]">
       <button type="button" aria-label="摸摸貓" class="cat relative block w-full rounded-[32px]" :class="said && 'petted'" @click="pet">
@@ -76,7 +76,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 
 <style scoped>
 .cat { transition: transform 0.6s var(--ease-spring); }
-footer:hover .cat { transform: translateY(-4px) rotate(-3deg); }
+.site-footer:hover .cat { transform: translateY(-4px) rotate(-3deg); }
 .cat:active { transform: scale(0.96, 0.9); transition-duration: 0.12s; }
 
 .blink { animation: blink 5.4s linear infinite; }

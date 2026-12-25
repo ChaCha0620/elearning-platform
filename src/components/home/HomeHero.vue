@@ -68,33 +68,33 @@ const actions = {
   <section class="overflow-clip px-5 md:px-8 lg:px-12">
     <div class="mx-auto grid max-w-[1280px] items-center lg:min-h-[min(calc(100svh-168px),700px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] lg:gap-8">
       <div class="contents lg:block">
-        <div class="rise pt-6 max-lg:order-1 max-lg:text-center lg:pt-0">
+        <div class="rise relative z-10 pt-6 max-lg:order-1 max-lg:text-center lg:pt-0">
           <p class="inline-flex items-center gap-2.5 font-display text-[16px] text-body lg:text-[18px]">
             <span class="size-2 rounded-full bg-brand"></span>資訊 × 設計 × 職涯
           </p>
-          <h1 class="mt-3 text-[46px] font-black leading-[1.16] tracking-[-0.01em] sm:text-[60px] lg:mt-5 lg:text-[76px] [@media(min-width:1024px)_and_(max-height:800px)]:text-[62px]">
+          <h1 class="mt-3 text-[46px] font-black leading-[1.16] tracking-[-0.01em] sm:text-[60px] lg:mt-5 lg:text-[76px] low:text-[62px] short:mt-2.5 short:text-[54px]">
             <span class="block text-ink">找出你下一步</span>
             <span class="block text-brand">該學什麼。</span>
           </h1>
-          <p class="mt-4 text-balance text-[16px] leading-[1.7] text-body lg:mt-6 lg:text-[18px]">專為資訊與設計人才打造的進修與轉職導航平台。</p>
+          <p class="mt-4 text-balance text-[16px] leading-[1.7] text-body lg:mt-6 lg:text-[18px] short:mt-3 short:text-[17px]">專為資訊與設計人才打造的進修與轉職導航平台。</p>
         </div>
 
-        <div class="rise max-lg:order-3 lg:mt-9" style="animation-delay: 0.12s">
-          <p id="stage-label" class="mb-3 font-display text-[15px] text-body max-lg:hidden">你現在在哪個階段？</p>
+        <div class="rise relative z-10 max-lg:order-3 lg:mt-9 short:mt-5" style="animation-delay: 0.12s">
+          <p id="stage-label" class="mb-3 font-display text-[15px] text-body max-lg:hidden short:mb-2">你現在在哪個階段？</p>
           <div role="group" aria-labelledby="stage-label" class="relative grid grid-cols-3 rounded-[20px] bg-white p-1.5 shadow-md max-lg:-mt-2 lg:max-w-[540px]">
             <span aria-hidden="true" class="absolute inset-y-1.5 left-1.5 w-[calc((100%-12px)/3)] rounded-[15px] transition-[transform,background-color] duration-500 ease-(--ease-out)" :style="{ transform: `translateX(${current * 100}%)`, background: stage.color }"></span>
-            <button v-for="(s, i) in stages" :key="s.id" type="button" :aria-pressed="i === current" class="relative flex min-h-[52px] items-center justify-center gap-2 rounded-[15px] font-display text-[15px] transition-colors duration-300 sm:text-[16px]"
+            <button v-for="(s, i) in stages" :key="s.id" type="button" :aria-pressed="i === current" class="relative flex min-h-[52px] items-center short:min-h-[46px] justify-center gap-2 rounded-[15px] font-display text-[15px] transition-colors duration-300 sm:text-[16px]"
               :class="i === current ? 'text-white' : 'text-body hover:text-ink'" @click="current = i">
               <AppIcon :name="s.icon" class="text-[18px] max-sm:hidden" />{{ s.label }}
             </button>
           </div>
 
-          <div class="relative mt-6 lg:min-h-[208px]" aria-live="polite">
+          <div class="relative mt-6 lg:min-h-[208px] short:mt-4 short:min-h-[176px]" aria-live="polite">
             <Transition name="say" mode="out-in">
               <div :key="stage.id" class="max-lg:text-center lg:max-w-[540px]">
                 <h2 class="text-[21px] font-black leading-[1.4] text-ink lg:text-[24px]">{{ stage.title }}</h2>
-                <p class="mt-2.5 text-pretty text-[16px] leading-[1.75] text-body">{{ stage.text }}</p>
-                <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 max-lg:justify-center">
+                <p class="mt-2.5 text-pretty text-[16px] leading-[1.75] text-body short:mt-1.5 short:leading-[1.65]">{{ stage.text }}</p>
+                <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 max-lg:justify-center short:mt-4">
                   <button type="button" class="btn btn-lg max-sm:w-full" :style="{ '--face': stage.color, '--edge': stage.edge }" @click="actions[stage.primary.action]()">{{ primaryText }}<AppIcon name="arrow-right" /></button>
                   <button type="button" class="dot-link" @click="actions[stage.secondary.action]()">{{ stage.secondary.text }}</button>
                 </div>
@@ -104,7 +104,7 @@ const actions = {
         </div>
       </div>
 
-      <StageTurntable v-model:current="current" :stages="stages" :features="stage.features" class="mx-auto max-w-[660px] max-lg:order-2 max-lg:-mt-2 max-lg:mb-3 max-lg:max-w-[400px]" />
+      <StageTurntable v-model:current="current" :stages="stages" :features="stage.features" class="mx-auto max-w-[660px] short:max-w-[510px] max-lg:order-2 max-lg:-mt-2 max-lg:mb-3 max-lg:max-w-[400px]" />
     </div>
 
     <!-- 往下看：一個點、一個點往下亮 -->

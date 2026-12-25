@@ -41,9 +41,9 @@ const chosen = (key) => profile.prefs?.domains?.includes(key)
     <div>
       <section class="relative overflow-hidden rounded-[28px] bg-brand px-6 pb-24 pt-8 text-white md:rounded-[36px] md:px-11 md:pb-28 md:pt-11">
         <span aria-hidden="true" class="absolute -right-16 -top-24 size-[420px] rounded-full bg-white/10 md:-right-6"></span>
-        <div class="relative max-w-[560px]">
+        <div class="relative max-w-[560px] md:mr-[calc(34%+8px)]">
           <p class="font-display text-[15px]">課程大廳</p>
-          <h1 class="mt-2 text-[34px] font-black leading-[1.25] md:text-[48px]">找到你的學習路徑</h1>
+          <h1 class="mt-2 text-[34px] font-black leading-[1.25] md:text-[44px] xl:text-[48px]">找到你的學習路徑</h1>
           <p class="mt-3 text-[16px] leading-[1.75]">每門課都能單獨選，不用整條買完。依興趣、依能力缺口，或用適配度比對，組出自己的路徑。</p>
           <dl class="mt-6 flex flex-wrap gap-x-8 gap-y-3">
             <div v-for="t in totals" :key="t.label" class="flex items-baseline gap-1.5">
@@ -52,7 +52,7 @@ const chosen = (key) => profile.prefs?.domains?.includes(key)
             </div>
           </dl>
         </div>
-        <CatArt pose="search" class="pointer-events-none absolute -bottom-6 right-2 w-[300px] max-md:hidden lg:right-10 lg:w-[340px]" />
+        <CatArt pose="search" class="pointer-events-none absolute -bottom-6 right-[2.5%] w-[min(340px,34%)] max-md:hidden" />
       </section>
 
       <!-- 三種選課方式 -->
@@ -86,7 +86,7 @@ const chosen = (key) => profile.prefs?.domains?.includes(key)
 
         <div class="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           <button v-for="d in group.domains" :key="d.key" type="button" @click="emit('select', d.name)"
-            class="group relative flex flex-col items-start overflow-hidden rounded-[26px] p-6 text-left transition-[transform,box-shadow] duration-300 ease-(--ease-out) hover:-translate-y-1.5 hover:shadow-lg" :style="{ background: d.theme.light }">
+            class="group relative flex flex-col items-start overflow-hidden rounded-[26px] p-6 md:max-xl:last:odd:col-span-2 text-left transition-[transform,box-shadow] duration-300 ease-(--ease-out) hover:-translate-y-1.5 hover:shadow-lg" :style="{ background: d.theme.light }">
             <span aria-hidden="true" class="absolute -right-10 -top-10 size-[190px] rounded-full bg-white/50 transition-transform duration-500 ease-(--ease-out) group-hover:scale-125"></span>
             <DomainIcon :domain="d.key" class="absolute right-3 top-3 size-[132px] transition-transform duration-500 ease-(--ease-spring) group-hover:-rotate-6 group-hover:scale-112" />
             <span class="relative flex min-h-[116px] flex-col items-start gap-2">

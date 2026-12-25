@@ -50,7 +50,7 @@ onBeforeUnmount(() => removeEventListener('scroll', onScroll))
 </script>
 
 <template>
-  <header class="no-print pointer-events-none fixed inset-x-0 top-0 z-30 px-3 pt-3 md:px-6">
+  <header class="site-header no-print pointer-events-none fixed inset-x-0 top-0 z-30 px-3 pt-3 md:px-6">
     <!-- 用鍵盤的人第一次按 Tab 才會看到 -->
     <button type="button" class="pointer-events-auto sr-only focus:not-sr-only focus:absolute! focus:left-8! focus:top-5! focus:z-10 focus:rounded-lg focus:bg-navy! focus:px-4! focus:py-2.5! focus:text-sm focus:font-semibold focus:text-white" @click="skip">跳到主要內容</button>
     <div class="pointer-events-auto mx-auto flex h-16 w-full max-w-[1360px] items-center gap-2 rounded-[22px] pl-3 pr-2 transition-[background-color,box-shadow] duration-300 md:gap-5 md:pl-5 md:pr-3"

@@ -113,7 +113,7 @@ const spots = ['left-[3%] top-[19%]', 'right-[2%] top-[15%]', 'right-[4%] bottom
 </script>
 
 <template>
-  <div class="relative aspect-square w-full touch-pan-y select-none" :class="dragging ? 'cursor-grabbing' : 'cursor-grab'"
+  <div class="relative isolate aspect-square w-full touch-pan-y select-none" :class="dragging ? 'cursor-grabbing' : 'cursor-grab'"
     @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @pointerleave="leave" @dragstart.prevent>
     <!-- 大圓：換階段時從轉盤中心漲開 -->
     <div class="absolute inset-[7%]" :style="shift(-8)">
