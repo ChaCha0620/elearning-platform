@@ -133,10 +133,14 @@ async function layout({ side, shift, width, size, veil, bottom, tint }) {
   /* 底色到主體的臉之前就要退乾淨，人才不會灰灰的 */
   const none = Math.max(far + 24, Math.min(far + 170, edgeOf(60, 330) + move + 30)), full = Math.min(far * 0.8, none - 150)
   for (const [name, value] of [['--wall', shade.join(' ')], ['--k', strength], ['--full', full + 'px'], ['--none', none + 'px']]) cover.style.setProperty(name, value)
-  if (move) {   // 照片往外移，空出來的邊把最外側 170px 的牆面拉寬來補，牆和桌面才接得起來
-    const c = document.createElement('canvas'), q = c.getContext('2d'), edge = 170; c.width = 1040; c.height = 650; c.className = 'photo'
-    if (right) { q.drawImage(img, 1040 - edge, 0, edge, 650, 1040 - edge - move, 0, edge + move, 650); q.drawImage(img, move, 0, 1040 - edge - move, 650, 0, 0, 1040 - edge - move, 650) }
-    else { q.drawImage(img, 0, 0, edge, 650, 0, 0, edge + move, 650); q.drawImage(img, edge, 0, 1040 - edge - move, 650, edge + move, 0, 1040 - edge - move, 650) }
+  if (move) {   // 照片往外移，空出來的邊把外側 400px 的牆面慢慢拉寬來補：越靠邊拉得越多，牆和桌緣的線條才順
+    const c = document.createElement('canvas'), q = c.getContext('2d'), long = 400 + move, b = move / long ** 2, a = 1 - 2 * move / long; c.width = 1040; c.height = 650; c.className = 'photo'
+    if (right) q.translate(1040, 0), q.scale(-1, 1)
+    const flip = document.createElement('canvas'), f = flip.getContext('2d'); flip.width = 1040; flip.height = 650
+    if (right) f.translate(1040, 0), f.scale(-1, 1)
+    f.drawImage(img, 0, 0, 1040, 650); q.imageSmoothingQuality = 'high'
+    q.drawImage(flip, 400, 0, 640 - move, 650, long, 0, 640 - move, 650)
+    for (let x = 0; x < long; x++) { const from = a * x + b * x * x, to = a * (x + 1) + b * (x + 1) ** 2; q.drawImage(flip, from, 0, Math.max(to - from, 0.5), 650, x, 0, 1, 650) }
     img.replaceWith(c)
   }
   const s = getComputedStyle(cover), ink = rgb(s.color), hi = rgb(s.getPropertyValue('--hi')), on = s.getPropertyValue('--on').trim()

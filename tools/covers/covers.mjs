@@ -2,7 +2,10 @@
  * 83 張課程封面的文案與版型。一門課一列：
  *   title  每行最多 8 個字，用 [ ] 框住要強調的字　sub 一句話說明學完會什麼
  *   logos  工具標誌（logos.mjs 裡的名稱）　side 文字在左（預設）或右
- *   style  版型，見 build.mjs　ink／hi 文字色與強調色　extra 標題下方的裝飾　ui 要貼進螢幕的畫面（ui.mjs）
+ *   style  版型：block 強調行加色塊（on 是色塊的顏色）、line 標題下加細線、serif 用宋體　ink／hi 文字色與強調色
+ *   extra  標題下方的裝飾　ui 要貼進螢幕的畫面（ui.mjs）
+ *   自動排版不合意時才需要：shift 照片往外移幾像素、width 標題最寬多少、size 標題最大字級、
+ *   veil 暗角濃度（0–1）、tint 暗角顏色、bottom 下方留白多少（桌面的高度）
  */
 const W = '#fff', K = '#10233D', Y = '#FFD23F'
 export const covers = {
@@ -20,7 +23,7 @@ export const covers = {
   23: { title: ['Vue 進階', '[Composables]', '[× Pinia]'], sub: '把重複的邏輯抽出來', logos: ['vue', 'pinia'], ink: W, hi: '#FFE27A', side: 'right', shift: 100 },
   24: { title: ['Next.js', '[全端網站]'], sub: '做得出來，也搜尋得到', logos: ['nextjs'], ink: W, hi: '#8CC2FF', style: 'line' },
   25: { title: ['Nuxt', '[全端網站]'], sub: '用 Vue 做出會被找到的網站', logos: ['nuxt'], ink: W, hi: '#6BF5AE' },
-  79: { title: ['AI', '[協作開發]'], sub: '會拆任務、會審查，才不會失控', logos: ['git'], ink: W, hi: '#C9B6FF', side: 'right', style: 'line' },
+  79: { title: ['AI', '[協作開發]'], sub: '會拆任務、會審查，才不會失控', logos: ['git'], ink: W, hi: '#C9B6FF', side: 'right', style: 'line', width: 540, bottom: 130 },
   8: { title: ['電商平台', '[全端開發]'], sub: '商品、購物車、結帳到後台', logos: ['react', 'nodejs', 'mongodb'], ink: W, hi: Y, ui: 'shop' },
   9: { title: ['即時聊天室', '[開發實戰]'], sub: '多人在線、通知、已讀', logos: ['react', 'socketio'], ink: W, hi: '#FFC46B', ui: 'chat', shift: 76 },
   10: { title: ['團隊看板', '[工具開發]'], sub: '拖曳排序、多人同時編輯', logos: ['react', 'supabase'], ink: W, hi: Y, ui: 'kanban', veil: 0.25 },
