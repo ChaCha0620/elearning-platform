@@ -72,7 +72,7 @@ ${c.extra ? extras[c.extra]() : ''}<div class="text">${c.logos ? `<div class="lo
 }
 
 /** 在頁面裡執行：找出牆面顏色與主體位置，決定照片要不要往外移、標題可以多寬、底色要多濃 */
-async function layout({ side, shift, width, veil }) {
+async function layout({ side, shift, width, size, veil, bottom, tint }) {
   await document.fonts.ready
   const cover = document.querySelector('.cover'), img = document.querySelector('.photo'); await img.decode()
   const W = 208, H = 130, right = side === 'right', k = document.createElement('canvas'); k.width = W; k.height = H
@@ -97,8 +97,17 @@ async function layout({ side, shift, width, veil }) {
     while (x > 40 && gap < 5) { gap = col[x] > limit ? 0 : gap + 1; x-- }
     return x + gap < 62 ? 520 : (x + gap) * 5
   }
+  /* 桌面的顏色和字太接近時，字只放在牆上 */
+  const lum = (c) => { const [a, b, e] = c.map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * a + 0.7152 * b + 0.0722 * e }
+  const rgb = (css_) => { const m = document.createElement('canvas').getContext('2d'); m.fillStyle = css_; m.fillRect(0, 0, 1, 1); return [...m.getImageData(0, 0, 1, 1).data].slice(0, 3) }
+  const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return +((x + 0.05) / (y + 0.05)).toFixed(1) }
+  const inkColor = rgb(getComputedStyle(cover).color), far0 = (p) => Math.abs(p[0] - wall[0]) + Math.abs(p[1] - wall[1]) + Math.abs(p[2] - wall[2])
+  let desk = H; while (desk > 60 && far0(rows[desk - 1]) > 80) desk--
+  const floor = bottom ?? (desk < H && contrast(inkColor, mid(rows.slice(desk))) < 4 ? 650 - desk * 5 : 0)
   /* 字級：每一行撐到差不多寬，兩行最大 132px、三行最大 102px */
-  const text = document.querySelector('.text'), h = document.querySelector('h1'), spans = [...h.children], sub = document.querySelector('.sub'), most = spans.length > 2 ? 102 : 132
+  const text = document.querySelector('.text'), h = document.querySelector('h1'), spans = [...h.children], sub = document.querySelector('.sub'), head = document.querySelector('.logos') ? 96 : 0
+  const most = size ?? Math.min(spans.length > 2 ? 102 : 132, (650 - floor - (floor ? 88 : 48) - head - 74) / 1.14 / spans.length)
+  text.style.bottom = floor ? floor + 'px' : ''
   h.style.fontSize = '100px'
   const w = spans.map((s) => s.getBoundingClientRect().width), r = document.createRange(); r.selectNodeContents(sub); const sw = r.getBoundingClientRect().width
   const fit = (max) => {
@@ -120,16 +129,18 @@ async function layout({ side, shift, width, veil }) {
   const { max, move, hit } = best, lines = fit(max), far = Math.max(...lines.map((l) => l.far))
   /* 每一行字的底下有多少不是牆的東西，例如伸出來的手 */
   const under = Math.max(...lines.map((l) => { let n = 0, all = 0; for (let y = Math.round(l.top / 5); y < Math.min(H, l.bottom / 5); y++) for (let x = Math.max(0, Math.round((56 - move) / 5)); x < (l.far - move) / 5; x++) { n += busy(x, y); all++ } return n / Math.max(1, all) }))
-  const strength = veil ?? (mess < 0.03 ? 0.25 : mess < 0.12 ? 0.6 : 0.9)
+  const shade = tint ? rgb(tint) : wall, strength = veil ?? (tint ? 0.8 : mess < 0.03 ? 0.25 : mess < 0.12 ? 0.6 : 0.9), behind = wall.map((v, i) => v + (shade[i] - v) * strength * 0.86)
   /* 底色到主體的臉之前就要退乾淨，人才不會灰灰的 */
   const none = Math.max(far + 24, Math.min(far + 170, edgeOf(60, 330) + move + 30)), full = Math.min(far * 0.8, none - 150)
-  for (const [name, value] of [['--wall', wall.join(' ')], ['--k', strength], ['--full', full + 'px'], ['--none', none + 'px']]) cover.style.setProperty(name, value)
-  if (move) { img.style.transform = `translateX(${right ? -move : move}px)`; img.style.maskImage = `linear-gradient(${right ? '270deg' : '90deg'},transparent,#000 ${Math.max(90, move)}px)` }
-  const lum = (c) => { const [a, b, e] = c.map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * a + 0.7152 * b + 0.0722 * e }
-  const rgb = (css_) => { const m = document.createElement('canvas').getContext('2d'); m.fillStyle = css_; m.fillRect(0, 0, 1, 1); return [...m.getImageData(0, 0, 1, 1).data].slice(0, 3) }
-  const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return +((x + 0.05) / (y + 0.05)).toFixed(1) }
+  for (const [name, value] of [['--wall', shade.join(' ')], ['--k', strength], ['--full', full + 'px'], ['--none', none + 'px']]) cover.style.setProperty(name, value)
+  if (move) {   // 照片往外移，空出來的邊用鏡射補滿，牆面與桌面才接得起來；對稱軸往內一點，避開照片邊緣的瑕疵
+    const c = document.createElement('canvas'), q = c.getContext('2d'), axis = move + 14; c.width = 1040; c.height = 650; c.className = 'photo'
+    q.setTransform(1, 0, 0, 1, right ? -move : move, 0); q.drawImage(img, 0, 0, 1040, 650)
+    q.setTransform(1, 0, 0, 1, 0, 0); q.beginPath(); q.rect(right ? 1040 - axis : 0, 0, axis, 650); q.clip()
+    q.setTransform(-1, 0, 0, 1, right ? 2080 - axis - 14 : axis + 14, 0); q.drawImage(img, 0, 0, 1040, 650); img.replaceWith(c)
+  }
   const s = getComputedStyle(cover), ink = rgb(s.color), hi = rgb(s.getPropertyValue('--hi')), on = s.getPropertyValue('--on').trim()
-  return { wall: '#' + wall.map((v) => v.toString(16).padStart(2, '0')).join(''), cx: right ? 1 - cx : cx, cy, hit: Math.round(hit), under: Math.round(under * 100), move, max, k: strength, ink: contrast(ink, wall), hi: contrast(hi, on === 'transparent' ? wall : rgb(on)) }
+  return { wall: '#' + wall.map((v) => v.toString(16).padStart(2, '0')).join(''), cx: right ? 1 - cx : cx, cy, hit: Math.round(hit), under: Math.round(under * 100), move, max, floor, k: strength, ink: contrast(ink, behind), hi: contrast(hi, on === 'transparent' ? behind : rgb(on)) }
 }
 
 /** 縮成各種尺寸的 WebP */
@@ -150,14 +161,14 @@ const work = async () => {
   for (let id; (id = todo.shift());) {
     const c = covers[id], file = join(temp, `${id}.html`), save = (name, data) => writeFileSync(join(out, name), Buffer.from(data, 'base64'))
     writeFileSync(file, html(id, c)); await page.goto(pathToFileURL(file).href)
-    const m = await page.evaluate(layout, { side: c.side, shift: c.shift, width: c.width, veil: c.veil })
+    const m = await page.evaluate(layout, { side: c.side, shift: c.shift, width: c.width, size: c.size, veil: c.veil, bottom: c.bottom, tint: c.tint })
     const [large, small] = await encode(tool, 'data:image/png;base64,' + (await page.screenshot()).toString('base64'), [{ w: 1040, h: 650, q: 0.84 }, { w: 600, h: 375, q: 0.84 }])
     save(`${id}-l.webp`, large); save(`${id}.webp`, small)
     const [x, y, w] = focus[id] || [m.cx, m.cy, 0.6], cw = 1040 * w, ch = 650 * w
     const crop = [Math.max(0, Math.min(1040 - cw, x * 1040 - cw / 2)), Math.max(0, Math.min(650 - ch, y * 650 - ch / 2)), cw, ch]
     const [thumb] = await encode(tool, `data:image/webp;base64,${readFileSync(photo(id)).toString('base64')}`, [{ w: 240, h: 150, q: 0.84, crop }]); save(`${id}-s.webp`, thumb)
     meta[id] = [m.wall, Math.round((focus[id]?.[0] ?? m.cx) * 100)]
-    console.log(String(id).padStart(2), `外移 ${Math.round(m.move)}`, `字寬 ${Math.round(m.max)}`, `底色 ${m.k}`, `對比 ${m.ink} / ${m.hi}`, Math.min(m.ink, m.hi) < 3.5 ? '← 對比不足' : '', m.hit > 6 ? `← 字碰到主體 ${m.hit}px` : '', m.k < 0.5 && m.under > 3 ? `← 字底下有東西 ${m.under}%` : '')
+    console.log(String(id).padStart(2), `外移 ${Math.round(m.move)}`, `字寬 ${Math.round(m.max)}`, `底色 ${m.k}`, m.floor ? `桌面 ${m.floor}` : '', `對比 ${m.ink} / ${m.hi}`, Math.min(m.ink, m.hi) < 3.5 ? '← 對比不足' : '', m.hit > 6 ? `← 字碰到主體 ${m.hit}px` : '', m.k < 0.5 && m.under > 3 ? `← 字底下有東西 ${m.under}%` : '')
   }
 }
 await Promise.all([work(), work(), work()])

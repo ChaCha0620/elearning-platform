@@ -59,6 +59,22 @@ def paste(im, key, sign, mask, ui, shine):
     return im * (1 - alpha[..., None]) + flat * alpha[..., None], near
 
 
+def tidy(im, key, sign, touched):
+    """螢幕換掉之後，周圍不能還有綠光（或洋紅光）"""
+    mask = touched.astype(np.uint8); grow = lambda n: cv2.dilate(mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n)))
+    # 外框上殘留的綠色細線：用旁邊的顏色補起來
+    dots = ((key > 22) & (grow(25) > 0) & ~touched).astype(np.uint8)
+    im = cv2.inpaint(np.clip(im + 0.5, 0, 255).astype(np.uint8), cv2.dilate(dots, np.ones((3, 3), np.uint8)) & (1 - mask), 4, cv2.INPAINT_TELEA).astype(np.float32)
+    # 反射在附近的光：緊貼螢幕的全部去掉；遠一點的只處理灰色的東西（鍵盤、觸控板），植物才不會變灰
+    r, g, b = im[..., 0].copy(), im[..., 1].copy(), im[..., 2].copy(); soft = lambda n, k: cv2.GaussianBlur(grow(n).astype(np.float32), (0, 0), k)
+    grey = np.clip(1 - (np.abs(r - b) - 16) / 22, 0, 1); zone = np.maximum(soft(31, 8), soft(301, 40) * grey)
+    zone[cv2.erode(mask, np.ones((13, 13), np.uint8)) > 0] = 0
+    if sign > 0: im[..., 1] = g - np.maximum(0, g - np.maximum(r, b)) * zone
+    else:
+        extra = np.maximum(0, np.minimum(r, b) - g) * zone; im[..., 0] = r - extra; im[..., 2] = b - extra
+    return im
+
+
 def main(src, out, *uis, paper=False):
     im = np.asarray(Image.open(src).convert('RGB').resize(SIZE, Image.LANCZOS)).astype(np.float32)
     key, sign = keyness(im); solid = (key > 0.55 * np.percentile(key, 99.5)).astype(np.uint8)
@@ -72,12 +88,7 @@ def main(src, out, *uis, paper=False):
     touched = np.zeros(solid.shape, bool)
     for i, ui in zip(pick, images):
         im, near = paste(im, key, sign, (label == i).astype(np.uint8), ui, 0.9 if paper else 0.55); touched |= near
-    # 去掉邊緣與附近的綠光（或洋紅光）
-    zone = cv2.GaussianBlur(cv2.dilate(touched.astype(np.uint8), np.ones((61, 61), np.uint8)).astype(np.float32), (0, 0), 12); inside = touched & (cv2.erode(touched.astype(np.uint8), np.ones((13, 13), np.uint8)) > 0)
-    r, g, b = im[..., 0].copy(), im[..., 1].copy(), im[..., 2].copy(); zone[inside] = 0
-    if sign > 0: im[..., 1] = g - np.maximum(0, g - np.maximum(r, b)) * zone
-    else:
-        extra = np.maximum(0, np.minimum(r, b) - g) * zone; im[..., 0] = r - extra; im[..., 2] = b - extra
+    im = tidy(im, key, sign, touched)
     Image.fromarray(np.clip(im + 0.5, 0, 255).astype(np.uint8)).save(out, quality=90, method=6)
 
 

@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { getDomain } from '../../data/domains.js'
 import { coverInfo, coverUrl } from '../../utils/courseArt.js'
 
-/** 開播前的封面：背景是課程照片，字放在沒有人的那一邊；有範例程式的章節再疊上程式片段。點任何地方都會開始播放 */
+/** 開播前的封面：背景是課程照片，字放在沒有人的那一邊；有範例程式的章節把照片柔焦，再疊上程式片段。點任何地方都會開始播放 */
 const props = defineProps({
   unit: { type: String, default: '' },
   title: { type: String, required: true },
@@ -37,7 +37,7 @@ const lines = computed(() => (props.code ? [`// ${props.title}`, ...props.code.t
 
 <template>
   <button type="button" aria-label="播放影片" class="group absolute inset-0 z-10 overflow-hidden text-left text-white" :style="{ background: theme.deep }" @click="$emit('play')">
-    <img :src="coverUrl(course.id, 'photo')" alt="" class="absolute inset-0 size-full object-cover transition-transform duration-700 ease-(--ease-out) group-hover:scale-[1.03]" :class="code && 'opacity-35 max-sm:opacity-100'" :style="{ objectPosition: `${focus}% 50%` }" />
+    <img :src="coverUrl(course.id, 'photo')" alt="" class="absolute inset-0 size-full object-cover transition-transform duration-700 ease-(--ease-out)" :class="code ? 'sm:scale-110 sm:opacity-50 sm:blur-[10px] max-sm:group-hover:scale-[1.03]' : 'group-hover:scale-[1.03]'" :style="{ objectPosition: `${focus}% 50%` }" />
     <span aria-hidden="true" class="scrim absolute inset-0" :style="{ '--deep': theme.deep, '--dir': right ? '270deg' : '90deg' }"></span>
 
     <span class="absolute top-[12%] block w-[43%] max-sm:top-[8%] max-sm:w-[62%]" :class="right ? 'sm:right-[4%] max-sm:left-[6%]' : 'left-[6%]'">
