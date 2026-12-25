@@ -1,6 +1,7 @@
 <script setup>
 import { computed, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
+import BackLink from '../components/common/BackLink.vue'
 import CatArt from '../components/common/CatArt.vue'
 import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
@@ -47,7 +48,7 @@ const print = () => window.print()
     <Header class="no-print" />
     <main class="mx-auto w-full max-w-[980px] flex-1 px-4 py-8 md:py-10 print:max-w-none print:p-0">
       <div class="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
-        <router-link :to="{ name: 'achievements', query: { tab: 'works' } }" class="btn btn-light"><AppIcon name="arrow-left" />返回我的作品</router-link>
+        <BackLink :to="{ name: 'achievements', query: { tab: 'works' } }" class="btn-light" />
         <button v-if="shown.length" type="button" class="btn btn-primary" @click="print"><AppIcon name="printer" />列印 / 存成 PDF</button>
       </div>
 
@@ -61,6 +62,7 @@ const print = () => window.print()
       <template v-else>
         <section aria-labelledby="book-settings" class="no-print panel mb-6">
           <h2 id="book-settings" class="panel-title">作品集內容</h2>
+          <p class="mt-1 text-[15px] text-body">改了會自動儲存，下面就是印出來的樣子。</p>
           <div class="mt-4 grid gap-4 sm:grid-cols-2">
             <label class="text-[15px] font-semibold text-ink">一句話介紹自己
               <input v-model="book.intro" maxlength="80" class="field mt-1.5 font-normal" placeholder="例如：會寫前端的 UI 設計師" />

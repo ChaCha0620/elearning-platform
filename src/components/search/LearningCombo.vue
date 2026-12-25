@@ -1,6 +1,7 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import ModulePlan from './ModulePlan.vue'
+import { useBottomBar } from '../../composables/useBottomBar.js'
 import { useCart } from '../../composables/useCart.js'
 import { useFit } from '../../composables/useFit.js'
 import { usePrefsDialog } from '../../composables/usePrefsDialog.js'
@@ -46,6 +47,20 @@ const missing = computed(() => {
 const tier = computed(() => tierOf(cartCount.value))
 const next = computed(() => nextTier(cartCount.value))
 
+/* 這裡的結帳鈕看得到時，底部的購物列就不用出現 */
+const { checkoutInView } = useBottomBar()
+const checkoutRow = ref(null)
+const observer = new IntersectionObserver(([entry]) => { checkoutInView.value = entry.isIntersecting }, { rootMargin: '-96px 0px -40px' })
+watch(checkoutRow, (row) => {
+  observer.disconnect()
+  checkoutInView.value = false
+  if (row) observer.observe(row)
+}, { flush: 'post' })
+onBeforeUnmount(() => {
+  observer.disconnect()
+  checkoutInView.value = false
+})
+
 const domainText = computed(() => [...new Set(combo.value.map((c) => getDomain(c.category).label))].join('、'))
 </script>
 
@@ -85,7 +100,7 @@ const domainText = computed(() => [...new Set(combo.value.map((c) => getDomain(c
         </ul>
       </div>
 
-      <div class="mt-6 flex flex-wrap items-end justify-between gap-4 border-t-2 border-dotted border-line-strong pt-6">
+      <div ref="checkoutRow" class="mt-6 flex flex-wrap items-end justify-between gap-4 border-t-2 border-dotted border-line-strong pt-6">
         <div>
           <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span class="font-display text-[38px] leading-none text-ink">{{ money(totals.total) }}</span>

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
+import BackLink from '../components/common/BackLink.vue'
 import CatArt from '../components/common/CatArt.vue'
 import CourseArt from '../components/common/CourseArt.vue'
 import DotTrack from '../components/common/DotTrack.vue'
@@ -30,7 +31,7 @@ const print = () => window.print()
     <Header class="no-print" />
     <main class="mx-auto w-full max-w-[1120px] flex-1 px-4 py-6 md:py-8 print:max-w-none print:p-0">
       <div class="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
-        <router-link :to="{ name: 'courseDetail', params: { id: route.params.id } }" class="btn btn-light"><AppIcon name="arrow-left" />返回課程</router-link>
+        <BackLink :to="{ name: 'courseDetail', params: { id: route.params.id } }" :from="['achievements', 'myCourses', 'skillMetrics']" class="btn-light" />
         <button v-if="cert" type="button" class="btn btn-primary" @click="print"><AppIcon name="printer" />列印 / 存成 PDF</button>
       </div>
 

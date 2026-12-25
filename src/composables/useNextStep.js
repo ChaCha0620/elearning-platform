@@ -3,6 +3,7 @@ import { courses } from '../data/courses.js'
 import { useLearningStore } from '../stores/learning.js'
 import { useScheduleStore } from '../stores/schedule.js'
 import { getAgenda } from '../utils/agenda.js'
+import { spaced } from '../utils/format.js'
 import { getCoursesForGap } from '../utils/skillAnalysis.js'
 import { useDirection } from './useDirection.js'
 import { useFinalStep } from './useFinalStep.js'
@@ -34,7 +35,7 @@ export function useNextStep() {
     if (!owned.length) {
       const best = rank(courses).items.find((i) => i.fit && !i.fit.missing.length)
       return {
-        kicker: '選第一門課', cat: 'clap', art: best?.course, title: best ? best.course.title : `從${domain.value.label}開始`,
+        kicker: '選第一門課', cat: 'clap', art: best?.course, title: best ? best.course.title : `從${spaced(domain.value.label)}開始`,
         text: best ? `依你的條件，適配度 ${best.fit.percent}%。${best.course.description}` : '每門課的第一章都能免費試看。',
         actions: [...(best ? [link('courseDetail', best.course.id, '看這門課')] : []), { label: '比較其他課程', to: { name: 'search', query: { domain: domain.value.name } } }]
       }

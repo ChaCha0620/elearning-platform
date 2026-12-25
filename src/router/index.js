@@ -3,8 +3,10 @@ import Home from '../pages/Home.vue'
 import { closeTopDialog } from '../composables/useDialog.js'
 import { useLogin } from '../composables/useLogin.js'
 import { useAuthStore } from '../stores/auth.js'
+import { scrollWay } from '../utils/motion.js'
 import { installPageTransition } from '../utils/pageTransition.js'
 import { installStaleTab } from '../utils/staleTab.js'
+import { installTrail } from '../utils/trail.js'
 
 const requiresAuth = true
 
@@ -37,6 +39,22 @@ const routes = [
   { path: '/:path(.*)*', name: 'notFound', component: () => import('../pages/NotFound.vue'), meta: { title: '找不到頁面' } }
 ]
 
+/*
+ * 探索課程換了內容，要從哪裡開始看：
+ *   換關鍵字、領域、比對    從頭
+ *   在大廳換選課方式        停在三張選項卡，下面就是新的內容；本來就看得到時不動
+ *   只換篩選、排序或分頁    不動（列表自己會回到第一筆）
+ */
+const isList = (q) => Boolean(q.q) || q.by === 'match'
+const isHall = (q) => !isList(q) && !q.domain
+function searchScroll(to, from) {
+  if (to.q === from.q && to.by === from.by && (isList(to) || to.domain === from.domain)) return false
+  const ways = isHall(to) && isHall(from) && document.getElementById('ways')
+  if (!ways) return { top: 0 }
+  const { top, bottom } = ways.getBoundingClientRect()
+  return top > 0 && bottom < innerHeight * 0.75 ? false : { el: ways, top: 88, behavior: scrollWay() }
+}
+
 const history = createWebHashHistory()
 const router = createRouter({
   history,
@@ -45,7 +63,8 @@ const router = createRouter({
     if (saved) return saved
     /* 帶 # 的網址由頁面自己捲到指定的區塊 */
     if (to.hash) return false
-    /* 同一頁只換網址參數（分頁、篩選）時不捲動 */
+    if (to.path === from.path && to.name === 'search') return searchScroll(to.query, from.query)
+    /* 同一頁只換網址參數時不捲動 */
     if (to.path === from.path && to.name !== 'coursePlayer') return false
     return { top: 0 }
   }
@@ -69,6 +88,7 @@ router.beforeEach((to, from) => {
 
 installPageTransition(router)
 installStaleTab(router)
+installTrail(router)
 
 router.afterEach((to) => {
   document.title = to.meta.title ? `${to.meta.title}｜學易點` : '學易點｜找出你下一步該學什麼'

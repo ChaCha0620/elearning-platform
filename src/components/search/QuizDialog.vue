@@ -1,11 +1,11 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import CatArt from '../common/CatArt.vue'
-import ConfirmDialog from '../common/ConfirmDialog.vue'
 import DomainIcon from '../common/DomainIcon.vue'
 import ModalCard from '../common/ModalCard.vue'
-import ModalHost from '../common/ModalHost.vue'
-import { isAnswered } from '../../utils/diagnosis.js'
+import { useToast } from '../../composables/useToast.js'
+import { isAnswered, resumeQuiz } from '../../utils/diagnosis.js'
+import { readDraft, saveDraft } from '../../utils/draft.js'
 
 /**
  * 診斷與測驗共用的視窗：一次一題，答完播一小段分析，再把答案的結果（quiz.diagnose）交給外面。
@@ -14,11 +14,20 @@ import { isAnswered } from '../../utils/diagnosis.js'
 const props = defineProps({ quiz: { type: Object, required: true } })
 const emit = defineEmits(['close', 'finish'])
 
+const { toast, dismissGroup } = useToast()
+dismissGroup('quiz')
+
+/* 答到一半離開，下次從那一題接著答 */
+const draftKey = `quiz:${props.quiz.key}`
+const saved = resumeQuiz(props.quiz, JSON.parse(readDraft(draftKey) || 'null'))
+const resumed = ref(saved.index > 0)
+const keep = () => saveDraft(draftKey, JSON.stringify({ answers: answers.value, at: index.value }))
+
 const phase = ref('quiz') // quiz → loading → result
-const answers = ref({})
+const answers = ref({ ...saved.answers })
 /* 按過「下一題」的答案才會影響後面的題目，選擇的當下不會透露對錯 */
-const confirmed = ref({})
-const index = ref(0)
+const confirmed = ref(saved.answers)
+const index = ref(saved.index)
 const steps = computed(() => props.quiz.steps(confirmed.value))
 const step = computed(() => steps.value[index.value])
 const canGoNext = computed(() => Boolean(step.value) && isAnswered(step.value, answers.value))
@@ -38,8 +47,12 @@ const progress = computed(() => {
   }
 })
 
-function select(option) {
-  const { id, multiple, resets = [] } = step.value
+/* 問喜好的單選題，點了就接著問下一題；考題與鍵盤操作由使用者自己按「下一題」 */
+const AUTO_NEXT = 450
+let nextTimer = null
+function select(option, pointer) {
+  clearTimeout(nextTimer)
+  const { id, multiple, lettered, resets = [] } = step.value
   if (multiple) {
     const chosen = answers.value[id] || []
     answers.value[id] = chosen.includes(option.value) ? chosen.filter((v) => v !== option.value) : [...chosen, option.value]
@@ -48,6 +61,7 @@ function select(option) {
   /* 換了領域，先前選的程度與技能就不再適用 */
   if (answers.value[id] !== option.value) resets.forEach((key) => delete answers.value[key])
   answers.value[id] = option.value
+  if (pointer && !lettered && !isLast.value) nextTimer = setTimeout(next, AUTO_NEXT)
 }
 
 function isSelected(option) {
@@ -64,8 +78,16 @@ watch(heading, (el) => {
   el.focus({ preventScroll: true })
 })
 function go(to) {
+  clearTimeout(nextTimer)
   moved = true
   index.value = to
+  keep()
+}
+function restart() {
+  resumed.value = false
+  answers.value = {}
+  confirmed.value = {}
+  go(0)
 }
 
 function next() {
@@ -90,23 +112,25 @@ function analyse() {
     if (loadingIndex.value < loadingSteps.value.length) return
     clearInterval(timer)
     timer = setTimeout(() => {
+      saveDraft(draftKey, '')
       emit('finish', props.quiz.diagnose(confirmed.value))
       phase.value = 'result'
       nextTick(() => card.value?.el.querySelector('[data-autofocus]')?.focus({ preventScroll: true }))
     }, 400)
   }, 450)
 }
-onBeforeUnmount(() => { clearInterval(timer); clearTimeout(timer) })
+onBeforeUnmount(() => { clearInterval(timer); clearTimeout(timer); clearTimeout(nextTimer) })
 /* 分析只有一兩秒：答題時就先把轉圈貓的連續圖抓好 */
 new Image().src = `${import.meta.env.BASE_URL}art/k-oiia.webp`
 
-/* 已經答了幾題才離開，先確認一下 */
-const leaving = ref(false)
-const answered = computed(() => Object.keys(answers.value).length)
 function leave() {
   if (phase.value === 'loading') return
-  if (phase.value === 'quiz' && answered.value >= 3) leaving.value = true
-  else emit('close')
+  const count = Object.keys(answers.value).length
+  if (phase.value === 'quiz' && count) {
+    keep()
+    toast(`已經答的 ${count} 題幫你留著，下次可以接著答`, { group: 'quiz' })
+  }
+  emit('close')
 }
 
 const card = ref(null)
@@ -137,7 +161,7 @@ const card = ref(null)
               <span class="relative grid shrink-0 place-items-center rounded-full transition-all duration-500 ease-(--ease-spring)" :class="n > progress.at ? 'size-3 bg-track' : n === Math.floor(progress.at) ? 'size-6 border-[6px] border-brand bg-white' : 'size-5 bg-brand text-[11px] text-white'"><AppIcon v-if="n < Math.floor(progress.at)" name="check" /></span>
             </template>
           </div>
-          <p class="mt-2 text-[14px] text-mute">{{ progress.text }}</p>
+          <p class="mt-2 text-[14px] text-mute">{{ progress.text }}<template v-if="resumed">・已接上次的答案 <button type="button" class="-my-2 ml-1 py-2 font-semibold text-brand-deep underline underline-offset-4" @click="restart">從頭開始</button></template></p>
         </template>
       </header>
 
@@ -152,7 +176,7 @@ const card = ref(null)
               <p v-if="step.subtitle" class="mt-1 text-[15px] leading-[1.6] text-body">{{ step.subtitle }}</p>
               <div class="mt-5 grid gap-2.5" :class="step.options.some((o) => o.domain) && 'grid-cols-2'">
                 <button v-for="o in step.options" :key="o.value" type="button" :aria-pressed="isSelected(o)" class="group flex min-h-[56px] items-center gap-3.5 rounded-[18px] bg-white px-4 py-3 text-left text-[16px] leading-[1.55] text-ink ring-2 ring-inset transition-[box-shadow,background-color,scale] duration-200 active:scale-[0.985] md:px-5"
-                  :class="[isSelected(o) ? 'bg-brand-soft! ring-brand' : 'ring-line hover:ring-line-strong', o.domain ? 'py-1.5! pl-2.5! max-sm:flex-col max-sm:gap-0 max-sm:px-2! max-sm:pb-2.5! max-sm:text-center' : step.id === 'domain' && 'col-span-2']" @click="select(o)">
+                  :class="[isSelected(o) ? 'bg-brand-soft! ring-brand' : 'ring-line hover:ring-line-strong', o.domain ? 'py-1.5! pl-2.5! max-sm:flex-col max-sm:gap-0 max-sm:px-2! max-sm:pb-2.5! max-sm:text-center' : step.id === 'domain' && 'col-span-2']" @click="select(o, $event.detail > 0)">
                   <DomainIcon v-if="o.domain" :domain="o.domain" class="-order-1 size-[60px] shrink-0 transition-transform duration-300 ease-(--ease-spring) group-hover:-rotate-6 group-hover:scale-110" />
                   <span class="grid size-7 shrink-0 place-items-center text-[14px] transition-colors" :class="[o.domain && 'order-last mr-1 max-sm:hidden', step.multiple ? 'rounded-[8px]' : 'rounded-full', isSelected(o) ? 'bg-brand text-white' : step.lettered ? 'bg-sunken text-body' : 'text-white ring-2 ring-inset ring-line-strong']">
                     <span v-if="step.lettered" class="font-display">{{ o.mark || o.value.toUpperCase() }}</span>
@@ -173,10 +197,6 @@ const card = ref(null)
         </footer>
       </template>
     </template>
-
-    <ModalHost>
-      <ConfirmDialog v-if="leaving" tone="warn" title="先離開測驗？" :body="`已經回答的 ${answered} 題不會保留，下次要從頭開始。`" cancel="繼續作答" action="離開" @cancel="leaving = false" @confirm="emit('close')" />
-    </ModalHost>
   </ModalCard>
 </template>
 

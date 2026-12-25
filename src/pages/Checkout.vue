@@ -10,7 +10,6 @@ import { useAuth } from '../composables/useAuth.js'
 import { useCart } from '../composables/useCart.js'
 import { useFit } from '../composables/useFit.js'
 import { useLogin } from '../composables/useLogin.js'
-import { useToast } from '../composables/useToast.js'
 import { getCourse } from '../data/courses.js'
 import { useCartStore } from '../stores/cart.js'
 import { REFUND_DAYS, REFUND_PROGRESS, paymentMethods, useOrdersStore } from '../stores/orders.js'
@@ -24,7 +23,6 @@ const route = useRoute()
 const { cartCourses, cartCount, removeFromCart, addToCart, isInCart } = useCart()
 const { isLoggedIn } = useAuth()
 const { openLogin } = useLogin()
-const { toast } = useToast()
 const { user } = useFit()
 const cart = useCartStore()
 const orders = useOrdersStore()
@@ -47,18 +45,18 @@ const subtotal = computed(() => prices.value.reduce((s, p) => s + p, 0))
 /* 用過與過期的不列出；未達門檻的列出但不能選，讓人知道還差多少 */
 const coupons = computed(() => rewards.coupons
   .filter((c) => c.status === 'usable')
-  .map((c) => ({ ...c, problem: couponProblem(c, subtotal.value) })))
+  .map((c) => ({ ...c, problem: couponProblem(c, subtotal.value), saves: calculateTotals(prices.value, c).couponDiscount })))
+/* 有兩張以上能用時，標出折最多的一張；要不要現在用由使用者決定 */
+const best = computed(() => {
+  const usable = coupons.value.filter((c) => !c.problem).sort((a, b) => b.saves - a.saves)
+  return usable.length > 1 && usable[0].saves > usable[1].saves ? usable[0].name : ''
+})
 const picked = computed(() => coupons.value.find((c) => c.name === cart.coupon) || null)
 const coupon = computed(() => (picked.value?.problem ? null : picked.value))
 const isPicked = (c) => coupon.value?.name === c.name
 const totals = computed(() => calculateTotals(prices.value, coupon.value))
 const tier = computed(() => tierOf(cartCount.value))
 const next = computed(() => nextTier(cartCount.value))
-
-function remove(course) {
-  removeFromCart(course.id)
-  toast('已移除課程', { action: '復原', onAction: () => addToCart(course.id) })
-}
 
 /* 訂單要記在帳號底下：未登入時先登入，登入後回到這裡再確認一次金額 */
 const order = ref(null)
@@ -80,8 +78,8 @@ function confirmCheckout() {
         <div class="relative overflow-hidden rounded-[32px] bg-ok-soft px-6 pb-8 pt-4 text-center md:px-10">
           <CatArt pose="happy" class="arrive mx-auto mb-3 w-[230px]" />
           <h1 class="mt-1 text-[36px] leading-[1.25] text-ink md:text-[46px]">購買完成</h1>
-          <p class="mt-2 text-[16px] text-body">訂單 {{ order.id }}・{{ purchased.length }} 門課程・實付 {{ money(order.total) }}</p>
-          <p class="mx-auto mt-5 max-w-[400px] text-[16px] leading-[1.65] text-ink">把課排進你每週有空的時間，比較容易持續下去。</p>
+          <p class="mt-2 text-[16px] text-body"><span class="inline-block">訂單 {{ order.id }}</span><span class="max-sm:hidden">・</span><span class="inline-block">{{ purchased.length }} 門課程・實付 {{ money(order.total) }}</span></p>
+          <p class="mx-auto mt-5 max-w-[400px] text-[16px] leading-[1.65] text-ink"><span class="inline-block">把課排進你每週有空的時間，</span><span class="inline-block">比較容易持續下去。</span></p>
           <div class="mt-4 flex flex-wrap justify-center gap-3">
             <router-link :to="{ name: 'schedule', query: { plan: order.items.map((i) => i.id).join() } }" class="btn btn-primary btn-lg max-sm:w-full"><AppIcon name="clock" />安排學習時間</router-link>
             <router-link :to="{ name: 'myCourses' }" class="btn btn-light btn-lg max-sm:w-full">看已購課程</router-link>
@@ -122,7 +120,7 @@ function confirmCheckout() {
                     <p class="mt-0.5 text-[14px] leading-[1.5] text-mute">{{ course.level }}・{{ course.hours }} 小時<span class="max-sm:hidden">・{{ course.instructor }}</span><b class="block font-semibold text-ink sm:hidden">{{ course.price }}</b></p>
                   </div>
                   <p class="shrink-0 font-display text-[18px] text-ink max-sm:hidden">{{ course.price }}</p>
-                  <button type="button" :aria-label="`移除「${course.title}」`" class="icon-btn -mr-2 shrink-0 hover:bg-bad-soft! hover:text-bad!" @click="remove(course)"><AppIcon name="x" class="text-[16px]" /></button>
+                  <button type="button" :aria-label="`移除「${course.title}」`" class="icon-btn -mr-2 shrink-0 hover:bg-bad-soft! hover:text-bad!" @click="removeFromCart(course.id)"><AppIcon name="x" class="text-[16px]" /></button>
                 </li>
               </TransitionGroup>
               <p class="mt-5 flex items-center gap-2.5 rounded-[16px] bg-brand-soft px-4 py-3 text-[15px] leading-[1.6] text-ink"><AppIcon name="clock" class="shrink-0 text-[22px] text-brand" />共 {{ hours }} 小時。以你每週 {{ profile.weeklyGoal }} 小時來算，約 {{ weeksFor(hours, profile.weeklyGoal) }} 週上完</p>
@@ -150,7 +148,7 @@ function confirmCheckout() {
                 <label v-for="c in coupons" :key="c.name" class="ticket min-h-[68px] transition-[background-color,transform] duration-200 has-focus-visible:bg-ink! has-focus-visible:text-white"
                   :class="[isPicked(c) ? 'bg-sun text-ink' : c.problem ? 'bg-sunken text-mute' : 'bg-warn-soft text-ink', !c.problem && 'cursor-pointer hover:scale-[1.02]']">
                   <input type="radio" name="coupon" class="sr-only" :checked="isPicked(c)" :disabled="Boolean(c.problem)" @change="cart.coupon = c.name" />
-                  <span class="min-w-0 flex-1 pr-2"><b class="block font-display text-[16px] font-normal leading-[1.35]">{{ c.label }}</b><span class="block text-[14px] leading-[1.45]">{{ c.problem || `${formatDate(c.expiresAt)} 前有效` }}</span></span>
+                  <span class="min-w-0 flex-1 pr-2"><b class="block font-display text-[16px] font-normal leading-[1.35]">{{ c.label }}</b><span class="block text-[14px] leading-[1.45]">{{ c.problem || `這次折 ${money(c.saves)}${best === c.name ? '，折最多' : ''}` }}</span><span v-if="!c.problem" class="block text-[13px] leading-[1.45]">{{ formatDate(c.expiresAt) }} 前有效</span></span>
                   <span><AppIcon :name="isPicked(c) ? 'check' : 'ticket'" class="text-[22px]" /></span>
                 </label>
                 <label class="flex min-h-[68px] cursor-pointer items-center gap-2.5 rounded-[16px] border-[3px] border-dotted px-4 text-[15px] transition-colors has-focus-visible:border-solid" :class="coupon ? 'border-line-strong text-body hover:border-ink' : 'border-ink font-semibold text-ink'">
@@ -192,7 +190,8 @@ function confirmCheckout() {
               </dl>
 
               <button type="button" class="btn btn-primary btn-lg mt-6 w-full" @click="confirmCheckout">{{ isLoggedIn ? '確認結帳' : '登入並結帳' }}</button>
-              <p class="mt-3 flex items-center justify-center gap-1.5 text-[14px] text-mute"><AppIcon name="lock-simple-fill" />示範環境，不會實際扣款・{{ REFUND_DAYS }} 天鑑賞期</p>
+              <p class="mt-3 flex items-center justify-center gap-1.5 text-[14px] text-mute"><AppIcon name="lock-simple-fill" />示範環境，不會實際扣款</p>
+              <p class="mt-3 border-t-2 border-dotted border-line-strong pt-3 text-[14px] leading-[1.6] text-body"><b class="font-semibold text-ink">{{ REFUND_DAYS }} 天鑑賞期</b>：進度 {{ REFUND_PROGRESS }}% 以內都能退課，依實付金額退回</p>
             </div>
             <router-link :to="{ name: 'search' }" class="dot-link mx-auto mt-1 flex! w-fit">繼續選課</router-link>
           </aside>

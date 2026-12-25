@@ -99,9 +99,10 @@ export const useProfileStore = defineStore('profile', {
       this.selfSkills = {}
       return () => { this.prefs = prefs; this.selfSkills = selfSkills }
     },
+    /** 每週能上課幾小時：有選課條件的人，適配度的「時間」也跟著算 */
     setWeeklyHours(hours) {
       this.weeklyGoal = hours
-      if (this.prefs?.hours) this.prefs.hours = hours
+      if (this.prefs) this.prefs.hours = hours
     }
   }
 })

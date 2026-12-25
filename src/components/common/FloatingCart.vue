@@ -9,11 +9,11 @@ import { money } from '../../utils/format.js'
 
 const route = useRoute()
 const { cartCourses, cartCount, totals, removeFromCart } = useCart()
-const { purchasing } = useBottomBar()
+const { purchasing, checkoutInView } = useBottomBar()
 const showDetail = ref(false)
 
 /* 只在選課的頁面出現；結帳、上課、測驗時不擋畫面 */
-const visible = computed(() => cartCount.value > 0 && ['home', 'search', 'courseDetail'].includes(route.name) && !route.query.quiz && !purchasing.value)
+const visible = computed(() => cartCount.value > 0 && ['home', 'search', 'courseDetail'].includes(route.name) && !route.query.quiz && !purchasing.value && !checkoutInView.value)
 const tier = computed(() => tierOf(cartCount.value))
 const next = computed(() => nextTier(cartCount.value))
 

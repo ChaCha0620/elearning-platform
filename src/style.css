@@ -75,6 +75,11 @@ body {
   min-height: 100vh;
 }
 
+/* 頁首固定在最上面：捲到某一區、或用鍵盤移到某個按鈕時，停在頁首下方 */
+html {
+  scroll-padding-top: 96px;
+}
+
 /* 放在 base 層，工具類別才蓋得過 */
 @layer base {
   a {
@@ -86,6 +91,15 @@ body {
   h2,
   h3 {
     font-family: var(--font-display);
+  }
+
+  /* 文字換行時，最後一行不會只剩一個字；打字的地方照平常換行，字才不會跳來跳去 */
+  body {
+    text-wrap: pretty;
+  }
+
+  textarea {
+    text-wrap: wrap;
   }
 
   /* 標題換行時各行差不多長，不會剩一兩個字掉到下一行 */
@@ -121,10 +135,31 @@ html.has-dialog .site-header {
   right: var(--scrollbar, 0);
 }
 
-/* 底部的購物列出現時，頁尾留出高度，最後一段文字才不會被蓋住 */
+/* 底部的購物列出現時，頁尾留出高度，最後一段文字才不會被蓋住；用鍵盤移到下面的項目時也會捲到它上方 */
+body.has-cart-bar,
+body.has-purchase-bar,
+body:has(.quiz-steps) {
+  --bar: 84px;
+}
+
 body.has-cart-bar .site-footer,
 body.has-purchase-bar .site-footer {
   padding-bottom: 96px;
+}
+
+html:has(body.has-cart-bar),
+html:has(body.has-purchase-bar),
+html:has(.quiz-steps) {
+  scroll-padding-bottom: 104px;
+}
+
+/* 手機的提示放在底部，靠近拇指，也不蓋住頁首下方的返回鈕與分頁；開著視窗時留在上面，不擋視窗底部的按鈕 */
+@media (max-width: 639px) {
+  html:not(.has-dialog) .toast-host {
+    --from: 28px;
+    top: auto;
+    bottom: calc(16px + var(--bar, 0px) + var(--keyboard, 0px) + env(safe-area-inset-bottom));
+  }
 }
 
 :focus-visible {
@@ -476,7 +511,6 @@ body.has-purchase-bar .site-footer {
     transform: scale(0.9);
   }
 
-  /* 文字連結：後面跟著一個點，滑過去會拉長成箭頭 */
   /* 折價券：右邊有撕線和兩個缺口；--cut 是撕線到右緣的距離 */
   .ticket {
     --cut: 58px;
@@ -506,6 +540,7 @@ body.has-purchase-bar .site-footer {
     place-items: center;
   }
 
+  /* 文字連結：後面跟著一個點，滑過去會拉長成箭頭 */
   .dot-link {
     display: inline-flex;
     min-height: 44px;

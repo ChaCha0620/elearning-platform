@@ -17,7 +17,7 @@ const props = defineProps({
 })
 
 const { toggle, isInCart, isOwned } = useAddCourse()
-const { fit: fitFor, prereqs } = useFit()
+const { fit: fitFor, prereqNote } = useFit()
 
 const link = computed(() => ({ name: 'courseDetail', params: { id: props.course.id } }))
 const owned = computed(() => isOwned(props.course.id))
@@ -39,15 +39,7 @@ const reason = computed(() => {
   return (percent >= 60 ? criteria.find((c) => c.key === 'gap' && c.ok) || criteria.find((c) => c.ok) : criteria.find((c) => !c.ok)) || null
 })
 
-/* 知道使用者的條件時，才說得出「還缺」哪一門 */
-const prereq = computed(() => {
-  const list = prereqs(props.course)
-  if (!list.length) return { text: '不需要，可以直接開始' }
-  const missing = list.filter((p) => p.status === 'missing')
-  if (!missing.length) return { text: list.some((p) => p.status === 'cart') ? '已經一起放進購物車' : '你都具備了' }
-  const names = missing[0].course.title + (missing.length > 1 ? ` 等 ${missing.length} 門` : '')
-  return fit.value ? { text: `還缺 ${names}`, warn: true } : { text: names }
-})
+const prereq = computed(() => prereqNote(props.course))
 
 /* 封面變成課程頁的主圖；加入時飛進購物車 */
 const art = ref(null)
@@ -88,13 +80,13 @@ function add() {
         <div class="flex gap-2.5"><dt class="shrink-0 text-mute">時間</dt><dd class="text-ink">{{ course.hours }} 小時，每章約 {{ course.lessonMinutes }} 分鐘</dd></div>
       </dl>
 
-      <div class="mt-auto flex items-end gap-2 border-t-2 border-dotted border-line pt-4">
+      <div class="mt-auto flex items-end gap-1.5 border-t-2 border-dotted border-line pt-4 md:gap-2">
         <div class="mr-auto">
-          <p class="flex items-center gap-1 text-[13px] text-mute"><AppIcon name="star-fill" class="text-sun" /><span class="sr-only">評分 </span><b class="font-semibold text-ink">{{ course.rating }}</b>・{{ course.students.toLocaleString() }} 人</p>
+          <p class="flex items-center gap-1 whitespace-nowrap text-[13px] text-mute"><AppIcon name="star-fill" class="text-sun" /><span class="sr-only">評分 </span><b class="font-semibold text-ink">{{ course.rating }}</b>・{{ course.students.toLocaleString() }} 人</p>
           <p class="mt-1 whitespace-nowrap font-display text-[22px] leading-none text-ink">{{ course.price }}</p>
         </div>
         <FavoriteButton :course-id="course.id" class="relative z-[1] mb-1" />
-        <router-link v-if="owned" :to="link" class="btn btn-ghost btn-sm relative z-[1]">去上課</router-link>
+        <router-link v-if="owned" :to="{ name: 'coursePlayer', params: { id: course.id } }" class="btn btn-ghost btn-sm relative z-[1]">去上課</router-link>
         <BaseButton v-else :variant="added ? 'green' : 'primary'" size="sm" :icon="added ? 'check' : 'plus'" :label="added ? '已加入' : '加入'" class="relative z-[1]"
           :aria-label="`${added ? '移除' : '加入'}「${course.title}」`" :aria-pressed="added" @click="add" />
       </div>

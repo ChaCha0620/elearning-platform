@@ -88,7 +88,7 @@ function shapeOf(d, h) {
       </div>
       <button type="button" :aria-expanded="night" class="mb-1.5 flex min-h-10 w-full items-center gap-2 rounded-[14px] bg-page px-3 text-left text-[14px] text-body transition-colors hover:bg-brand-soft hover:text-brand-deep" @click="night = !night">
         <AppIcon name="moon-duotone" class="text-[20px] text-brand" />
-        <span class="min-w-0 flex-1">凌晨與清晨 {{ clock(0) }}–{{ clock(NIGHT_END) }}<b v-if="nightTimes" class="ml-2 font-semibold text-brand-deep">已選 {{ nightTimes }} 格</b></span>
+        <span class="min-w-0 flex-1">凌晨與清晨<span :class="nightTimes && 'max-sm:hidden'"> {{ clock(0) }}–{{ clock(NIGHT_END) }}</span><b v-if="nightTimes" class="ml-2 font-semibold text-brand-deep">已選 {{ nightTimes }} 格</b></span>
         {{ night ? '收起' : '展開' }}<AppIcon name="caret-down" class="text-[12px] transition-transform duration-300" :class="night && 'rotate-180'" />
       </button>
       <p v-if="night" class="px-1 pb-2 text-[13px] leading-[1.6] text-mute">過了午夜算隔天：週五熬夜到 01:00，要選週六的 00:00</p>
@@ -117,7 +117,7 @@ function shapeOf(d, h) {
             <AppIcon :name="p.icon" class="text-[27px] text-brand" />
             <span class="min-w-0">
               <span class="block font-display text-[15px] leading-[1.4] text-ink">{{ p.label }}</span>
-              <span class="block text-[12px] leading-[1.45] text-mute">{{ p.note }}</span>
+              <span class="flex flex-wrap gap-x-1.5 text-[12px] leading-[1.45] text-mute"><span v-for="t in p.when" :key="t" class="whitespace-nowrap">{{ t }}</span></span>
             </span>
           </button>
         </div>

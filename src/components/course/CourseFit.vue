@@ -9,6 +9,7 @@ import { courses } from '../../data/courses.js'
 import { getDomain } from '../../data/domains.js'
 import { useProfileStore } from '../../stores/profile.js'
 import { describePrefs, userLevels } from '../../utils/fit.js'
+import { spaced } from '../../utils/format.js'
 
 /** 這門課適合你嗎：分數、五個條件的理由，分數不高時直接給更適合的選擇 */
 const props = defineProps({ course: { type: Object, required: true } })
@@ -49,7 +50,7 @@ const better = computed(() => {
     <!-- 還沒有條件 -->
     <template v-else-if="!hasPrefs">
       <h2 id="fit-title" class="text-[24px] text-ink">這門課適合你嗎？</h2>
-      <p class="mt-1.5 text-[15px] text-body">選一個最接近的，馬上算出適配度。你在{{ domain.label }}的程度是？</p>
+      <p class="mt-1.5 text-[15px] text-body">選一個最接近的，馬上算出適配度。你在{{ spaced(domain.label) }}的程度是？</p>
       <div class="mt-5 grid gap-3 sm:grid-cols-3">
         <button v-for="(l, i) in userLevels" :key="l.value" type="button" class="group flex items-center gap-4 rounded-[20px] border-2 border-line px-4 py-4 text-left transition-[border-color,background-color,transform] duration-200 hover:-translate-y-0.5 hover:border-brand hover:bg-brand-soft sm:flex-col sm:items-start sm:gap-3" @click="setLevel(l.value)">
           <span class="flex gap-1.5" aria-hidden="true"><span v-for="n in 3" :key="n" class="size-3 rounded-full transition-transform duration-300 ease-(--ease-spring) group-hover:scale-125" :class="n <= i + 1 ? 'bg-brand' : 'bg-track'"></span></span>

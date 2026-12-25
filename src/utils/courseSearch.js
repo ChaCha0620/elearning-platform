@@ -1,6 +1,6 @@
 /** 課程搜尋、篩選與排序（純函式） */
 import { levelRank } from '../data/courses.js'
-import { topicOf } from '../data/domains.js'
+import { getDomain, topicOf } from '../data/domains.js'
 
 export const priceRanges = [
   { label: '全部', min: 0, max: Infinity },
@@ -144,17 +144,29 @@ function fieldsOf(c) {
   }
   return searchable.get(c)
 }
-const termScore = (c, term) => fieldsOf(c).reduce((sum, [text, weight]) => sum + (weight * hit(text, term)) / 2, 0)
+/* main：課名、技術、領域、講師，決定誰比較相關；extra：介紹裡提到，只用來分先後 */
+const MAIN = 5
+function termScore(c, term) {
+  const score = { main: 0, extra: 0 }
+  for (const [text, weight] of fieldsOf(c)) score[weight >= MAIN ? 'main' : 'extra'] += (weight * hit(text, term)) / 2
+  return score
+}
+const total = (s) => s.main + s.extra
+const best = (list) => list.reduce((a, b) => (total(b) > total(a) ? b : a), { main: 0, extra: 0 })
 
 function tokenScore(c, token) {
   const { same = [], near = [] } = SYNONYMS[token] || {}
-  const direct = Math.max(...[token, ...same].map((t) => termScore(c, t)))
-  return direct || Math.max(0, ...near.map((t) => termScore(c, t))) / 4
+  const direct = best([token, ...same].map((t) => termScore(c, t)))
+  return total(direct) ? direct : { main: 0, extra: total(best(near.map((t) => termScore(c, t)))) / 4 }
 }
 
-/* 直接輸入職務名稱時，對應的課排最前面，由基礎排到實戰 */
+/* 直接輸入職務或領域的名稱時，對應的課排最前面，由基礎排到實戰 */
 const plain = (s) => s.toLowerCase().replace(/\s/g, '')
-const jobScore = (c, keyword) => (topicOf(c).jobs.some((j) => plain(j) === plain(keyword)) ? 1000 - levelRank(c.level) * 100 : 0)
+function nameScore(c, keyword) {
+  const { label } = getDomain(c.category)
+  const names = [...topicOf(c).jobs, label, label.replace('開發', '')]
+  return names.some((n) => plain(n) === plain(keyword)) ? 1000 - levelRank(c.level) * 100 : 0
+}
 
 /** 拆出主題字詞與條件：「sql 入門」→ 主題 sql、條件「基礎程度」 */
 function parse(keyword) {
@@ -211,16 +223,21 @@ export function searchCourses(courses, keyword) {
   const notes = []
 
   const known = tokens.map((t) => {
-    if (courses.some((c) => tokenScore(c, t) > 0)) return t
+    if (courses.some((c) => total(tokenScore(c, t)))) return t
     const fixed = correct(courses, t)
     if (fixed) notes.push(`找不到「${t}」，改用「${fixed}」搜尋。`)
     return fixed || t
   })
   const rank = (list, all) => list
     .map((c) => ({ c, scores: known.map((t) => tokenScore(c, t)) }))
-    .filter(({ scores }) => (all ? scores.every(Boolean) : scores.some(Boolean)) || !known.length)
-    .map(({ c, scores }) => ({ c, score: scores.filter(Boolean).length * 100 + scores.reduce((a, b) => a + b, 0) + jobScore(c, keyword) }))
-    .sort((a, b) => b.score - a.score)
+    .filter(({ scores }) => (all ? scores.every(total) : scores.some(total)) || !known.length)
+    .map(({ c, scores }) => ({
+      c,
+      main: scores.filter(total).length * 100 + scores.reduce((sum, s) => sum + s.main, 0) + nameScore(c, keyword),
+      extra: scores.reduce((sum, s) => sum + s.extra, 0)
+    }))
+    /* 一樣相關的，基礎的排前面，不讓人一搜就先看到要先修的課 */
+    .sort((a, b) => b.main - a.main || levelRank(a.c.level) - levelRank(b.c.level) || b.extra - a.extra || b.c.students - a.c.students)
     .map(({ c }) => c)
 
   const pool = courses.filter((c) => conditions.every((cond) => cond.test(c)))

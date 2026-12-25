@@ -1,12 +1,14 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import CatArt from '../common/CatArt.vue'
 import StepMatch from './StepMatch.vue'
 import StepQuiz from './StepQuiz.vue'
 import StepSchedule from './StepSchedule.vue'
 import { useReveal } from '../../composables/useReveal.js'
+import { TRY_INDEX } from '../../data/careerQuiz.js'
 import { useProfileStore } from '../../stores/profile.js'
+import { quizCta } from '../../utils/careerQuiz.js'
 import { levelIn } from '../../utils/fit.js'
 
 const emit = defineEmits(['open-quiz'])
@@ -14,7 +16,16 @@ const router = useRouter()
 const profile = useProfileStore()
 const { root, visible } = useReveal()
 
-const quiz = ref(null)
+/* 第一步試答的那一題也算數：按下按鈕時存起來，測驗裡就不用再答一次 */
+const answerOf = (q) => q?.answers?.[TRY_INDEX] ?? null
+const tried = ref(answerOf(profile.quiz))
+watch(() => profile.quiz, (q) => { tried.value = answerOf(q) })
+const quiz = computed(() => (profile.quiz?.done || !tried.value ? profile.quiz : { ...profile.quiz, answers: { ...profile.quiz?.answers, [TRY_INDEX]: tried.value }, done: false }))
+function openQuiz() {
+  profile.quiz = quiz.value
+  emit('open-quiz')
+}
+
 const domain = profile.prefs?.domains?.[0] || 'frontendDev'
 const pick = ref({ domain, level: levelIn(profile.prefs, domain) ?? 0 })
 const example = ref(null)
@@ -30,7 +41,7 @@ const steps = computed(() => [
   {
     title: '精準測驗', cat: 'wow', color: '#7C3AED', edge: '#5320AC', tint: '#EFE8FF',
     desc: '8 題情境題找出你的潛在天賦；已經有方向的人，可以改做智慧診斷，直接找出技能缺口。各約 2 分鐘。',
-    cta: profile.quiz?.done ? '查看測驗結果' : '接著答完', go: () => { quiz.value.save(); emit('open-quiz') }
+    cta: quizCta(quiz.value, '開始 8 題測驗'), go: openQuiz
   },
   {
     title: '專屬推薦', cat: 'clap', color: '#3672B5', edge: '#28598F', tint: '#E1EDFB',
@@ -46,7 +57,7 @@ const steps = computed(() => [
 </script>
 
 <template>
-  <section id="home-how-it-works" ref="root" class="scroll-mt-20 px-4 pt-20 md:px-8 lg:px-12 lg:pt-28">
+  <section id="home-how-it-works" ref="root" class="px-4 pt-20 md:px-8 lg:px-12 lg:pt-28">
     <div class="mx-auto max-w-[1280px]">
       <div class="flex flex-col gap-4 transition-all duration-700 ease-(--ease-out) lg:flex-row lg:items-end lg:justify-between" :class="!visible && 'translate-y-8 opacity-0'">
         <h2 class="text-[34px] font-black leading-[1.3] text-ink md:text-[52px]">三步驟，<br />找到你的學習藍圖。</h2>
@@ -63,7 +74,7 @@ const steps = computed(() => [
             <CatArt :pose="s.cat" class="-mb-14 -mt-6 ml-auto w-[250px] max-lg:hidden" />
           </div>
           <div class="flex flex-col justify-center rounded-[22px] bg-white p-4 shadow-md sm:p-7 lg:rounded-[28px] lg:p-8">
-            <StepQuiz v-if="i === 0" ref="quiz" />
+            <StepQuiz v-if="i === 0" v-model="tried" />
             <StepMatch v-else-if="i === 1" v-model:pick="pick" @top="example = $event" />
             <StepSchedule v-else-if="example" :course="example" />
           </div>

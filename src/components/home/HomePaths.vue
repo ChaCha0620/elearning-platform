@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useOnboarding } from '../../composables/useOnboarding.js'
 import { useReveal } from '../../composables/useReveal.js'
 import { useProfileStore } from '../../stores/profile.js'
+import { quizCta } from '../../utils/careerQuiz.js'
 
 const emit = defineEmits(['open-quiz'])
 const router = useRouter()
@@ -20,7 +21,7 @@ const cards = computed(() => [
   {
     id: 'career', tag: '斜槓探索 / 轉職', title: '探索斜槓潛力', color: '#7C3AED', edge: '#5320AC', background: 'linear-gradient(160deg, #ECE3FF, #D8C8FD)',
     desc: '專為想轉職或尋找隱藏天賦的新手打造。透過天賦探索問卷，發現你從未想過的職涯可能性。',
-    link: profile.quiz?.done ? '查看測驗結果' : '開始天賦探索', go: () => emit('open-quiz')
+    link: quizCta(profile.quiz, '開始天賦探索'), go: () => emit('open-quiz')
   }
 ])
 const art = `${import.meta.env.BASE_URL}art/`

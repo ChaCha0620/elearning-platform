@@ -6,6 +6,7 @@ import CourseArt from '../components/common/CourseArt.vue'
 import DotTrack from '../components/common/DotTrack.vue'
 import LevelDots from '../components/common/LevelDots.vue'
 import CourseCard from '../components/search/CourseCard.vue'
+import { useCompare } from '../composables/useCompare.js'
 import { useFinalStep } from '../composables/useFinalStep.js'
 import { useOutlook } from '../composables/useOutlook.js'
 import { getCourse } from '../data/courses.js'
@@ -18,6 +19,7 @@ const router = useRouter()
 const learning = useLearningStore()
 const profile = useProfileStore()
 const { finalStep } = useFinalStep()
+const { openCompare } = useCompare()
 const outlook = useOutlook()
 
 const statusText = { 'in-progress': '進行中', 'not-started': '尚未開始', completed: '已完成' }
@@ -53,9 +55,12 @@ const start = (course) => router.push({ name: 'coursePlayer', params: { id: cour
 
 <template>
   <div class="grid grid-cols-1 gap-6">
-    <header>
-      <h1 class="page-title">已購課程</h1>
-      <p class="page-desc">管理你購買的所有課程，隨時繼續學習。</p>
+    <header class="flex flex-wrap items-end justify-between gap-x-6">
+      <div>
+        <h1 class="page-title">已購課程</h1>
+        <p class="page-desc">管理你購買的所有課程，隨時繼續學習。</p>
+      </div>
+      <router-link v-if="learning.enrolledIds.length" :to="{ name: 'settings', hash: '#orders' }" class="dot-link">訂單與退課</router-link>
     </header>
 
     <!-- 最近在上的那一門 -->
@@ -84,6 +89,7 @@ const start = (course) => router.push({ name: 'coursePlayer', params: { id: cour
         <option value="progress">進度高到低</option>
         <option value="title">課名</option>
       </select>
+      <button v-else-if="favorites.length > 1" type="button" class="btn btn-ghost btn-sm" @click="openCompare()">並排比較</button>
     </div>
 
     <TransitionGroup v-if="tab !== 'favorites' && courses.length" name="list" tag="div" class="relative grid gap-5 sm:grid-cols-2 xl:grid-cols-3">

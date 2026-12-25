@@ -63,12 +63,21 @@ export const useCommunityStore = defineStore('community', {
         ? voters.filter((v) => v !== auth.userId)
         : [...voters, auth.userId]
     },
+    /** 刪除自己的問題；回傳可以復原的函式 */
     removeQuestion(id) {
       const me = useAuthStore().userId
-      if (!this.questions.some((q) => q.id === id && q.userId === me)) return
+      const question = this.questions.find((q) => q.id === id && q.userId === me)
+      if (!question) return null
+      const { [id]: replies } = this.replies
+      const { [id]: votes } = this.votes
       this.questions = this.questions.filter((q) => q.id !== id)
       delete this.replies[id]
       delete this.votes[id]
+      return () => {
+        this.questions.push(question)
+        if (replies) this.replies[id] = replies
+        if (votes) this.votes[id] = votes
+      }
     },
     /** 每人每門課一則，再次送出會覆蓋 */
     saveReview(courseId, stars, text) {

@@ -1,29 +1,18 @@
 <script setup>
-import { computed, ref } from 'vue'
-import { quizQuestions } from '../../data/careerQuiz.js'
+import { computed } from 'vue'
+import { TRY_INDEX, quizQuestions } from '../../data/careerQuiz.js'
 import { getDomain } from '../../data/domains.js'
-import { useProfileStore } from '../../stores/profile.js'
 import { rankCareers } from '../../utils/careerQuiz.js'
 
 /** 三步驟的第一步：拿測驗裡真的一題來試，選了就看得到六個方向的分數怎麼變 */
-const INDEX = 4
-const question = quizQuestions[INDEX]
-
-const profile = useProfileStore()
-const picked = ref(profile.quiz?.answers?.[INDEX] ?? null)
-const top = computed(() => rankCareers(picked.value ? { [INDEX]: picked.value } : {}).slice(0, 3).map((c) => ({ ...c, theme: getDomain(c.key).theme })))
-
-/** 按下「接著答完」時才存起來，這一題之後就不用再答 */
-defineExpose({
-  save() {
-    if (picked.value && !profile.quiz?.done) profile.quiz = { ...profile.quiz, answers: { ...profile.quiz?.answers, [INDEX]: picked.value }, done: false }
-  }
-})
+const picked = defineModel({ type: String, default: null })
+const question = quizQuestions[TRY_INDEX]
+const top = computed(() => rankCareers(picked.value ? { [TRY_INDEX]: picked.value } : {}).slice(0, 3).map((c) => ({ ...c, theme: getDomain(c.key).theme })))
 </script>
 
 <template>
   <div>
-    <p class="text-[14px] text-mute">8 題裡的第 {{ INDEX + 1 }} 題</p>
+    <p class="text-[14px] text-mute">8 題裡的第 {{ TRY_INDEX + 1 }} 題</p>
     <h4 id="demo-quiz" class="mt-1 font-display text-[19px] leading-[1.45] text-ink md:text-[22px]">{{ question.title }}</h4>
     <div role="radiogroup" aria-labelledby="demo-quiz" class="mt-5 grid grid-cols-2 gap-2.5 md:grid-cols-3">
       <button v-for="o in question.options" :key="o.value" type="button" role="radio" :aria-checked="picked === o.value"

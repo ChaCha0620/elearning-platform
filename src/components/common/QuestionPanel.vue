@@ -60,6 +60,10 @@ function vote(id) {
   if (!isLoggedIn.value) return openLogin({ message: '登入後即可標記有幫助', onSuccess: () => community.toggleVote(id) })
   community.toggleVote(id)
 }
+function remove(id) {
+  const undo = community.removeQuestion(id)
+  toast('問題已刪除', { action: '復原', onAction: undo })
+}
 function reply(id) {
   if (!replyText.value.trim()) return
   community.reply(id, replyText.value)
@@ -108,7 +112,7 @@ function startReply(id) {
                 <AppIcon :name="q.voted ? 'thumbs-up-fill' : 'thumbs-up'" class="mr-1" />有幫助 {{ q.helpful || '' }}
               </button>
               <button class="min-h-9 font-medium text-mute hover:text-brand" @click="startReply(q.id)">回覆</button>
-              <button v-if="q.mine" class="min-h-9 font-medium text-mute hover:text-bad" @click="community.removeQuestion(q.id); toast('問題已刪除')">刪除</button>
+              <button v-if="q.mine" class="min-h-9 font-medium text-mute hover:text-bad" @click="remove(q.id)">刪除</button>
               <span v-if="!q.replies.length" class="rounded-full bg-warn-soft px-2.5 py-0.5 text-[13px] font-semibold text-warn"><AppIcon name="warning-circle-fill" class="mr-1" />待講師回答</span>
             </div>
           </div>

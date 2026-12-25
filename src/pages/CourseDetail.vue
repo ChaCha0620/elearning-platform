@@ -1,6 +1,7 @@
 <script setup>
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import BackLink from '../components/common/BackLink.vue'
 import CatArt from '../components/common/CatArt.vue'
 import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
@@ -25,6 +26,7 @@ import TopicLevels from '../components/course/TopicLevels.vue'
 import { useCourseContent } from '../composables/useCourseContent.js'
 import { useFinalStep } from '../composables/useFinalStep.js'
 import { useToast } from '../composables/useToast.js'
+import { dashboardNav } from '../data/dashboardNav.js'
 import { useLearningStore } from '../stores/learning.js'
 import { useRewardsStore } from '../stores/rewards.js'
 
@@ -35,6 +37,9 @@ const UnitQuizDialog = defineAsyncComponent(() => import('../components/course/U
  *   還沒買  幫使用者判斷適不適合（適配度、適合誰、先修、能力提升、講師、時間）
  *   已擁有  回到上課（進度、大綱與作業、筆記、問答、成就）
  */
+/* 會列出課程的頁面；從這些地方來的，就返回那裡 */
+const ORIGINS = ['home', 'search', 'instructor', ...dashboardNav.map((n) => n.route)]
+
 const route = useRoute()
 const router = useRouter()
 const learning = useLearningStore()
@@ -88,7 +93,7 @@ watch(() => route.query.work, (index) => {
 
     <main v-else :key="course.id" class="mx-auto w-full max-w-[1280px] flex-1 px-4 md:px-6">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <router-link :to="{ name: enrolled ? 'schedule' : 'search' }" class="btn btn-ghost btn-sm"><AppIcon name="caret-left" />{{ enrolled ? '返回我的課表' : '返回探索課程' }}</router-link>
+        <BackLink :to="{ name: enrolled ? 'schedule' : 'search' }" :from="ORIGINS" class="btn-ghost" />
         <nav aria-label="所在位置" class="flex flex-wrap items-center gap-x-1.5 text-[14px] max-sm:hidden">
           <router-link v-if="enrolled" :to="{ name: 'myCourses' }" class="-my-2 py-2 text-body hover:underline">已購課程</router-link>
           <router-link v-else :to="{ name: 'search', query: { domain: course.category } }" class="-my-2 py-2 text-body hover:underline">{{ course.categoryLabel }}</router-link>

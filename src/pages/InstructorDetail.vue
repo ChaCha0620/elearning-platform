@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
+import BackLink from '../components/common/BackLink.vue'
 import CatArt from '../components/common/CatArt.vue'
 import FitRing from '../components/common/FitRing.vue'
 import Footer from '../components/common/Footer.vue'
@@ -53,7 +54,7 @@ const showCourses = () => list.value.scrollIntoView({ behavior: scrollWay() })
   <div class="flex min-h-screen flex-col bg-page pt-24">
     <Header />
     <main v-if="teacher" :key="teacher.id" class="mx-auto w-full max-w-[1280px] flex-1 px-4 md:px-6">
-      <router-link :to="{ name: 'instructors' }" class="btn btn-ghost btn-sm"><AppIcon name="caret-left" />全部講師</router-link>
+      <BackLink :to="{ name: 'instructors' }" :from="['home', 'search', 'courseDetail']" class="btn-ghost" />
 
       <!-- 是誰、怎麼教 -->
       <section class="relative mt-4 overflow-hidden rounded-[28px] md:rounded-[36px] md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]" :style="{ background: theme.light }">
@@ -123,7 +124,7 @@ const showCourses = () => list.value.scrollIntoView({ behavior: scrollWay() })
         </section>
       </div>
 
-      <section ref="list" aria-label="開設的課程" class="scroll-mt-28 pt-10">
+      <section ref="list" aria-label="開設的課程" class="pt-10">
         <h2 class="text-[27px] text-ink md:text-[32px]">{{ teacher.name }}的課</h2>
         <div v-for="l in stats.byLevel" :key="l.name" class="mt-7">
           <h3 class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[20px] text-ink"><LevelDots :level="l.name" class="text-brand" />{{ l.name }}<span class="font-sans text-[15px] font-normal text-body">{{ l.desc }}</span></h3>

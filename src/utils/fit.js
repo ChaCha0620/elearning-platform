@@ -9,6 +9,7 @@
 import { courses, getCourse, levelRank } from '../data/courses.js'
 import { getDomain } from '../data/domains.js'
 import { coursePathImpact, pathSkills } from '../data/skills.js'
+import { spaced } from './format.js'
 
 export const userLevels = [
   { value: 0, label: '新手', desc: '完全新手，想從頭學起' },
@@ -158,8 +159,6 @@ function likes(course, prefs) {
 
 /* 滿分的加分量：大約是一門主題課對該能力的加分 */
 const FULL_GAIN = 40
-/* 中文後面接英文名稱時留一個空格 */
-const spaced = (label) => (/^[\x21-\x7e]/.test(label) ? ` ${label}` : label)
 
 /**
  * 計算一門課對使用者的適配度；沒有任何條件時回傳 null。

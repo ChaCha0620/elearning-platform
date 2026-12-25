@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import BackLink from '../components/common/BackLink.vue'
 import CatArt from '../components/common/CatArt.vue'
 import DotTrack from '../components/common/DotTrack.vue'
 import Footer from '../components/common/Footer.vue'
@@ -80,8 +81,8 @@ function retry() {
 <template>
   <div class="flex min-h-screen flex-col pt-20" :style="{ background: theme.light, '--c': color, '--deep': theme.ink }">
     <Header />
-    <main ref="root" class="mx-auto w-full max-w-[860px] flex-1 px-4 pb-2 pt-6 md:pt-8">
-      <router-link :to="{ name: 'courseDetail', params: { id: route.params.id } }" class="btn btn-light btn-sm"><AppIcon name="arrow-left" />返回課程</router-link>
+    <main ref="root" class="mx-auto w-full max-w-[860px] flex-1 px-4 pb-2 pt-6 md:pt-8 low:pt-5">
+      <BackLink :to="{ name: 'courseDetail', params: { id: route.params.id } }" class="btn-light" />
 
       <section v-if="!ready" class="mt-5 rounded-[32px] bg-white px-6 pb-12 pt-6 text-center shadow-sm">
         <CatArt :pose="course ? 'side' : 'void'" class="mx-auto mb-3 w-[240px]" />
@@ -92,20 +93,20 @@ function retry() {
 
       <!-- 作答 -->
       <template v-else-if="!submitted">
-        <div class="mt-5 grid items-end gap-x-10 gap-y-3 md:grid-cols-[minmax(0,1fr)_300px]">
+        <div class="mt-5 grid items-end gap-x-10 gap-y-3 md:grid-cols-[minmax(0,1fr)_300px] low:mt-3">
           <div>
             <h1 class="page-title">結業測驗</h1>
             <p class="mt-1 text-[16px] leading-[1.6] text-body">{{ course.title }}・共 {{ questions.length }} 題，答對 {{ need }} 題通過，可以重考</p>
           </div>
-          <DotTrack :groups="[{ total: questions.length, done: answeredCount }]" color="var(--c)" off="#fff" cat :size="15" class="pb-2 pt-12 max-md:pt-14" />
+          <DotTrack :groups="[{ total: questions.length, done: answeredCount }]" color="var(--c)" off="#fff" cat :size="15" class="pb-2 pt-12 max-md:pt-14 low:-mt-6" />
         </div>
         <Transition name="step" mode="out-in" @enter="onQuestion">
-          <fieldset :key="index" class="mt-5 scroll-mt-24 rounded-[32px] bg-white p-5 shadow-sm md:p-10">
+          <fieldset :key="index" class="mt-5 rounded-[32px] bg-white p-5 shadow-sm md:p-10 low:mt-4 low:px-8 low:py-6 short:py-5">
             <legend class="sr-only">第 {{ index + 1 }} 題</legend>
             <p class="font-display text-[15px] text-(--deep)">第 {{ index + 1 }} / {{ questions.length }} 題</p>
             <h2 class="mt-1.5 text-[22px] leading-[1.5] text-ink outline-none! md:text-[26px]">{{ current.question }}</h2>
-            <div class="mt-6 grid gap-3">
-              <label v-for="(o, i) in current.options" :key="o" class="flex min-h-[64px] cursor-pointer items-center gap-4 rounded-[20px] px-4 py-3 text-[17px] leading-[1.55] text-ink transition-[background-color,box-shadow,scale] duration-200 active:scale-[0.985] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand md:px-5"
+            <div class="mt-6 grid gap-3 low:mt-4 low:gap-2.5 short:gap-2">
+              <label v-for="(o, i) in current.options" :key="o" class="flex min-h-[64px] cursor-pointer items-center gap-4 rounded-[20px] px-4 py-3 text-[17px] leading-[1.55] text-ink transition-[background-color,box-shadow,scale] duration-200 active:scale-[0.985] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand md:px-5 low:min-h-[56px] low:py-2 short:min-h-[50px] short:py-1"
                 :class="answers[index] === i ? 'bg-(--c) text-white' : 'bg-page hover:bg-sunken'">
                 <input v-model="answers[index]" type="radio" :name="`q${index}`" :value="i" class="sr-only" />
                 <span class="grid size-10 shrink-0 place-items-center rounded-full bg-white font-display text-[17px] text-(--deep)" aria-hidden="true"><AppIcon v-if="answers[index] === i" name="check" /><template v-else>{{ String.fromCharCode(65 + i) }}</template></span>{{ o }}
@@ -113,7 +114,8 @@ function retry() {
             </div>
           </fieldset>
         </Transition>
-        <div class="mt-6 flex justify-between">
+        <!-- 題目比畫面長時，按鈕留在底部 -->
+        <div class="quiz-steps sticky bottom-0 z-10 -mx-4 mt-3 flex justify-between px-4 pb-3 pt-3" :style="{ background: `linear-gradient(transparent, ${theme.light} 14px)` }">
           <button type="button" class="btn btn-light btn-lg" :disabled="index === 0" @click="index--"><AppIcon name="arrow-left" />上一題</button>
           <button v-if="index < questions.length - 1" type="button" class="btn btn-lg" :disabled="answers[index] === undefined" @click="index++">下一題<AppIcon name="arrow-right" /></button>
           <button v-else type="button" class="btn btn-green btn-lg" :disabled="answeredCount < questions.length" @click="submit"><AppIcon name="check" />交卷</button>

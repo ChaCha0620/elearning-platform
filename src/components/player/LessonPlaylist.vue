@@ -24,13 +24,15 @@ function select(lesson) {
   emit('select', lesson.no)
 }
 
-/* 只捲動清單本身，讓目前章節保持在可見範圍 */
+/* 只捲動清單本身：單元名稱固定在上面，接著是前一章和目前這一章 */
 const list = ref(null)
 watch(() => [props.activeNo, open.value], async () => {
   await nextTick()
   const box = list.value
-  const item = box?.querySelector('[aria-current]')
-  if (item) box.scrollTop += item.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 3
+  const item = box?.querySelector('[aria-current]')?.closest('li')
+  if (!item) return
+  const first = item.previousElementSibling || item
+  box.scrollTop += first.getBoundingClientRect().top - box.getBoundingClientRect().top - item.closest('section').firstElementChild.offsetHeight
 }, { immediate: true, flush: 'post' })
 </script>
 

@@ -57,14 +57,16 @@ const top = computed(() => (result.value ? rank(props.courses).items[0] : null))
   <div>
     <!-- 邀請 -->
     <button v-if="!hasPrefs" type="button" @click="startQuiz"
-      class="group relative flex w-full flex-wrap items-center gap-x-5 gap-y-4 overflow-hidden rounded-[24px] bg-brand px-5 py-5 text-left text-white transition-shadow duration-300 hover:shadow-lg md:px-7">
+      class="group relative flex w-full items-center gap-x-5 overflow-hidden rounded-[24px] bg-brand px-5 py-5 text-left text-white transition-shadow duration-300 hover:shadow-lg max-sm:gap-x-3.5 max-sm:rounded-[20px] max-sm:p-3.5 md:px-7">
       <span aria-hidden="true" class="absolute -right-10 -top-16 size-48 rounded-full bg-white/10 transition-transform duration-700 ease-(--ease-out) group-hover:scale-150"></span>
-      <span class="relative grid size-14 shrink-0 place-items-center rounded-2xl bg-white text-[32px] text-brand"><AppIcon name="compass-duotone" class="transition-transform duration-700 ease-(--ease-spring) group-hover:rotate-[140deg]" /></span>
-      <span class="relative min-w-0 flex-1 basis-[220px]">
-        <span class="block font-display text-[19px]">不確定哪門課最適合自己？</span>
-        <span class="mt-1 block text-[15px]">回答幾個問題，從這 {{ courses.length }} 門課中找出最適合的</span>
+      <span class="relative grid size-14 shrink-0 place-items-center rounded-2xl bg-white text-[32px] text-brand max-sm:size-11 max-sm:rounded-xl max-sm:text-[26px]"><AppIcon name="compass-duotone" class="transition-transform duration-700 ease-(--ease-spring) group-hover:rotate-[140deg]" /></span>
+      <span class="relative min-w-0 flex-1">
+        <span class="block font-display text-[19px] max-sm:hidden">不確定哪門課最適合自己？</span>
+        <span class="mt-1 block text-[15px] max-sm:hidden">回答幾個問題，從這 {{ courses.length }} 門課中找出最適合的</span>
+        <span class="block font-display text-[16px] sm:hidden">哪門課最適合我？</span>
+        <span class="mt-0.5 block text-[14px] sm:hidden">答幾題，從 {{ courses.length }} 門裡挑</span>
       </span>
-      <span class="btn btn-light relative max-sm:w-full">開始診斷<AppIcon name="arrow-right" /></span>
+      <span class="btn btn-light relative shrink-0 max-sm:min-h-10! max-sm:px-3.5! max-sm:text-[14px]!">開始診斷<AppIcon name="arrow-right" class="max-sm:hidden!" /></span>
     </button>
 
     <!-- 已經有條件：直接顯示並提供修改 -->

@@ -7,7 +7,9 @@ import HeaderMenu from './HeaderMenu.vue'
 import SearchBox from './SearchBox.vue'
 import { useAuth } from '../../composables/useAuth.js'
 import { useCart } from '../../composables/useCart.js'
+import { useCompare } from '../../composables/useCompare.js'
 import { useLogin } from '../../composables/useLogin.js'
+import { useProfileStore } from '../../stores/profile.js'
 import { focusOn } from '../../utils/focus.js'
 
 /*
@@ -23,6 +25,8 @@ const router = useRouter()
 const { isLoggedIn } = useAuth()
 const { cartCount } = useCart()
 const { openLogin } = useLogin()
+const { openCompare } = useCompare()
+const profile = useProfileStore()
 
 const links = computed(() => [
   { label: '探索課程', to: { name: 'search' } },
@@ -71,6 +75,10 @@ onBeforeUnmount(() => removeEventListener('scroll', onScroll))
       </slot>
 
       <nav aria-label="帳號" class="ml-auto flex shrink-0 items-center gap-1 md:gap-2">
+        <!-- 有收藏才出現；手機放在選單裡 -->
+        <Transition name="pop">
+          <button v-if="profile.favorites.length" type="button" :aria-label="`收藏的課程，${profile.favorites.length} 門`" title="收藏的課程" class="icon-btn text-[21px] max-md:hidden!" @click="openCompare()"><AppIcon name="heart" /></button>
+        </Transition>
         <router-link :to="{ name: 'checkout' }" :aria-label="`購物車，${cartCount} 門課程`" data-bag class="icon-btn relative text-[21px]">
           <AppIcon name="bag" />
           <Transition name="pop">

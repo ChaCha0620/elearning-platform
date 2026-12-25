@@ -9,6 +9,7 @@ import PrefsDialog from './components/search/PrefsDialog.vue'
 import PrereqModal from './components/search/PrereqModal.vue'
 import { useAddCourse } from './composables/useAddCourse.js'
 import { useAuth } from './composables/useAuth.js'
+import { useCompare } from './composables/useCompare.js'
 import { useDiagnosis } from './composables/useDiagnosis.js'
 import { useLogin } from './composables/useLogin.js'
 import { usePrefsDialog } from './composables/usePrefsDialog.js'
@@ -18,6 +19,7 @@ import { useRewardsStore } from './stores/rewards.js'
 import { restoreFocus } from './utils/focus.js'
 import { canTransition } from './utils/pageTransition.js'
 
+const CompareDialog = defineAsyncComponent(() => import('./components/search/CompareDialog.vue'))
 /* 題庫比較大，打開程度測驗時才載入 */
 const LevelTestDialog = defineAsyncComponent(() => import('./components/search/LevelTestDialog.vue'))
 
@@ -29,6 +31,7 @@ const { loginRequest } = useLogin()
 const { pending: prereqCourse } = useAddCourse()
 const { prefsRequest } = usePrefsDialog()
 const { levelTest } = useDiagnosis()
+const { compareRequest, closeCompare } = useCompare()
 const { toast } = useToast()
 const rewards = useRewardsStore()
 
@@ -48,11 +51,12 @@ watch(() => unsaved.size, (n, before = 0) => {
   if (n > before) toast('這個瀏覽器目前存不了資料，關掉分頁後新的紀錄會消失', { type: 'error', group: 'storage', duration: 8000 })
 }, { immediate: true })
 
-/* 先修提醒、選課條件與程度測驗是針對當下那一頁開的，換頁就收起來 */
+/* 先修提醒、選課條件、程度測驗與課程比較是針對當下那一頁開的，換頁就收起來 */
 watch(() => router.currentRoute.value.path, () => {
   prereqCourse.value = null
   prefsRequest.value = null
   levelTest.value = null
+  closeCompare()
 })
 
 /* 換頁動畫結束後，把焦點接到新畫面 */
@@ -74,6 +78,7 @@ watch(isLoggedIn, (on) => {
   <FloatingCart />
   <ToastHost />
   <ModalHost><LoginModal v-if="loginRequest" /></ModalHost>
+  <ModalHost><CompareDialog v-if="compareRequest" :key="compareRequest.title" /></ModalHost>
   <ModalHost><PrereqModal v-if="prereqCourse" /></ModalHost>
   <ModalHost><PrefsDialog v-if="prefsRequest" /></ModalHost>
   <ModalHost><LevelTestDialog v-if="levelTest" /></ModalHost>

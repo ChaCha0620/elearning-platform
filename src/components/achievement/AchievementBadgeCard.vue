@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import MedalArt from '../common/MedalArt.vue'
-import { formatDate } from '../../utils/format.js'
+import { formatDate, keepUnits } from '../../utils/format.js'
 
 const props = defineProps({
   /** rewards store 的一筆成就 */
@@ -25,7 +25,7 @@ const rewardNote = computed(() => {
   <article v-if="badge.status === 'unlocked'" class="badge flex h-full flex-col items-center rounded-[24px] bg-white p-3 text-center shadow-sm transition-[transform,box-shadow] duration-300 ease-(--ease-out) hover:-translate-y-1.5 hover:shadow-lg md:p-5">
     <div class="grid w-full place-items-center rounded-[18px] bg-[radial-gradient(circle_at_50%_40%,#FFF3D1,#FFE3A0)] py-3"><MedalArt :index="badge.art" class="medal size-[128px] max-sm:size-[96px]" /></div>
     <h3 class="mt-4 text-[18px] leading-[1.4] text-ink max-sm:text-[16px]">{{ badge.name }}</h3>
-    <p class="mb-4 mt-1 text-balance text-[14px] leading-[1.55] text-body">{{ badge.description }}<span v-if="badge.unlockedAt" class="block text-mute">{{ formatDate(badge.unlockedAt) }} 解鎖</span></p>
+    <p class="mb-4 mt-1 text-balance text-[14px] leading-[1.55] text-body">{{ keepUnits(badge.description) }}<span v-if="badge.unlockedAt" class="block text-mute">{{ formatDate(badge.unlockedAt) }} 解鎖</span></p>
 
     <!-- 獎勵票券：折價券可以直接帶去結帳 -->
     <component :is="usable ? 'router-link' : 'div'" v-bind="usable ? { to: { name: 'checkout', query: { coupon: badge.name } }, title: '結帳時使用這張折價券' } : {}"
@@ -43,7 +43,7 @@ const rewardNote = computed(() => {
     <MedalArt :index="badge.art" locked class="size-[104px] shrink-0 max-sm:size-[84px]" />
     <div class="flex min-w-0 flex-1 flex-col self-stretch">
       <h3 class="text-[18px] leading-[1.4] text-ink">{{ badge.name }}</h3>
-      <p class="mt-0.5 text-[14px] leading-[1.55] text-body">{{ badge.description }}</p>
+      <p class="mt-0.5 text-[14px] leading-[1.55] text-body">{{ keepUnits(badge.description) }}</p>
       <div class="mt-auto pt-3">
         <div class="relative h-2.5 rounded-full bg-sunken" role="progressbar" :aria-valuenow="badge.progress" aria-valuemin="0" aria-valuemax="100" :aria-label="`${badge.name}的完成度`">
           <span class="block h-full rounded-full bg-sun transition-all duration-700 ease-(--ease-out)" :style="{ width: badge.progress + '%' }"></span>

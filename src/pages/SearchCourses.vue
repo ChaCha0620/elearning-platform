@@ -23,7 +23,7 @@ import { filterCourses, priceRanges, searchCourses, sortCourses, sortOptions } f
 import { scrollWay } from '../utils/motion.js'
 
 const ALL = '全部'
-const PAGE_SIZE = 6
+const PAGE_SIZE = 12
 
 const route = useRoute()
 const router = useRouter()
@@ -55,7 +55,11 @@ const mode = computed(() => (keyword.value || query.value.by === 'match' ? 'list
 const activeCount = computed(() => Object.entries(filters.value).filter(([k, v]) => (typeof v === 'boolean' ? v : v !== ALL) && !(k === 'domain' && mode.value !== 'list')).length)
 
 const toQuery = (value) => (value === ALL || value === false ? undefined : value === true ? '1' : value)
-const changeFilters = (patch) => setQuery(Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, toQuery(v)])))
+function changeFilters(patch) {
+  setQuery(Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, toQuery(v)])))
+  /* 在列表中間換了篩選，從第一筆開始看 */
+  if (resultsTop.value?.getBoundingClientRect().top < 0) scrollToTop(resultsTop)
+}
 const clearFilters = () => changeFilters({ level: ALL, price: ALL, fit: false, ready: false, ...(mode.value === 'list' && { domain: ALL }) })
 
 /* ── 列表：搜尋結果，或「幫我比對」的全部課程 ── */
@@ -81,11 +85,13 @@ const nothingFits = computed(() => keyword.value && hasPrefs.value && !filters.v
 
 const totalPages = computed(() => Math.max(1, Math.ceil(sorted.value.length / PAGE_SIZE)))
 const resultsTop = ref(null)
+const listTop = ref(null)
+const scrollToTop = (target) => nextTick(() => target.value?.scrollIntoView({ behavior: scrollWay() }))
 const page = computed({
   get: () => Math.min(totalPages.value, Math.max(1, Number.parseInt(query.value.page, 10) || 1)),
   set: (n) => {
     setQuery({ page: n > 1 ? n : undefined })
-    nextTick(() => resultsTop.value?.scrollIntoView({ behavior: scrollWay() }))
+    scrollToTop(listTop)
   }
 })
 const paged = computed(() => sorted.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE))
@@ -139,7 +145,7 @@ onBeforeUnmount(endTour)
 
       <!-- 搜尋結果／幫我比對 -->
       <div v-if="mode === 'list'" class="space-y-5">
-        <div ref="resultsTop" class="scroll-mt-24">
+        <div ref="resultsTop">
           <SearchHero :title="keyword ? `「${keyword}」的搜尋結果` : hasPrefs ? '全部課程，依適配度排列' : '全部課程'" :total-count="sorted.length" :note="keyword ? found.note : ''" @back="backToHall" />
         </div>
 
@@ -169,8 +175,9 @@ onBeforeUnmount(endTour)
         </p>
 
         <template v-if="sorted.length">
-          <div v-if="sorted.length > 1" class="flex items-center justify-end gap-3 text-[15px] text-body">
-            <label for="course-sort">排序</label>
+          <div v-if="sorted.length > 1" ref="listTop" class="flex items-center justify-end gap-3 text-[15px] text-body">
+            <p v-if="totalPages > 1" class="mr-auto whitespace-nowrap"><span class="max-sm:hidden">第 </span>{{ (page - 1) * PAGE_SIZE + 1 }}–{{ Math.min(page * PAGE_SIZE, sorted.length) }}<span class="max-sm:hidden"> 門，共 </span><span class="sm:hidden"> / </span>{{ sorted.length }} 門</p>
+            <label for="course-sort" class="whitespace-nowrap">排序</label>
             <select id="course-sort" v-model="sort" class="field w-auto! py-2! text-[15px]!">
               <option value="default">{{ hasPrefs ? '適配度' : keyword ? '相關程度' : '預設' }}</option>
               <option v-for="o in sortOptions" :key="o.value" :value="o.value">{{ o.label }}</option>

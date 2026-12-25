@@ -49,7 +49,7 @@ const poses = ['suit', 'type', 'which']
       <!-- 年資：點越大，年資越長 -->
       <span v-if="question.type === 'pill'" class="absolute left-[8.33%] right-[8.33%] top-[44px] h-2 rounded-full bg-white" aria-hidden="true"><span class="block h-full rounded-full bg-(--c) transition-[width] duration-500 ease-(--ease-out)" :style="{ width: (Math.max(0, at) / (question.options.length - 1)) * 100 + '%' }"></span></span>
 
-      <button v-for="(opt, j) in question.options" :key="opt.value" type="button" :role="multi ? 'checkbox' : 'radio'" :aria-checked="isOn(opt.value)" :disabled="full && !isOn(opt.value)" :class="[question.type === 'pill' ? 'year' : 'opt', question.type]" @click="emit('select', opt.value)">
+      <button v-for="(opt, j) in question.options" :key="opt.value" type="button" :role="multi ? 'checkbox' : 'radio'" :aria-checked="isOn(opt.value)" :disabled="full && !isOn(opt.value)" :class="[question.type === 'pill' ? 'year' : 'opt', question.type]" @click="emit('select', opt.value, $event.detail > 0)">
         <template v-if="question.type === 'grid'">
           <AppIcon :name="opt.icon" class="mark text-[34px]" />
           <span><span class="block font-display text-[17px] leading-[1.4]">{{ opt.label }}</span><span class="note text-[13px]" lang="en">{{ opt.en }}</span></span>

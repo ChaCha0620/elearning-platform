@@ -4,7 +4,7 @@ import { placementBank } from '../src/data/diagnosis/placement.js'
 import { domains } from '../src/data/domains.js'
 import { filterCourses } from '../src/utils/courseSearch.js'
 import { pathSkills } from '../src/data/skills.js'
-import { createLevelQuiz, getQuiz, isAnswered } from '../src/utils/diagnosis.js'
+import { createLevelQuiz, getQuiz, isAnswered, resumeQuiz } from '../src/utils/diagnosis.js'
 import { hasPrefs, rankByFit } from '../src/utils/fit.js'
 import { shuffleOptions } from '../src/utils/quizOptions.js'
 import { getPathDimensions } from '../src/utils/skillAnalysis.js'
@@ -56,6 +56,26 @@ describe('通用診斷', () => {
     expect(skills.options.length).toBeGreaterThan(1)
     skills.options.forEach((o) => expect(o.label).toBeTruthy())
     expect(skills.options[0].value).toMatch(/^graphicDesign\./)
+  })
+})
+
+describe('答到一半離開', () => {
+  const quiz = getQuiz('', courses)
+  const [first, second] = quiz.steps({ domain: 'frontendDev' })
+
+  it('沒有紀錄就從頭開始', () => {
+    expect(resumeQuiz(quiz, null)).toEqual({ answers: {}, index: 0 })
+  })
+
+  it('回到離開的那一題，答過的都還在', () => {
+    const answers = { [first.id]: 'frontendDev', [second.id]: second.options[0].value }
+    expect(resumeQuiz(quiz, { answers, at: 2 })).toEqual({ answers, index: 2 })
+    /* 選了還沒按下一題：停在那一題，選的還在 */
+    expect(resumeQuiz(quiz, { answers, at: 1 })).toEqual({ answers, index: 1 })
+  })
+
+  it('題目改過、答案已經不在選項裡，就從那一題重新作答', () => {
+    expect(resumeQuiz(quiz, { answers: { [first.id]: '已經拿掉的選項', [second.id]: second.options[0].value }, at: 2 })).toEqual({ answers: {}, index: 0 })
   })
 })
 

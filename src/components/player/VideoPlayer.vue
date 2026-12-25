@@ -25,7 +25,7 @@ const props = defineProps({
   cover: { type: Object, default: null }
 })
 
-const emit = defineEmits(['watched', 'next', 'position', 'note', 'update:speed'])
+const emit = defineEmits(['watched', 'ended', 'next', 'position', 'note', 'update:speed'])
 
 /* 實際播放過 90% 才算看完；直接把進度條拉到底不算 */
 const WATCHED_RATIO = 0.9
@@ -66,6 +66,7 @@ function onProgress() {
 function onEnded() {
   onProgress()
   isEnded.value = true
+  emit('ended')
 }
 
 async function togglePlay() {

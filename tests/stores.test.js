@@ -209,6 +209,15 @@ describe('選課條件', () => {
     expect(profile().selfSkills).toEqual({ 'frontendDev.htmlCss': 50 })
   })
 
+  it('說過每週有幾小時，適配度的時間條件就跟著算', () => {
+    profile().clearPrefs()
+    profile().setWeeklyHours(3)
+    expect([profile().weeklyGoal, profile().prefs]).toEqual([3, null])
+    profile().updatePrefs({ domains: ['frontendDev'], level: 0 })
+    profile().setWeeklyHours(8)
+    expect([profile().weeklyGoal, profile().prefs.hours]).toEqual([8, 8])
+  })
+
   it('舊資料的整體程度，會搬到當時選的領域', () => {
     localStorage.setItem(`xueyidian:profile:${GUEST_ID}`, JSON.stringify({
       weeklyGoal: 5, avatarColor: '#1B3A5C', favorites: [], known: [], tips: [],

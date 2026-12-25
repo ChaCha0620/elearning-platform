@@ -16,7 +16,9 @@ const props = defineProps({
   /** 目前的課表，編輯時用來還原 */
   plan: { type: Object, default: null },
   /** 剛買的課：直接勾好 */
-  preselect: { type: Array, default: () => [] }
+  preselect: { type: Array, default: () => [] },
+  /** 上次還沒儲存就關掉的安排：從那裡接著排 */
+  draft: { type: Object, default: null }
 })
 const emit = defineEmits(['close', 'save'])
 
@@ -27,7 +29,7 @@ const profile = useProfileStore()
 const now = new Date()
 const startDate = mondayOf(now)
 const isDone = (id, no) => learning.isLessonDone(id, no)
-const saved = props.plan && settingsOf(props.plan, now)
+const saved = props.draft || (props.plan && settingsOf(props.plan, now))
 
 /* 可排的課程＝已購買而且還沒上完的課程：上到一半的排前面，其餘由基礎到實戰 */
 const courses = withColors(studyOrder(learning.enrolledCourses).map((c) => ({
@@ -50,11 +52,11 @@ const lessonsPerHour = computed(() => {
 /* 第 2 步：要排的課程，陣列順序就是優先順序。第一次排課先勾好正在上的課 */
 const started = courses.some((c) => c.status === 'in-progress')
 const initial = saved ? saved.courseIds : props.preselect.length ? [] : courses.filter((c) => !started || c.status === 'in-progress').map((c) => c.id)
-const selected = ref([...new Set([...initial, ...props.preselect])].filter((id) => byId.has(id)))
+const selected = ref([...new Set([...initial, ...(props.draft ? [] : props.preselect)])].filter((id) => byId.has(id)))
 const chosen = computed(() => selected.value.map((id) => byId.get(id)))
 
 /* 自己調過順序之前，都照建議的順序排 */
-let moved = Boolean(saved)
+let moved = props.draft?.moved ?? Boolean(saved)
 function toggle(id) {
   const next = selected.value.includes(id) ? selected.value.filter((x) => x !== id) : [...selected.value, id]
   selected.value = moved ? next : courses.map((c) => c.id).filter((x) => next.includes(x))
@@ -97,7 +99,7 @@ const steps = [
   { label: '確認課表', title: '確認課表', desc: '系統已自動排課，點擊課程方塊可封鎖該時段，排程會自動更新' }
 ]
 const canGo = (n) => n === 1 || (sessions.value > 0 && (n === 2 || selected.value.length > 0))
-const step = ref(!saved ? 1 : props.preselect.length || !selected.value.length ? 2 : 3)
+const step = ref(props.draft?.step ?? (!saved ? 1 : props.preselect.length || !selected.value.length ? 2 : 3))
 /* 換步驟後從這一步的內容開始，不停在頁尾的按鈕上 */
 const panel = ref(null)
 watch(step, () => focusOn(panel.value?.$el), { flush: 'post' })
@@ -110,6 +112,14 @@ watch(step, (n) => {
   week.value = result.value.blocks[0]?.weekOffset ?? 0
 }, { immediate: true })
 
+/* 還沒儲存就關掉：把目前的安排交出去，讓人可以接著排 */
+const snapshot = () => ({ span: span.value, availability: slots.value, courseIds: selected.value, blocked: blocked.value, pins: pins.value })
+const untouched = props.draft ? '' : JSON.stringify(snapshot())
+function close() {
+  const current = snapshot()
+  emit('close', JSON.stringify(current) === untouched ? null : { ...current, moved, step: step.value })
+}
+
 function save() {
   emit('save', makePlan(
     { startDate, span: span.value, courseIds: selected.value, availability: slots.value, blocked: blocked.value, blocks: result.value.blocks },
@@ -120,15 +130,15 @@ function save() {
 
 <template>
   <!-- 排到一半不會因為點到外面而關掉 -->
-  <ModalCard labelledby="plan-title" fixed stay class="transition-[max-width] duration-500 ease-(--ease-out)" :width="step === 3 ? 'max-w-[1040px]' : 'max-w-[840px]'" @close="emit('close')">
+  <ModalCard labelledby="plan-title" fixed stay class="transition-[max-width] duration-500 ease-(--ease-out)" :width="step === 3 ? 'max-w-[1040px]' : 'max-w-[840px]'" @close="close">
     <header class="shrink-0 px-5 pb-4 pt-5 md:px-8 md:pt-7">
       <!-- 三步是一條連起來的線 -->
       <ol class="flex items-center pr-12">
         <li v-for="(s, i) in steps" :key="s.label" class="flex items-center">
-          <span v-if="i" class="h-1.5 w-6 transition-colors duration-500 md:w-12" :class="step > i ? 'bg-brand' : 'bg-track'"></span>
+          <span v-if="i" class="h-1.5 w-6 transition-colors duration-500 max-sm:w-3.5 md:w-12" :class="step > i ? 'bg-brand' : 'bg-track'"></span>
           <button type="button" :disabled="!canGo(i + 1)" :aria-current="step === i + 1 ? 'step' : undefined" class="group relative flex min-h-10 items-center gap-2 disabled:cursor-not-allowed" @click="step = i + 1">
             <span class="grid size-8 shrink-0 place-items-center rounded-full font-display text-[15px] transition-colors duration-500" :class="step > i ? 'bg-brand text-white' : 'bg-track text-body'"><AppIcon v-if="step > i + 1" name="check" /><template v-else>{{ i + 1 }}</template></span>
-            <span class="pr-2 text-[15px]" :class="step === i + 1 ? 'font-semibold text-ink' : 'text-body group-enabled:group-hover:text-ink max-sm:sr-only'">{{ s.label }}</span>
+            <span class="whitespace-nowrap pr-2 text-[15px]" :class="step === i + 1 ? 'font-semibold text-ink' : 'text-body group-enabled:group-hover:text-ink max-sm:sr-only'">{{ s.label }}</span>
           </button>
         </li>
       </ol>
@@ -143,10 +153,10 @@ function save() {
     <footer class="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line px-5 pb-3 pt-4 md:px-8">
       <p class="text-[15px] text-ink" aria-live="polite">
         <template v-if="step === 1"><span v-if="sessions" class="flex items-center gap-1.5"><AppIcon name="check-circle-fill" class="text-[19px] text-ok" />每週 {{ sessions }} 次，共 {{ sessions * span }} 小時</span><template v-else>先選至少 1 個時段</template></template>
-        <template v-else-if="step === 2"><span v-if="chosen.length" class="flex items-center gap-1.5"><AppIcon name="check-circle-fill" class="text-[19px] text-ok" />已選 {{ chosen.length }} 門課程，從「{{ chosen[0].title }}」開始</span><template v-else>先勾選至少 1 門課</template></template>
+        <template v-else-if="step === 2"><span v-if="chosen.length" class="flex items-center gap-1.5"><AppIcon name="check-circle-fill" class="text-[19px] text-ok" />已選 {{ chosen.length }} 門，從「{{ chosen[0].title }}」開始</span><template v-else>先勾選至少 1 門課</template></template>
       </p>
       <div class="ml-auto flex items-center gap-2.5 max-sm:w-full max-sm:*:flex-1 max-sm:*:px-3!">
-        <button type="button" class="btn btn-ghost" @click="step === 1 ? emit('close') : step--"><template v-if="step === 1">取消</template><template v-else><AppIcon name="arrow-left" />上一步</template></button>
+        <button type="button" class="btn btn-ghost" @click="step === 1 ? close() : step--"><template v-if="step === 1">取消</template><template v-else><AppIcon name="arrow-left" />上一步</template></button>
         <button v-if="step < 3" type="button" :disabled="!canGo(step + 1)" class="btn btn-primary" @click="step++">下一步：{{ step === 1 ? '選擇課程' : '排入課表' }}<AppIcon name="arrow-right" class="max-sm:!hidden" /></button>
         <button v-else type="button" :disabled="!selected.length || !sessions" class="btn btn-primary" @click="save"><AppIcon name="check" />儲存課表</button>
       </div>

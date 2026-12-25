@@ -1,6 +1,7 @@
 <script setup>
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import BackLink from '../components/common/BackLink.vue'
 import CatArt from '../components/common/CatArt.vue'
 import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
@@ -11,6 +12,7 @@ import CourseNotFound from '../components/course/CourseNotFound.vue'
 import LessonSteps from '../components/player/LessonSteps.vue'
 import LessonPlaylist from '../components/player/LessonPlaylist.vue'
 import PlayerTabs from '../components/player/PlayerTabs.vue'
+import TrialNext from '../components/player/TrialNext.vue'
 import VideoPlayer from '../components/player/VideoPlayer.vue'
 import { useAddCourse } from '../composables/useAddCourse.js'
 import { useCourseContent } from '../composables/useCourseContent.js'
@@ -55,6 +57,8 @@ const startAt = ref(0)
 const currentTime = ref(0)
 const ratio = ref(0) // 播放到整支影片的幾分之幾
 const result = ref(null)
+const tried = ref(false) // 試看完第一章
+const outcome = ref(null)
 const player = ref(null)
 const tabs = ref(null)
 
@@ -70,6 +74,7 @@ watch(() => [route.params.id, route.query.lesson, route.query.t, owned.value], (
   currentTime.value = startAt.value
   ratio.value = 0
   result.value = null
+  tried.value = false
 }, { immediate: true })
 
 const lesson = computed(() => lessons.value.find((l) => l.no === lessonNo.value))
@@ -93,7 +98,7 @@ function onPosition(time, duration) {
 
 /* 看完一章：進度、能力分數、接著能做的事一次交代清楚 */
 function onWatched() {
-  if (!owned.value) return
+  if (!owned.value) { tried.value = true; return }
   const scores = () => user.value.dimensionsOf(getDomain(course.value.category).key)
   const from = progress.value
   const before = scores()
@@ -102,6 +107,12 @@ function onWatched() {
     from, to: progress.value, finished: enrolled.value.status === 'completed',
     gains: scores().map((d, i) => ({ label: d.label, from: before[i].current, to: d.current })).filter((d) => d.to > d.from)
   }
+}
+/* 影片播完，或自己標記完成：把下面的結果帶進畫面；播放中不捲動 */
+const showOutcome = () => nextTick(() => outcome.value.scrollIntoView({ block: 'nearest', behavior: scrollWay() }))
+function markDone() {
+  onWatched()
+  showOutcome()
 }
 /* 這個單元上完、還沒做的事：先測驗，再做作業 */
 const task = computed(() => {
@@ -149,7 +160,7 @@ function jumpTo(note) {
 
     <main v-else-if="lesson" class="mx-auto w-full max-w-[1408px] flex-1 sm:px-4 md:px-6">
       <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 max-sm:px-4">
-        <router-link :to="{ name: 'courseDetail', params: { id: course.id } }" class="btn btn-ghost btn-sm"><AppIcon name="caret-left" />返回課程</router-link>
+        <BackLink :key="course.id" :to="{ name: 'courseDetail', params: { id: course.id } }" class="btn-ghost" />
         <nav aria-label="所在位置" class="flex min-w-0 items-center gap-1.5 text-[14px] text-body max-sm:hidden">
           <router-link v-if="owned" :to="{ name: 'myCourses' }" class="-my-2 shrink-0 py-2 hover:underline">已購課程</router-link>
           <router-link v-else :to="{ name: 'search', query: { domain: course.category } }" class="-my-2 shrink-0 py-2 hover:underline">{{ course.categoryLabel }}</router-link>
@@ -161,7 +172,7 @@ function jumpTo(note) {
       <div v-if="!owned" class="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-warn-soft px-5 py-4 text-ink sm:rounded-[20px] md:px-6">
         <p class="min-w-0 flex-1 basis-[280px] text-[15px] leading-[1.6]"><b class="font-display font-normal">免費試看第一章。</b>加入課程後，全部 {{ course.lessonCount }} 章都能看，不用照順序，還有筆記、作業與證書。</p>
         <router-link v-if="isInCart(course.id)" :to="{ name: 'checkout' }" class="btn btn-green btn-sm">前往結帳<AppIcon name="arrow-right" /></router-link>
-        <button v-else type="button" class="btn btn-primary btn-sm" @click="toggle(course)"><AppIcon name="bag" />{{ course.price }} 加入購物車</button>
+        <button v-else type="button" class="btn btn-sm" :class="tried ? 'btn-ghost' : 'btn-primary'" @click="toggle(course)"><AppIcon name="bag" />{{ course.price }} 加入購物車</button>
       </div>
 
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:gap-5">
@@ -169,19 +180,21 @@ function jumpTo(note) {
           <VideoPlayer :key="`${course.id}-${lessonNo}-${route.query.t || ''}`" ref="player" v-model:speed="profile.playbackSpeed"
             :sources="video.sources" :is-sample="video.isSample" :lesson-label="`${lesson.label} · ${lesson.title}`" :instructor="course.instructor"
             :instructor-title="getInstructor(course.instructor).focus" :autoplay="autoplay" :start-at="startAt" :notes="lessonNotes" :can-note="owned" :cover="cover" :unfinished="owned && lesson.status !== 'done'"
-            :has-next="Boolean(following && following.status !== 'locked')" @watched="onWatched" @position="onPosition" @next="openLesson(following.no)" @note="tabs.writeNote($event)" />
+            :has-next="Boolean(following && following.status !== 'locked')" @watched="onWatched" @ended="(tried || result) && showOutcome()" @position="onPosition" @next="openLesson(following.no)" @note="tabs.writeNote($event)" />
 
-          <Transition name="page">
-            <div v-if="result" role="status" class="mt-4 flex items-center gap-5 bg-ok-soft px-5 py-4 text-[15px] text-ink sm:rounded-[24px] md:px-7">
+          <div ref="outcome" class="scroll-mb-5"><Transition name="page">
+            <TrialNext v-if="tried" class="mt-4" :course="course" :quiz="unit.quiz" @quiz="opened = 'quiz'" />
+            <div v-else-if="result" role="status" class="mt-4 flex items-center gap-x-5 gap-y-3 bg-ok-soft px-5 py-4 text-[15px] text-ink max-sm:flex-wrap sm:rounded-[24px] md:px-7">
               <CatArt :pose="result.finished ? 'happy' : 'pop'" class="-my-3 w-[104px] shrink-0 max-sm:hidden" />
-              <div class="min-w-0 flex-1">
+              <div class="min-w-0 flex-1 max-sm:basis-full">
                 <p class="flex flex-wrap items-baseline gap-x-4 gap-y-1"><b class="font-display text-[20px] font-normal text-ok">{{ result.finished ? '恭喜完成整門課程！' : '已完成本章節' }}</b><span>課程進度 {{ result.from }}% → <b class="font-display font-normal">{{ result.to }}%</b></span></p>
                 <router-link v-if="result.gains.length" :to="{ name: 'skillMetrics' }" class="mt-1 inline-flex items-center gap-1.5 text-body underline-offset-4 hover:underline"><AppIcon name="lightning-fill" class="text-sun" />{{ result.gains.map((g) => `${g.label} ${g.from} → ${g.to} 分`).join('、') }}</router-link>
                 <p v-if="task" class="mt-1 flex flex-wrap items-center gap-x-3 text-body">這個單元也上完了，趁記得的時候{{ task.text }}<button type="button" class="dot-link" @click="opened = task.type">{{ task.action }}</button></p>
               </div>
-              <router-link v-if="result.finished" class="btn btn-green shrink-0" :to="finalStep(course.id)?.to || { name: 'certificate', params: { id: course.id } }">{{ finalStep(course.id)?.label || '查看證書' }}</router-link>
+              <router-link v-if="result.finished" class="btn btn-green shrink-0 max-sm:w-full" :to="finalStep(course.id)?.to || { name: 'certificate', params: { id: course.id } }">{{ finalStep(course.id)?.label || '查看證書' }}</router-link>
+              <button v-else-if="following" type="button" class="btn btn-green shrink-0 max-sm:w-full" @click="openLesson(following.no)">下一章<AppIcon name="caret-right" /></button>
             </div>
-          </Transition>
+          </Transition></div>
 
           <section aria-label="目前章節" class="mt-4 bg-white p-5 shadow-sm sm:rounded-[24px] md:p-7">
             <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
@@ -197,7 +210,7 @@ function jumpTo(note) {
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" class="btn btn-ghost btn-sm" :disabled="!previous || previous.status === 'locked'" @click="openLesson(previous.no)"><AppIcon name="caret-left" />上一章</button>
                 <button v-if="following" type="button" class="btn btn-ghost btn-sm" @click="following.status === 'locked' ? explainLock() : openLesson(following.no)">下一章<AppIcon :name="following.status === 'locked' ? 'lock-simple-fill' : 'caret-right'" /></button>
-                <button v-if="owned && lesson.status !== 'done'" type="button" class="btn btn-ghost btn-sm" @click="onWatched"><AppIcon name="check-circle-duotone" />標記為完成</button>
+                <button v-if="owned && lesson.status !== 'done'" type="button" class="btn btn-ghost btn-sm" @click="markDone"><AppIcon name="check-circle-duotone" />標記為完成</button>
                 <button v-else-if="owned && !certified" type="button" class="btn btn-ghost btn-sm" @click="undo"><AppIcon name="arrow-counter-clockwise" />改回未完成</button>
                 <button v-if="owned" type="button" class="btn btn-ghost btn-sm" @click="tabs.report(currentTime)"><AppIcon name="flag" />回報問題</button>
               </div>

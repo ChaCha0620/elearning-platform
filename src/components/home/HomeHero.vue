@@ -5,6 +5,7 @@ import StageTurntable from './StageTurntable.vue'
 import { useOnboarding } from '../../composables/useOnboarding.js'
 import { useLearningStore } from '../../stores/learning.js'
 import { useProfileStore } from '../../stores/profile.js'
+import { quizCta } from '../../utils/careerQuiz.js'
 import { hasPrefs } from '../../utils/fit.js'
 import { scrollWay } from '../../utils/motion.js'
 
@@ -48,9 +49,10 @@ const current = ref(suggested.value)
 watch(suggested, (to) => { current.value = to })
 const stage = computed(() => stages[current.value])
 
-const quizText = computed(() =>
-  profile.quiz?.done ? '查看測驗結果' : Object.keys(profile.quiz?.answers || {}).length ? '繼續上次的測驗' : stages[0].primary.text)
-const primaryText = computed(() => (stage.value.primary.action === 'quiz' ? quizText.value : stage.value.primary.text))
+const primaryText = computed(() => {
+  const { action, text } = stage.value.primary
+  return action === 'quiz' ? quizCta(profile.quiz, text) : text
+})
 
 const toSteps = () => document.getElementById('home-how-it-works').scrollIntoView({ behavior: scrollWay() })
 

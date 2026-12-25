@@ -78,6 +78,17 @@ export function persistPlugin({ store, options, pinia }) {
     if (e.key === key() && e.newValue) load()
   })
 
-  /* 還原成初始資料；示範帳號會重新產生示範紀錄 */
-  return { $restore: () => store.$patch((state) => { Object.assign(state, defaults()) }) }
+  return {
+    /** 還原成初始資料；示範帳號會重新產生示範紀錄 */
+    $restore: () => store.$patch((state) => { Object.assign(state, defaults()) }),
+    /** 把備份裡的資料轉成目前的格式（不會存進去）：少的欄位留空白，種類不對就丟出錯誤 */
+    $parse(raw) {
+      const saved = options.migrate ? options.migrate(raw) : raw
+      return Object.fromEntries(Object.entries(options.state()).map(([k, blank]) => {
+        const value = saved[k] ?? blank
+        if (typeof value !== typeof blank || Array.isArray(value) !== Array.isArray(blank)) throw new TypeError(k)
+        return [k, value]
+      }))
+    }
+  }
 }

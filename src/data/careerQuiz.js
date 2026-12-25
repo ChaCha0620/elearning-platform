@@ -115,6 +115,9 @@ export const quizQuestions = [
   }
 ]
 
+/** 首頁「三步驟」拿來試答的那一題（從 0 開始算） */
+export const TRY_INDEX = 4
+
 /**
  * key 是領域代號（見 domains.js）。
  * field／skills／direction／plan／handsOn／side  各題答案的加分

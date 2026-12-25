@@ -6,6 +6,7 @@ import LevelDots from '../common/LevelDots.vue'
 import { useReveal } from '../../composables/useReveal.js'
 import { courses, formatPrice, levels } from '../../data/courses.js'
 import { domains } from '../../data/domains.js'
+import { spaced } from '../../utils/format.js'
 import { rememberCover } from '../../utils/pageTransition.js'
 
 /** 課程牆：選一個領域，由淺到深看它的課。數字全部由課程資料算出來 */
@@ -57,7 +58,7 @@ const facts = [
           </li>
         </ul>
         <div class="mt-10 text-center">
-          <router-link :to="{ name: 'search', query: { domain: domain.name } }" class="btn btn-ghost btn-lg">看{{ domain.label }}全部 {{ total }} 門課<AppIcon name="arrow-right" /></router-link>
+          <router-link :to="{ name: 'search', query: { domain: domain.name } }" class="btn btn-ghost btn-lg">看{{ spaced(domain.label) }}全部 {{ total }} 門課<AppIcon name="arrow-right" /></router-link>
         </div>
       </div>
     </div>

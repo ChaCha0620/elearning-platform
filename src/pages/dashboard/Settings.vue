@@ -11,13 +11,9 @@ import { usePrefsDialog } from '../../composables/usePrefsDialog.js'
 import { useToast } from '../../composables/useToast.js'
 import { getCourse } from '../../data/courses.js'
 import { useAuthStore } from '../../stores/auth.js'
-import { useCartStore } from '../../stores/cart.js'
-import { useLearningStore } from '../../stores/learning.js'
-import { useNotesStore } from '../../stores/notes.js'
+import { applyBackup, createBackup, readBackup, resetRecords } from '../../stores/backup.js'
 import { REFUND_DAYS, REFUND_PROGRESS, paymentMethods, useOrdersStore } from '../../stores/orders.js'
 import { AVATAR_COLORS, useProfileStore } from '../../stores/profile.js'
-import { useRewardsStore } from '../../stores/rewards.js'
-import { useScheduleStore } from '../../stores/schedule.js'
 import { deleteAccount } from '../../stores/session.js'
 import { describePrefs, hasPrefs } from '../../utils/fit.js'
 import { downloadFile, formatDate, money } from '../../utils/format.js'
@@ -29,34 +25,62 @@ const { account, isDemo } = useAuth()
 const { toast } = useToast()
 const profile = useProfileStore()
 const orders = useOrdersStore()
-const learning = useLearningStore()
-
-const userStores = {
-  profile, orders, learning, notes: useNotesStore(), rewards: useRewardsStore(), schedule: useScheduleStore(), cart: useCartStore()
-}
 
 const name = ref('')
 watch(account, (a) => { if (a) name.value = a.name }, { immediate: true })
-
-function attempt(action, message) {
-  return Promise.resolve().then(action).then(() => toast(message)).catch((e) => toast(e.message, { type: 'error' }))
+function rename() {
+  try {
+    auth.rename(name.value)
+    toast('暱稱已更新')
+  } catch (e) {
+    toast(e.message, { type: 'error' })
+  }
 }
 
 const pwd = reactive({ current: '', next: '', confirm: '' })
-function changePassword() {
-  attempt(async () => {
+const pwdError = ref('')
+watch(pwd, () => { pwdError.value = '' })
+async function changePassword() {
+  try {
     if (pwd.next !== pwd.confirm) throw new Error('兩次輸入的新密碼不一致')
     await auth.changePassword(pwd.current, pwd.next)
     Object.assign(pwd, { current: '', next: '', confirm: '' })
-  }, '密碼已更新')
+    toast('密碼已更新')
+  } catch (e) {
+    pwdError.value = e.message
+  }
 }
 
+/* ── 備份與還原 ── */
 function exportData() {
-  const data = { exportedAt: new Date().toISOString(), account: { name: account.value.name, email: account.value.email } }
-  for (const [key, store] of Object.entries(userStores)) data[key] = store.$state
-  downloadFile('學易點-我的資料.json', JSON.stringify(data, null, 2), 'application/json')
+  downloadFile('學易點-我的資料.json', createBackup(account.value), 'application/json')
   toast('已下載你的資料')
 }
+const backup = ref(null)
+async function pickBackup(e) {
+  const [file] = e.target.files
+  e.target.value = '' // 同一個檔案可以再選一次
+  if (!file) return
+  try {
+    backup.value = readBackup(await file.text())
+  } catch (error) {
+    toast(error.message, { type: 'error', group: 'records', duration: 5000 })
+  }
+}
+const backupText = computed(() => {
+  const { exportedAt, state: { learning, notes, orders: { list } } } = backup.value
+  return {
+    title: '用這份備份取代目前的紀錄？',
+    body: `${formatDate(exportedAt)} 下載的備份：${learning.enrolledIds.length} 門課程、${notes.items.length} 則筆記、${list.length} 筆訂單。目前帳號裡的紀錄會整份換掉。`,
+    action: '還原備份', tone: 'warn'
+  }
+})
+function restoreBackup() {
+  const undo = applyBackup(backup.value.state)
+  backup.value = null
+  recordsToast('已還原備份', undo)
+}
+const recordsToast = (message, undo) => toast(message, { group: 'records', action: '復原', onAction: undo, duration: 10_000 })
 
 const { openPrefs, clearPrefs } = usePrefsDialog()
 const known = computed(() => profile.known.map(getCourse).filter(Boolean))
@@ -93,16 +117,17 @@ onMounted(() => {
 })
 
 const confirming = ref('')
-const confirmText = {
-  reset: { title: '清除所有學習紀錄？', body: '課程進度、筆記、課表、成就、訂單與購物車都會清除，無法復原。', action: '清除紀錄' },
+const confirmText = computed(() => ({
+  reset: isDemo.value
+    ? { title: '重設示範資料？', body: '課程進度、筆記、課表、成就、訂單與購物車都會回到一開始的樣子，10 秒內可以復原。', action: '重設' }
+    : { title: '清除所有學習紀錄？', body: '課程進度、筆記、課表、成就、訂單與購物車都會清除，10 秒內可以復原。', action: '清除紀錄' },
   delete: { title: '刪除這個帳號？', body: '帳號與它的所有學習紀錄會從這個瀏覽器移除，無法復原。', action: '刪除帳號' }
-}
+}))
 function onConfirm() {
   const kind = confirming.value
   confirming.value = ''
   if (kind === 'reset') {
-    Object.values(userStores).forEach((store) => store.$restore())
-    toast(isDemo.value ? '已還原成預設的示範資料' : '學習紀錄已清除')
+    recordsToast(isDemo.value ? '示範資料已重設' : '學習紀錄已清除', resetRecords())
     return
   }
   router.push({ name: 'home' }).then(() => {
@@ -130,7 +155,7 @@ function onConfirm() {
           </div>
         </div>
         <div>
-          <form class="flex max-w-[480px] items-end gap-3" @submit.prevent="attempt(() => auth.rename(name), '暱稱已更新')">
+          <form class="flex max-w-[480px] items-end gap-3" @submit.prevent="rename">
             <label class="min-w-0 flex-1 text-[15px] font-semibold text-ink">暱稱
               <input v-model="name" maxlength="20" class="field mt-1.5 font-normal" />
             </label>
@@ -173,7 +198,7 @@ function onConfirm() {
       </template>
     </section>
 
-    <section ref="ordersRoot" class="panel scroll-mt-24">
+    <section ref="ordersRoot" class="panel">
       <div class="flex flex-wrap items-baseline justify-between gap-x-4">
         <h2 class="panel-title">訂單紀錄</h2>
         <span v-if="orders.list.length" class="text-[15px] text-body">共 {{ orders.list.length }} 筆，{{ money(totalSpent) }}</span>
@@ -214,16 +239,18 @@ function onConfirm() {
         <input v-model="pwd.current" type="password" autocomplete="current-password" placeholder="目前的密碼" aria-label="目前的密碼" class="field" />
         <input v-model="pwd.next" type="password" autocomplete="new-password" placeholder="新密碼（至少 8 個字元）" aria-label="新密碼" class="field" />
         <input v-model="pwd.confirm" type="password" autocomplete="new-password" placeholder="再輸入一次新密碼" aria-label="再輸入一次新密碼" class="field" />
+        <p v-if="pwdError" role="alert" class="text-[14px] font-medium text-bad md:col-span-3">{{ pwdError }}</p>
         <button class="btn mt-1 md:w-fit" :disabled="!pwd.current || !pwd.next">更新密碼</button>
       </form>
     </section>
 
     <section class="panel">
       <h2 class="panel-title">資料管理</h2>
-      <p class="mt-1 text-[15px] leading-[1.65] text-body">所有資料只存在這個瀏覽器；清除瀏覽器資料或換裝置就看不到，建議定期下載備份。</p>
+      <p class="mt-1 text-[15px] leading-[1.65] text-body">所有資料只存在這個瀏覽器；清除瀏覽器資料或換裝置就看不到，建議定期下載備份。換裝置時，登入後選「還原備份」就能接著學。</p>
       <div class="mt-5 flex flex-wrap gap-3">
         <button type="button" class="btn btn-soft" @click="exportData"><AppIcon name="download-simple" />下載我的資料</button>
-        <button type="button" class="btn btn-ghost [--label:var(--color-bad)]" @click="confirming = 'reset'">{{ isDemo ? '還原示範資料' : '清除學習紀錄' }}</button>
+        <label class="btn btn-ghost cursor-pointer has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand">還原備份<input type="file" accept=".json,application/json" class="sr-only" @change="pickBackup" /></label>
+        <button type="button" class="btn btn-ghost [--label:var(--color-bad)]" @click="confirming = 'reset'">{{ isDemo ? '重設示範資料' : '清除學習紀錄' }}</button>
         <button v-if="!isDemo" type="button" class="btn btn-ghost [--label:var(--color-bad)]" @click="confirming = 'delete'">刪除帳號</button>
       </div>
     </section>
@@ -231,6 +258,7 @@ function onConfirm() {
     <ModalHost>
       <ConfirmDialog v-if="refunding" v-bind="refundText" @confirm="confirmRefund" @cancel="refunding = null" />
       <ConfirmDialog v-else-if="confirming" v-bind="confirmText[confirming]" @confirm="onConfirm" @cancel="confirming = ''" />
+      <ConfirmDialog v-else-if="backup" v-bind="backupText" @confirm="restoreBackup" @cancel="backup = null" />
     </ModalHost>
   </div>
 </template>

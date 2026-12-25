@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { courses } from '../src/data/courses.js'
+import { courses, levelRank } from '../src/data/courses.js'
 import { domains, topicOf } from '../src/data/domains.js'
 import { SYNONYMS, searchCourses } from '../src/utils/courseSearch.js'
 
@@ -53,6 +53,15 @@ test('英文不比對字中間：ux 不會命中 Nuxt、ui 不會命中 build', 
   expect(find('ux').items.every((c) => !/nuxt/i.test(c.title))).toBe(true)
   expect(find('ux').items[0].category).toBe('UI/UX 設計')
   expect(find('ui').items[0].category).toBe('UI/UX 設計')
+})
+
+test('課名就有這個字的排最前面，而且從基礎開始列', () => {
+  for (const kw of ['figma', 'react', 'vue', 'python', 'css', 'sql', '前端', '後端工程師']) expect(find(kw).items[0].level, kw).toBe('基礎')
+  for (const kw of ['react', 'vue', 'css', 'figma']) {
+    const named = courses.filter((c) => c.title.toLowerCase().includes(kw)).sort((a, b) => levelRank(a.level) - levelRank(b.level))
+    expect(find(kw).items.slice(0, named.length).map((c) => c.level), kw).toEqual(named.map((c) => c.level))
+    expect(find(kw).items.slice(0, named.length).every((c) => named.includes(c)), kw).toBe(true)
+  }
 })
 
 test('打錯字會改用最接近的字，並說明', () => {

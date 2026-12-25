@@ -7,9 +7,12 @@ import DotCat from '../components/common/DotCat.vue'
 import Footer from '../components/common/Footer.vue'
 import Header from '../components/common/Header.vue'
 import { infoPages } from '../data/infoPages.js'
+import { keepUnits } from '../utils/format.js'
 
 const route = useRoute()
 const page = computed(() => infoPages[route.params.slug])
+/* 補充說明（aside）夾在步驟中間，但不算一步 */
+const stepOf = (i) => page.value.blocks.slice(0, i + 1).filter((b) => !b.aside).length
 watchEffect(() => { if (route.name === 'info' && page.value) document.title = `${page.value.title}｜學易點` })
 </script>
 
@@ -36,14 +39,15 @@ watchEffect(() => { if (route.name === 'info' && page.value) document.title = `$
           <section v-for="(b, i) in page.blocks" :key="b.h" class="relative" :class="page.steps ? 'pb-10 pl-14 last:pb-0 md:pl-20' : 'mt-10 first:mt-0'">
             <template v-if="page.steps">
               <span v-if="i < page.blocks.length - 1" class="absolute -bottom-1 left-[17px] top-2 w-1.5 bg-brand md:left-[21px]" aria-hidden="true"></span>
-              <span class="absolute left-0 top-0 grid size-10 place-items-center rounded-full bg-brand font-display text-[18px] text-white md:size-12 md:text-[21px]" aria-hidden="true">{{ i + 1 }}</span>
+              <span v-if="b.aside" class="absolute left-[11px] top-2 size-[18px] rounded-full border-4 border-brand bg-white md:left-[15px]" aria-hidden="true"></span>
+              <span v-else class="absolute left-0 top-0 grid size-10 place-items-center rounded-full bg-brand font-display text-[18px] text-white md:size-12 md:text-[21px]" aria-hidden="true">{{ stepOf(i) }}</span>
             </template>
-            <h2 class="text-[21px] leading-[1.45] text-ink md:text-[24px]" :class="page.steps && 'pt-1 md:pt-1.5'">{{ b.h }}</h2>
+            <h2 class="leading-[1.45] text-ink" :class="b.aside ? 'text-[18px] md:text-[20px]' : ['text-[21px] md:text-[24px]', page.steps && 'pt-1 md:pt-1.5']">{{ b.h }}</h2>
             <img v-if="b.logo" src="/image.png" alt="學易點的 Logo：一隻拿著筆的貓" class="float-right mb-2 ml-6 mt-1 h-[100px] w-auto sm:h-[150px]" />
             <ul v-if="b.list" class="mt-3 grid gap-2 text-[17px] leading-[1.75] text-body">
-              <li v-for="t in b.list" :key="t" class="flex gap-3"><span class="mt-[12px] size-2 shrink-0 rounded-full bg-brand" aria-hidden="true"></span>{{ t }}</li>
+              <li v-for="t in b.list" :key="t" class="flex gap-3"><span class="mt-[12px] size-2 shrink-0 rounded-full bg-brand" aria-hidden="true"></span>{{ keepUnits(t) }}</li>
             </ul>
-            <p v-for="t in b.p" :key="t" class="mt-3 text-[17px] leading-[1.8] text-body">{{ t }}</p>
+            <p v-for="t in b.p" :key="t" class="mt-3 text-[17px] leading-[1.8] text-body">{{ keepUnits(t) }}</p>
             <CatGallery v-if="b.cats" />
             <router-link v-if="b.link" :to="b.link.to" class="dot-link mt-2">{{ b.link.label }}</router-link>
           </section>

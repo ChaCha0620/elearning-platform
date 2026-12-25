@@ -57,11 +57,10 @@ function jump() {
     <div v-else class="flex items-start gap-2">
       <!-- 手機：時間和按鈕同一行，文字獨佔下面整行 -->
       <button type="button" class="flex min-w-0 flex-1 items-start gap-2.5 py-0.5 text-left max-sm:flex-col max-sm:gap-2" :title="`跳到 ${formatDuration(note.seconds)}`" @click="jump">
-        <span class="mt-px shrink-0 rounded-lg px-2 py-1 text-[13px] font-semibold leading-none tabular-nums text-white" :style="{ backgroundColor: color }">{{ formatDuration(note.seconds) }}</span>
+        <span class="mt-px inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[13px] font-semibold leading-none tabular-nums text-white" :style="{ backgroundColor: color }"><AppIcon v-if="card" name="play-fill" class="text-[10px]" />{{ formatDuration(note.seconds) }}</span>
         <span class="min-w-0">
           <span class="block whitespace-pre-line break-words text-[15px] leading-[1.6] text-ink">{{ note.text }}</span>
           <span v-if="caption" class="mt-0.5 block text-[13px] text-mute">{{ caption }}</span>
-          <span v-if="card" class="mt-0.5 block text-[13px] text-mute">點擊跳轉到影片對應時間</span>
         </span>
       </button>
       <!-- 滑鼠移上來才出現；觸控裝置沒有滑鼠，所以一直顯示 -->

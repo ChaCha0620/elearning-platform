@@ -1,20 +1,26 @@
 <script setup>
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import BaseButton from './BaseButton.vue'
 import UserAvatar from './UserAvatar.vue'
 import { useAuth } from '../../composables/useAuth.js'
+import { useCompare } from '../../composables/useCompare.js'
 import { useToast } from '../../composables/useToast.js'
 import { dashboardNav } from '../../data/dashboardNav.js'
 import { useLearningStore } from '../../stores/learning.js'
+import { useProfileStore } from '../../stores/profile.js'
 
 /* 登入後是頭像選單；手機沒有位置放連結，未登入也用同一個選單收起來 */
 const emit = defineEmits(['login'])
+const route = useRoute()
 const router = useRouter()
 const { isLoggedIn, userName, logout } = useAuth()
 const { toast } = useToast()
+const { openCompare } = useCompare()
 const learning = useLearningStore()
+const profile = useProfileStore()
 const open = ref(false)
+watch(() => route.fullPath, () => { open.value = false })
 
 const siteLinks = [
   { label: '探索課程', icon: 'compass', to: { name: 'search' } },
@@ -71,6 +77,7 @@ function onFocusOut(e) {
           <router-link v-for="item in siteLinks" :key="item.label" :to="item.to" :class="itemClass" @click="open = false">
             <AppIcon :name="item.icon" class="text-[18px]" />{{ item.label }}
           </router-link>
+          <button v-if="profile.favorites.length" type="button" class="w-full md:hidden!" :class="itemClass" @click="open = false; openCompare()"><AppIcon name="heart" class="text-[18px]" />收藏的課程（{{ profile.favorites.length }}）</button>
         </div>
 
         <template v-if="isLoggedIn">

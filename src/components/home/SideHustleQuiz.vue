@@ -1,22 +1,23 @@
 <script setup>
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import CareerResult from './CareerResult.vue'
 import CareerSelect from './CareerSelect.vue'
 import QuizQuestion from './QuizQuestion.vue'
-import ConfirmDialog from '../common/ConfirmDialog.vue'
 import DotTrack from '../common/DotTrack.vue'
-import ModalHost from '../common/ModalHost.vue'
 import { useCart } from '../../composables/useCart.js'
 import { useDialog } from '../../composables/useDialog.js'
+import { useToast } from '../../composables/useToast.js'
 import { quizQuestions as questions } from '../../data/careerQuiz.js'
 import { useProfileStore } from '../../stores/profile.js'
-import { isQuizComplete, prefsFromCareer, rankCareers } from '../../utils/careerQuiz.js'
+import { answeredCount, isQuizComplete, prefsFromCareer, rankCareers } from '../../utils/careerQuiz.js'
 import { focusOn } from '../../utils/focus.js'
 
 const emit = defineEmits(['close'])
 const router = useRouter()
 const { cartCount } = useCart()
+const { toast, dismissGroup } = useToast()
+dismissGroup('quiz')
 const profile = useProfileStore()
 
 const allSteps = ['背景', '技能', '性向', '分析', '推薦']
@@ -30,7 +31,6 @@ const index = ref(finished ? total - 1 : Math.max(0, firstEmpty))
 const picked = ref(profile.quiz?.picked || null)
 const view = ref(!finished ? 'quiz' : picked.value ? 'result' : 'select') // quiz → select → result
 const slide = ref('slide-next')
-const confirming = ref(false)
 const main = ref(null)
 
 function save(extra = {}) {
@@ -50,13 +50,20 @@ const groups = computed(() => allSteps.map((_, i) => {
 }))
 const canProceed = computed(() => Boolean(answers.value[index.value]?.length))
 
-function select(value) {
+/* 單選題點了就到下一題，留一點時間看到選了哪個；用鍵盤選、或最後一題，還是自己按 */
+const AUTO_NEXT = 450
+let timer = 0
+onBeforeUnmount(() => clearTimeout(timer))
+
+function select(value, byPointer) {
   const i = index.value
   if (question.value.type === 'multi') {
     const list = answers.value[i] || []
     answers.value[i] = list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
   } else {
     answers.value[i] = value
+    clearTimeout(timer)
+    if (byPointer && i < total - 1) timer = setTimeout(next, AUTO_NEXT)
   }
   /* 改了答案，之前選的方向就不一定適合 */
   picked.value = null
@@ -71,6 +78,7 @@ function toTop() {
   })
 }
 function next() {
+  clearTimeout(timer)
   if (!canProceed.value) return
   if (index.value < total - 1) {
     slide.value = 'slide-next'
@@ -82,6 +90,7 @@ function next() {
   toTop()
 }
 function prev() {
+  clearTimeout(timer)
   slide.value = 'slide-prev'
   index.value--
   toTop()
@@ -102,18 +111,32 @@ function backTo(target) {
   toTop()
 }
 function restart() {
+  const before = { answers: { ...answers.value }, picked: picked.value, view: view.value }
   answers.value = {}
   picked.value = null
   profile.quiz = null
   index.value = 0
   view.value = 'quiz'
   toTop()
+  toast('已重新開始測驗', { action: '復原', onAction: () => bringBack(before), group: 'quiz' })
+}
+/* 按錯重新測驗：答案、選的方向和停留的畫面都放回來；視窗已經關了就只還原資料 */
+function bringBack(before) {
+  clearTimeout(timer)
+  answers.value = before.answers
+  picked.value = before.picked
+  save()
+  index.value = total - 1
+  view.value = before.view
+  toTop()
 }
 
-const answered = computed(() => questions.filter((_, i) => answers.value[i]?.length).length)
+/* 答案一直都有存，離開不用再問一次，說一聲下次可以接著答就好 */
 function leave() {
-  if (view.value === 'quiz' && answered.value) confirming.value = true
-  else emit('close')
+  clearTimeout(timer)
+  const count = answeredCount(answers.value)
+  if (view.value === 'quiz' && count) toast(`已經答的 ${count} 題幫你留著，下次可以接著答`, { group: 'quiz' })
+  emit('close')
 }
 
 const root = ref(null)
@@ -178,11 +201,6 @@ useDialog(root, leave, { inUrl: true })
         </template>
       </div>
     </footer>
-
-    <ModalHost>
-      <ConfirmDialog v-if="confirming" title="確定要離開測驗嗎？" :body="`已經答了 ${answered} 題，進度會保留，下次可以從這裡接著答。`" cancel="繼續作答" action="回到首頁" tone="warn"
-        @cancel="confirming = false" @confirm="emit('close')" />
-    </ModalHost>
   </div>
 </template>
 

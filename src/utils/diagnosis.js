@@ -2,7 +2,7 @@
  * 學習診斷（純函式）：依搜尋關鍵字決定題組，並把答案轉成「選課條件」。
  * 分數由 fit.js 依條件計算，所以換關鍵字、換頁面，診斷結果都還在。
  *
- * 每份題組都長成 { type, icon, title, steps(answers), diagnose(answers) }，
+ * 每份題組都長成 { key, type, icon, title, steps(answers), diagnose(answers) }；key 用來記住答到一半的答案，
  * diagnose 回傳 { prefs, known?, selfSkills?, assume?, result? }；要新增題組，在這裡加一份即可。
  *   - css：能力檢測，看答對幾題
  *   - career：「實戰」類搜尋的職涯偏好
@@ -29,6 +29,20 @@ export function getQuiz(keyword, courses) {
 export function isAnswered(step, answers) {
   const value = answers[step.id]
   return step.multiple ? Boolean(value?.length) : value != null
+}
+
+/** 接回答到一半的答案，回到離開時的那一題；途中遇到沒答過、或選項已經不一樣的，就停在那裡 */
+export function resumeQuiz(quiz, saved) {
+  const answers = {}
+  let index = 0
+  for (let step; (step = quiz.steps(answers)[index]); index++) {
+    const answer = saved?.answers[step.id]
+    const values = [answer].flat()
+    if (!values.length || !values.every((v) => step.options.some((o) => o.value === v))) break
+    answers[step.id] = answer
+    if (index === saved.at) break
+  }
+  return { answers, index }
 }
 
 /* ───────────── 程度測驗 ───────────── */
@@ -74,6 +88,7 @@ const scoresOf = (skills) => Object.fromEntries(skills.map((k) => [k.id, k.score
 export function createLevelQuiz(path) {
   const max = pathSkills[path].dimensions.length * 2
   return {
+    key: `level-${path}`,
     type: 'level',
     icon: 'clipboard-text-duotone',
     title: `${getDomain(path).label}程度測驗`,
@@ -115,6 +130,7 @@ function createGeneralQuiz(courses) {
   const pathOf = (answers) => (answers.domain && answers.domain !== 'any' ? answers.domain : available.length === 1 ? available[0].key : null)
 
   return {
+    key: 'general',
     type: 'general',
     icon: 'target-duotone',
     title: '課程診斷測驗',
@@ -167,6 +183,7 @@ function createGeneralQuiz(courses) {
 const EXPERIENCE_LEVEL = [0, 1, 2, 2]
 
 const careerQuiz = {
+  key: 'career',
   type: 'career',
   icon: 'target-duotone',
   title: '課程診斷測驗',
@@ -216,6 +233,7 @@ const cssSteps = cssQuestions.map((q, i) => ({
 }))
 
 const cssQuiz = {
+  key: 'css',
   type: 'css',
   icon: 'clipboard-text-duotone',
   title: 'CSS 能力檢測',

@@ -1,6 +1,7 @@
 /** 斜槓潛力測驗的計分（純函式）；題目與權重在 data/careerQuiz.js */
 import { careers, quizQuestions } from '../data/careerQuiz.js'
 import { getDomain } from '../data/domains.js'
+import { spaced } from './format.js'
 
 const AGREE = ['strongly-agree', 'slightly-agree']
 const labelOf = (index, value) => quizQuestions[index].options.find((o) => o.value === value)?.label
@@ -47,7 +48,7 @@ function getPersonality(career, answers, reasons) {
       + (reasons.length
         ? `這個方向的適配度主要來自：${reasons.slice(0, 3).map((r) => r.text).join('；')}。六個方向都用同一套規則計分，所以可以直接互相比較。`
         : '你的答案和這個方向的關聯較少，可以先用一門基礎課試試看，再決定要不要投入。'),
-    direction: `以${career.title}為主軸，善用你擅長的「${strengths[0] || '學習力'}」，朝「${goal}」前進。先挑一門基礎課確認自己喜歡，再依需要加選進階與實戰；每門課都能單獨選，已經會的可以跳過。`
+    direction: `以${spaced(career.title)}為主軸，善用你擅長的「${strengths[0] || '學習力'}」，朝「${goal}」前進。先挑一門基礎課確認自己喜歡，再依需要加選進階與實戰；每門課都能單獨選，已經會的可以跳過。`
   }
 }
 
@@ -80,5 +81,13 @@ export function prefsFromCareer(answers, key) {
   return { domains: [key], level: hasBasics ? 1 : 0, skills: [], interests: [], source: 'quiz' }
 }
 
-export const isQuizComplete = (answers = {}) =>
-  quizQuestions.every((_, i) => (Array.isArray(answers[i]) ? answers[i].length : answers[i]))
+/** 答了幾題；複選題至少選一個才算 */
+export const answeredCount = (answers) => quizQuestions.filter((_, i) => answers?.[i]?.length).length
+export const isQuizComplete = (answers) => answeredCount(answers) === quizQuestions.length
+
+/** 進入測驗的按鈕寫什麼：還沒開始用 fresh，答到一半說還剩幾題，做完就看結果。首頁三個入口共用 */
+export function quizCta(quiz, fresh) {
+  if (quiz?.done) return '查看測驗結果'
+  const left = quizQuestions.length - answeredCount(quiz?.answers)
+  return left < quizQuestions.length ? `接著答，還有 ${left} 題` : fresh
+}

@@ -37,7 +37,7 @@ watch(() => route.name, async () => {
 
 <template>
   <!-- 桌面是側欄；較窄的螢幕改成內容上方的橫向選單 -->
-  <div class="lg:p-3">
+  <div class="max-lg:mb-5 lg:p-3">
     <div class="rounded-[18px] bg-brand-soft p-4 max-lg:hidden">
       <div class="flex items-center gap-3">
         <UserAvatar :size="46" />

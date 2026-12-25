@@ -17,7 +17,7 @@ import { useScheduleStore } from '../stores/schedule.js'
 import { blockLesson, blockStart, finishOf, getAhead, getMissed, toICS } from '../utils/agenda.js'
 import { WEEKDAYS, clock, replan } from '../utils/coursePlan.js'
 import { restoreFocus } from '../utils/focus.js'
-import { downloadFile } from '../utils/format.js'
+import { downloadFile, keepUnits } from '../utils/format.js'
 import { scrollWay } from '../utils/motion.js'
 import { checkMove, moveBlock, postponeBlock, sameSlot, slotId } from '../utils/planEdit.js'
 import { addDays, isoWeek, mondayOf, parseDateKey, toDateKey, weeksBetween } from '../utils/week.js'
@@ -78,6 +78,11 @@ function openDialog(preselect = []) {
   dismissGroup('schedule')
   if (unfinished.value.length) dialog.value = { preselect }
   else router.push({ name: 'search' })
+}
+function closeDialog(draft) {
+  const { preselect } = dialog.value
+  dialog.value = null
+  if (draft) toast('剛才的安排還沒儲存', { type: 'info', group: 'schedule', duration: 10_000, action: '接著排', onAction: () => { dialog.value = { preselect, draft } } })
 }
 function save(result) {
   dialog.value = null
@@ -204,7 +209,7 @@ function clearPlan() {
       <div class="flex min-w-0 items-start gap-3.5">
         <span class="grid size-10 shrink-0 place-items-center rounded-full bg-ok text-[18px] text-white"><AppIcon name="check" /></span>
         <div class="text-[15px] leading-[1.65] text-body">
-          <p class="font-display text-[17px] text-ink">{{ planned ? `學習計畫：每週 ${plan.weeklyHours} 小時、${planned} 門課程` : '這份課表的課都上完了' }}</p>
+          <p class="font-display text-[17px] text-ink">{{ planned ? keepUnits(`學習計畫：每週 ${plan.weeklyHours} 小時、${planned} 門課程`) : '這份課表的課都上完了' }}</p>
           <p v-if="milestones.length">{{ dayLabel(milestones[0].at) }}上完「{{ milestones[0].title }}」<template v-if="milestones.length > 1">，{{ dayLabel(milestones.at(-1).at) }}全部上完</template></p>
           <p v-if="ahead">之後有 {{ ahead }} 個時段已經提前上完了。<button type="button" class="-my-2 py-2 font-semibold text-ok underline underline-offset-4" @click="rearrange('後面的課已經往前移')">把後面的課往前移</button></p>
           <p v-if="unplanned.length">還有 {{ unplanned.length }} 門已購課程沒排進來。<button type="button" class="-my-2 py-2 font-semibold text-ok underline underline-offset-4" @click="openDialog(unplanned.map((c) => c.id))">一起排進課表</button></p>
@@ -217,7 +222,7 @@ function clearPlan() {
     </div>
 
     <ModalHost><BlockDialog v-if="editing" :plan="plan" :block="editing" @close="editing = null" @move="move(editing, $event)" @postpone="postpone(editing)" @open="openBlock(editing)" /></ModalHost>
-    <ModalHost><SchedulePlanDialog v-if="dialog" :plan="plan" :preselect="dialog.preselect" @close="dialog = null" @save="save" /></ModalHost>
+    <ModalHost><SchedulePlanDialog v-if="dialog" :plan="plan" :preselect="dialog.preselect" :draft="dialog.draft" @close="closeDialog" @save="save" /></ModalHost>
     <ModalHost><ConfirmDialog v-if="clearing" title="清除整份課表？" body="學習進度不會受影響，之後可以重新安排。" action="清除課表" @confirm="clearPlan" @cancel="clearing = false" /></ModalHost>
   </div>
 </template>

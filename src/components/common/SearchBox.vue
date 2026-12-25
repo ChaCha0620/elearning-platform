@@ -21,14 +21,18 @@ const suggestions = computed(() => {
   const kw = text.value.trim().toLowerCase()
   if (!kw || !focused.value || kw === props.keyword.toLowerCase()) return []
   const people = findInstructors(kw).slice(0, 2).map(getInstructor)
+  const found = searchCourses(courses, kw).items
+  const shown = found.slice(0, 5 - people.length)
   return [
     ...people.map((p) => ({ key: p.id, person: p.name, title: p.name, note: `講師・${p.focus}`, to: { name: 'instructor', params: { id: p.id } } })),
-    ...searchCourses(courses, kw).items.slice(0, 5 - people.length).map((c) => ({ key: c.id, course: c, title: c.title, note: `${c.categoryLabel}・${c.level}・${c.hours} 小時`, to: { name: 'courseDetail', params: { id: c.id } } }))
+    ...shown.map((c) => ({ key: c.id, course: c, title: c.title, note: `${c.categoryLabel}・${c.level}・${c.hours} 小時`, to: { name: 'courseDetail', params: { id: c.id } } })),
+    ...(found.length > shown.length ? [{ key: 'all', all: `看全部 ${found.length} 門課` }] : [])
   ]
 })
 
 function open(item) {
   focused.value = false
+  if (item.all) return emit('submit', text.value)
   text.value = props.keyword
   router.push(item.to)
 }
@@ -67,7 +71,8 @@ function onFocusOut(e) {
       <ul v-if="suggestions.length" id="search-suggestions" role="listbox"
         class="absolute inset-x-0 top-full z-10 mt-2 min-w-[300px] overflow-hidden rounded-2xl bg-white p-1.5 shadow-xl ring-1 ring-line">
         <li v-for="(s, i) in suggestions" :key="s.key" role="option" :aria-selected="i === active">
-          <button type="button" class="group flex w-full items-center gap-3 rounded-xl p-1.5 text-left transition-colors" :class="i === active ? 'bg-brand-soft' : 'hover:bg-page'" @click="open(s)">
+          <button v-if="s.all" type="button" class="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl font-display text-[15px] text-brand-deep transition-colors" :class="i === active ? 'bg-brand-soft' : 'hover:bg-page'" @click="open(s)">{{ s.all }}<AppIcon name="arrow-right" class="text-[14px]" /></button>
+          <button v-else type="button" class="group flex w-full items-center gap-3 rounded-xl p-1.5 text-left transition-colors" :class="i === active ? 'bg-brand-soft' : 'hover:bg-page'" @click="open(s)">
             <span v-if="s.person" class="grid w-[70px] shrink-0 place-items-center"><InstructorAvatar :name="s.person" class="size-11" /></span>
             <CourseArt v-else :course="s.course" kind="thumb" class="h-11 w-[70px] shrink-0 rounded-lg" />
             <span class="min-w-0 flex-1">

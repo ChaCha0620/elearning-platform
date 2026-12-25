@@ -42,9 +42,10 @@ const rowOff = 'text-body hover:bg-page hover:text-ink'
 </script>
 
 <template>
-  <div class="max-lg:rounded-2xl max-lg:bg-white max-lg:shadow-sm">
+  <!-- 大廳的內容就是六個領域，窄螢幕不再放一份一樣的選單 -->
+  <div class="max-lg:mb-5 max-lg:rounded-2xl max-lg:bg-white max-lg:shadow-sm" :class="mode === 'hall' && 'max-lg:hidden'">
     <button type="button" :aria-expanded="open" class="flex min-h-[52px] w-full items-center justify-between px-5 font-display text-[16px] text-ink lg:hidden" @click="open = !open">
-      <span class="flex items-center gap-2"><AppIcon name="sliders-horizontal" class="text-[18px] text-brand" />{{ mode === 'hall' ? '選擇領域' : '篩選與領域' }}<span v-if="activeCount" class="grid h-6 min-w-6 place-items-center rounded-full bg-brand px-1.5 text-[13px] text-white">{{ activeCount }}</span></span>
+      <span class="flex items-center gap-2"><AppIcon name="sliders-horizontal" class="text-[18px] text-brand" />篩選與領域<span v-if="activeCount" class="grid h-6 min-w-6 place-items-center rounded-full bg-brand px-1.5 text-[13px] text-white">{{ activeCount }}</span></span>
       <AppIcon name="caret-down" class="text-[14px] transition-transform duration-300" :class="open && 'rotate-180'" />
     </button>
 

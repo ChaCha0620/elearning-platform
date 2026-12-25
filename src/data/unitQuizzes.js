@@ -23,6 +23,7 @@ export function getUnitQuiz(courseId, unitIndex, attempt = 0) {
   const unit = getCurriculum(courseId)[unitIndex - 1]
   const steps = bank.map((q, i) => ({ ...toStep(q, `${key}-${i}`, `${key}-${i}-${attempt}`), isTest: true, no: i + 1, of: `共 ${bank.length} 題` }))
   return {
+    key: `unit-${key}-${attempt}`,
     type: 'unit',
     icon: 'clipboard-text-duotone',
     title: `單元測驗：${unit.quiz.title}`,

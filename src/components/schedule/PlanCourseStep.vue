@@ -26,7 +26,7 @@ defineEmits(['toggle'])
             <span class="font-display text-[17px] leading-[1.4] text-ink">{{ c.title }}</span>
             <span v-if="fresh.includes(c.id)" class="rounded-full bg-sun px-2.5 py-1 text-[12px] font-semibold leading-none text-ink">剛購買</span>
           </span>
-          <span class="mt-0.5 block text-[14px] leading-[1.5] text-mute">{{ c.level }}・{{ c.instructor }}・還剩 {{ duration(c.hoursLeft) }}</span>
+          <span class="mt-0.5 block text-[14px] leading-[1.5] text-mute">{{ c.level }}・<span class="max-sm:hidden">{{ c.instructor }}・</span>還剩 {{ duration(c.hoursLeft) }}</span>
           <span class="mt-1.5 flex items-center gap-2.5 text-[13px] text-body">
             <span class="h-2 max-w-[260px] flex-1 overflow-hidden rounded-full bg-track"><span class="block h-full rounded-full transition-all" :style="{ width: c.progress + '%', backgroundColor: c.color }"></span></span>已完成 {{ c.progress }}%
           </span>

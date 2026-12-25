@@ -71,7 +71,7 @@ function exportNotes() {
     <header class="flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 class="page-title">筆記總覽</h1>
-        <p class="page-desc">集中管理所有課程中記下的學習筆記<template v-if="store.items.length">：<span v-for="(s, i) in stats" :key="s.label">{{ i ? '、' : '' }}<b class="font-display font-normal text-ink">{{ s.value }}</b> {{ s.label }}</span></template></p>
+        <p class="page-desc">集中管理所有課程中記下的學習筆記<template v-if="store.items.length">：<span v-for="(s, i) in stats" :key="s.label">{{ i ? '、' : '' }}<b class="font-display font-normal text-ink">{{ s.value }}</b> {{ s.label }}</span>。點擊筆記，跳轉到影片對應時間。</template></p>
       </div>
       <button v-if="shown" type="button" class="btn btn-ghost" @click="exportNotes"><AppIcon name="download-simple" />匯出 Markdown</button>
     </header>

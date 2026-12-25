@@ -7,6 +7,7 @@ import InstructorLineup from '../components/instructor/InstructorLineup.vue'
 import InstructorTile from '../components/instructor/InstructorTile.vue'
 import { domains } from '../data/domains.js'
 import { getInstructor, instructorNames, instructorStats, paces } from '../data/instructors.js'
+import { spaced } from '../utils/format.js'
 
 /* 篩選放在網址，看完某位講師按上一頁時條件還在 */
 const route = useRoute()
@@ -50,7 +51,7 @@ const list = computed(() => instructorNames.filter((n) =>
       </TransitionGroup>
       <section v-else class="panel mt-5 text-center">
         <p class="text-[17px] text-ink">{{ domain.label }}沒有「{{ pace.label }}」的講師。</p>
-        <button type="button" class="btn btn-soft mt-4" @click="set({ pace: undefined })">看{{ domain.label }}的全部講師</button>
+        <button type="button" class="btn btn-soft mt-4" @click="set({ pace: undefined })">看{{ spaced(domain.label) }}的全部講師</button>
       </section>
 
       <section class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5 rounded-[28px] bg-white px-6 py-7 shadow-sm md:px-10">

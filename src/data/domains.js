@@ -120,8 +120,8 @@ export const domainGroups = [
 
 export const domains = domainGroups.flatMap((g) => g.domains.map((d) => ({ ...d, group: g.name })))
 
-/** 以分類名稱（前端開發 (Front-end)）或能力代號（frontendDev）取得領域 */
-export const getDomain = (id) => domains.find((d) => d.name === id || d.key === id) || null
+/** 以分類名稱（前端開發 (Front-end)）、簡稱（前端開發）或能力代號（frontendDev）取得領域 */
+export const getDomain = (id) => domains.find((d) => d.name === id || d.key === id || d.label === id) || null
 
 export const topicOf = (course) =>
   getDomain(course.category).topics.find((t) => t.name === course.topic)

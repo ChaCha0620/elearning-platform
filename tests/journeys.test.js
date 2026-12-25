@@ -23,7 +23,7 @@ import { useScheduleStore } from '../src/stores/schedule.js'
 import { deleteAccount, enterAccount, leaveAccount } from '../src/stores/session.js'
 import { getAgenda, toICS } from '../src/utils/agenda.js'
 import { quizQuestions } from '../src/data/careerQuiz.js'
-import { isQuizComplete, rankCareers } from '../src/utils/careerQuiz.js'
+import { isQuizComplete, quizCta, rankCareers } from '../src/utils/careerQuiz.js'
 import { emptyWeek, makePlan, planCourses } from '../src/utils/coursePlan.js'
 import { notesToMarkdown } from '../src/utils/notesExport.js'
 import { passScore } from '../src/utils/quizOptions.js'
@@ -430,6 +430,14 @@ describe('內容', () => {
   })
   it('課程 5 每一章都有講義', () => {
     getLessons(5).forEach((l) => expect(getHandout(5, l.no).points.length).toBeGreaterThan(0))
+  })
+  it('進入職涯測驗的按鈕，寫的是目前的狀況', () => {
+    const answers = Object.fromEntries(quizQuestions.map((q, i) => [i, q.type === 'multi' ? [q.options[0].value] : q.options[0].value]))
+    expect(quizCta(null, '開始測驗')).toBe('開始測驗')
+    expect(quizCta({ answers: {} }, '開始測驗')).toBe('開始測驗')
+    expect(quizCta({ answers: { 4: answers[4] } }, '開始測驗')).toBe('接著答，還有 7 題')
+    expect(quizCta({ answers: { ...answers, 3: [] } }, '開始測驗')).toBe('接著答，還有 1 題')
+    expect(quizCta({ answers, done: true }, '開始測驗')).toBe('查看測驗結果')
   })
   it('職涯測驗依興趣給出不同方向，並附上原因', () => {
     const base = Object.fromEntries(quizQuestions.map((q, i) => [i, q.type === 'multi' ? [q.options[0].value] : q.options[0].value]))
