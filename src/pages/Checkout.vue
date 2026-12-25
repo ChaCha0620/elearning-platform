@@ -123,7 +123,7 @@ function confirmCheckout() {
                   <button type="button" :aria-label="`移除「${course.title}」`" class="icon-btn -mr-2 shrink-0 hover:bg-bad-soft! hover:text-bad!" @click="removeFromCart(course.id)"><AppIcon name="x" class="text-[16px]" /></button>
                 </li>
               </TransitionGroup>
-              <p class="mt-5 flex items-center gap-2.5 rounded-[16px] bg-brand-soft px-4 py-3 text-[15px] leading-[1.6] text-ink"><AppIcon name="clock" class="shrink-0 text-[22px] text-brand" />共 {{ hours }} 小時。以你每週 {{ profile.weeklyGoal }} 小時來算，約 {{ weeksFor(hours, profile.weeklyGoal) }} 週上完</p>
+              <p class="mt-5 flex items-center gap-2.5 rounded-[16px] bg-brand-soft px-4 py-3 text-[15px] leading-[1.6] text-ink"><AppIcon name="clock" class="shrink-0 text-[22px] text-brand" /><span>共 {{ hours }} 小時。<span class="whitespace-nowrap">以你每週 {{ profile.weeklyGoal }} 小時來算，</span><wbr /><span class="whitespace-nowrap">約 {{ weeksFor(hours, profile.weeklyGoal) }} 週上完</span></span></p>
             </section>
 
             <section v-if="missing.length" class="rounded-[24px] bg-warn-soft p-5 md:p-7">
