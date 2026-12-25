@@ -77,11 +77,11 @@ export const covers = {
   59: { title: ['評論分析', '[問答機器人]'], sub: '讀懂評論，依文件回答', logos: ['python'], ink: W, hi: Y, ui: 'bot', bottom: 96 },
   60: { title: ['KPI 儀表板', '[與自動週報]'], sub: '不再每週手動做報表', logos: ['python', 'streamlit'], ink: W, hi: '#A9C8FF', ui: 'kpi', width: 496, shift: 104 },
   /* 平面 */
-  61: { title: ['平面設計', '[與排版]'], sub: '完成你的第一張 A3 海報', logos: ['illustrator'], ink: '#7E1A44', hi: '#D4326F', ui: 'poster' },
+  61: { title: ['平面設計', '[與排版]'], sub: '完成你的第一張 A3 海報', logos: ['illustrator'], ink: '#7E1A44', hi: '#B31B5C', ui: 'poster' },
   62: { title: ['Illustrator', '[向量繪圖]'], sub: '從鋼筆工具，畫到自己的 Logo', logos: ['illustrator'], ink: '#5A1230', hi: '#5A1230', side: 'right', style: 'block', on: W },
   63: { title: ['Photoshop', '[影像處理]'], sub: '修圖、去背、合成', logos: ['photoshop'], ink: W, hi: Y },
   64: { title: ['字體與', '[Typography]'], sub: '挑對字，排好字', logos: ['illustrator'], ink: '#FFE9D6', hi: '#FFB08A', style: 'serif' },
-  65: { title: ['品牌識別', '[設計]'], sub: '從定位，做到使用規範', logos: ['illustrator'], ink: W, hi: '#FFE27A' },
+  65: { title: ['品牌識別', '[設計]'], sub: '從定位，做到使用規範', logos: ['illustrator'], ink: '#5A0F33', hi: '#A6155A', shift: 165, width: 470, veil: 0.8 },
   66: { title: ['InDesign', '[與印刷]'], sub: '交出印刷廠不會退的檔案', logos: ['indesign'], ink: W, hi: '#FF8FB8' },
   83: { title: ['生成式 AI', '[影像設計]'], sub: '產生素材，修成能交件的作品', logos: ['photoshop'], ink: W, hi: '#FFC0D9', side: 'right', style: 'line' },
   67: { title: ['品牌', '[全套視覺]'], sub: '從 Logo 做到品牌手冊', logos: ['illustrator'], ink: W, hi: '#FFD0A0' },

@@ -3,7 +3,7 @@
 照片裡要貼圖的地方是純綠色（或純洋紅色）；這裡找出它的四邊，依透視變形後貼上，保留手指、反光與明暗，再去掉邊緣的綠光。
 
   python screens.py <照片> <輸出.webp> <畫面.png> [第二個畫面.png …]     多個畫面由左到右對應；三個時依外框比例對應
-                                                                  加上 paper：印在紙上的，明暗完全跟著紙走
+                                                                  加上 paper：印在紙上的海報、書封，明暗跟著紙走
 """
 import sys
 
@@ -57,32 +57,50 @@ def rounded(full, H, up, uw, uh):
     return out
 
 
-def paste(im, key, sign, mask, ui, shine, paper):
+def print_on(im, mask, ui, sign, grow, up=3):
+    """印在紙上的：整張紙都換掉，只留下捏著紙的手指。grow 往外多幾像素，蓋掉紙外圍半透明的邊"""
+    h, w = mask.shape; uh, uw = ui.shape[:2]; q = corners(mask); unit = lambda v: v / np.linalg.norm(v)
+    inside = np.zeros((h, w), np.uint8); cv2.fillConvexPoly(inside, np.round(q).astype(np.int32), 1); inside = cv2.erode(inside, np.ones((5, 5), np.uint8)) > 0
+    q = np.array([q[i] + unit(q[i] - q[(i + 1) % 4]) * grow + unit(q[i] - q[i - 1]) * grow for i in range(4)], np.float32)
+    H = cv2.getPerspectiveTransform(np.float32([[0, 0], [uw, 0], [uw, uh], [0, uh]]), q * up)
+    flat = cv2.resize(cv2.warpPerspective(ui, H, (w * up, h * up), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE), (w, h), interpolation=cv2.INTER_AREA)
+    edge = np.zeros((h * 4, w * 4), np.uint8); cv2.fillConvexPoly(edge, np.round(q * 4 * 16).astype(np.int32), 255, cv2.LINE_AA, 4); edge = cv2.resize(edge, (w, h), interpolation=cv2.INTER_AREA) / 255.
+    # 手指：膚色，而且真的壓在紙上（紙邊緣後面的脖子、衣服不算）
+    r, g, b = im[..., 0], im[..., 1], im[..., 2]; skin = (r - g > 12) & (r > 112) & (g > 60) & (r > b + 8)
+    skin = cv2.morphologyEx(skin.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))); _, label = cv2.connectedComponents(skin)
+    names, count = np.unique(label[inside & (label > 0)], return_counts=True); finger = cv2.GaussianBlur(np.isin(label, names[count > 25]).astype(np.float32), (0, 0), .8)
+    level = im[..., 1] if sign > 0 else (im[..., 0] + im[..., 2]) / 2; hold = cv2.erode(mask, np.ones((3, 3), np.uint8)).astype(np.float32); blur = lambda m: cv2.GaussianBlur(m.astype(np.float32), (0, 0), 7)
+    soft = np.where(blur(hold) > .004, blur(level / np.median(level[mask > 0]) * hold) / np.maximum(blur(hold), 1e-4), 1)
+    alpha = edge * (1 - finger); flat = np.clip(flat * (1 + (soft - 1) * .8)[..., None], 0, 255)
+    return im * (1 - alpha[..., None]) + flat * alpha[..., None], edge * (1 - finger) > .02
+
+
+def paste(im, key, sign, mask, ui, shine):
     h, w = mask.shape; up = 3; uh, uw = ui.shape[:2]; round_ = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
     # 螢幕外圈常有一道比較暗的綠邊，也算在螢幕裡；外框上的細綠線不算。兩種很像，所以試三種濾線的粗細，留下最接近圓角矩形的
     level = im[..., 1] if sign > 0 else np.minimum(im[..., 0], im[..., 2]); share = key / np.maximum(level, 1); best = None
     dark = mask | ((share > 0.55) & (level > 0.42 * np.median(level[mask > 0])) & (cv2.dilate(mask, round_(25)) > 0)).astype(np.uint8)
-    for thin in (0,) if paper else (1, 4, 7):
-        full = mask | cv2.morphologyEx(dark, cv2.MORPH_OPEN, round_(thin)) if thin else mask
-        full = cv2.morphologyEx(cv2.copyMakeBorder(full, 20, 20, 20, 20, cv2.BORDER_REPLICATE), cv2.MORPH_CLOSE, round_(15))[20:-20, 20:-20] if thin else full
+    for thin in (1, 4, 7):
+        full = mask | cv2.morphologyEx(dark, cv2.MORPH_OPEN, round_(thin))
+        full = cv2.morphologyEx(cv2.copyMakeBorder(full, 20, 20, 20, 20, cv2.BORDER_REPLICATE), cv2.MORPH_CLOSE, round_(15))[20:-20, 20:-20]
         # 往外多一點，邊緣才不會露出原本的顏色
-        quad = corners(full); c = quad.mean(0); quad = quad + (quad - c) / np.linalg.norm(quad - c, axis=1, keepdims=True) * (1.5 if paper or uw > uh else 0.4)
+        quad = corners(full); c = quad.mean(0); quad = quad + (quad - c) / np.linalg.norm(quad - c, axis=1, keepdims=True) * (1.5 if uw > uh else 0.4)
         H = cv2.getPerspectiveTransform(np.float32([[0, 0], [uw, 0], [uw, uh], [0, uh]]), quad.astype(np.float32) * up)
         edge = cv2.warpPerspective(rounded(full, H, up, uw, uh), H / np.array([[up / 4], [up / 4], [1]]), (w * 4, h * 4)); edge = cv2.resize(edge, (w, h), interpolation=cv2.INTER_AREA) / 255.
         miss = np.abs(edge - full).sum() / edge.sum()
         if best is None or miss < best[0] - 0.001: best = (miss, full, H, edge)
     miss, full, H, edge = best
     flat = cv2.resize(cv2.warpPerspective(ui, H, (w * up, h * up), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE), (w, h), interpolation=cv2.INTER_AREA)
-    near = cv2.dilate(mask if paper else full, np.ones((9, 9), np.uint8)) > 0
+    near = cv2.dilate(full, np.ones((9, 9), np.uint8)) > 0
     ref = np.median(key[mask > 0]); alpha = np.clip((key - 0.12 * ref) / (0.62 * ref), 0, 1) * near
     # 螢幕裡的細線（內框、反光的邊）一起蓋掉；手指比細線寬得多，會留著
-    alpha = np.maximum(alpha, cv2.GaussianBlur((cv2.erode(mask if paper else full, np.ones((3, 3), np.uint8)) > 0).astype(np.float32), (0, 0), 0.8))
-    if not paper:                # 螢幕是圓角矩形：裡面全部換掉，只留下瀏海與手指這些比較大塊的東西
-        hole = ((full == 0) & (edge > 0.5)).astype(np.uint8); keep = cv2.dilate(cv2.dilate(cv2.erode(hole, round_(7)), round_(31)) & hole, round_(5))
-        keep = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1); alpha = np.minimum(edge, 1 - keep * (1 - alpha)); near = near | ((edge > 0.02) & (keep < 0.02))
+    alpha = np.maximum(alpha, cv2.GaussianBlur((cv2.erode(full, np.ones((3, 3), np.uint8)) > 0).astype(np.float32), (0, 0), 0.8))
+    # 螢幕是圓角矩形：裡面全部換掉，只留下瀏海與手指這些比較大塊的東西
+    hole = ((full == 0) & (edge > 0.5)).astype(np.uint8); keep = cv2.dilate(cv2.dilate(cv2.erode(hole, round_(7)), round_(31)) & hole, round_(5))
+    keep = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1); alpha = np.minimum(edge, 1 - keep * (1 - alpha)); near = near | ((edge > 0.02) & (keep < 0.02))
     # 螢幕本來的明暗：拿掉細節，只留大面積的反光與陰影
     level = im[..., 1] if sign > 0 else (im[..., 0] + im[..., 2]) / 2
-    shade = level / np.median(level[mask > 0]); inner = mask if paper else cv2.erode(mask, round_(11)); hold = (inner > 0).astype(np.float32)
+    shade = level / np.median(level[mask > 0]); inner = cv2.erode(mask, round_(11)); hold = (inner > 0).astype(np.float32)
     k = (0, 0); soft = cv2.GaussianBlur(np.where(inner > 0, shade, 0).astype(np.float32), k, 7) / np.maximum(cv2.GaussianBlur(hold, k, 7), 1e-3)
     soft = np.where(cv2.GaussianBlur(hold, k, 7) > 0.02, soft, 1)
     flat = np.clip(flat * (1 + (soft - 1) * shine)[..., None], 0, 255)
@@ -105,7 +123,7 @@ def tidy(im, key, sign, touched):
     return im
 
 
-def main(src, out, *uis, paper=False):
+def main(src, out, *uis, paper=False, grow=2):
     im = np.asarray(Image.open(src).convert('RGB').resize(SIZE, Image.LANCZOS)).astype(np.float32)
     key, sign = keyness(im); solid = (key > 0.55 * np.percentile(key, 99.5)).astype(np.uint8)
     solid = cv2.morphologyEx(cv2.copyMakeBorder(solid, 20, 20, 20, 20, cv2.BORDER_REPLICATE), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))[20:-20, 20:-20]
@@ -117,7 +135,7 @@ def main(src, out, *uis, paper=False):
     else: pick.sort(key=lambda i: stat[i][0])
     touched = np.zeros(solid.shape, bool)
     for i, ui in zip(pick, images):
-        im, near = paste(im, key, sign, (label == i).astype(np.uint8), ui, 0.9 if paper else 0.55, paper); touched |= near
+        m = (label == i).astype(np.uint8); im, near = print_on(im, m, ui, sign, grow) if paper else paste(im, key, sign, m, ui, 0.55); touched |= near
     im = tidy(im, key, sign, touched)
     Image.fromarray(np.clip(im + 0.5, 0, 255).astype(np.uint8)).save(out, quality=90, method=6)
 

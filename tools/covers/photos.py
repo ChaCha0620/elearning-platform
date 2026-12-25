@@ -38,10 +38,12 @@ REFRAME = {'22': .78}
 # 模型畫的點字是亂點的，修掉以後換成真的英文點字：課程 id → (文字, 第一點的 x、y)，座標以寬 1024 計
 BRAILLE = {'35': ('for all', 372, 404)}
 DOTS = {'a': (1,), 'f': (1, 2, 4), 'l': (1, 2, 3), 'o': (1, 3, 5), 'r': (1, 2, 3, 5), ' ': ()}
+# 印在紙上的：課程 id → 紙的外圍還有幾像素半透明的邊要一起蓋掉（預設 2）
+GROW = {'61': 9}
 
 
 def spec():
-    """每門課要貼進螢幕的畫面：{id: [名稱…]}；paper 是印在紙上的，明暗要跟著紙走"""
+    """每門課要貼進螢幕的畫面：{id: [名稱…]}"""
     js = "import('./tools/covers/covers.mjs').then(({ covers }) => console.log(JSON.stringify(Object.fromEntries(Object.entries(covers).filter(([, c]) => c.ui).map(([id, c]) => [id, [].concat(c.ui)])))))"
     return json.loads(subprocess.check_output(['node', '-e', js], cwd=ROOT))
 
@@ -110,6 +112,6 @@ if __name__ == '__main__':
             if i in REFRAME: im = reframe(im, REFRAME[i])
             if i in ui:
                 im.save(f'{tmp}/photo.png')
-                screens.main(f'{tmp}/photo.png', str(OUT / f'{i}-p.webp'), *[f'{tmp}/{n}.png' for n in ui[i]], paper=ui[i][0] in ('poster', 'book'))
+                screens.main(f'{tmp}/photo.png', str(OUT / f'{i}-p.webp'), *[f'{tmp}/{n}.png' for n in ui[i]], paper=ui[i][0] in ('poster', 'book'), grow=GROW.get(i, 2))
             else: im.resize(screens.SIZE, Image.LANCZOS).save(OUT / f'{i}-p.webp', quality=90, method=6)
             print(i, 'OK', flush=True)
