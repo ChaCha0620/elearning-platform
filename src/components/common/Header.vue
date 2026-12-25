@@ -26,9 +26,9 @@ const { openLogin } = useLogin()
 
 const links = computed(() => [
   { label: '探索課程', to: { name: 'search' } },
-  { label: '講師', to: { name: 'instructors' }, group: '/instructors' },
+  { label: '講師', to: { name: 'instructors' }, paths: ['/instructors'] },
   { label: '潛力測驗', to: { name: 'home', query: { quiz: 1 } }, passive: true },
-  ...(isLoggedIn.value ? [{ label: '學習中心', to: { name: 'schedule' }, group: '/dashboard' }] : [])
+  ...(isLoggedIn.value ? [{ label: '學習中心', to: { name: 'schedule' }, paths: ['/dashboard', '/all-notes'] }] : [])
 ])
 
 /* 在首頁登入：先看到自己的課表；在其他頁登入就留在原地，不打斷正在看的東西 */

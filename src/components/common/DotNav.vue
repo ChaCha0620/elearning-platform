@@ -1,3 +1,8 @@
+<script>
+/* 每一頁都有自己的標題列，換頁會重新建立；記住點停在哪裡，新的一頁才能從那裡滑過去 */
+let last = null
+</script>
+
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -6,12 +11,15 @@ import { useRoute } from 'vue-router'
 const props = defineProps({ links: { type: Array, required: true } })
 const route = useRoute()
 const root = ref(null)
-const x = ref(null)
+/* slide：已經看得到才用滑的；第一次出現就在原地彈出來 */
+const dot = ref({ x: last ?? 0, on: last != null, slide: false })
 
-const isActive = (link) => !link.passive && (link.group ? route.path.startsWith(link.group) || route.path === '/all-notes' : route.name === link.to.name)
+/* paths：這個連結底下的頁面，路徑開頭符合其中一個就算 */
+const isActive = (link) => !link.passive && (link.paths ? link.paths.some((p) => route.path.startsWith(p)) : route.name === link.to.name)
 
 function moveTo(el) {
-  x.value = el ? el.offsetLeft + el.offsetWidth / 2 : null
+  dot.value = { x: el ? el.offsetLeft + el.offsetWidth / 2 : dot.value.x, on: Boolean(el), slide: dot.value.on }
+  last = el ? dot.value.x : null
 }
 const rest = () => moveTo(root.value?.querySelector('[aria-current]'))
 
@@ -31,7 +39,8 @@ watch(() => [route.fullPath, props.links.length], () => nextTick(rest))
     <router-link v-for="link in links" :key="link.label" :to="link.to" :aria-current="isActive(link) ? 'page' : undefined"
       class="grid h-11 place-items-center whitespace-nowrap rounded-xl px-3 font-display xl:px-3.5 text-[15px] transition-colors" :class="isActive(link) ? 'text-ink' : 'text-body hover:text-ink'"
       @pointerenter="moveTo($event.currentTarget)" @focus="moveTo($event.currentTarget)">{{ link.label }}</router-link>
-    <span aria-hidden="true" class="pointer-events-none absolute bottom-1 left-0 size-1.5 rounded-full bg-brand transition-[transform,opacity] duration-300 ease-(--ease-spring)"
-      :style="{ transform: `translateX(${(x ?? 0) - 3}px) scale(${x == null ? 0 : 1})`, opacity: x == null ? 0 : 1 }"></span>
+    <span aria-hidden="true" class="pointer-events-none absolute bottom-1 left-0 -ml-[3px] size-1.5 rounded-full bg-brand duration-300 ease-(--ease-spring)"
+      :class="dot.slide ? 'transition-[translate,scale,opacity]' : 'transition-[scale,opacity]'"
+      :style="{ translate: `${dot.x}px`, scale: dot.on ? 1 : 0, opacity: dot.on ? 1 : 0 }"></span>
   </nav>
 </template>
