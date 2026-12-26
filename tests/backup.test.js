@@ -29,7 +29,7 @@ beforeEach(() => {
 })
 /* 換到另一個全新的帳號 */
 async function newAccount() {
-  enterAccount(await useAuthStore().register({ name: '小天', email: 'tian@example.com', password: 'abcd1234' }))
+  enterAccount(await useAuthStore().register({ name: '小天', email: 'tian@example.com', password: 'learn-more-1' }))
 }
 const edited = (change) => { const data = JSON.parse(file); change(data); return JSON.stringify(data) }
 

@@ -1,18 +1,17 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import UserAvatar from './UserAvatar.vue'
 import { useAuth } from '../../composables/useAuth.js'
-import { useToast } from '../../composables/useToast.js'
+import { useLogout } from '../../composables/useLogout.js'
 import { dashboardNav } from '../../data/dashboardNav.js'
 import { useLearningStore } from '../../stores/learning.js'
 import { WEEKDAYS } from '../../utils/coursePlan.js'
 import { addDays, mondayOf, studyDay, toDateKey } from '../../utils/week.js'
 
 const route = useRoute()
-const router = useRouter()
-const { userName, logout } = useAuth()
-const { toast } = useToast()
+const { userName } = useAuth()
+const { leaving, logout } = useLogout({ pause: 600 })
 const learning = useLearningStore()
 
 const today = studyDay(new Date())
@@ -20,12 +19,6 @@ const week = computed(() => WEEKDAYS.map((name, i) => {
   const key = toDateKey(addDays(mondayOf(today), i))
   return { name, done: Boolean(learning.dailyCounts[key]), today: key === toDateKey(today) }
 }))
-
-const leaving = ref(false)
-function handleLogout() {
-  leaving.value = true
-  setTimeout(() => router.push({ name: 'home' }).then(() => { logout(); toast('已登出') }), 600)
-}
 
 /* 窄螢幕是橫向捲動的選單，讓目前這一項保持在看得到的位置 */
 const nav = ref(null)
@@ -65,7 +58,7 @@ watch(() => route.name, async () => {
       </router-link>
     </nav>
 
-    <button type="button" :disabled="leaving" class="mt-3 flex min-h-12 w-full items-center gap-3 border-t-2 border-dotted border-line px-4 pt-3 text-[15px] text-body transition-colors hover:text-bad disabled:pointer-events-none max-lg:hidden" @click="handleLogout">
+    <button type="button" :disabled="leaving" class="mt-3 flex min-h-12 w-full items-center gap-3 border-t-2 border-dotted border-line px-4 pt-3 text-[15px] text-body transition-colors hover:text-bad disabled:pointer-events-none max-lg:hidden" @click="logout">
       <AppIcon :name="leaving ? 'circle-notch' : 'sign-out'" class="text-[20px]" :class="leaving && 'animate-spin text-bad'" />{{ leaving ? '登出中...' : '登出' }}
     </button>
   </div>

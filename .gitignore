@@ -33,3 +33,10 @@ tools/render3d/preview
 tools/render3d/vendor
 tools/render3d/.venv
 __pycache__
+
+# 本機的設定與資料庫
+.env
+.env.*
+!.env.example
+.data
+.vercel

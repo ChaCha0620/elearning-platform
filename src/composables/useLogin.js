@@ -6,7 +6,8 @@ const loginRequest = ref(null)
 export function useLogin() {
   return {
     loginRequest,
-    openLogin: ({ message = '', mode = 'login', onSuccess = null } = {}) => { loginRequest.value = { message, mode, onSuccess } },
+    /** mode 是 login、register 或 forgot（忘記密碼，有寄信功能時才有）；email 先填好 */
+    openLogin: ({ message = '', mode = 'login', email = '', onSuccess = null } = {}) => { loginRequest.value = { message, mode, email, onSuccess } },
     closeLogin: () => { loginRequest.value = null }
   }
 }

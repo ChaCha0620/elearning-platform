@@ -49,7 +49,8 @@ watchEffect(() => { if (route.name === 'info' && page.value) document.title = `$
             </ul>
             <p v-for="t in b.p" :key="t" class="mt-3 text-[17px] leading-[1.8] text-body">{{ keepUnits(t) }}</p>
             <CatGallery v-if="b.cats" />
-            <router-link v-if="b.link" :to="b.link.to" class="dot-link mt-2">{{ b.link.label }}</router-link>
+            <a v-if="b.link?.href" :href="b.link.href" target="_blank" rel="noopener" class="dot-link mt-2">{{ b.link.label }}</a>
+            <router-link v-else-if="b.link" :to="b.link.to" class="dot-link mt-2">{{ b.link.label }}</router-link>
           </section>
         </div>
       </article>

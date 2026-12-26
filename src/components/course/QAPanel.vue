@@ -1,15 +1,14 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue'
 import QuestionPanel from '../common/QuestionPanel.vue'
-import { useCommunityStore } from '../../stores/community.js'
+import { useCommunity } from '../../composables/useCommunity.js'
 
 /** 先列同學最常問的兩題；需要更多時在原地展開整個討論區 */
 const props = defineProps({
   courseId: { type: Number, required: true },
   canAsk: { type: Boolean, default: false }
 })
-const community = useCommunityStore()
-const all = computed(() => community.questionsFor(props.courseId))
+const { questions: all } = useCommunity(() => props.courseId)
 const top = computed(() => all.value.filter((q) => q.replies.length).sort((a, b) => b.helpful - a.helpful).slice(0, 2))
 
 const open = ref(false)

@@ -32,7 +32,8 @@ const { theme } = getDomain(course.category)
 const goals = course.outcomes
 
 /* 還沒繳交的內容先暫存，不小心關掉視窗也不用重寫 */
-const draftKey = `xyd-work-${useAuthStore().userId}-${props.courseId}-${props.module.index}`
+const auth = useAuthStore()
+const draftKey = `xyd-work-${auth.userId}-${props.courseId}-${props.module.index}`
 const draft = readDraft(draftKey)
 const form = reactive({
   text: saved.value?.text || '', link: saved.value?.link || '', image: saved.value?.image || '',
@@ -73,8 +74,8 @@ function submit() {
   const hadCert = learning.certificate(props.courseId)
   const failed = unsaved.size
   const undo = learning.submitAssignment(props.courseId, props.module.index, form)
-  /* 圖片太多把瀏覽器的空間用完時，退回原本的內容，不要讓使用者以為存好了 */
-  if (form.image && unsaved.size > failed) {
+  /* 圖片太多把瀏覽器的空間用完時，退回原本的內容，不要讓使用者以為存好了；雲端帳號的會存在後端 */
+  if (form.image && unsaved.size > failed && !auth.cloudId) {
     undo()
     error.value = '瀏覽器的空間不夠放這張圖片。先拿掉圖片，或移除其他作品的圖片再試一次'
     return

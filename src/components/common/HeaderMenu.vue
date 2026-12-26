@@ -1,11 +1,11 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import BaseButton from './BaseButton.vue'
 import UserAvatar from './UserAvatar.vue'
 import { useAuth } from '../../composables/useAuth.js'
 import { useCompare } from '../../composables/useCompare.js'
-import { useToast } from '../../composables/useToast.js'
+import { useLogout } from '../../composables/useLogout.js'
 import { dashboardNav } from '../../data/dashboardNav.js'
 import { useLearningStore } from '../../stores/learning.js'
 import { useProfileStore } from '../../stores/profile.js'
@@ -13,9 +13,8 @@ import { useProfileStore } from '../../stores/profile.js'
 /* 登入後是頭像選單；手機沒有位置放連結，未登入也用同一個選單收起來 */
 const emit = defineEmits(['login'])
 const route = useRoute()
-const router = useRouter()
-const { isLoggedIn, userName, logout } = useAuth()
-const { toast } = useToast()
+const { isLoggedIn, userName } = useAuth()
+const { leaving, logout } = useLogout()
 const { openCompare } = useCompare()
 const learning = useLearningStore()
 const profile = useProfileStore()
@@ -34,12 +33,9 @@ function login() {
   emit('login')
 }
 
-function handleLogout() {
+async function handleLogout() {
+  await logout()
   open.value = false
-  router.push({ name: 'home' }).then(() => {
-    logout()
-    toast('已登出')
-  })
 }
 
 function onFocusOut(e) {
@@ -84,8 +80,8 @@ function onFocusOut(e) {
           <router-link v-for="item in dashboardNav" :key="item.route" :to="{ name: item.route }" :class="itemClass" @click="open = false">
             <AppIcon :name="item.icon" class="text-[18px]" />{{ item.label }}
           </router-link>
-          <button class="mt-2 flex min-h-11 w-full items-center gap-3 rounded-xl border-t border-line px-3 text-[15px] text-bad transition-colors hover:bg-bad-soft" @click="handleLogout">
-            <AppIcon name="sign-out" class="text-[18px]" />登出
+          <button class="mt-2 flex min-h-11 w-full items-center gap-3 rounded-xl border-t border-line px-3 text-[15px] text-bad transition-colors hover:bg-bad-soft disabled:pointer-events-none" :disabled="leaving" @click="handleLogout">
+            <AppIcon :name="leaving ? 'circle-notch' : 'sign-out'" class="text-[18px]" :class="leaving && 'animate-spin'" />{{ leaving ? '登出中...' : '登出' }}
           </button>
         </template>
         <BaseButton v-else class="mt-2 md:hidden!" label="登入 / 註冊" full @click="login" />

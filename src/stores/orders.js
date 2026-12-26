@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { getCourse } from '../data/courses.js'
 import { createDemoOrders } from '../data/demoLearning.js'
+import { createId } from '../utils/id.js'
 import { calculateTotals } from '../utils/pricing.js'
 import { DEMO_ID } from './auth.js'
 import { useCartStore } from './cart.js'
@@ -61,7 +62,8 @@ export const useOrdersStore = defineStore('orders', {
       const now = new Date()
       const day = now.toLocaleDateString('sv').replaceAll('-', '')
       const order = {
-        id: `XY${day}-${String(this.list.length + 1).padStart(3, '0')}`,
+        /* 後四碼來自時間而不是流水號，兩台裝置離線時各自成立的訂單才不會撞號 */
+        id: `XY${day}-${createId().slice(-4).toUpperCase()}`,
         createdAt: now.toISOString(), items, payment, ...totals,
         coupon: totals.couponDiscount ? coupon.label : ''
       }

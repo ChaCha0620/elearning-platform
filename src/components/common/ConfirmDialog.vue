@@ -8,7 +8,9 @@ defineProps({
   cancel: { type: String, default: '取消' },
   action: { type: String, default: '確定' },
   /* danger 用在刪除等無法復原的動作，warn 用在離開前的提醒 */
-  tone: { type: String, default: 'danger' }
+  tone: { type: String, default: 'danger' },
+  /** 還不能按確定，例如正在處理，或密碼還沒填 */
+  disabled: { type: Boolean, default: false }
 })
 const emit = defineEmits(['confirm', 'cancel'])
 </script>
@@ -21,9 +23,10 @@ const emit = defineEmits(['confirm', 'cancel'])
     </div>
     <h2 id="confirm-title" class="mt-4 text-[22px] leading-[1.4] text-ink">{{ title }}</h2>
     <p class="mt-2 text-pretty text-[15px] leading-[1.7] text-body">{{ body }}</p>
+    <slot />
     <div class="mt-7 grid grid-cols-2 gap-3 *:px-2!">
       <button type="button" data-autofocus class="btn btn-ghost" @click="emit('cancel')">{{ cancel }}</button>
-      <button type="button" class="btn" :class="tone === 'warn' ? 'btn-primary' : 'btn-red'" @click="emit('confirm')">{{ action }}</button>
+      <button type="button" class="btn" :class="tone === 'warn' ? 'btn-primary' : 'btn-red'" :disabled="disabled" @click="emit('confirm')">{{ action }}</button>
     </div>
   </ModalCard>
 </template>

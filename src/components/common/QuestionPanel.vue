@@ -1,10 +1,10 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { useAuth } from '../../composables/useAuth.js'
-import { useLogin } from '../../composables/useLogin.js'
+import { useBusy } from '../../composables/useBusy.js'
+import { useCommunity } from '../../composables/useCommunity.js'
 import { useToast } from '../../composables/useToast.js'
 import { getLessons } from '../../data/curriculum.js'
-import { useCommunityStore } from '../../stores/community.js'
+import { POST_MAX } from '../../utils/communityRules.js'
 import { timeAgo } from '../../utils/format.js'
 
 const props = defineProps({
@@ -17,10 +17,9 @@ const props = defineProps({
 const prefill = defineModel('prefill', { type: String, default: '' })
 
 const PAGE_SIZE = 5
-const community = useCommunityStore()
-const { isLoggedIn } = useAuth()
-const { openLogin } = useLogin()
+const { community, questions: all, shared, demoOnly, speak } = useCommunity(() => props.courseId)
 const { toast } = useToast()
+const { busy, run } = useBusy()
 
 const draft = ref('')
 const keyword = ref('')
@@ -29,7 +28,6 @@ const page = ref(1)
 const replyingTo = ref(null)
 const replyText = ref('')
 
-const all = computed(() => community.questionsFor(props.courseId))
 const filtered = computed(() => {
   const q = keyword.value.trim().toLowerCase()
   const list = all.value.filter((i) => !q || [i.text, i.author, ...i.replies.map((r) => r.text)].some((t) => t.toLowerCase().includes(q)))
@@ -49,46 +47,44 @@ watch(prefill, (text) => {
 
 const lessonLabel = (no) => getLessons(props.courseId).find((l) => l.no === no)?.label
 
-function ask() {
-  if (!community.ask({ courseId: props.courseId, lessonNo: props.lessonNo, text: draft.value })) return
+async function ask() {
+  if (!draft.value.trim() || !(await run(() => community.ask({ courseId: props.courseId, lessonNo: props.lessonNo, text: draft.value })))) return
   draft.value = ''
   keyword.value = ''
   sort.value = 'new'
   toast('問題已發表')
 }
-function vote(id) {
-  if (!isLoggedIn.value) return openLogin({ message: '登入後即可標記有幫助', onSuccess: () => community.toggleVote(id) })
-  community.toggleVote(id)
-}
-function remove(id) {
-  const undo = community.removeQuestion(id)
-  toast('問題已刪除', { action: '復原', onAction: undo })
-}
-function reply(id) {
-  if (!replyText.value.trim()) return
-  community.reply(id, replyText.value)
+const vote = (id) => speak(() => run(() => community.toggleVote(props.courseId, id)), '登入後即可標記有幫助')
+const remove = (kind, id) => run(async () => {
+  const undo = await community.remove(kind, props.courseId, id)
+  toast(kind === 'questions' ? '問題已刪除' : '回覆已刪除', { action: '復原', onAction: () => run(undo) })
+})
+async function reply(id) {
+  if (!replyText.value.trim() || !(await run(() => community.reply(props.courseId, id, replyText.value)))) return
   replyText.value = ''
   replyingTo.value = null
   toast('回覆已送出')
 }
-function startReply(id) {
-  if (!isLoggedIn.value) return openLogin({ message: '登入後即可回覆' })
+const startReply = (id) => speak(() => {
   replyText.value = ''
   replyingTo.value = replyingTo.value === id ? null : id
-}
+}, '登入後即可回覆')
 </script>
 
 <template>
   <div class="flex flex-col gap-4">
-    <form v-if="canAsk" @submit.prevent="ask">
-      <textarea v-model="draft" rows="2" maxlength="500" placeholder="輸入你的問題…描述越具體，越容易得到幫助" aria-label="輸入問題" class="field"
+    <form v-if="canAsk && !demoOnly" @submit.prevent="ask">
+      <textarea v-model="draft" rows="2" :maxlength="POST_MAX" placeholder="輸入你的問題…描述越具體，越容易得到幫助" aria-label="輸入問題" class="field"
         @keydown.ctrl.enter="ask" @keydown.meta.enter="ask"></textarea>
       <div class="mt-2 flex items-center justify-between gap-3">
-        <span class="text-[14px] text-mute">示範環境：問題只存在這個瀏覽器，沒有真人講師回覆</span>
-        <button class="btn btn-primary btn-sm" :disabled="!draft.trim()">發表問題</button>
+        <span class="text-[14px] leading-[1.5] text-mute">{{ shared ? '所有人都看得到。這裡沒有真人講師，由同學互相回答' : '示範環境：問題只存在這個瀏覽器，沒有真人講師回覆' }}</span>
+        <button class="btn btn-primary btn-sm shrink-0" :disabled="!draft.trim() || busy">發表問題</button>
       </div>
     </form>
+    <p v-else-if="canAsk" class="flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-page px-5 py-4 text-[15px] text-body">示範帳號只能看，不能發問。<button type="button" class="btn btn-sm btn-soft" @click="speak(() => {})">註冊自己的帳號</button></p>
     <p v-else class="rounded-[18px] bg-page px-5 py-4 text-[15px] text-body">加入課程後就能提問，現有的討論都能先看。</p>
+
+    <p v-if="community.trouble" role="status" class="flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-warn-soft px-5 py-3 text-[15px] text-ink">最新的討論讀不到，先顯示示範內容。<button type="button" class="btn btn-sm btn-light" @click="community.load(courseId, { again: true })">再試一次</button></p>
 
     <div v-if="all.length" class="flex flex-wrap gap-2">
       <input v-model="keyword" type="search" placeholder="搜尋問題" aria-label="搜尋問題" class="field min-w-[160px] flex-1 !py-2 !text-[15px]" />
@@ -105,15 +101,15 @@ function startReply(id) {
         <div class="flex items-start gap-3">
           <span class="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft font-display text-[16px] text-brand-deep">{{ q.author.charAt(0) }}</span>
           <div class="min-w-0 flex-1">
-            <p class="text-[13px] text-mute"><b class="text-[15px] font-semibold text-ink">{{ q.author }}</b> · {{ timeAgo(q.createdAt) }}<template v-if="q.lessonNo"> · 章節 {{ lessonLabel(q.lessonNo) }}</template></p>
+            <p class="text-[13px] text-mute"><b class="text-[15px] font-semibold text-ink">{{ q.author }}</b><span v-if="shared && q.sample" class="ml-1.5 rounded-full bg-white px-2 py-0.5 text-[12px]">示範</span> · {{ timeAgo(q.createdAt) }}<template v-if="q.lessonNo"> · 章節 {{ lessonLabel(q.lessonNo) }}</template></p>
             <p class="mt-1 whitespace-pre-line break-words text-[15px] leading-[1.65] text-ink">{{ q.text }}</p>
             <div class="mt-1 flex flex-wrap items-center gap-x-4 text-[14px]">
               <button :aria-pressed="q.voted" class="min-h-9 font-medium" :class="q.voted ? 'text-brand' : 'text-mute hover:text-brand'" @click="vote(q.id)">
                 <AppIcon :name="q.voted ? 'thumbs-up-fill' : 'thumbs-up'" class="mr-1" />有幫助 {{ q.helpful || '' }}
               </button>
               <button class="min-h-9 font-medium text-mute hover:text-brand" @click="startReply(q.id)">回覆</button>
-              <button v-if="q.mine" class="min-h-9 font-medium text-mute hover:text-bad" @click="remove(q.id)">刪除</button>
-              <span v-if="!q.replies.length" class="rounded-full bg-warn-soft px-2.5 py-0.5 text-[13px] font-semibold text-warn"><AppIcon name="warning-circle-fill" class="mr-1" />待講師回答</span>
+              <button v-if="q.removable" class="min-h-9 font-medium text-mute hover:text-bad" @click="remove('questions', q.id)">刪除</button>
+              <span v-if="!q.replies.length" class="rounded-full bg-warn-soft px-2.5 py-0.5 text-[13px] font-semibold text-warn"><AppIcon name="warning-circle-fill" class="mr-1" />{{ shared && !q.sample ? '等同學回答' : '待講師回答' }}</span>
             </div>
           </div>
         </div>
@@ -121,13 +117,13 @@ function startReply(id) {
         <ul v-if="q.replies.length" class="mt-3 flex flex-col gap-3 border-t-2 border-dotted border-line pl-13 pt-4 max-sm:pl-4">
           <li v-for="r in q.replies" :key="r.id">
             <p class="text-[13px] text-mute"><b class="text-ink">{{ r.author }}</b>
-              <span v-if="r.isInstructor" class="ml-1 rounded-full bg-brand px-2 py-0.5 text-[12px] font-semibold text-white">講師</span> · {{ timeAgo(r.createdAt) }}</p>
+              <span v-if="r.isInstructor" class="ml-1 rounded-full bg-brand px-2 py-0.5 text-[12px] font-semibold text-white">講師</span> · {{ timeAgo(r.createdAt) }}<button v-if="r.removable" class="ml-3 min-h-6 font-medium hover:text-bad" @click="remove('replies', r.id)">刪除</button></p>
             <p class="mt-0.5 whitespace-pre-line break-words text-[15px] leading-[1.65] text-body">{{ r.text }}</p>
           </li>
         </ul>
         <form v-if="replyingTo === q.id" class="mt-3 flex gap-2 pl-11" @submit.prevent="reply(q.id)">
-          <input v-model="replyText" maxlength="500" placeholder="寫下你的回覆" aria-label="回覆內容" class="field !py-2 !text-[15px]" />
-          <button class="btn btn-primary btn-sm shrink-0" :disabled="!replyText.trim()">送出</button>
+          <input v-model="replyText" :maxlength="POST_MAX" placeholder="寫下你的回覆" aria-label="回覆內容" class="field !py-2 !text-[15px]" />
+          <button class="btn btn-primary btn-sm shrink-0" :disabled="!replyText.trim() || busy">送出</button>
         </form>
       </li>
     </TransitionGroup>

@@ -3,6 +3,7 @@ import Home from '../pages/Home.vue'
 import { closeTopDialog } from '../composables/useDialog.js'
 import { useLogin } from '../composables/useLogin.js'
 import { useAuthStore } from '../stores/auth.js'
+import { features } from '../utils/features.js'
 import { scrollWay } from '../utils/motion.js'
 import { installPageTransition } from '../utils/pageTransition.js'
 import { installStaleTab } from '../utils/staleTab.js'
@@ -35,6 +36,7 @@ const routes = [
       { path: 'settings', name: 'settings', component: () => import('../pages/dashboard/Settings.vue'), meta: { title: '帳號設定' } }
     ]
   },
+  ...(features.mail ? [{ path: '/reset', name: 'reset', component: () => import('../pages/ResetPassword.vue'), meta: { title: '設定新密碼' } }] : []),
   { path: '/info/:slug', name: 'info', component: () => import('../pages/Info.vue'), meta: { title: '說明' } },
   { path: '/:path(.*)*', name: 'notFound', component: () => import('../pages/NotFound.vue'), meta: { title: '找不到頁面' } }
 ]

@@ -2,11 +2,11 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import NoteItem from '../common/NoteItem.vue'
 import QuestionPanel from '../common/QuestionPanel.vue'
+import { useCommunity } from '../../composables/useCommunity.js'
 import { useToast } from '../../composables/useToast.js'
 import { formatDuration } from '../../data/curriculum.js'
 import { getHandout } from '../../data/lessonHandouts.js'
 import { useAuthStore } from '../../stores/auth.js'
-import { useCommunityStore } from '../../stores/community.js'
 import { NOTE_MAX, useNotesStore } from '../../stores/notes.js'
 import { downloadFile } from '../../utils/format.js'
 import { getCourseFiles } from '../../utils/courseFiles.js'
@@ -23,7 +23,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['jump'])
 const store = useNotesStore()
-const community = useCommunityStore()
+const { questions } = useCommunity(() => props.course.id)
 const { toast } = useToast()
 
 const root = ref(null)
@@ -34,7 +34,7 @@ const handout = computed(() => getHandout(props.course.id, props.lesson.no))
 const files = computed(() => getCourseFiles({ course: props.course, modules: props.modules, lesson: props.lesson, notes: courseNotes.value, owned: props.owned }))
 const tabs = computed(() => [
   { value: 'notes', icon: 'notebook', label: '課堂筆記', count: notes.value.length },
-  { value: 'qa', icon: 'chats-circle', label: '討論', more: 'Q&A', count: community.questionsFor(props.course.id).length },
+  { value: 'qa', icon: 'chats-circle', label: '討論', more: 'Q&A', count: questions.value.length },
   { value: 'files', icon: 'paperclip', label: '本章附件', count: files.value.length }
 ])
 
