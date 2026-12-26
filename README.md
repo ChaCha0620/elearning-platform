@@ -6,7 +6,7 @@
 
 **線上網站：<https://learn-a-bit.vercel.app>**（可以註冊，換裝置也能接著學）
 
-靜態展示版：<https://chacha0620.github.io/elearning-platform/>
+靜態展示版：<https://chacha0620.github.io/learnabit/>
 
 這是一個 Side Project，課程、講師與使用者都是示範資料，也不會真的扣款。
 

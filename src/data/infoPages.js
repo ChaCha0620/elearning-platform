@@ -7,7 +7,7 @@ const tiers = bundleTiers.map((t, i) => `${t.count} 門${i === bundleTiers.lengt
 
 /* 有後端和沒有後端的版本，帳號與資料存放的方式不同，說明也跟著不同 */
 const cloud = features.accounts
-const REPO = 'https://github.com/ChaCha0620/elearning-platform'
+const REPO = 'https://github.com/ChaCha0620/learnabit'
 
 /** 說明頁內容。cat 是標題旁的插圖；steps 表示照順序的步驟。blocks：[{ h: 標題, p?: 段落[], list?: 條列[], aside?: 補充說明，不算一步, cats?: 列出全部的貓, link?: { to 或 href, label } }] */
 export const infoPages = {

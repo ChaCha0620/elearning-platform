@@ -48,7 +48,7 @@ const groups = [
       <div class="mt-12 flex flex-col gap-3 border-t border-white/15 pt-6 text-[14px] text-white/70 md:flex-row md:items-center">
         <p>© 2026 學易點. All rights reserved.</p>
         <p class="md:ml-auto">作品展示用途，課程、講師與金額皆為示範資料</p>
-        <a href="https://github.com/ChaCha0620/elearning-platform" target="_blank" rel="noopener" class="inline-flex min-h-9 items-center gap-2 self-start text-white hover:underline md:ml-4"><AppIcon name="brand-github" class="text-[18px]" />原始碼</a>
+        <a href="https://github.com/ChaCha0620/learnabit" target="_blank" rel="noopener" class="inline-flex min-h-9 items-center gap-2 self-start text-white hover:underline md:ml-4"><AppIcon name="brand-github" class="text-[18px]" />原始碼</a>
       </div>
     </div>
   </footer>
