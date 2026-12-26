@@ -102,5 +102,8 @@ export const migrations = [
       hits        integer not null,
       resets_at   timestamptz not null
     )`
-  ]
+  ],
+
+  /* 是誰刪的：管理員刪掉的內容，作者不能自己復原 */
+  ['questions', 'replies', 'reviews'].map((table) => `alter table ${table} add column deleted_by text`)
 ]

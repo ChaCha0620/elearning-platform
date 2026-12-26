@@ -1,6 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { readConfig } from '../../server/config.js'
+import { openLocal } from '../../server/db/local.js'
+import { migrate } from '../../server/db/migrate.js'
+import { migrations } from '../../server/db/schema.js'
 import { featuresOf } from '../../server/features.js'
 import { createServer } from '../../server/index.js'
 
@@ -38,3 +41,15 @@ it('先部署、還沒接資料庫時，後端不會當掉，會說少了什麼'
   expect(login.status).toBe(503)
   expect((await login.json()).error).toEqual({ code: 'no_database', message: '後端還沒有設定資料庫' })
 })
+
+it('已經在用的資料庫更新到新版，原本的資料都在', async () => {
+  const db = await openLocal()
+  await migrate(db, migrations.slice(0, 1))
+  await db.query(`insert into users (id, email, name, password) values ('u1', 'ling@example.com', '小凌', 'x')`)
+  await db.query(`insert into questions (id, course_id, user_id, text) values ('q1', 1, 'u1', '舊的問題')`)
+  await migrate(db)
+  await migrate(db)
+  expect(await db.query('select text, deleted_by from questions')).toEqual([{ text: '舊的問題', deleted_by: null }])
+  expect(await db.query('select version from schema_version')).toEqual([{ version: migrations.length }])
+  await db.close()
+}, 20_000) // 電腦忙的時候，光是啟動資料庫就要好幾秒

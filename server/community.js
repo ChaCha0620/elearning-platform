@@ -55,7 +55,9 @@ export function communityRoutes({ db }) {
       query(`select q.id, q.user_id, q.lesson_no, q.text, q.created_at, u.name as author from questions q join users u on u.id = q.user_id
              where q.course_id = $1 and q.deleted_at is null order by q.created_at desc limit 500`, [course.id]),
       query(`select r.id, r.user_id, r.question_id, r.text, r.created_at, u.name as author from replies r join users u on u.id = r.user_id
-             where r.course_id = $1 and r.deleted_at is null order by r.created_at limit 2000`, [course.id]),
+             where r.course_id = $1 and r.deleted_at is null
+               and not exists (select 1 from questions q where q.id = r.question_id and q.deleted_at is not null)
+             order by r.created_at limit 2000`, [course.id]),
       query('select question_id, count(*)::int as total, bool_or(user_id = $2) as voted from votes where course_id = $1 group by question_id', [course.id, me]),
       query(`select v.id, v.user_id, v.stars, v.text, v.created_at, u.name as author from reviews v join users u on u.id = v.user_id
              where v.course_id = $1 and v.deleted_at is null order by v.created_at desc limit 200`, [course.id])
@@ -99,16 +101,16 @@ export function communityRoutes({ db }) {
     return c.json({ ok: true })
   })
 
-  /* 刪除與復原：自己的，或管理員處理不當的內容 */
+  /* 刪除與復原：自己的，或管理員處理不當的內容。管理員刪掉的，作者不能自己復原 */
   for (const table of ['questions', 'replies', 'reviews']) {
     const change = (set, where) => async (c) => {
       const user = c.get('user')
-      const rows = await query(`update ${table} set deleted_at = ${set} where id = $1 and (user_id = $2 or $3) and ${where} returning id`, [c.req.param('item'), user.id, user.role === 'admin'])
+      const rows = await query(`update ${table} set ${set} where id = $1 and (user_id = $2 or $3) and ${where} returning id`, [c.req.param('item'), user.id, user.role === 'admin'])
       if (!rows.length) throw new Problem(404, 'not_found', '找不到這則內容')
       return c.json({ ok: true })
     }
-    app.delete(`/${table}/:item`, member, change('now()', 'deleted_at is null'))
-    app.post(`/${table}/:item/restore`, member, change('null', `deleted_at > now() - ${UNDO}`))
+    app.delete(`/${table}/:item`, member, change('deleted_at = now(), deleted_by = $2', 'deleted_at is null'))
+    app.post(`/${table}/:item/restore`, member, change('deleted_at = null, deleted_by = null', `deleted_at > now() - ${UNDO} and (deleted_by = $2 or $3)`))
   }
 
   app.put('/courses/:id/review', member, async (c) => {
@@ -121,7 +123,7 @@ export function communityRoutes({ db }) {
     }
     await writing(c)
     await query(`insert into reviews (id, course_id, user_id, stars, text) values ($1, $2, $3, $4, $5)
-      on conflict (course_id, user_id) do update set stars = excluded.stars, text = excluded.text, created_at = now(), deleted_at = null`, [randomUUID(), course.id, user.id, stars, text])
+      on conflict (course_id, user_id) do update set stars = excluded.stars, text = excluded.text, created_at = now(), deleted_at = null, deleted_by = null`, [randomUUID(), course.id, user.id, stars, text])
     return c.json({ ok: true })
   })
 

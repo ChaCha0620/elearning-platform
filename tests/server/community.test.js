@@ -78,6 +78,34 @@ describe('討論區', () => {
     await server.db.query(`update users set role = 'user'`)
   })
 
+  it('管理員刪掉的內容，作者不能自己復原，管理員可以', async () => {
+    const [ling, tian] = [await student('小凌'), await student('小天')]
+    await server.db.query(`update users set role = 'admin' where name = '小天'`)
+    const { body: { id } } = await ling.post(`/community/courses/${COURSE}/questions`, { text: '不恰當的問題' })
+    const ids = async () => (await talk(ling)).questions.map((q) => q.id)
+    expect((await tian.del(`/community/questions/${id}`)).status).toBe(200)
+    expect((await ling.post(`/community/questions/${id}/restore`)).status).toBe(404)
+    expect(await ids()).not.toContain(id)
+    expect((await tian.post(`/community/questions/${id}/restore`)).status).toBe(200)
+    expect(await ids()).toContain(id)
+    /* 復原之後作者自己刪的，還是可以自己復原 */
+    expect((await ling.del(`/community/questions/${id}`)).status).toBe(200)
+    expect((await ling.post(`/community/questions/${id}/restore`)).status).toBe(200)
+    await server.db.query(`update users set role = 'user'`)
+  })
+
+  it('問題刪掉後，底下的回覆也不再送出；復原問題就跟著回來', async () => {
+    const [ling, tian] = [await student('小凌'), await student('小天')]
+    const { body: { id } } = await ling.post(`/community/courses/${COURSE}/questions`, { text: '會被刪掉的問題' })
+    await tian.post(`/community/questions/${id}/replies`, { text: '底下的回覆' })
+    const texts = async () => (await talk(tian)).replies.map((r) => r.text)
+    expect(await texts()).toContain('底下的回覆')
+    await ling.del(`/community/questions/${id}`)
+    expect(await texts()).not.toContain('底下的回覆')
+    await ling.post(`/community/questions/${id}/restore`)
+    expect(await texts()).toContain('底下的回覆')
+  })
+
   it('過了一小時才真的清掉，連同底下的回覆與票', async () => {
     const ling = await student('小凌')
     const { body: { id } } = await ling.post(`/community/courses/${COURSE}/questions`, { text: '會被清掉' })
