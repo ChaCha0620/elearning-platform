@@ -114,6 +114,17 @@ describe('登入與登出', () => {
     }
   })
 
+  it('同一個瀏覽器再登入一次，不會算成另外一台裝置', async () => {
+    const me = device()
+    await me.register('again@example.com')
+    const [old] = [...me.jar.values()]
+    await me.post('/auth/login', { email: 'again@example.com', password: 'correct horse' })
+    expect((await me.get('/auth/sessions')).body.others).toBe(0)
+    expect([...me.jar.values()]).not.toContain(old)
+    me.jar.set([...me.jar.keys()][0], old)
+    expect((await me.get('/auth/me')).body.user).toBeNull()
+  })
+
   it('30 天沒使用就要重新登入；常來的人自動延長', async () => {
     const me = device()
     await me.register('stay@example.com')
@@ -199,7 +210,8 @@ describe('忘記密碼', () => {
     expect((await me.post('/auth/forgot', { email: 'Forgot@example.com' })).body).toEqual({ ok: true })
     await server.settle()
     const mail = server.mails.at(-1)
-    expect(mail).toMatchObject({ to: 'forgot@example.com', name: '小<林>' })
+    expect(mail).toMatchObject({ to: 'forgot@example.com', minutes: 60 })
+    expect(JSON.stringify(mail)).not.toContain('小<林>') // 暱稱是別人填的，不能跟著寄出去
     expect(mail.link).toMatch(/^https:\/\/xyd\.test\/#\/reset\?token=/)
     const token = tokenIn(mail)
     expect((await me.post('/auth/reset', { token, password: '1234' })).body.error.field).toBe('password')
@@ -207,6 +219,18 @@ describe('忘記密碼', () => {
     expect((await me.get('/auth/me')).body.user).toBeNull()
     expect((await me.post('/auth/reset', { token, password: 'another one!' })).body.error.code).toBe('bad_token')
     expect((await me.post('/auth/login', { email: 'forgot@example.com', password: 'brand new one' })).status).toBe(200)
+  })
+
+  it('猜錯太多次被擋下來的人，換好密碼馬上就能登入', async () => {
+    const me = device()
+    await me.register('locked@example.com')
+    await me.post('/auth/logout')
+    for (let i = 0; i < 9; i++) await me.post('/auth/login', { email: 'locked@example.com', password: `guess ${i}` })
+    expect((await me.post('/auth/login', { email: 'locked@example.com', password: 'correct horse' })).status).toBe(429)
+    await me.post('/auth/forgot', { email: 'locked@example.com' })
+    await server.settle()
+    await me.post('/auth/reset', { token: tokenIn(server.mails.at(-1)), password: 'brand new one' })
+    expect((await me.post('/auth/login', { email: 'locked@example.com', password: 'brand new one' })).status).toBe(200)
   })
 
   it('沒有這個帳號時回答一樣，但不會寄信', async () => {
@@ -227,6 +251,19 @@ describe('忘記密碼', () => {
     expect(server.mails.length - before).toBe(3)
     await server.db.query('update password_resets set expires_at = now() - interval \'1 second\'')
     expect((await me.post('/auth/reset', { token: tokenIn(server.mails.at(-1)), password: 'brand new one' })).body.error.code).toBe('bad_token')
+  })
+
+  it('全站一天寄出的信有上限，寄信的信箱才不會被停權', async () => {
+    const me = device()
+    await me.register('many@example.com')
+    await me.post('/auth/forgot', { email: 'many@example.com' })
+    await server.settle()
+    const before = server.mails.length
+    await server.db.query(`update limits set hits = 100 where key like 'mail:%'`)
+    expect((await me.post('/auth/forgot', { email: 'many@example.com' })).body).toEqual({ ok: true })
+    await server.settle()
+    expect(server.mails.length).toBe(before)
+    await server.db.query(`delete from limits where key like 'mail:%'`)
   })
 })
 

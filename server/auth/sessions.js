@@ -11,6 +11,9 @@ const cookieOptions = (c) => ({ path: '/', httpOnly: true, sameSite: 'Lax', secu
 const remember = (c, token) => setCookie(c, cookieName(c), token, { ...cookieOptions(c), maxAge: DAYS * 86400 })
 
 export async function startSession(c, query, userId) {
+  /* 同一個瀏覽器重新登入時，舊的那一次就不算了，才不會被當成另外一台裝置 */
+  const old = getCookie(c, cookieName(c))
+  if (old) await query('delete from sessions where token_hash = $1', [sha256(old)])
   const token = randomBytes(32).toString('base64url')
   await query(`insert into sessions (token_hash, user_id, expires_at) values ($1, $2, now() + make_interval(days => $3))`, [sha256(token), userId, DAYS])
   remember(c, token)

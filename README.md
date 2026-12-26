@@ -4,7 +4,9 @@
 
 **線上展示：<https://chacha0620.github.io/elearning-platform/>**
 
-這是前端作品，課程、講師與使用者皆為示範資料，沒有後端；學習紀錄、購物車與課表保存在瀏覽器的 localStorage。
+這是一個 Side Project，課程、講師與使用者都是示範資料，也不會真的扣款。
+
+前端、後端與 AI 都在這個儲存庫。接上資料庫，就有註冊登入、跨裝置同步和共用的討論區；再接上 AI，會用白話說明為什麼這樣推薦，並寫出學習建議。上面的展示放在 GitHub Pages，沒有後端：其他功能照常使用，資料只存在你的瀏覽器。
 
 ## 功能
 
@@ -12,6 +14,7 @@
 - **斜槓潛力測驗**：8 題，比對六個領域，說明每一項加分的理由；結果會變成選課條件，中途離開可以接著答。
 - **選課由你決定**：83 門課都能單獨選。可以依興趣逛領域、依能力缺口找課，或回答幾題讓全部課程依適配度排序。
 - **適配度**：興趣、缺口、程度、先修、時間五個條件，全站用同一套規則，並說明每一項理由。
+- **AI 說明**（需要後端）：分數與推薦由規則決定，AI 負責把原因講清楚，並寫出每一步的學習目標和補強建議。寫完會檢查，數字和課名都要對得上，才會放上來。
 - **課程頁**：適合誰、哪些人該換一門、修課前提、講師的教學方式、實作比例、價格怎麼算、學完增加多少能力。每個單元都寫明做完會有什麼，第一章可以試看，看完直接告訴你該買、該測還是該換一門。
 - **講師**：依領域與教學節奏找老師，看他怎麼上課、適合誰、開了哪些課。
 - **模組地圖與學習組合**：勾選就加入，自動排學習順序、提醒缺少的先修、算出要幾週；自己組的組合也有折扣。
@@ -24,19 +27,21 @@
 - **作品集**：每門課留下一件作品，集中在「我的作品」，可以存成 PDF。
 - **成就**：由學習紀錄自動判斷，解鎖的折價券可以在結帳時使用。
 - **帳號**：多帳號資料分開、訂單紀錄、7 天內可以退課；個人資料可以下載，在別的瀏覽器登入後還原。
+- **換裝置接著學**（需要後端）：手機和電腦的紀錄自動同步，離線時改的也會補傳；兩邊都改過就合起來，不會互相蓋掉。忘記密碼可以寄信重設。
 
 ## 文件
 
+- [系統架構](docs/系統架構.md)：前端、後端與 AI 怎麼接在一起、為什麼這樣選，以及一步一步部署到 Vercel
 - [原始發想盤點](docs/原始發想盤點.md)：最初版本的每個發想、當時的問題、現在怎麼處理
 - [設計說明](docs/設計說明.md)：課程怎麼拆、價格與適配度怎麼算、設計系統、動態與封面的規則
 - [課程封面](tools/covers/README.md)：照片與排版怎麼做、怎麼新增一張
 - [3D 算圖](tools/render3d/README.md)：首頁角色與獎章怎麼做出來
 - [迷因貓](tools/cats/README.md)：24 種貓怎麼挑、怎麼做
-- [使用者旅程](docs/使用者旅程.md)：兩位人物誌與七條路線，以及哪些功能是示範
+- [使用者旅程](docs/使用者旅程.md)：兩位人物誌與八條路線，以及哪些功能是示範
 
 ## 開始使用
 
-需要 Node.js 22.12 以上。
+需要 Node.js 22（22.12 以上）或 24。
 
 ```bash
 npm install
@@ -46,24 +51,33 @@ npm install
 npm run dev
 ```
 
+後端會跟著一起跑，不用註冊任何服務，資料庫就在專案的 `.data/`。重設密碼的連結會印在終端機。想在本機試 AI，把 `.env.example` 複製成 `.env`，填上 `ANTHROPIC_API_KEY`。
+
 示範帳號為 `uiux`，密碼 `03`，也可以自行註冊。要回到初始狀態，在「帳號設定」重設示範資料即可。
 
 | 指令 | 用途 |
 |---|---|
-| `npm run dev` | 開發伺服器 |
-| `npm run build` | 建置到 `dist/` |
-| `npm run preview` | 預覽建置結果 |
-| `npm test` | 執行單元測試 |
+| `npm run dev` | 開發伺服器，含後端 |
+| `npm run build` | 建置到 `dist/`；要開哪些功能，看當時的環境變數 |
+| `npm run preview` | 預覽建置結果（只有前端） |
+| `npm start` | 用一般的 Node 主機執行整個網站，要先建置並設定 `DATABASE_URL` |
+| `npm test` | 執行前端與後端的測試 |
 
 ## 部署
 
-推送到 `main` 後，GitHub Actions 會執行測試、建置並發布到 GitHub Pages（`.github/workflows/deploy.yml`）。首次使用前，需在儲存庫的 Settings → Pages 將 Source 設為 GitHub Actions。
+**GitHub Pages，沒有後端。** 推送到 `main` 後，GitHub Actions 會執行測試、建置並發布（`.github/workflows/deploy.yml`）。首次使用前，需在儲存庫的 Settings → Pages 將 Source 設為 GitHub Actions。
 
-每次部署後，舊的程式檔會從網站移除。更新前就開著的分頁在下次換頁時會自動載入新版，並停在要去的那一頁（`src/utils/staleTab.js`）。
+**Vercel，有後端與 AI。** 匯入這個儲存庫，接上 Neon 資料庫，再填要開的功能。步驟、環境變數與費用見[系統架構](docs/系統架構.md#部署到-vercel)。
+
+兩邊可以同時存在，資料各自分開。每次部署後，舊的程式檔會從網站移除。更新前就開著的分頁在下次換頁時會自動載入新版，並停在要去的那一頁（`src/utils/staleTab.js`）。
 
 ## 技術
 
-Vue 3（Composition API）、Vue Router、Pinia、Tailwind CSS 4、Vite、Vitest。
+- 前端：Vue 3（Composition API）、Vue Router、Pinia、Tailwind CSS 4、Vite
+- 後端：Hono、Postgres、Zod，AI 用 Claude API
+- 測試：Vitest，後端測試用內嵌的 Postgres（PGlite）
+
+幾個做法：
 
 - 換頁用瀏覽器內建的 View Transitions：新頁面從點擊的位置展開，課程封面放大成課程頁的主圖。其他動畫用 CSS 與少量原生 JavaScript，沒有動畫套件；系統設定「減少動態效果」時一律直接到結果。
 - 雷達圖、長條圖與學習熱區圖以 SVG 和 CSS 自行繪製，沒有圖表套件。
@@ -77,12 +91,14 @@ Vue 3（Composition API）、Vue Router、Pinia、Tailwind CSS 4、Vite、Vitest
 ```
 src/
 ├── data/         課程（catalog/）、課綱（syllabus/）、領域、講師、能力加分、測驗題目等示範資料
-├── stores/       Pinia 狀態；persist.js 負責寫入 localStorage
-├── utils/        純邏輯：適配度、搜尋、診斷、排課、能力分析、價格
+├── stores/       Pinia 狀態；persist.js 負責寫入 localStorage，sync.js 負責和後端同步
+├── utils/        純邏輯：適配度、搜尋、診斷、排課、能力分析、價格、合併
 ├── composables/  元件共用的狀態與規則（下一步、驗收、視窗行為）
 ├── components/   依功能分類的元件
 └── pages/        各路由頁面
-tests/            單元測試
+server/           後端：帳號（auth/）、AI 說明（ai/）、資料庫（db/）、同步、討論區
+api/              Vercel 的進入點，只有一行，內容都在 server/
+tests/            測試；後端的在 server/
 tools/            產生素材的程式：課程封面（covers/）、3D 圖（render3d/）、圖示（icons/）、標題字型（fonts/）
 ```
 

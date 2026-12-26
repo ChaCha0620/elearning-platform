@@ -411,7 +411,7 @@ it('自己改動後過一下就會送出；只有播放位置在變時慢慢送�
   expect(laptop.requests).toBe(before)
   laptop.tab.document.visibilityState = 'hidden'
   laptop.tab.document.dispatchEvent(new Event('visibilitychange'))
-  for (let i = 0; i < 50; i++) await new Promise((resolve) => setImmediate(resolve))
+  for (let i = 0; i < 2000 && useSyncStore().waiting; i++) await new Promise((resolve) => setImmediate(resolve))
   expect(laptop.requests).toBe(before + 1)
 
   const phone = createBrowser(server, '10.6.2.2')

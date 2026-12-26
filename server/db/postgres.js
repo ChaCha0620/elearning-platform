@@ -6,7 +6,9 @@ import pg from 'pg'
  *   query(sql, params)  回傳資料列
  *   tx(work)            work(query) 裡的動作一起成功，或一起取消
  */
-export function openPostgres(connectionString) {
+export function openPostgres(url) {
+  /* Neon 給的網址寫 sslmode=require；明寫成 verify-full，不管 pg 升到哪一版都會驗證對方的憑證 */
+  const connectionString = url.replace(/\bsslmode=(prefer|require|verify-ca)\b/, 'sslmode=verify-full')
   const pool = new pg.Pool({ connectionString, max: 5, idleTimeoutMillis: 5000, connectionTimeoutMillis: 15_000, query_timeout: 20_000 })
   attachDatabasePool(pool) // 函式暫停前先把閒置的連線關掉
   pool.on('error', (error) => console.error('資料庫連線中斷', error.message))

@@ -9,6 +9,8 @@ import { hashPassword, isOutdated, verifyPassword } from './password.js'
 import { accountView, countOtherSessions, currentUser, endOtherSessions, endSession, forget, requireUser, startSession } from './sessions.js'
 
 const RESET_MINUTES = 60
+/* 全站一天最多寄幾封：寄信的信箱才不會因為被濫用而停權 */
+const MAILS_A_DAY = 100
 
 /* 用 accountRules 的說法回報錯誤 */
 const ruled = (schema, problem) => schema.superRefine((value, ctx) => {
@@ -33,6 +35,7 @@ export function authRoutes({ db, mail, config }) {
   const { query } = db
   const member = requireUser(db)
   const ipOf = (c) => clientIp(c, config.trustProxy)
+  const loginPair = (c, address) => `${ipOf(c)} ${address}`
 
   app.post('/register', async (c) => {
     const body = await read(c, registerBody)
@@ -50,7 +53,7 @@ export function authRoutes({ db, mail, config }) {
   app.post('/login', async (c) => {
     const body = await read(c, loginBody)
     const ip = ipOf(c)
-    const pair = `${ip} ${body.email}`
+    const pair = loginPair(c, body.email)
     await enforce(query, 'login-ip', ip, 60, 15 * MINUTE)
     await enforce(query, 'login', pair, 8, 15 * MINUTE)
     /* 換很多個 IP 來猜同一個帳號時，也有上限 */
@@ -119,11 +122,12 @@ export function authRoutes({ db, mail, config }) {
     const ip = ipOf(c)
     await enforce(query, 'forgot-ip', ip, 10, HOUR)
     background(c, (async () => {
-      const [user] = await query('select id, name, email from users where email = $1', [body.email])
+      const [user] = await query('select id, email from users where email = $1', [body.email])
       if (!user || !(await hit(query, 'forgot', user.id, 3, HOUR)).ok) return
+      if (!(await hit(query, 'mail', 'all', MAILS_A_DAY, DAY)).ok) return console.warn(`今天已經寄出 ${MAILS_A_DAY} 封信，先不再寄`)
       const token = randomBytes(32).toString('base64url')
       await query('insert into password_resets (token_hash, user_id, expires_at) values ($1, $2, now() + make_interval(mins => $3))', [sha256(token), user.id, RESET_MINUTES])
-      await mail.sendReset({ to: user.email, name: user.name, link: `${config.siteUrl || new URL(c.req.url).origin}/#/reset?token=${token}`, minutes: RESET_MINUTES })
+      await mail.sendReset({ to: user.email, link: `${config.siteUrl || new URL(c.req.url).origin}/#/reset?token=${token}`, minutes: RESET_MINUTES })
     })())
     return c.json({ ok: true })
   })
@@ -142,6 +146,7 @@ export function authRoutes({ db, mail, config }) {
       return row
     })
     if (!user) throw new Problem(400, 'bad_token', '這個連結已經失效，請重新申請一次')
+    await forgive(query, 'login', loginPair(c, user.email)) // 忘記密碼的人多半已經猜錯好幾次，換好就要能登入
     return c.json({ email: user.email })
   })
 
