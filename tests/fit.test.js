@@ -122,6 +122,11 @@ describe('先修', () => {
     const at = new Map(list.map((c, i) => [c.id, i]))
     list.forEach((c) => c.requires.forEach((r) => expect(at.get(r)).toBeLessThan(at.get(c.id))))
   })
+
+  it('同樣的課，不管怎麼選到的順序都一樣', () => {
+    const ids = (list) => inOrder(list).map((c) => c.id)
+    expect(ids([...courses].reverse())).toEqual(ids(courses))
+  })
 })
 
 describe('建議組合', () => {
@@ -140,6 +145,14 @@ describe('建議組合', () => {
       expect(levelRank(list[0].level)).toBeLessThanOrEqual(levelRank(list.at(-1).level))
     }
   })
+})
+
+it('每週時間多少不會改變學習順序：入門課一定先上', () => {
+  const pathOf = (key, hours) => suggestModules(person({ domains: [key], level: 0, hours }), { domain: key }).map((c) => c.title)
+  for (const hours of [2, 5, 10]) {
+    expect(pathOf('productStrategy', hours)[0]).toBe('產品經理入門')
+    expect(pathOf('uiuxDesign', hours)[0]).toBe('UI/UX 設計入門')
+  }
 })
 
 it('建議的起點不放比程度低的課，除非使用者說想加強或自評還不會', () => {

@@ -100,12 +100,12 @@ onMounted(() => setTimeout(() => { grown.value = true }, 400))
           <p class="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[14px] font-semibold leading-none" :style="{ color: domain.theme.ink }"><AppIcon name="sparkle-fill" />天賦基因已解鎖</p>
           <h2 class="mt-4 text-[29px] leading-[1.3] text-ink md:text-[42px]">{{ career.personality.title }}</h2>
           <p class="mt-1 text-[15px] text-body" lang="en">{{ career.personality.titleEn }}</p>
-          <p class="mt-3 text-balance font-display text-[17px] leading-[1.5] text-ink">{{ career.tag ? `${career.tag}・` : '' }}{{ career.title }}・適配度 {{ career.match }}%</p>
+          <p class="mt-3 font-display text-[17px] leading-[1.5] text-ink"><span v-if="career.tag" class="mr-3 inline-block">{{ career.tag }}</span><span class="inline-block">{{ career.title }}・適配度 {{ career.match }}%</span></p>
           <ul v-if="career.reasons.length" class="mt-4 grid gap-1.5 text-[15px] leading-[1.6] text-ink">
             <li v-for="reason in career.reasons" :key="reason" class="flex items-start gap-2"><span class="mt-[3px] grid size-[18px] shrink-0 place-items-center rounded-full bg-(--d) text-[11px] text-white"><AppIcon name="check" /></span>{{ reason }}</li>
           </ul>
         </div>
-        <DomainIcon :domain="career.key" class="absolute -bottom-8 -right-6 size-[330px] max-md:-right-10 max-md:-top-6 max-md:size-[150px]" />
+        <DomainIcon :domain="career.key" class="absolute -bottom-8 -right-6 size-[330px] max-md:-right-14 max-md:-top-8 max-md:size-[150px]" />
       </div>
 
       <div class="grid gap-x-12 gap-y-8 px-6 py-7 md:px-10 md:py-10 lg:grid-cols-2">

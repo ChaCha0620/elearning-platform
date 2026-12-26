@@ -71,7 +71,7 @@ describe('請 AI 寫說明', () => {
     expect(body).toMatchObject({ model: 'claude-opus-5-6', fallbacks: 'default', output_config: { effort: 'low', format: { type: 'json_schema' } } })
     expect(body.messages).toHaveLength(1)
     expect(body.messages[0].content).toContain('適配度')
-    expect(body.messages[0].content).toContain('第 1 步（id 1）「HTML/CSS 網頁切版」')
+    expect(body.messages[0].content).toContain('- （id 1）「HTML/CSS 網頁切版」')
 
     /* 換一個人、答案順序不同，事實一樣就用存好的 */
     const again = await server.device('10.9.0.2').post('/ai/career', { ...quiz, answers: quiz.answers.with(3, ['visual', 'coding']) })
@@ -193,6 +193,14 @@ describe('檢查 AI 寫的內容', () => {
 
   it('把幾個答案合在一起引用沒有關係', () => {
     expect(check({ analysis: good.analysis.replace('你想投入', '你擅長「視覺美感、程式撰寫」，也想投入') })).toEqual([])
+  })
+
+  it('可以建議怎麼分配每週的時間，但不能自己編時數', () => {
+    const plan = (text) => check({ direction: `先從「HTML/CSS 網頁切版」開始，做完就有一頁自己的網頁，也不需要先會寫程式。${text}` })
+    expect(plan('每次 1 小時，每週 5 次就能照進度走完，不用另外找整段的時間。')).toEqual([])
+    expect(plan('平日晚上各排半小時，一週 5 次就好，剩下的時間留給自己練習。')).toEqual([])
+    expect(plan('每次 45 分鐘，每週 5 次就能照進度走完，不用另外找整段的時間。').join()).toContain('45 分鐘')
+    expect(plan('大概一週就會有感覺了，之後再決定要不要繼續往下學其他的課程。').join()).toContain('1 週')
   })
 
   it('排版：您改成你，中文和英文數字之間空一格', () => {

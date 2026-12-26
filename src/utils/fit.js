@@ -118,9 +118,12 @@ export function prereqStatus(course, user = {}) {
 export const missingPrereqs = (course, user) =>
   prereqStatus(course, user).filter((p) => p.status === 'missing').map((p) => p.course)
 
-/** 建議的學習順序：先修在前，其次由基礎到實戰 */
+/* 課程目錄本身就照教學順序排，每個主題的入門課在最前面 */
+const place = new Map(courses.map((c, i) => [c.id, i]))
+
+/** 建議的學習順序：先修在前，其次由基礎到實戰，同一級照課程目錄。同樣的課不管怎麼選到的，順序都一樣 */
 export function inOrder(list) {
-  const left = [...list].sort((a, b) => levelRank(a.level) - levelRank(b.level))
+  const left = [...list].sort((a, b) => levelRank(a.level) - levelRank(b.level) || place.get(a.id) - place.get(b.id))
   const ids = new Set(list.map((c) => c.id))
   const placed = new Set()
   const out = []

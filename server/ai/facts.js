@@ -13,6 +13,8 @@ import { getCoursesForGap, getEstimatedGain, getHelpfulCourses, getPathMastery, 
 const lines = (list) => list.filter((line) => typeof line === 'string').join('\n')
 const all = (items, none = '沒有') => (items.length ? items.join('；') : none)
 const names = (courses) => courses.map((c) => `「${c.title}」`).join('、')
+/* 站上的課表每次排 30 分鐘或 1 小時，AI 建議怎麼分配時間時就用這兩種 */
+const pace = (hours) => `每週能上課 ${hours} 小時，${Number.isInteger(hours) ? `每次 1 小時是每週 ${hours} 次，` : ''}每次 30 分鐘是每週 ${Math.round(hours * 2)} 次`
 const labelOf = (index, value) => quizQuestions[index].options.find((o) => o.value === value).label
 
 /** 斜槓潛力測驗：為什麼是這個方向，以及學習路徑的每一步 */
@@ -43,11 +45,11 @@ export function careerFacts({ answers, key, level, hours, courses: ids }) {
     `能力指標，滿分 100 分：${career.scores.map((s) => `${s.label} ${s.value} 分`).join('、')}`,
     '',
     `讀者在${spaced(label)}的程度：${userLevels[level].label}，${userLevels[level].desc}`,
-    `每週能上課 ${hours} 小時`,
+    `讀者${pace(hours)}`,
     courses.length
-      ? `學習路徑共 ${courses.length} 門課、${total} 小時，約 ${weeksFor(total, hours)} 週：`
+      ? `學習路徑共 ${courses.length} 門課、${total} 小時，約 ${weeksFor(total, hours)} 週，照學習順序：`
       : '學習路徑：適合這個程度的課都已經擁有了，steps 留空',
-    ...courses.map((c, i) => `第 ${i + 1} 步（id ${c.id}）「${c.title}」：${c.level}，${c.hours} 小時，約 ${weeksFor(c.hours, hours)} 週。`
+    ...courses.map((c) => `- （id ${c.id}）「${c.title}」：${c.level}，${c.hours} 小時，約 ${weeksFor(c.hours, hours)} 週。`
       + `學完能：${c.outcomes.join('；')}。作品：${c.work}。適合：${c.suits.join('；')}。開始前要會：${c.ready}。先修課：${c.requires.length ? names(c.requires.map(getCourse)) : '不需要'}`)
   ])
 }
@@ -70,9 +72,11 @@ export function courseFacts({ id, user }) {
     `不適合：${all(course.notFor.map(({ who, instead }) => `${who}（更適合的是「${getCourse(instead).title}」）`))}`,
     `開始前要會：${course.ready}`,
     `要準備：${course.tools}`,
+    '第 1 章可以免費試看',
     `先修課：${all(prereqStatus(course, user).map((p) => `「${p.course.title}」${PREREQ[p.status]}`), '不需要')}`,
     '',
     `讀者的選課條件：${describePrefs(user.prefs).join('、')}`,
+    user.prefs.hours && `讀者${pace(user.prefs.hours)}`,
     `適配度 ${fit.percent}%，結論是「${fit.verdict.label}」。依據：`,
     ...fit.criteria.map((c) => `- ${c.label}（${c.ok ? '符合' : '要留意'}）：${c.text}`),
     `讀者在${spaced(label)}的能力：${user.dimensionsOf(path).map((d) => `「${d.label}」目前 ${d.current} 分、目標 ${d.target} 分`).join('；')}`,
@@ -95,7 +99,7 @@ export function gapFacts({ path, hours, user }) {
 
   return lines([
     `領域：${getDomain(path).label}。整體掌握度 ${getPathMastery(dimensions)}%，${dimensions.length} 項能力裡${reached ? `有 ${reached} 項達標` : '還沒有任何一項達標'}`,
-    `讀者每週能上課 ${hours} 小時`,
+    `讀者${pace(hours)}`,
     '',
     '差距最大的能力：',
     ...gaps.map((g) => `（key ${g.key}）「${g.label}」：目前 ${g.current} 分，目標 ${g.target} 分，還差 ${g.gap} 分。正在上、能補這一項的課：${all(helpful(g))}`),
