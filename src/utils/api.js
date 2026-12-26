@@ -9,12 +9,12 @@ export class ApiError extends Error {
 
 const TIMEOUT = 20_000
 
-export async function api(path, { method = 'GET', body, keepalive = false } = {}) {
+export async function api(path, { method = 'GET', body, keepalive = false, timeout = TIMEOUT } = {}) {
   let response
   let data
   try {
     response = await fetch(`/api${path}`, {
-      method, keepalive, signal: AbortSignal.timeout(TIMEOUT),
+      method, keepalive, signal: AbortSignal.timeout(timeout),
       ...(method !== 'GET' && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) })
     })
     data = await response.json()

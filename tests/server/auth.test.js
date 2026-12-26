@@ -241,6 +241,16 @@ describe('其他', () => {
     expect((await me.get('/health')).body).toEqual({ database: true, accounts: true, mail: true, ai: false })
   })
 
+  it('過期的資料會在有人使用時順便清掉', async () => {
+    const mine = await startApp()
+    await mine.device().get('/health')
+    await mine.db.query("insert into limits (key, hits, resets_at) values ('old', 1, now() - interval '2 days'), ('new', 1, now() + interval '1 hour')")
+    await mine.device().get('/auth/me')
+    await mine.settle()
+    expect(await mine.db.query('select key from limits')).toEqual([{ key: 'new' }])
+    await mine.db.close()
+  })
+
   it('IPv6 只看前半段，同一戶換位址也算同一個', () => {
     expect(networkOf('2001:db8:1:2:aaaa::1')).toBe(networkOf('2001:db8:1:2::ffff'))
     expect(networkOf('2001:db8:1:3::1')).not.toBe(networkOf('2001:db8:1:2::1'))

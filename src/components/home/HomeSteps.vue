@@ -9,6 +9,7 @@ import { useReveal } from '../../composables/useReveal.js'
 import { TRY_INDEX } from '../../data/careerQuiz.js'
 import { useProfileStore } from '../../stores/profile.js'
 import { quizCta } from '../../utils/careerQuiz.js'
+import { features } from '../../utils/features.js'
 import { levelIn } from '../../utils/fit.js'
 
 const emit = defineEmits(['open-quiz'])
@@ -45,7 +46,10 @@ const steps = computed(() => [
   },
   {
     title: '專屬推薦', cat: 'clap', color: '#3672B5', edge: '#28598F', tint: '#E1EDFB',
-    desc: '每門課都標出適配度，並寫明講師、適合誰、要先會什麼。基礎、進階、實戰自由挑選，組合由你決定。',
+    /* 沒有 AI 的版本（GitHub Pages）只說做得到的事 */
+    desc: features.ai
+      ? '根據測驗結果，AI 系統即時生成你的個人化學習藍圖，提供精選課程路徑，並清楚說明每一步的學習目標與預計時程。'
+      : '每門課都標出適配度，並寫明講師、適合誰、要先會什麼。基礎、進階、實戰自由挑選，組合由你決定。',
     cta: '用這組條件找課', go: findCourses
   },
   {

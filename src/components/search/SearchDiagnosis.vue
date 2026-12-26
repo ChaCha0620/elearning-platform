@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import ModalHost from '../common/ModalHost.vue'
+import CourseReason from '../course/CourseReason.vue'
 import PrefsBar from './PrefsBar.vue'
 import QuizDialog from './QuizDialog.vue'
 import QuizReview from './QuizReview.vue'
@@ -91,11 +92,12 @@ const top = computed(() => (result.value ? rank(props.courses).items[0] : null))
       <QuizReview v-if="result.details" :details="result.details" class="mx-3 mb-3 rounded-[18px] bg-white/70 px-4 py-3 md:mx-4 md:px-5" />
 
       <div class="mx-3 mb-3 rounded-[18px] bg-white px-4 py-4 text-[15px] leading-[1.7] text-body md:mx-4 md:mb-4 md:px-5">
-        <p v-if="top?.fit && top.fit.percent >= 60">
+        <div v-if="top?.fit && top.fit.percent >= 60">
           <router-link :to="{ name: 'courseDetail', params: { id: top.course.id } }" class="font-display text-[17px] text-ink underline decoration-2 underline-offset-4 hover:text-ok"><AppIcon name="trophy-fill" class="mr-1.5 text-sun" />最推薦：{{ top.course.title }}</router-link>
           <span class="block">適配度 {{ top.fit.percent }}%，{{ top.fit.criteria.filter((c) => c.ok).slice(0, 2).map((c) => c.text).join('、') }}</span>
           <span v-if="top.fit.missing.length" class="mt-1 block text-warn"><AppIcon name="warning-circle-fill" class="mr-1" />開始前建議先學<template v-for="m in top.fit.missing" :key="m.id">「<router-link :to="{ name: 'courseDetail', params: { id: m.id } }" class="font-semibold underline underline-offset-4">{{ m.title }}</router-link>」</template></span>
-        </p>
+          <CourseReason :course="top.course" class="mt-4" />
+        </div>
         <p v-else-if="top?.fit">
           這裡的課都和你的條件有些距離。
           <router-link v-if="keyword" :to="{ name: 'search', query: { by: 'match' } }" class="font-semibold text-ok underline underline-offset-4">看全站最適合你的課</router-link>

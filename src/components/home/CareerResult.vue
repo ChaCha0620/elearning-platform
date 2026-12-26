@@ -1,22 +1,30 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import AiNote from '../common/AiNote.vue'
+import AiWriting from '../common/AiWriting.vue'
 import CountUp from '../common/CountUp.vue'
 import CourseArt from '../common/CourseArt.vue'
 import DomainIcon from '../common/DomainIcon.vue'
 import FitRing from '../common/FitRing.vue'
 import LevelDots from '../common/LevelDots.vue'
+import { useAiText } from '../../composables/useAiText.js'
 import { useCart } from '../../composables/useCart.js'
 import { useDiagnosis } from '../../composables/useDiagnosis.js'
 import { useFit } from '../../composables/useFit.js'
 import { courses, levels } from '../../data/courses.js'
 import { getDomain } from '../../data/domains.js'
 import { useProfileStore } from '../../stores/profile.js'
+import { careerPayload } from '../../utils/aiPayload.js'
 import { inOrder, levelIn, suggestModules, userLevels, weeksFor } from '../../utils/fit.js'
 import { focusOn } from '../../utils/focus.js'
-import { money } from '../../utils/format.js'
+import { keepUnits, money } from '../../utils/format.js'
 import { calculateTotals, nextTier, tierOf } from '../../utils/pricing.js'
 
-const props = defineProps({ career: { type: Object, required: true } })
+const props = defineProps({
+  career: { type: Object, required: true },
+  /* 測驗的作答，AI 說明原因時要用 */
+  answers: { type: Object, required: true }
+})
 const emit = defineEmits(['back', 'restart', 'close'])
 
 const profile = useProfileStore()
@@ -36,6 +44,11 @@ function suggest() {
   selected.value = new Set(suggested.value)
 }
 watch([() => props.career.key, level], suggest, { immediate: true })
+
+/* 分數和路徑由規則決定；AI 把答案連起來說明原因，並寫下每一步的學習目標。沒開 AI 或沒寫成時就用規則的文字 */
+const ai = useAiText('career', () => careerPayload({ answers: props.answers, key: props.career.key, level: level.value, hours: hours.value, courses: suggested.value }), { auto: true })
+const words = computed(() => ai.text ?? props.career.personality)
+const goalOf = (course) => ai.text?.steps.find((s) => s.id === course.id)?.goal ?? `學完能${course.outcomes[0]}`
 
 const pool = computed(() => courses.filter((c) => c.category === domain.value.name && !isOwned(c.id)).map((c) => ({ ...c, fit: fit(c), on: selected.value.has(c.id) })))
 const mine = computed(() => inOrder(pool.value.filter((c) => c.on || suggested.value.includes(c.id))))
@@ -98,9 +111,12 @@ onMounted(() => setTimeout(() => { grown.value = true }, 400))
       <div class="grid gap-x-12 gap-y-8 px-6 py-7 md:px-10 md:py-10 lg:grid-cols-2">
         <div class="text-[16px] leading-[1.8] text-body">
           <h3 class="text-[20px] leading-[1.4] text-ink">性向深度分析</h3>
-          <p class="mt-2.5">{{ career.personality.analysis }}</p>
+          <AiWriting v-if="ai.status === 'writing'" class="mt-3" :message="['AI 正在把你的 8 個答案', '連起來看']" :lines="4" />
+          <p v-else class="mt-2.5">{{ keepUnits(words.analysis) }}</p>
           <h3 class="mt-7 text-[20px] leading-[1.4] text-ink">建議發展方向</h3>
-          <p class="mt-2.5">{{ career.personality.direction }}</p>
+          <AiWriting v-if="ai.status === 'writing'" class="mt-4" :lines="4" />
+          <p v-else class="mt-2.5">{{ keepUnits(words.direction) }}</p>
+          <AiNote :ai="ai" basis="依你的 8 個答案與這一頁的計分" class="mt-4" />
         </div>
         <div>
           <h3 class="text-[20px] leading-[1.4] text-ink">能力指標</h3>
@@ -121,7 +137,7 @@ onMounted(() => setTimeout(() => { grown.value = true }, 400))
     <!-- 學習路徑：跟著下面的組合一起變 -->
     <section>
       <h3 class="text-[26px] leading-[1.35] text-ink">學習路徑規劃</h3>
-      <p v-if="plan.length" class="mt-1 text-[16px] text-body">每週 {{ hours }} 小時，預計 {{ totalWeeks }} 週完成</p>
+      <p v-if="plan.length" class="mt-1 text-[16px] text-body">每週 {{ hours }} 小時，預計 {{ totalWeeks }} 週完成<span v-if="ai.text" class="text-mute max-md:block"><span class="max-md:hidden">・</span>每一步的目標由 AI 撰寫</span></p>
       <div class="mt-4 rounded-[28px] bg-white p-5 shadow-sm md:p-8">
         <p v-if="!plan.length" class="py-6 text-center text-[15px] text-mute">還沒有選課。在下面勾選，這裡就會排出順序與時間。</p>
         <TransitionGroup v-else name="list" tag="ol" class="path relative">
@@ -130,7 +146,7 @@ onMounted(() => setTimeout(() => { grown.value = true }, 400))
             <div class="min-w-0">
               <p class="text-[14px] text-mute">第 {{ i + 1 }} 步・約 {{ weeksFor(c.hours, hours) }} 週</p>
               <p class="mt-0.5 font-display text-[18px] leading-[1.4] text-ink">{{ c.title }}</p>
-              <p class="mt-1 text-[14px] leading-[1.6] text-body">學完能{{ c.outcomes[0] }}</p>
+              <p class="mt-1 text-[14px] leading-[1.6] text-body">{{ keepUnits(goalOf(c)) }}</p>
             </div>
           </li>
           <li key="work" class="stop">

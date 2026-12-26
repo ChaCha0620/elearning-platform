@@ -1,13 +1,16 @@
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
-import { aiRoutes } from './ai/routes.js'
+import { aiRoutes, clearOldTexts } from './ai/routes.js'
 import { authRoutes, clearExpired } from './auth/routes.js'
+import { background } from './background.js'
 import { clearDeleted, communityRoutes } from './community.js'
 import { migrate } from './db/migrate.js'
 import { Problem, sameOriginOnly } from './http.js'
 import { syncRoutes } from './sync.js'
 
-const CLEAN_ONE_IN = 200
+/* 過期的資料：每次啟動清一次，之後每小時清一次 */
+const CLEAN_EVERY = 3_600_000
+const clean = (query) => Promise.all([clearExpired(query), clearDeleted(query), clearOldTexts(query)])
 
 /**
  * 整個後端。資料庫、寄信與 AI 都從外面給，正式環境、開發與測試才能換成不同的做法：
@@ -36,15 +39,23 @@ export function createApp({ config, db, mail = null, ai = null }) {
 
   /** 部署後打開 /api/health，就知道哪些功能設定好了 */
   app.get('/health', async (c) => {
-    if (!db) return c.json({ database: false, ...config.features }, 503)
-    await prepare()
-    return c.json({ database: true, ...config.features })
+    if (db) await prepare()
+    return c.json({ database: Boolean(db), ...config.features }, db ? 200 : 503)
   })
 
+  /* 專案先部署、資料庫後來才接上的時候，說清楚少了什麼 */
+  if (!db) {
+    app.use(() => { throw new Problem(503, 'no_database', '後端還沒有設定資料庫') })
+    return app
+  }
+
+  let cleaned = 0
   app.use(async (c, next) => {
-    if (!db) throw new Problem(503, 'no_database', '後端還沒有設定資料庫')
     await prepare()
-    if (Math.random() < 1 / CLEAN_ONE_IN) await Promise.all([clearExpired(db.query), clearDeleted(db.query)])
+    if (Date.now() - cleaned > CLEAN_EVERY) {
+      cleaned = Date.now()
+      background(c, clean(db.query))
+    }
     await next()
   })
   app.use(sameOriginOnly())

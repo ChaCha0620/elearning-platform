@@ -141,6 +141,10 @@ export function gapGains(course, dimensionsOf, wanted = null) {
     .sort((a, b) => b.gain - a.gain)
 }
 
+/* 這門課有沒有教到其中任何一項能力，不管你還差多少 */
+const trains = (course, wanted) =>
+  Object.entries(coursePathImpact[course.id] || {}).some(([path, impact]) => Object.keys(impact).some((key) => impact[key] > 0 && wanted.has(`${path}.${key}`)))
+
 const text = (c) => [c.title, c.description, c.covers, c.framework, c.topic, ...(c.tags || [])].filter(Boolean).join(' ').toLowerCase()
 
 /** 英文以完整單字比對，避免 ui 命中 build、ts 命中 components；中文直接比對 */
@@ -204,7 +208,8 @@ export function fitOf(course, user) {
     const total = gains.reduce((s, g) => s + g.gain, 0)
     add('gap', '缺口', 30, Math.min(1, total / FULL_GAIN), gains.length > 0,
       gains.length ? `補強「${gains[0].label}」，約 +${gains[0].gain} 分`
-        : prefs.skills?.length ? '不會補到你想加強的能力' : '這部分的能力你已經達標')
+        : trains(course, wanted) ? '這部分的能力你已經達標'
+          : prefs.skills?.length ? '不會補到你想加強的能力' : `不會增加${spaced(wantedDomains.map((k) => getDomain(k).label).join('、'))}的能力`)
   }
 
   /* 只知道程度時資訊太少，不給高分 */

@@ -180,7 +180,7 @@ useDialog(root, leave, { inUrl: true })
           </Transition>
         </div>
         <CareerSelect v-else-if="view === 'select'" key="select" :careers="careers" :picked="career.key" class="mx-auto w-full max-w-[980px] px-4 py-8 md:px-10" @pick="picked = $event" @explore="explore" />
-        <CareerResult v-else key="result" :career="career" class="mx-auto w-full max-w-[1060px] px-4 py-6 md:px-10 md:py-10" @back="backTo('select')" @restart="restart" @close="emit('close')" />
+        <CareerResult v-else key="result" :career="career" :answers="answers" class="mx-auto w-full max-w-[1060px] px-4 py-6 md:px-10 md:py-10" @back="backTo('select')" @restart="restart" @close="emit('close')" />
       </Transition>
     </div>
 

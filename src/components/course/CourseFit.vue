@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import FitRing from '../common/FitRing.vue'
 import MiniCourse from '../common/MiniCourse.vue'
+import CourseReason from './CourseReason.vue'
 import { useDiagnosis } from '../../composables/useDiagnosis.js'
 import { useFit } from '../../composables/useFit.js'
 import { usePrefsDialog } from '../../composables/usePrefsDialog.js'
@@ -83,6 +84,8 @@ const better = computed(() => {
           </li>
         </ul>
       </div>
+
+      <CourseReason :course="course" class="mt-6" />
 
       <div v-if="better.length" class="mt-6 rounded-[20px] bg-warn-soft p-4 md:p-5">
         <p class="font-display text-[16px] text-warn">照你的條件，這幾門會更適合</p>

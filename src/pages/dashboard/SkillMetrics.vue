@@ -1,5 +1,7 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
+import AiNote from '../../components/common/AiNote.vue'
+import AiWriting from '../../components/common/AiWriting.vue'
 import CountUp from '../../components/common/CountUp.vue'
 import CourseArt from '../../components/common/CourseArt.vue'
 import DomainIcon from '../../components/common/DomainIcon.vue'
@@ -9,6 +11,7 @@ import StudyHeatmap from '../../components/common/StudyHeatmap.vue'
 import SkillBar from '../../components/skill/SkillBar.vue'
 import SkillRadar from '../../components/skill/SkillRadar.vue'
 import SkillRater from '../../components/skill/SkillRater.vue'
+import { useAiText } from '../../composables/useAiText.js'
 import { useDiagnosis } from '../../composables/useDiagnosis.js'
 import { useDirection } from '../../composables/useDirection.js'
 import { useFit } from '../../composables/useFit.js'
@@ -16,12 +19,16 @@ import { getLessons } from '../../data/curriculum.js'
 import { getCourse } from '../../data/courses.js'
 import { domains, getDomain } from '../../data/domains.js'
 import { useLearningStore } from '../../stores/learning.js'
-import { duration, timeAgo } from '../../utils/format.js'
+import { useProfileStore } from '../../stores/profile.js'
+import { userPayload } from '../../utils/aiPayload.js'
+import { focusOn } from '../../utils/focus.js'
+import { duration, keepUnits, timeAgo } from '../../utils/format.js'
 import { rememberCover } from '../../utils/pageTransition.js'
 import { getCoursesForGap, getEstimatedGain, getGapAdvice, getHelpfulCourses, getPathInProgress, getPathMastery, getTopGaps, skillLevels } from '../../utils/skillAnalysis.js'
 
 /* 分數一律由學習紀錄與自評算出，完成章節後會跟著變 */
 const learning = useLearningStore()
+const profile = useProfileStore()
 const { user } = useFit()
 const { path: preferred } = useDirection()
 const { openLevelTest } = useDiagnosis()
@@ -47,6 +54,16 @@ const levelGuide = skillLevels.map((l, i) => ({ label: l.label, range: i ? `${l.
 const statusOf = (d) => (d.current >= d.target ? '已達標' : d.pct >= 70 ? '接近目標，再加把勁' : d.pct >= 40 ? '持續學習中' : '建議開始探索此領域')
 /* 手上能幫忙的課都上完之後，大約會到幾分 */
 const afterCourses = (g) => Math.min(100, g.current + getHelpfulCourses(path.value, g.key, enrolled.value).reduce((s, c) => s + getEstimatedGain(c, path.value, g.key, g.base), 0))
+
+/* 缺口由分數決定；學習建議先用規則寫的，想要更貼近自己的情況再請 AI 寫 */
+const ai = useAiText('gaps', () => ({ path: path.value, hours: profile.prefs?.hours || profile.weeklyGoal, user: userPayload(user.value, enrolled.value) }))
+const adviceFor = (g) => ai.text?.gaps.find((x) => x.key === g.key)?.advice ?? getGapAdvice(path.value, g, enrolled.value)
+const said = ref(null)
+async function advise() {
+  ai.write()
+  await nextTick()
+  focusOn(said.value)
+}
 
 /* 學習歷程：每天上了幾章，以及最近完成的章節 */
 const history = computed(() => enrolled.value
@@ -139,8 +156,22 @@ onMounted(() => requestAnimationFrame(() => { animated.value = true }))
     </section>
 
     <section>
-      <h2 class="text-[24px] text-ink">能力缺口與補強建議</h2>
-      <p class="mt-1 text-[15px] text-body">{{ gaps.length ? `「${domain.label}」裡，目前與目標差距最大的技能。` : `「${domain.label}」的能力都達標了，可以換個領域看看。` }}</p>
+      <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div>
+          <h2 class="text-[24px] text-ink">能力缺口與補強建議</h2>
+          <p class="mt-1 text-[15px] text-body">{{ gaps.length ? `「${domain.label}」裡，目前與目標差距最大的技能。` : `「${domain.label}」的能力都達標了，可以換個領域看看。` }}</p>
+        </div>
+        <button v-if="ai.on && gaps.length && ai.status === 'idle'" type="button" class="btn btn-light" @click="advise"><AppIcon name="sparkle-fill" />請 AI 寫學習建議</button>
+      </div>
+
+      <div v-if="ai.on && gaps.length && ai.status !== 'idle'" ref="said" tabindex="-1" class="mt-4 rounded-[24px] bg-white p-5 shadow-sm outline-none md:p-7">
+        <AiWriting v-if="ai.status === 'writing'" :message="['AI 正在看你的分數、', '手上的課和時間']" />
+        <template v-else-if="ai.text">
+          <h3 class="text-[18px] leading-[1.4] text-ink">先做這件事</h3>
+          <p class="mt-2 text-[16px] leading-[1.8] text-body">{{ keepUnits(ai.text.first) }}</p>
+        </template>
+        <AiNote :ai="ai" basis="依你的能力分數、手上的課與每週時間；下面的建議也是" :class="ai.text && 'mt-3'" />
+      </div>
 
       <div v-if="gaps.length" class="mt-4 grid gap-4 lg:grid-cols-3">
         <article v-for="g in gaps" :key="g.key" class="flex flex-col rounded-[24px] bg-white p-5 shadow-sm">
@@ -150,7 +181,7 @@ onMounted(() => requestAnimationFrame(() => { animated.value = true }))
           </div>
           <SkillBar class="mt-3.5" :current="g.current" :target="g.target" :after="afterCourses(g)" :label="g.label" :color="domain.color" />
           <p class="mt-2 flex justify-between text-[14px] text-mute"><span>目前 {{ g.current }}</span><span>目標 {{ g.target }}</span></p>
-          <p class="mb-4 mt-3 text-[15px] leading-[1.65] text-body">{{ getGapAdvice(path, g, enrolled) }}</p>
+          <p class="mb-4 mt-3 text-[15px] leading-[1.65] text-body">{{ keepUnits(adviceFor(g)) }}</p>
           <div class="mt-auto grid gap-2">
             <MiniCourse v-for="c in getHelpfulCourses(path, g.key, enrolled)" :key="c.id" :course="getCourse(c.id)" :to="{ name: 'coursePlayer', params: { id: c.id } }" :note="`進度 ${c.progress}%，完成後約 +${getEstimatedGain(c, path, g.key, g.base)} 分`" />
           </div>

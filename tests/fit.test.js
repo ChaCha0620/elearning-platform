@@ -33,6 +33,15 @@ describe('適配度', () => {
     expect(best.id).toBe(32)
   })
 
+  it('缺口沒有加分時說得出原因：沒教到、不在指定的能力裡，還是已經達標', () => {
+    const gap = (id, user) => fitOf(getCourse(id), user).criteria.find((c) => c.key === 'gap')
+    const drawing = person({ domains: ['graphicDesign'], level: 0 })
+    expect(gap(3, drawing)).toMatchObject({ ok: false, text: '不會增加平面設計的能力' })
+    expect(gap(3, person({ domains: ['frontendDev'], level: 0, skills: ['frontendDev.htmlCss'] }))).toMatchObject({ ok: false, text: '不會補到你想加強的能力' })
+    const expert = person({ domains: ['frontendDev'], level: 2 }, { selfSkills: Object.fromEntries(getPathDimensions('frontendDev', [], {}).map((d) => [`frontendDev.${d.key}`, 100])) })
+    expect(gap(3, expert)).toMatchObject({ ok: false, text: '這部分的能力你已經達標' })
+  })
+
   it('分數介於 5–99，而且和說明一致', () => {
     const user = person({ domains: ['frontendDev'], level: 0, skills: [], hours: 3 })
     for (const c of courses) {

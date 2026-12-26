@@ -21,6 +21,11 @@ export function readConfig(env = process.env) {
       host: env.SMTP_HOST || 'smtp.gmail.com', port: number(env.SMTP_PORT, 465),
       user: env.SMTP_USER, pass: env.SMTP_PASS, from: env.MAIL_FROM || `學易點 <${env.SMTP_USER}>`
     },
-    ai: features.ai && { model: env.AI_MODEL || 'claude-opus-5-6', dailyLimit: number(env.AI_DAILY_LIMIT, 200) }
+    ai: features.ai && {
+      apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined,
+      model: env.AI_MODEL || 'claude-opus-5-6',
+      /* 全站一天最多呼叫幾次，費用才有上限；寫過的內容會存起來，不會再算一次 */
+      dailyLimit: number(env.AI_DAILY_LIMIT, 50)
+    }
   }
 }
